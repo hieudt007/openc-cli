@@ -11,7 +11,7 @@ theme without needing a web-base checkout.
   @font-face; picker lists server font catalog"), changed no file under
   `themes/_system/openc`, so this copy matches master @ `b10cc93b6` for the
   theme directory.
-- Contents: 109 files, 972K. The theme has no `demo/` package by design;
+- Contents: 154 files, 1.5M. The theme has no `demo/` package by design;
   a theme scaffolded from it has no demo data until one is created (see the
   `theme-demo-package` skill).
 

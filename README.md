@@ -76,7 +76,7 @@ Dữ liệu demo của theme (nằm trong `demo/` của theme: `products.json`,
 sản phẩm, collection, tìm kiếm, giỏ hàng kiểu Shopify (`/cart.js`),
 wishlist, checkout giả (đơn `MOCK…`), chat giả, gửi review và đầy đủ
 object Liquid (`all_products`, `pages`, `customer` stub,
-`localization`, metafield). Đây là **contract simulator**: đủ bề mặt
+`localization`, metafield, `active_plugins`). Đây là **contract simulator**: đủ bề mặt
 để theme code chạy được thì lên production chạy được, nhưng không viết
 logic nghiệp vụ (không thanh toán thật, không trừ kho, không OTP).
 Chi tiết đầy đủ xem [docs/theme-dev-server.md](docs/theme-dev-server.md).
@@ -140,7 +140,7 @@ theme's `demo/` package is seeded into SQLite at startup; mocked storefront
 APIs cover products, collections, search, Shopify-style cart, wishlist, fake
 checkout (`MOCK…` orders), fake chat and review submission, plus the full
 Liquid object surface (`all_products`, `pages`, stub `customer`,
-`localization`, metafields). This is a **contract simulator**: enough surface
+`localization`, metafields, `active_plugins`). This is a **contract simulator**: enough surface
 for theme code that runs here to run on production, with no business logic
 (no real payments, inventory, or customer auth — those stay 404).
 Full guide: [docs/theme-dev-server.md](docs/theme-dev-server.md).
