@@ -1,0 +1,374 @@
+# Theme dev server (mock server chạy theme offline)
+
+> Tài liệu này mô tả CLI `openc` — server giả lập để chạy và xem theme
+> Liquid ngay trên máy local, **không cần PostgreSQL, Redis, tenant hay
+> `.env`**. Mọi tên lệnh, đường dẫn và cờ (flag) trong tài liệu này giữ
+> nguyên tiếng Anh như khi gõ trên terminal.
+>
+> CLI này từng sống trong web-base (PR #32) và đã chuyển hẳn sang repo
+> `openc-cli` để cài và dùng độc lập (`npm install -g`). Xem hướng dẫn cài
+> đặt ở [README.md](../README.md).
+
+## Vì sao cần nó
+
+Chạy storefront thật (`npm run dev`) đòi hỏi đủ hạ tầng: PostgreSQL với
+schema tenant riêng cho từng shop, Redis, file `.env` đầy đủ
+(`DATABASE_URL`, `SITE_ENGINE_SECRET`, …) và một tenant đã được provision.
+Chỉ để xem thử một section mới sửa, hoặc kiểm tra theme có render đúng
+không, chừng đó là quá nặng.
+
+Theme dev server giải quyết đúng điểm đau này:
+
+- **Chạy offline, không cần DB thật.** Dữ liệu demo nằm trong
+  `themes/_system/<slug>/demo/` được seed vào SQLite ngay khi khởi động.
+- **Không cần tenant.** Mở `http://<slug>.localhost:3041` là xem được
+  storefront của theme đó.
+- **Sửa là thấy ngay.** Sửa file `.liquid` / `.css` trong theme rồi refresh
+  trình duyệt, không cần build lại hay restart server.
+- **Dùng được làm target cho E2E.** Chạy `npm run test:theme-e2e` trỏ vào
+  server này thay vì đợi provision tenant thật (xem mục
+  [Dùng làm target cho E2E](#dùng-làm-target-cho-e2e)).
+
+## Yêu cầu
+
+- Node.js `>= 22` (khai báo trong `engines` của `package.json`).
+- `tsx` là dependency runtime của gói — cài `openc-cli` là có sẵn, không cần cài thêm gì.
+- Không cần `.env`, không cần `DATABASE_URL`, không cần PostgreSQL/Redis.
+
+## Lệnh
+
+Entry point duy nhất là lệnh `openc` (chạy `src/cli.ts` qua `tsx`), với 4 subcommand
+`serve` | `build` | `render` | `extract`:
+
+| Lệnh | Việc làm |
+|---|---|
+| `openc serve <theme>` | Chạy server xem theme (mặc định cổng `3041`) |
+| `openc build <theme>` | Build tĩnh theme ra thư mục `.cache/theme-dev-build/` (không chạy server) |
+| `openc render <theme>` | Render một trang/template ra output mà không chạy server (xem chi tiết cờ bằng `--help`) |
+| `openc extract <theme>` | Quét chuỗi text trong theme để dịch + lint anti-pattern (không chạy server, mặc định chỉ báo cáo) |
+
+`<theme>` là slug của theme trong `themes/_system/` (ví dụ `muse`, `copper`)
+hoặc đường dẫn tới thư mục theme (ví dụ `openc serve ./my-theme`).
+
+### Ví dụ
+
+```bash
+# Chạy theme muse, mở http://muse.localhost:3041
+openc serve muse
+
+# Đổi cổng (khi 3041 đã bị chiếm)
+openc serve muse --port 3042
+
+# Dùng bộ dữ liệu demo khác thay cho demo/ mặc định của theme
+openc serve muse --data themes/_system/copper/demo
+
+# Lưu SQLite seed ra file thay vì bộ nhớ tạm (xem mục Dữ liệu demo)
+openc serve muse --db ./tmp/muse.db
+
+# Vừa chạy vừa kiểm tra contract của theme (fail nếu vi phạm)
+openc serve muse --check
+
+# Xem đầy đủ cờ và cách dùng
+openc --help
+
+# Build tĩnh theme muse
+openc build muse
+
+# Render thử một trang, không chạy server
+openc render muse
+
+# Quét chuỗi text để dịch trong theme muse (chỉ báo cáo, không ghi file)
+openc extract muse
+
+# Quét rồi ghi chuỗi mới của riêng theme vào locales/lingui.vi.json
+openc extract muse --write
+```
+
+### Các cờ thường dùng
+
+| Cờ | Mặc định | Ý nghĩa |
+|---|---|---|
+| `--port <n>` | `3041` | Cổng HTTP của server. |
+| `--data <đường-dẫn>` | `themes/_system/<slug>/demo/` | Thư mục demo JSON dùng làm nguồn dữ liệu. |
+| `--db <đường-dẫn>` | `:memory:` | File SQLite seed từ demo JSON. Không truyền thì dùng bộ nhớ tạm, tắt server là mất. |
+| `--check` | tắt | Chạy kiểm tra contract của theme trước khi serve (xem mục [Kiểm tra tĩnh](#kiểm-tra-tĩnh-validation-gates)). |
+| `--write` | tắt | (Chỉ `extract`) Ghi chuỗi mới của riêng theme vào `themes/_system/<slug>/locales/lingui.vi.json`. Không có cờ này, `extract` chỉ báo cáo và không ghi file nào. |
+| `--help` | — | In hướng dẫn sử dụng rồi thoát. |
+
+### Trích chuỗi dịch (`extract`)
+
+`openc extract <theme>` quét toàn bộ text viết cứng trong
+theme bằng regex và lint chống anti-pattern — đúng tool của repo gốc
+web-base (file `src/vendor/extractThemeStrings.ts` trong gói này), không
+phải bản copy:
+
+- **Tái sử dụng, không copy regex.** Script gốc là code top-level
+  (đọc `process.argv` và chạy ngay khi import, không export gì), nên
+  CLI gọi nó như subprocess (chạy bằng chính `tsx` kèm theo gói, với
+  `src/vendor/extractThemeStrings.ts <theme-dir> [--write]`) thay vì
+  import hay copy-paste regex. Nhờ vậy `extract` của CLI luôn giống hệt
+  bản gốc trong web-base và không bao giờ lệch nhau khi script gốc đổi.
+- **Báo cáo gồm:** số chuỗi text tự nhiên tìm được, tỉ lệ đã dịch
+  (phủ bởi Platform Master `src/vendor/locales/lingui.vi.json` — bản
+  copy kèm theo gói — và bởi từ điển riêng của theme), danh sách chuỗi chưa dịch phân loại
+  theo "đề xuất vào Platform" (từ vựng e-commerce chung) hay "thuộc về
+  riêng theme" (copy marketing), và cảnh báo anti-pattern khi nhãn UI
+  cơ bản (Sign In, Subtotal, Password…) bị đưa vào section settings
+  hoặc template JSON.
+- **Mặc định chỉ báo cáo, không ghi file.** Thêm `--write` mới ghi các
+  chuỗi chưa dịch thuộc về riêng theme vào
+  `themes/_system/<slug>/locales/lingui.vi.json` (text tiếng Anh làm
+  placeholder, dịch sau). Chuỗi đề xuất vào Platform chỉ được liệt kê,
+  không tự ghi.
+- **Không cần demo data, không chạy server.** `extract` chỉ đọc file
+  `.liquid`/`.json` của theme nên chạy được cả với theme không có gói
+  `demo/` như `openc`.
+- **Không tự chạy trong watch mode hay `--check`.** Trích chuỗi là thao
+  tác chủ động khi dev muốn cập nhật từ điển, nên không gắn vào serve
+  hay watch reload để tránh làm chậm server hoặc tự ghi file lúc đang
+  chạy thử.
+
+## Dữ liệu demo là nguồn sự thật, SQLite chỉ là bản sao
+
+Luồng dữ liệu của server:
+
+```
+themes/_system/<slug>/demo/*.json   (nguồn sự thật — commit vào git)
+        │ seed lại mỗi lần khởi động
+        ▼
+SQLite (:memory: mặc định, hoặc file qua --db)
+        │ mock API + Liquid template đọc từ đây
+        ▼
+Storefront render ra HTML
+```
+
+- **Demo JSON là nguồn sự thật.** Muốn đổi sản phẩm, bài viết, collection
+  hiển thị thì sửa file JSON trong `themes/_system/<slug>/demo/`, rồi
+  **restart server** để seed lại — server chỉ seed một lần lúc khởi động,
+  sửa JSON giữa chừng sẽ không tự cập nhật.
+- **SQLite được seed lại mỗi lần chạy.** Mọi thay đổi bạn tạo ra lúc chạy
+  thử (thêm vào giỏ, gửi review…) chỉ tồn tại trong bản SQLite đó, không
+  bao giờ ghi ngược vào demo JSON.
+- **Mặc định dùng `:memory:`** — tắt server là dữ liệu seed biến mất,
+  lần chạy sau lại sạch như mới. Truyền `--db ./tmp/muse.db` nếu muốn giữ
+  lại file SQLite giữa các lần chạy (ví dụ để soi dữ liệu bằng công cụ
+  SQLite). File `.db` / `.sqlite` / `.sqlite3` đã được thêm vào
+  `.gitignore` nên không lo commit nhầm.
+
+## Mock API — cái gì có, cái gì không
+
+Server phục vụ các trang storefront và một tập mock API đủ để theme chạy
+được như trên server thật. Bảng dưới đây liệt kê theo hợp đồng của CLI;
+nguồn sự thật cuối cùng cho danh sách endpoint là
+`src/cli.ts` — nếu tài liệu này và file code lệch nhau
+thì tin file code.
+
+### Trang (GET)
+
+| Đường dẫn | Trang |
+|---|---|
+| `/` | Trang chủ |
+| `/collections/all` | Trang collection |
+| `/products/:handle` | Trang chi tiết sản phẩm (PDP) |
+| `/cart` | Trang giỏ hàng |
+| `/checkout` | Trang checkout — chỉ render giao diện, xem mục dưới |
+| `/contact` | Trang liên hệ |
+| `/order-confirmation` | Trang xác nhận đơn hàng (mock) |
+
+### API (mock, dữ liệu từ SQLite seed)
+
+| Method | Đường dẫn | Mục đích |
+|---|---|---|
+| `GET` | `/search/suggest` | Gợi ý tìm kiếm nhanh (predictive search, case E2E T4) |
+| `POST` | `/api/cart/add` | Thêm sản phẩm vào giỏ (T9) |
+| `POST` | `/api/cart/change` | Đổi số lượng / biến thể trong giỏ (T9) |
+| `POST` | `/api/cart/update` | Cập nhật giỏ hàng (T9) |
+| `GET` | `/api/health` | Kiểm tra server mock đang chạy |
+| `GET` | `/cart.js`, `/cart.json` | Đọc giỏ hàng (T9) |
+| `POST` | `/cart/add.js` | Thêm sản phẩm vào giỏ (T9) |
+| `POST` | `/cart/change.js` | Đổi số lượng / biến thể trong giỏ (T9) |
+| `POST` | `/cart/update.js` | Cập nhật giỏ hàng (T9) |
+| `POST` | `/cart/clear.js` | Xóa giỏ hàng |
+| `GET` | `/products.json`, `/products/:handle.json` | Danh sách / chi tiết sản phẩm |
+| `GET` | `/collections.json`, `/collections/:handle.json` | Danh sách / chi tiết collection |
+| `GET` | `/api/search?q=...` | Tìm kiếm đầy đủ (sản phẩm + collection + bài viết) |
+| `GET` | `/recommendations/products?product_id=...` | Sản phẩm gợi ý cùng collection |
+| `GET`/`POST` | `/api/customer/wishlist` | Wishlist (theo giỏ, không cần đăng nhập) |
+
+Gửi review (`POST /reviews`, `POST /api/reviews/upload`) và customer chat
+(`POST /api/customer-chat/init`) **không** được triển khai — gọi vào sẽ nhận
+404 JSON `{"error": "Not implemented in theme dev mock"}`.
+
+### KHÔNG triển khai (cố tình)
+
+| Tính năng | Vì sao không có |
+|---|---|
+| Checkout / thanh toán (tạo đơn hàng, COD, VNPay…) | Không có đơn hàng thật, không có cổng thanh toán. Trang `/checkout` chỉ render giao diện; bấm submit **không** tạo đơn hàng. |
+| Đăng nhập khách hàng / OTP | Không có tài khoản khách hàng, không gửi OTP. |
+| Trang `/admin` và mọi API admin | Đây là server xem theme, không phải backoffice. |
+| Webhook | Không có hệ thống nhận webhook. |
+| Tạo đơn hàng / đồng bộ LeadBase | Không có kết nối ra ngoài, không ghi vào PostgreSQL. |
+
+Nói ngắn gọn: server này chỉ giả lập **phần storefront đọc + giỏ hàng +
+tương tác nội dung**. Bất cứ thứ gì cần tiền, tài khoản thật hay ghi dữ
+liệu bền đều không có — và sẽ không bao giờ có.
+
+## Watch / reload
+
+- **Sửa file theme (`.liquid`, `.css`, `.js` trong `themes/_system/<slug>/`)
+  rồi refresh trình duyệt là thấy ngay.** Server đọc lại file theme ở mỗi
+  request, nên không cần restart server hay chạy lệnh build.
+- **Sửa demo JSON thì phải restart server** (xem mục trên) vì SQLite chỉ
+  seed một lần lúc khởi động.
+- Nếu refresh mà vẫn thấy bản cũ: thử hard refresh (`Ctrl+Shift+R` /
+  `Cmd+Shift+R`) để bỏ qua cache trình duyệt; kiểm tra lại xem có đang sửa
+  đúng theme đang chạy không (đúng `<slug>` trên URL).
+
+## Dùng làm target cho E2E
+
+Script E2E `npm run test:theme-e2e` (chạy
+`scripts/test-theme-w3c-e2e.mjs` bằng `puppeteer-core` với Chrome thật)
+đọc URL đích từ biến môi trường `THEME_E2E_URL`, mặc định là
+`http://luster.localhost:3041`. Trỏ nó vào theme dev server thay cho
+server thật:
+
+```bash
+# Terminal 1: chạy mock server ở cổng 3041
+openc serve muse
+
+# Terminal 2: chạy E2E trỏ vào mock server
+THEME_E2E_URL=http://muse.localhost:3041 npm run test:theme-e2e
+```
+
+Quy ước cổng là `3041` (khác cổng `3040` của `npm run dev`). Nếu chạy
+server ở cổng khác thì đổi `THEME_E2E_URL` theo cổng đó.
+
+Hai biến môi trường khác của script E2E (xem đầu file
+`scripts/test-theme-w3c-e2e.mjs`):
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `THEME_E2E_PRODUCT` | `aurelia-signet-ring` | Handle sản phẩm dùng cho case PDP (T7). Nếu demo JSON của theme không có sản phẩm này, truyền handle có thật trong demo. |
+| `THEME_E2E_SEARCH` | `ring` | Từ khóa dùng cho case tìm kiếm (T4). Nên là từ có kết quả trong demo JSON. |
+
+### Case E2E nào mock server đáp ứng được
+
+| Case | Kết quả trên mock server |
+|---|---|
+| T1 Preloader, Scroll Reveal & Viewport Overflow | ✅ Chạy được — chỉ cần trang render đúng. |
+| T2 Slider Controls | ✅ Chạy được. |
+| T3 Sticky Header, Mega Menu & Mobile Drawer | ✅ Chạy được. |
+| T4 Overlay Focus Lock & Predictive Search Fetch | ✅ Chạy được — qua mock `GET /search/suggest`. |
+| T5 Collection Facets, `<ui-select>` & Pagination | ✅ Chạy được — dữ liệu collection từ demo JSON. |
+| T6 Quick View Modal & ThemeAutoMount | ✅ Chạy được. |
+| T7 PDP Variants, Sticky Cart, Gallery Zoom & Review Lightbox | ✅ Chạy được (đổi `THEME_E2E_PRODUCT` nếu demo không có sản phẩm mặc định). |
+| T8 Review File Dropzone & Live Upload/Submit | ❌ Phần submit/upload **không chạy được** — mock không triển khai gửi review (`POST /reviews`, `POST /api/reviews/upload` trả 404); chỉ kiểm tra được phần render dropzone UI. |
+| T9 Cart Drawer Add, Qty +/-, Free Shipping Bar, Recommendations & Note | ✅ Chạy được — qua mock `/api/cart/*`. |
+| T10 Checkout Fulfillment, Address, Payment & Live Submit | ❌ **Không chạy được** — mock server cố tình không tạo đơn hàng và không xử lý thanh toán. Case này chỉ pass trên server thật có PostgreSQL/tenant. Đây là giới hạn đã biết, không phải bug. |
+| T11 Wishlist, Cookie Consent, Newsletter & Customer Chat | ⚠️ Một phần — wishlist chạy qua mock `/api/customer/wishlist`; customer chat init (`POST /api/customer-chat/init`) **không** triển khai (trả 404), newsletter là tương tác phía client. |
+
+## Kiểm tra tĩnh (validation gates)
+
+- `openc serve <theme> --check` — khi serve, chạy nền
+  `validateThemeContracts --strict` cho đúng theme đang chạy
+  (tương đương `node src/vendor/validateThemeContracts.mjs
+  themes/_system/<slug> --strict`: kiểm tra schema section, contract
+  `section-contracts.json`, hook `data-*` và cấm ngoặc trong
+  `{% if/elsif/unless %}`). Check chạy nền và **không chặn serve**:
+  pass/fail chỉ được log ra console, server vẫn chạy tiếp.
+- `--check` **không** thay thế các gate đầy đủ. Trước khi bàn giao theme,
+  chạy đủ:
+  - `npm run validate:theme` — quét CSS toàn bộ theme
+    (`tsx scripts/validateThemeCss.ts`, chuẩn Zero Magic Numbers).
+  - `npm run validate:liquid` — quét file Liquid
+    (`tsx scripts/validateThemeLiquid.ts`, chuẩn Zero Inline SVG).
+  - `npm run validate:shared` — kiểm tra shared styles
+    (`node scripts/validateThemeSharedStyles.mjs`).
+  - `npm run validate:contracts` — script này mặc định kiểm tra
+    `themes/_system/openc --strict`; để kiểm tra theme khác, truyền rõ
+    thư mục: `node src/vendor/validateThemeContracts.mjs
+    themes/_system/muse --strict`.
+  - `npm run validate:demo` — kiểm tra demo JSON
+    (`tsx scripts/theme-demo.ts validate --all`).
+
+## Hạn chế đã biết
+
+- **Liquid adapter không phải engine production 1-1.** Engine production
+  khởi tạo qua factory cần tenant context, nên adapter của dev server
+  tái dùng các filter/tag production ở những chỗ import được, và tự cài
+  đặt lại phần còn lại. Kết quả render có thể lệch với production ở các
+  filter/tag tự cài đặt lại. **Danh sách chính xác filter/tag nào được tái
+  dùng và filter/tag nào được cài đặt lại nằm ở header của
+  `scripts/theme-dev/liquid.ts`** — đọc file đó trước khi kết luận một
+  khác biệt render là bug của theme hay của adapter.
+- **Dữ liệu demo là tĩnh.** Không có đồng bộ sản phẩm từ LeadBase, không
+  có tồn kho thật, giá trong demo JSON là giá hiển thị.
+- **Không có i18n động.** Chuỗi dịch lấy từ demo JSON (`demo/i18n/`),
+  không qua hệ thống dịch của server thật.
+- **Chỉ dùng local.** Server này không có auth, rate-limit hay hardening
+  của production — đừng expose ra ngoài máy dev.
+
+## Troubleshooting
+
+### `Theme directory not found` / `Theme ... not found`
+
+- Kiểm tra slug gõ đúng chưa: thư mục phải tồn tại ở
+  `themes/_system/<slug>/` (ví dụ `muse`, `copper`).
+- Lỗi hay gặp: gõ `openc serve muse/` (thừa dấu `/`) hoặc sai
+  chính tả slug.
+
+### `Missing demo` / không tìm thấy demo JSON
+
+- Theme đó không có thư mục `demo/` trong `themes/_system/<slug>/`.
+  Server **fail-closed** (báo lỗi và thoát) chứ không tự bịa dữ liệu.
+- Trường hợp đã biết: **`openc` không có gói `demo/`** nên
+  `openc serve openc` sẽ lỗi. Chọn theme có demo (ví dụ `muse`,
+  `copper`) hoặc truyền bộ demo khác qua `--data`:
+  ```bash
+  openc serve openc --data themes/_system/muse/demo
+  ```
+  (Lưu ý: render bằng demo của theme khác chỉ để xem layout chung, nội
+  dung sẽ là của theme được lấy demo.)
+
+### `EADDRINUSE` / `Port 3041 is already in use`
+
+- Cổng đã có process khác giữ (có thể là một lần chạy `openc serve` trước
+  đó chưa tắt, hoặc server thật đang chạy). Dừng process cũ, hoặc đổi
+  cổng:
+  ```bash
+  openc serve muse --port 3042
+  ```
+  Nhớ đổi `THEME_E2E_URL` theo nếu đang chạy E2E.
+
+### Sửa file mà trình duyệt không đổi
+
+- Chắc chắn đang sửa đúng theme đang chạy (đúng `<slug>`).
+- Sửa demo JSON thì **phải restart server** (SQLite chỉ seed lúc khởi
+  động).
+- Hard refresh trình duyệt để bỏ cache.
+
+### E2E fail ở T10 (Checkout)
+
+- Đây là hành vi đúng của mock server (xem bảng case ở trên). Muốn chạy
+  T10 thì trỏ `THEME_E2E_URL` về server thật (`npm run dev`, cổng
+  `3040`, có PostgreSQL + tenant).
+
+### File `.db` lọt vào `git status`
+
+- Kiểm tra `.gitignore` có khối `# theme dev CLI (local mock server)`
+  với `*.db` / `*.sqlite` / `*.sqlite3` chưa; file `.db` tạo trước khi
+  thêm rule có thể đã bị track — gỡ bằng
+  `git rm --cached <file>.db` (không xóa file local).
+
+## Xem thêm
+
+- Entry point CLI: `src/cli.ts` (subcommand
+  `serve` | `build` | `render` | `extract`).
+- Adapter Liquid: `scripts/theme-dev/liquid.ts` (header file liệt kê
+  filter/tag tái dùng / tự cài đặt lại).
+- Seed SQLite từ demo JSON: `scripts/theme-dev/` (cùng thư mục với
+  adapter).
+- Validator contract: `src/vendor/validateThemeContracts.mjs`
+  (`node src/vendor/validateThemeContracts.mjs [themeDir] [--strict]`).
+- E2E suite: `scripts/test-theme-w3c-e2e.mjs`
+  (`THEME_E2E_URL=http://<slug>.localhost:3041 npm run test:theme-e2e`).
