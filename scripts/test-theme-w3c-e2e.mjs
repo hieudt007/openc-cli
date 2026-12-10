@@ -3,8 +3,10 @@
  *
  * Tests every W3C data-attribute & custom-element controller against a real running
  * openc-cli dev server (`openc serve <theme>`, port 3100) using real Chrome (`puppeteer-core`), Zero Mock:
- * NOTE: openc-cli has no checkout/auth/admin — the checkout & account cases target
- * production-only flows and are expected to fail against the dev server (see report).
+ * NOTE: the dev server is a contract simulator — checkout, chat, reviews and
+ * contact run against contract stubs (fake order codes, canned chat replies,
+ * flat fake shipping fee), so the checkout & account cases can pass here.
+ * What still has no stub by design: customer OTP/login auth and real payment.
  *   - base-core.js, plugin-preloader.js, plugin-reveal.js, plugin-slider.js
  *   - plugin-ui.js, plugin-commerce.js, plugin-cart.js, plugin-checkout.js
  *   - plugin-reviews.js, plugin-engagement.js, plugin-account.js, customer-chat.js

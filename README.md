@@ -74,7 +74,12 @@ openc --help
 Dữ liệu demo của theme (nằm trong `demo/` của theme: `products.json`,
 `categories.json`, …) được seed vào SQLite lúc khởi động; API mock gồm
 sản phẩm, collection, tìm kiếm, giỏ hàng kiểu Shopify (`/cart.js`),
-wishlist. Chi tiết đầy đủ xem [docs/theme-dev-server.md](docs/theme-dev-server.md).
+wishlist, checkout giả (đơn `MOCK…`), chat giả, gửi review và đầy đủ
+object Liquid (`all_products`, `pages`, `customer` stub,
+`localization`, metafield). Đây là **contract simulator**: đủ bề mặt
+để theme code chạy được thì lên production chạy được, nhưng không viết
+logic nghiệp vụ (không thanh toán thật, không trừ kho, không OTP).
+Chi tiết đầy đủ xem [docs/theme-dev-server.md](docs/theme-dev-server.md).
 
 ## Phát triển
 
@@ -100,8 +105,10 @@ Repo đóng gói 7 skill phát triển theme (adapt từ web-base
 
 ## Giới hạn đã biết
 
-- Không có checkout/thanh toán thật, đăng nhập khách hàng, admin hay
-  webhook — các endpoint đó trả 404 JSON theo thiết kế.
+- Không có thanh toán thật, trừ kho, gửi mail, duyệt review hay đăng
+  nhập khách hàng/OTP — các endpoint đó trả 404 JSON theo thiết kế, hoặc
+  trả stub giả (đơn `MOCK…`, chat trả lời mẫu) như ghi trong docs. Không
+  có admin hay webhook.
 - Theme cần có gói `demo/` (hoặc trỏ `--data` tới dữ liệu khác) thì server
   mới có dữ liệu để hiển thị. Theme nền `openc` được đóng gói sẵn trong
   repo ở `templates/openc/` (nguồn: web-base master, xem
@@ -130,10 +137,12 @@ openc check muse            # run every validation gate on a theme
 
 Requires Node.js `>= 22` (`node:sqlite` needs `>= 22.5`). Demo data from the
 theme's `demo/` package is seeded into SQLite at startup; mocked storefront
-APIs cover products, collections, search, Shopify-style cart and wishlist.
-Checkout, payments, customer auth, admin and webhooks are intentionally not
-mocked (404 JSON). The openc base theme ships bundled in `templates/openc/`;
-seven adapted theme skills live in `.agents/skills/`.
+APIs cover products, collections, search, Shopify-style cart, wishlist, fake
+checkout (`MOCK…` orders), fake chat and review submission, plus the full
+Liquid object surface (`all_products`, `pages`, stub `customer`,
+`localization`, metafields). This is a **contract simulator**: enough surface
+for theme code that runs here to run on production, with no business logic
+(no real payments, inventory, or customer auth — those stay 404).
 Full guide: [docs/theme-dev-server.md](docs/theme-dev-server.md).
 
 ## License

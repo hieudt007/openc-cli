@@ -163,6 +163,63 @@ Storefront render ra HTML
   SQLite). File `.db` / `.sqlite` / `.sqlite3` đã được thêm vào
   `.gitignore` nên không lo commit nhầm.
 
+## Contract simulator: đủ bề mặt, không logic nghiệp vụ
+
+Triết lý của server này: **giả lập hợp đồng (contract), không sao chép
+backend**. Theme code trên CLI chạy được thì lên production chạy được —
+không phải vì CLI xử lý giống production, mà vì CLI có **đủ bề mặt**
+(object/biến Liquid và API storefront) với **đúng shape** của production.
+
+- **Đủ object/biến Liquid.** Mọi drop theme có thể chạm tới đều tồn tại
+  trong context render: `shop` (kèm `metaobjects`, `metafields`),
+  `settings`, `routes`, `collections`, `products`, `all_products`
+  (map handle → sản phẩm), `pages` (map handle → page) + drop `page`
+  cho route `/pages/:handle`, `customer` (stub — xem dưới),
+  `localization` (ngôn ngữ + danh sách ngôn ngữ từ demo),
+  `cart`, `linklists`, `blogs`/`articles`, `search` (kèm `performed` và
+  `resources`), `paginate`, `recommendations` (PDP cross-sell),
+  `request`, `content_for_header`, `canonical_url`.
+- **Metafield.** Sản phẩm, collection và bài viết có drop `metafields`
+  đọc từ bảng `metafields` (seed từ trường `metafields` tùy chọn trong
+  demo JSON, dạng `{ namespace: { key: value } }`); `shop.metafields`
+  và `collection.metafields` tồn tại (rỗng nếu demo không định nghĩa).
+  Riêng `product.metafields.reviews.rating` (`{ value }`) và
+  `rating_count` được **tự tính từ bảng review đã duyệt** của demo, nên
+  sao đánh giá hiện được ngay cả khi demo không khai metafield. Filter
+  `metafield_tag` render giá trị text, các kiểu khác trả rỗng.
+  Metaobject đọc từ file demo tùy chọn `content/metaobjects.json`
+  (mặc định `{}`) và hiện qua `shop.metaobjects`.
+- **Đủ API, đúng format thì 200, sai format thì 400.** Xem bảng ở mục
+  dưới. Ví dụ: `POST /cart/checkout` validate giỏ + tên + số điện thoại
+  + địa chỉ rồi trả `200 { orderId, redirectUrl }` với mã đơn giả
+  `MOCK…`; gửi thiếu trường thì 400.
+- **Không logic nghiệp vụ.** Không thanh toán thật, không trừ kho, không
+  gửi mail, không duyệt review, không auth/OTP thật. Đơn giả chỉ nằm
+  trong Map của process (tắt server là mất); review gửi lên lưu với
+  status `pending`; chat trả lời bằng câu mẫu cố định (không có AI);
+  upload nhận file rồi trả URL giả (không lưu file); phí ship là
+  30.000₫ cố định khi giao hàng. Việc **lưu dữ liệu và trả response kiểu
+  gì là việc riêng của CLI** (SQLite `:memory:`, Map trong RAM) — code
+  không bắt chước web-base, chỉ shape response là phải khớp production.
+
+Cái **cố tình không có** (dù theme có gọi): OTP/đăng nhập khách hàng
+(`/api/customer/otp`, `/api/customer/login`, `/api/customer/register`,
+`/api/customer/auth`), admin, webhook, API đơn hàng (`/api/orders`).
+`shop.turnstile` cố tình để nil (key captcha của production, không giả
+lập). `customer` là stub chỉ để preview (tên/email demo, địa chỉ mặc
+định, `orders` = các đơn giả đã tạo trong phiên chạy) — **không phải
+đăng nhập thật**.
+
+Mở rộng dữ liệu demo cho các object trên (đều tùy chọn, thiếu thì object
+vẫn tồn tại rỗng):
+
+| File demo | Tác dụng |
+|---|---|
+| `content/products.json` → mỗi product thêm `metafields: { custom: { faq: [...], specs: [...] } }` | Seed vào `product.metafields` |
+| `content/categories.json` / `content/posts.json` → thêm `metafields` tương tự | Seed vào `collection.metafields` / `article.metafields` |
+| `content/pages.json` (mảng `{ slug, title, body, excerpt, coverImage, status, layout }`) | Tạo drop `pages` + route `/pages/:handle` |
+| `content/metaobjects.json` (object JSON tự do) | Hiện qua `shop.metaobjects` |
+
 ## Mock API — cái gì có, cái gì không
 
 Server phục vụ các trang storefront và một tập mock API đủ để theme chạy
@@ -179,9 +236,12 @@ thì tin file code.
 | `/collections/all` | Trang collection |
 | `/products/:handle` | Trang chi tiết sản phẩm (PDP) |
 | `/cart` | Trang giỏ hàng |
-| `/checkout` | Trang checkout — chỉ render giao diện, xem mục dưới |
+| `/checkout` | Trang checkout — render giao diện + submit tạo đơn giả (`MOCK…`), xem mục dưới |
 | `/contact` | Trang liên hệ |
-| `/order-confirmation` | Trang xác nhận đơn hàng (mock) |
+| `/order-confirmation/:code` | Trang xác nhận đơn hàng (đơn giả đã tạo trong phiên) |
+| `/pages/:handle` | Trang tĩnh — template `page.<handle>.json` nếu có, không thì `page.json` với drop `page` |
+| `/account` | Trang tài khoản — render với customer stub (không cần đăng nhập) |
+| `/account/login` | Trang đăng nhập — chỉ render form, OTP không triển khai |
 
 ### API (mock, dữ liệu từ SQLite seed)
 
@@ -204,6 +264,24 @@ thì tin file code.
 | `GET` | `/recommendations/products?product_id=...` | Sản phẩm gợi ý cùng collection |
 | `GET`/`POST` | `/api/customer/wishlist` | Wishlist (theo giỏ, không cần đăng nhập) |
 | `GET` | `/favicon.ico` | Favicon SVG nội tuyến (tránh 404 console ở mọi trang) |
+| `GET` | `/api/cart/payment-methods` | Danh sách phương thức thanh toán giả (COD, chuyển khoản) |
+| `GET` | `/api/cart/fulfillment-methods` | Danh sách hình thức nhận hàng (`delivery`, `pickup`) + tỉnh + cửa hàng lấy hàng |
+| `GET` | `/api/cart/shipping-preview?fulfillmentMethod=&province=&subtotal=` | Phí ship giả: 30.000₫ khi giao hàng có tỉnh, 0 khi lấy tại cửa hàng |
+| `POST` | `/api/cart/apply-coupon` | Validate mã giảm giá — demo không có coupon nên mã nào cũng trả `{ ok: false, error: "Invalid coupon code." }`; thiếu mã thì 400 |
+| `GET` | `/api/address-autocomplete?input=` | Gợi ý địa chỉ giả theo tỉnh |
+| `POST` | `/contact` | Nhận liên hệ/newsletter: email hợp lệ → 200 (JSON nếu gọi bằng fetch, redirect `?contact_posted=true` nếu submit form thường); sai email → 400 |
+| `POST` | `/api/customer-chat/init` | Khởi tạo phiên chat giả → `{ sessionId, hmacToken }` |
+| `GET` | `/api/customer-chat?sessionId&hmacToken&limit=` | Lịch sử chat — preview không lưu tin nhắn nên luôn trả `{ history: [], nextCursor: null }`; thiếu session/hmac thì 400 |
+| `POST` | `/api/customer-chat` | Gửi tin chat → stream SSE với câu trả lời mẫu cố định (không có AI); thiếu `sessionId` → 400 |
+| `POST` | `/api/customer-chat/lead` | Lưu thông tin liên hệ của phiên chat (cần ít nhất 1 trong tên/số/email) |
+| `POST` | `/api/customer-chat/upload` | Nhận file chat → trả URL giả (không lưu file); không có file → 400 |
+| `POST` | `/api/customer-chat/reaction` | Like/dislike tin nhắn chat |
+| `POST` | `/api/reviews/upload` | Nhận ảnh review → trả danh sách URL giả; không có file → 400 |
+| `POST` | `/products/:handle/reviews` | Gửi review (tên + rating 1–5 bắt buộc) → lưu với status `pending`; sai format → 400, sai sản phẩm → 404 |
+| `POST` | `/api/storefront/stock-notification` | Đăng ký báo khi có hàng (cần đúng sản phẩm + email hợp lệ) |
+| `POST` | `/api/posts/:slug/unlock` | Mở bài viết khóa (mật khẩu bất kỳ khác rỗng đều mở trong preview) |
+| `POST` | `/api/customer/logout` | Đăng xuất giả → `{ ok: true }` (không có session thật) |
+| `POST` | `/cart/checkout` | Submit checkout: validate giỏ + tên + số điện thoại + địa chỉ/tỉnh (giao hàng) hoặc cửa hàng (lấy hàng) → 200 `{ orderId, orderCode, redirectUrl: /order-confirmation/MOCK… }`; sai format → 400, sai sản phẩm → 404 |
 
 Trang collection phân trang theo `?page=` (mặc định trang 1) và `?sort_by=`
 (`price-ascending`, `price-descending`, `title-ascending`,
@@ -213,23 +291,19 @@ Trang collection phân trang theo `?page=` (mặc định trang 1) và `?sort_by
 `paginate` (`pages`, `current_page`, `previous`, `next`, `parts`) cho
 snippet pagination; `collection.products_count` vẫn là tổng số sản phẩm.
 
-Gửi review (`POST /reviews`, `POST /api/reviews/upload`) và customer chat
-(`POST /api/customer-chat/init`) **không** được triển khai — gọi vào sẽ nhận
-404 JSON `{"error": "Not implemented in theme dev mock"}`.
-
 ### KHÔNG triển khai (cố tình)
 
 | Tính năng | Vì sao không có |
 |---|---|
-| Checkout / thanh toán (tạo đơn hàng, COD, VNPay…) | Không có đơn hàng thật, không có cổng thanh toán. Trang `/checkout` chỉ render giao diện; bấm submit **không** tạo đơn hàng. |
-| Đăng nhập khách hàng / OTP | Không có tài khoản khách hàng, không gửi OTP. |
+| Thanh toán thật / trừ kho / gửi mail | Đây là contract simulator: checkout submit chỉ validate format rồi trả mã đơn giả `MOCK…`, không xử lý tiền hay tồn kho. |
+| Đăng nhập khách hàng / OTP | Không có tài khoản khách hàng, không gửi OTP. Trang `/account` render bằng customer stub; `/api/customer/otp`, `/api/customer/login`, `/api/customer/register`, `/api/customer/auth` trả 404. |
 | Trang `/admin` và mọi API admin | Đây là server xem theme, không phải backoffice. |
-| Webhook | Không có hệ thống nhận webhook. |
-| Tạo đơn hàng / đồng bộ LeadBase | Không có kết nối ra ngoài, không ghi vào PostgreSQL. |
+| Webhook, API đơn hàng (`/api/orders`) | Không có hệ thống nhận webhook hay quản lý đơn thật. |
 
-Nói ngắn gọn: server này chỉ giả lập **phần storefront đọc + giỏ hàng +
-tương tác nội dung**. Bất cứ thứ gì cần tiền, tài khoản thật hay ghi dữ
-liệu bền đều không có — và sẽ không bao giờ có.
+Nói ngắn gọn: server này giả lập **đủ bề mặt storefront** — object/biến
+Liquid và API đều có mặt với đúng shape của production — nhưng **không
+viết logic nghiệp vụ**. Bất cứ thứ gì cần tiền thật, tài khoản thật hay
+ghi dữ liệu bền đều không có — và sẽ không bao giờ có.
 
 ## Watch / reload
 
@@ -279,10 +353,10 @@ Hai biến môi trường khác của script E2E (xem đầu file
 | T5 Collection Facets, `<ui-select>` & Pagination | ✅ Chạy được — dữ liệu collection từ demo JSON. |
 | T6 Quick View Modal & ThemeAutoMount | ✅ Chạy được. |
 | T7 PDP Variants, Sticky Cart, Gallery Zoom & Review Lightbox | ✅ Chạy được (đổi `THEME_E2E_PRODUCT` nếu demo không có sản phẩm mặc định). |
-| T8 Review File Dropzone & Live Upload/Submit | ❌ Phần submit/upload **không chạy được** — mock không triển khai gửi review (`POST /reviews`, `POST /api/reviews/upload` trả 404); chỉ kiểm tra được phần render dropzone UI. |
+| T8 Review File Dropzone & Live Upload/Submit | ✅ Chạy được — upload trả URL giả, submit lưu review `pending` (cần `POST /products/:handle/reviews`). Lưu ý: case vẫn fail nếu markup form review của theme thiếu wrapper `.file-dropzone` (lỗi của theme, không phải của mock). |
 | T9 Cart Drawer Add, Qty +/-, Free Shipping Bar, Recommendations & Note | ✅ Chạy được — qua mock `/api/cart/*`. |
-| T10 Checkout Fulfillment, Address, Payment & Live Submit | ❌ **Không chạy được** — mock server cố tình không tạo đơn hàng và không xử lý thanh toán. Case này chỉ pass trên server thật có PostgreSQL/tenant. Đây là giới hạn đã biết, không phải bug. |
-| T11 Wishlist, Cookie Consent, Newsletter & Customer Chat | ⚠️ Một phần — wishlist chạy qua mock `/api/customer/wishlist`; customer chat init (`POST /api/customer-chat/init`) **không** triển khai (trả 404), newsletter là tương tác phía client. |
+| T10 Checkout Fulfillment, Address, Payment & Live Submit | ✅ Chạy được — fulfillment/payment/shipping-preview/coupons là stub giả, submit trả đơn `MOCK…` rồi redirect về `/order-confirmation/<mã>`. |
+| T11 Wishlist, Cookie Consent, Newsletter & Customer Chat | ✅ Chạy được — wishlist qua `/api/customer/wishlist`, newsletter qua `POST /contact`, chat qua `POST /api/customer-chat/init` (stub). |
 
 ## Kiểm tra tĩnh (validation gates)
 
@@ -363,7 +437,7 @@ node scripts/auditThemeSpacing.mjs --theme <theme-dir> --url http://localhost:31
 node scripts/verify_theme_runtime_gate.mjs --base-url http://localhost:3100 --routes "/,/collections/all"
 # chụp baseline hình ảnh để so sánh giữa các lần sửa
 node scripts/verify_theme_visual_baseline.mjs --capture --base-url http://localhost:3100 --routes "/,/collections/all"
-# E2E đầy đủ (xem mục Dùng làm target cho E2E; T10 checkout không pass trên mock theo thiết kế)
+# E2E đầy đủ (xem mục Dùng làm target cho E2E; T10/T11 chạy được qua stub checkout/chat)
 THEME_E2E_URL=http://muse.localhost:3100 node scripts/test-theme-w3c-e2e.mjs
 # demo: validate / pack / rehash (export/import cần tenant web-base nên bị chặn)
 npx tsx scripts/theme-demo.ts validate <slug>
@@ -432,9 +506,12 @@ layout đó (vd. sau `openc new`).
 
 ### E2E fail ở T10 (Checkout)
 
-- Đây là hành vi đúng của mock server (xem bảng case ở trên). Muốn chạy
-  T10 thì trỏ `THEME_E2E_URL` về server thật (`npm run dev`, cổng
-  `3040`, có PostgreSQL + tenant).
+- T10 submit đơn giả qua stub `POST /cart/checkout` rồi redirect về
+  `/order-confirmation/MOCK…`. Nếu fail, kiểm tra: giỏ hàng có món
+  không (T9 chạy trước phải pass), tỉnh đã chọn chưa, và server có
+  đang chạy code mới không (sửa `src/theme-dev/api.ts` thì phải
+  restart server). Thanh toán thật / OTP vẫn không có trên mock
+  theo thiết kế.
 
 ### File `.db` lọt vào `git status`
 
