@@ -5,11 +5,23 @@
  * search,customerWishlist}.ts, simplified for a demo store with no auth,
  * no checkout and no real discounts.
  *
+ * CONTRACT SIMULATOR, not a backend copy: every storefront endpoint the
+ * theme JS can call exists here and answers 200 when the request format is
+ * right (400 when it is wrong), with the same response shape production
+ * returns — so theme code that works against this mock works on production.
+ * What is NOT done here, deliberately: real payment, inventory deduction,
+ * email, review approval, customer OTP/login auth, admin, webhooks. Fake
+ * orders are kept in a process-local Map (never persisted); carts live in
+ * RAM; submitted reviews are stored with status "pending".
+ *
  * Limits (documented stubs): /cart/discount.js accepts any code and records
  * it, but applies a 0 discount; /api/cart/coupons is always empty;
  * /api/provinces is always an empty list (no province data in the demo
- * package). Checkout/payment, customer OTP auth, admin, webhooks and order
- * creation are NOT implemented and answer 404 JSON.
+ * package); checkout/payment/fulfillment data is fake (flat 30.000₫ delivery
+ * fee, COD + bank transfer, a fixed province/store list); customer-chat
+ * answers with a canned reply (no AI agent); uploads are accepted and
+ * answered with a fake URL (no file is stored). OTP/auth endpoints stay 404
+ * by design.
  *
  * Money: cart prices are integer VND (as in production buildCartObject);
  * /products/:slug.json prices are integer cents (price * 100, as in
@@ -319,11 +331,67 @@ function parseNonNegativeQuantity(raw: unknown): number | null {
 }
 
 const NOT_IMPLEMENTED_PREFIXES = [
-  "/cart/checkout", "/api/checkout", "/api/customer/auth", "/api/customer/otp",
+  "/api/customer/auth", "/api/customer/otp",
   "/api/customer/login", "/api/customer/register", "/admin", "/api/admin",
-  "/api/webhooks", "/api/orders", "/api/reviews/upload",
-  "/api/customer-chat", "/api/reviews",
+  "/api/webhooks", "/api/orders",
 ];
+
+/* ------------------------------------------------------------------ */
+/* Fake orders (contract stub): created by POST /cart/checkout, kept   */
+/* in a process-local Map so /order-confirmation/:code and the fake     */
+/* customer.orders drop can render them. Never persisted, no stock,    */
+/* no payment — the order is a receipt for the theme to render.        */
+/* ------------------------------------------------------------------ */
+
+const mockOrders = new Map<string, AnyRecord>();
+
+function makeMockOrderCode(): string {
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let i = 0; i < 6; i++) suffix += chars[crypto.randomInt(chars.length)];
+  return `MOCK${suffix}`;
+}
+
+export function getMockOrder(code: string): AnyRecord | undefined {
+  return mockOrders.get(code);
+}
+
+export function listMockOrders(): AnyRecord[] {
+  return [...mockOrders.values()];
+}
+
+/** Fake checkout data: flat delivery fee, payment methods, provinces, pickup stores. */
+const MOCK_DELIVERY_FEE = 30000;
+const MOCK_PAYMENT_METHODS = [
+  { method: "cod", title: "Cash on Delivery", icon: null },
+  { method: "bank_transfer", title: "Bank Transfer", icon: null },
+];
+const MOCK_PROVINCES = [
+  "Ho Chi Minh City", "Ha Noi", "Da Nang", "Can Tho", "Hai Phong",
+  "Binh Duong", "Dong Nai", "Khanh Hoa", "Lam Dong", "Quang Ninh",
+];
+const MOCK_PICKUP_STORES = [
+  { id: "store-1", name: "Muse Atelier — Flagship", address: "123 Demo Street, District 1, Ho Chi Minh City" },
+];
+
+function isValidEmail(value: unknown): value is string {
+  return typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+/** File names sent in a multipart/form-data body (upload stubs only check presence). */
+async function readMultipartFilenames(req: IncomingMessage): Promise<string[]> {
+  const chunks: Buffer[] = [];
+  for await (const c of req) chunks.push(c as Buffer);
+  const raw = Buffer.concat(chunks).toString("utf8");
+  const names: string[] = [];
+  for (const m of raw.matchAll(/filename="([^"]+)"/g)) {
+    if (m[1]) names.push(m[1]);
+  }
+  return names;
+}
+
+/** Tiny transparent PNG data URI used as the fake URL for accepted uploads (no file is stored). */
+const FAKE_UPLOAD_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=";
 
 /**
  * Page paths with no mock backend action: GET renders the theme page (via the
@@ -364,12 +432,11 @@ export async function handleMockApi(
 
   try {
     // --- Explicitly not implemented (answer JSON 404, do not fall through) ---
-    if (NOT_IMPLEMENTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`) || pathname.startsWith(p))) {
-      // "/api/reviews" is only not-implemented for writes/uploads; reads fall through below.
-      if (!(pathname === "/api/reviews" && method === "GET")) {
-        notImplemented(res);
-        return true;
-      }
+    // Auth/OTP, admin, webhooks and the order API stay unimplemented by
+    // design (see the module doc): no real auth or order management here.
+    if (NOT_IMPLEMENTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+      notImplemented(res);
+      return true;
     }
 
     if (
@@ -801,6 +868,322 @@ export async function handleMockApi(
     // --- Provinces (stub: no province data in the demo package) ---
     if (method === "GET" && pathname === "/api/provinces") {
       sendJson(res, 200, { provinces: [] });
+      return true;
+    }
+
+    // --- Checkout support data (fake lists, no real fees) ---
+    if (method === "GET" && pathname === "/api/cart/payment-methods") {
+      sendJson(res, 200, { methods: MOCK_PAYMENT_METHODS });
+      return true;
+    }
+    if (method === "GET" && pathname === "/api/cart/fulfillment-methods") {
+      sendJson(res, 200, { methods: ["delivery", "pickup"], provinces: MOCK_PROVINCES, stores: MOCK_PICKUP_STORES });
+      return true;
+    }
+    if (method === "GET" && pathname === "/api/cart/shipping-preview") {
+      const fulfillmentMethod = query.get("fulfillmentMethod") ?? "delivery";
+      const province = (query.get("province") ?? "").trim();
+      const subtotal = Number(query.get("subtotal") ?? 0);
+      const shippingFee = fulfillmentMethod === "delivery" && province ? MOCK_DELIVERY_FEE : 0;
+      sendJson(res, 200, { shippingFee, subtotal: Number.isFinite(subtotal) ? subtotal : 0, fulfillmentMethod, province });
+      return true;
+    }
+    if (method === "POST" && pathname === "/api/cart/apply-coupon") {
+      const body = await readBody(req);
+      const code = String(body.code ?? "").trim();
+      if (!code) {
+        sendError(res, 400, "Coupon code is required");
+        return true;
+      }
+      // The demo package has no coupons: any code is rejected with the
+      // production error shape, so the theme shows "Invalid coupon code."
+      sendJson(res, 200, { ok: false, error: "Invalid coupon code." });
+      return true;
+    }
+    if (method === "GET" && pathname === "/api/address-autocomplete") {
+      const input = (query.get("input") ?? "").trim();
+      if (input.length < 2) {
+        sendJson(res, 200, { predictions: [] });
+        return true;
+      }
+      const predictions = MOCK_PROVINCES.slice(0, 3).map((province) => ({
+        description: `${input}, District 1, ${province}`,
+        compound: { province },
+      }));
+      sendJson(res, 200, { predictions });
+      return true;
+    }
+
+    // --- Contact / newsletter (POST /contact) ---
+    if (method === "POST" && pathname === "/contact") {
+      const body = await readBody(req);
+      // Shopify-style {% form 'contact' %} posts contact[email]; plain
+      // forms post email. Accept both (and contact[email] wins).
+      const email = String(body["contact[email]"] ?? body.email ?? "").trim();
+      if (!isValidEmail(email)) {
+        sendError(res, 400, "A valid email address is required");
+        return true;
+      }
+      // Lead storage is intentionally skipped (no CRM here); the contract is
+      // just "valid email -> 200". Plain form posts get the production-style
+      // redirect so {% form %} sees form.posted_successfully.
+      const acceptsJson = String(req.headers.accept ?? "").includes("application/json");
+      if (acceptsJson) {
+        sendJson(res, 200, { ok: true, message: "Thank you for subscribing!" });
+        return true;
+      }
+      let back = "/contact";
+      try {
+        const refUrl = new URL(String(req.headers.referer ?? "/contact"), "http://localhost");
+        back = refUrl.pathname || "/contact";
+      } catch {
+        // Keep the default.
+      }
+      const sep = back.includes("?") ? "&" : "?";
+      res.writeHead(303, { Location: `${back}${sep}contact_posted=true` });
+      res.end();
+      return true;
+    }
+
+    // --- Customer chat (contract stubs, canned reply, no AI agent) ---
+    if (method === "POST" && pathname === "/api/customer-chat/init") {
+      sendJson(res, 200, {
+        sessionId: `mock-${crypto.randomUUID()}`,
+        hmacToken: `mock-${crypto.randomUUID()}`,
+      });
+      return true;
+    }
+    if (method === "POST" && pathname === "/api/customer-chat/lead") {
+      const body = await readBody(req);
+      if (typeof body.sessionId !== "string" || !body.sessionId) {
+        sendError(res, 400, "sessionId is required");
+        return true;
+      }
+      const hasContact = [body.name, body.phone, body.email].some((v) => typeof v === "string" && v.trim());
+      if (!hasContact) {
+        sendError(res, 400, "At least one of name, phone or email is required");
+        return true;
+      }
+      sendJson(res, 200, { ok: true });
+      return true;
+    }
+    if (method === "POST" && pathname === "/api/customer-chat/upload") {
+      const files = await readMultipartFilenames(req);
+      if (files.length === 0) {
+        sendError(res, 400, "No file uploaded");
+        return true;
+      }
+      sendJson(res, 200, { url: FAKE_UPLOAD_URL });
+      return true;
+    }
+    if (method === "POST" && pathname === "/api/customer-chat/reaction") {
+      const body = await readBody(req);
+      if (typeof body.sessionId !== "string" || !body.sessionId || typeof body.messageId !== "string" || !body.messageId) {
+        sendError(res, 400, "sessionId and messageId are required");
+        return true;
+      }
+      if (body.feedback !== null && body.feedback !== "like" && body.feedback !== "dislike") {
+        sendError(res, 400, "feedback must be like, dislike or null");
+        return true;
+      }
+      sendJson(res, 200, { ok: true });
+      return true;
+    }
+    // --- Customer chat history (GET /api/customer-chat?sessionId&hmacToken) ---
+    // The chat drawer loads history on open. Preview has no persisted
+    // messages, so this always returns an empty history (production shape).
+    if (method === "GET" && pathname === "/api/customer-chat") {
+      const sessionId = url.searchParams.get("sessionId") ?? "";
+      const hmacToken = url.searchParams.get("hmacToken") ?? "";
+      if (!sessionId || !hmacToken) {
+        sendError(res, 400, "sessionId and hmacToken are required");
+        return true;
+      }
+      sendJson(res, 200, { history: [], nextCursor: null });
+      return true;
+    }
+    if (method === "POST" && pathname === "/api/customer-chat") {
+      const body = await readBody(req);
+      if (typeof body.sessionId !== "string" || !body.sessionId) {
+        sendError(res, 400, "sessionId is required");
+        return true;
+      }
+      const message = typeof body.message === "string" ? body.message : "";
+      const images = Array.isArray(body.images) ? body.images : [];
+      if (!message.trim() && images.length === 0) {
+        sendError(res, 400, "message is required");
+        return true;
+      }
+      // Canned SSE reply (the chat JS reads message_delta/done events, with
+      // a JSON fallback). No AI behind it — the reply just acknowledges.
+      const shopName = String(store.getShop().name ?? "our store");
+      const reply = `Cảm ơn bạn đã nhắn cho ${shopName}! Đây là bản xem trước (preview) nên mình chỉ trả lời mẫu — trên production tin nhắn này sẽ tới đội chăm sóc khách hàng.`;
+      const events = [
+        { step: "message_delta", text: reply },
+        { step: "done", payload: { messages: [reply] } },
+      ];
+      const payload = events.map((ev) => `data: ${JSON.stringify(ev)}\n\n`).join("");
+      res.writeHead(200, {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache",
+        "Content-Length": Buffer.byteLength(payload),
+      });
+      res.end(payload);
+      return true;
+    }
+
+    // --- Reviews ---
+    if (method === "POST" && pathname === "/api/reviews/upload") {
+      const files = await readMultipartFilenames(req);
+      if (files.length === 0) {
+        sendError(res, 400, "No file uploaded");
+        return true;
+      }
+      sendJson(res, 200, { urls: files.map(() => FAKE_UPLOAD_URL) });
+      return true;
+    }
+    const reviewMatch = /^\/products\/([^/]+)\/reviews$/.exec(pathname);
+    if (method === "POST" && reviewMatch) {
+      const product = store.getProductBySlug(decodeURIComponent(reviewMatch[1])) as ProductView | null;
+      if (!product) {
+        sendError(res, 404, "Product not found");
+        return true;
+      }
+      const body = await readBody(req);
+      const customerName = String(body.customerName ?? "").trim();
+      const rating = Number(body.rating ?? 5);
+      if (!customerName) {
+        sendError(res, 400, "customerName is required");
+        return true;
+      }
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        sendError(res, 400, "rating must be an integer between 1 and 5");
+        return true;
+      }
+      const comment = typeof body.comment === "string" ? body.comment.trim() : null;
+      const attachmentUrls = Array.isArray(body.attachmentUrls)
+        ? (body.attachmentUrls as unknown[]).filter((u): u is string => typeof u === "string")
+        : [];
+      const review = store.addReview(product.slug, { customerName, rating, comment, attachmentUrls });
+      sendJson(res, 200, { ok: true, review });
+      return true;
+    }
+
+    // --- Stock notification ---
+    if (method === "POST" && pathname === "/api/storefront/stock-notification") {
+      const body = await readBody(req);
+      const productId = String(body.productId ?? "").trim();
+      const email = String(body.email ?? "").trim();
+      if (!productId || !store.getProductBySlug(productId)) {
+        sendError(res, 404, "Product not found");
+        return true;
+      }
+      if (!isValidEmail(email)) {
+        sendError(res, 400, "A valid email address is required");
+        return true;
+      }
+      sendJson(res, 200, { ok: true, message: "We will notify you when back in stock." });
+      return true;
+    }
+
+    // --- Locked article unlock (any non-empty password opens it in preview) ---
+    const unlockMatch = /^\/api\/posts\/([^/]+)\/unlock$/.exec(pathname);
+    if (method === "POST" && unlockMatch) {
+      const post = store.getPostBySlug(decodeURIComponent(unlockMatch[1]));
+      if (!post) {
+        sendError(res, 404, "Article not found");
+        return true;
+      }
+      const body = await readBody(req);
+      if (typeof body.password !== "string" || !body.password) {
+        sendError(res, 400, "password is required");
+        return true;
+      }
+      sendJson(res, 200, { ok: true });
+      return true;
+    }
+
+    // --- Customer logout (no session exists in the mock) ---
+    if (method === "POST" && pathname === "/api/customer/logout") {
+      sendJson(res, 200, { ok: true });
+      return true;
+    }
+
+    // --- Fake checkout submit (validates format, issues a MOCK order code) ---
+    if (method === "POST" && pathname === "/cart/checkout") {
+      const body = await readBody(req);
+      const items = Array.isArray(body.items) ? (body.items as Array<Record<string, unknown>>) : [];
+      if (items.length === 0) {
+        sendError(res, 400, "Cart is empty");
+        return true;
+      }
+      const customerName = String(body.customerName ?? "").trim();
+      const customerPhone = String(body.customerPhone ?? "").trim();
+      if (!customerName || !customerPhone) {
+        sendError(res, 400, "customerName and customerPhone are required");
+        return true;
+      }
+      const fulfillmentMethod = String(body.fulfillmentMethod ?? "delivery");
+      if (fulfillmentMethod !== "delivery" && fulfillmentMethod !== "pickup") {
+        sendError(res, 400, "fulfillmentMethod must be delivery or pickup");
+        return true;
+      }
+      if (fulfillmentMethod === "delivery") {
+        if (!String(body.customerProvince ?? "").trim() || !String(body.customerAddress ?? "").trim()) {
+          sendError(res, 400, "customerProvince and customerAddress are required for delivery");
+          return true;
+        }
+      } else if (!String(body.storeId ?? "").trim()) {
+        sendError(res, 400, "storeId is required for pickup");
+        return true;
+      }
+      // Resolve items to priced lines (unknown ids are rejected, like production).
+      let subtotal = 0;
+      const lines: AnyRecord[] = [];
+      for (const it of items) {
+        const resolved = resolveLineId(store, it.variantId ?? it.productId ?? it.id)
+          ?? (typeof it.productId === "string" ? resolveLineId(store, it.productId) : null);
+        if (!resolved) {
+          sendError(res, 404, "Product not found");
+          return true;
+        }
+        const qty = parsePositiveQuantity(it.quantity ?? 1);
+        if (qty == null) {
+          sendError(res, 400, "Quantity must be a positive integer");
+          return true;
+        }
+        const { unit } = effectivePrice(resolved.product, resolved.variant);
+        subtotal += unit * qty;
+        lines.push({
+          productSlug: resolved.product.slug, title: String(resolved.product.title),
+          quantity: qty, price: unit, line_price: unit * qty,
+          image: Array.isArray(resolved.product.images) ? String(resolved.product.images[0] ?? "") : "",
+        });
+      }
+      const shippingFee = fulfillmentMethod === "delivery" ? MOCK_DELIVERY_FEE : 0;
+      const orderCode = makeMockOrderCode();
+      const order: AnyRecord = {
+        orderId: orderCode, order_code: orderCode, name: orderCode, order_number: orderCode,
+        customer_name: customerName, customerName, customer_phone: customerPhone, customerPhone,
+        customer_email: typeof body.customerEmail === "string" ? body.customerEmail : null,
+        fulfillmentMethod, paymentMethod: String(body.paymentMethod ?? "cod"),
+        note: typeof body.note === "string" ? body.note : null,
+        couponCode: typeof body.couponCode === "string" ? body.couponCode : null,
+        line_items: lines, items: lines,
+        subtotal_price: subtotal, total_discounts: 0, total_shipping_price: shippingFee,
+        total_price: subtotal + shippingFee,
+        financial_status: "pending",
+        shipping_address: fulfillmentMethod === "delivery" ? {
+          name: customerName, phone: customerPhone,
+          address1: String(body.customerAddress ?? ""), address2: String(body.shippingAddress2 ?? ""),
+          city: String(body.shippingCity ?? ""), province: String(body.customerProvince ?? ""),
+          zip: String(body.shippingZipCode ?? ""), country: String(body.shippingCountry ?? "Vietnam"),
+        } : null,
+        created_at: new Date().toISOString(),
+        customer_url: `/order-confirmation/${orderCode}`,
+      };
+      mockOrders.set(orderCode, order);
+      sendJson(res, 200, { ok: true, orderId: orderCode, orderCode, redirectUrl: `/order-confirmation/${orderCode}` });
       return true;
     }
 
