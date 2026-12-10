@@ -2,7 +2,7 @@
  * OPEN C CLI — offline theme preview server + static builder (moved from
  * web-base PR #32, now a standalone installable package).
  *
- *   openc serve <theme> [--port 3041] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]
+ *   openc serve <theme> [--port 3100] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]
  *   openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]
  *   openc render <theme> --template <name> [--data <demo-dir-or-json>]
  *   openc extract <theme> [--write]
@@ -33,7 +33,7 @@ const THEMES_ROOT = path.resolve(process.cwd(), "themes", "_system");
 // so `openc` works no matter where it is installed or invoked from.
 const CLI_DIR = path.dirname(fileURLToPath(import.meta.url));
 const VENDOR_DIR = path.join(CLI_DIR, "vendor");
-const DEFAULT_PORT = 3041;
+const DEFAULT_PORT = 3100;
 const DEFAULT_BUILD_DIR = ".cache/theme-dev-build";
 const CART_COOKIE = "theme_dev_cart";
 const WATCH_DEBOUNCE_MS = 150;
@@ -42,7 +42,7 @@ const SLUG_RE = /^[a-z0-9][a-z0-9_-]*$/;
 const USAGE = `theme-dev-server — offline theme preview server and static builder
 
 Usage:
-  openc serve <theme> [--port 3041] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]
+  openc serve <theme> [--port 3100] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]
   openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]
   openc render <theme> --template <name> [--data <demo-dir-or-json>]
   openc extract <theme> [--write]
@@ -51,7 +51,7 @@ Usage:
   <theme> is a slug (theme under ./themes/_system) or a theme directory path.
 
 Commands:
-  serve   Start the preview server (default port 3041, http://<theme>.localhost:3041).
+  serve   Start the preview server (default port 3100, http://<theme>.localhost:3100).
           Watches the theme dir and reloads the Liquid engine on .liquid/.css/.json changes.
   build   Statically render every templates/*.json template to HTML files.
           Default out dir: <theme>/.cache/theme-dev-build/
@@ -64,7 +64,7 @@ Commands:
           Needs no demo data and does not start a server.
 
 Flags:
-  --port <n>       Serve port (default 3041).
+  --port <n>       Serve port (default 3100).
   --data <path>    Demo data dir or JSON file (default themes/_system/<slug>/demo).
   --db <path>      SQLite path for the demo store, or :memory: (default: store default).
   --out <dir>      Build output dir.
@@ -78,7 +78,7 @@ Flags:
   --help           Show this help.
 `;
 
-const SERVE_USAGE = `Usage: openc serve <theme> [--port 3041] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]`;
+const SERVE_USAGE = `Usage: openc serve <theme> [--port 3100] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]`;
 const BUILD_USAGE = `Usage: openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]`;
 const RENDER_USAGE = `Usage: openc render <theme> --template <name> [--data <demo-dir-or-json>]`;
 const EXTRACT_USAGE = `Usage: openc extract <theme> [--write]`;

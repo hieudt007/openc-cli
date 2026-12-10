@@ -34,7 +34,7 @@ Theme được chỉ bằng **slug** (theme nằm trong `./themes/_system/`, ki�
 web-base) hoặc bằng **đường dẫn thư mục theme** (tương đối hoặc tuyệt đối).
 
 ```bash
-# Chạy server xem theme muse (mở http://muse.localhost:3041)
+# Chạy server xem theme muse (mở http://muse.localhost:3100)
 openc serve muse
 
 # Chạy theme ở một thư mục bất kỳ
@@ -87,7 +87,7 @@ tenant, no `.env` needed.
 
 ```bash
 npm install -g git+https://github.com/hieudt007/openc-cli.git
-openc serve muse            # open http://muse.localhost:3041
+openc serve muse            # open http://muse.localhost:3100
 openc serve ./my-theme      # or pass a theme directory path
 openc build muse
 openc extract muse --write

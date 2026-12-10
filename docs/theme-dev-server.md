@@ -21,7 +21,7 @@ Theme dev server giải quyết đúng điểm đau này:
 
 - **Chạy offline, không cần DB thật.** Dữ liệu demo nằm trong
   `themes/_system/<slug>/demo/` được seed vào SQLite ngay khi khởi động.
-- **Không cần tenant.** Mở `http://<slug>.localhost:3041` là xem được
+- **Không cần tenant.** Mở `http://<slug>.localhost:3100` là xem được
   storefront của theme đó.
 - **Sửa là thấy ngay.** Sửa file `.liquid` / `.css` trong theme rồi refresh
   trình duyệt, không cần build lại hay restart server.
@@ -42,7 +42,7 @@ Entry point duy nhất là lệnh `openc` (chạy `src/cli.ts` qua `tsx`), với
 
 | Lệnh | Việc làm |
 |---|---|
-| `openc serve <theme>` | Chạy server xem theme (mặc định cổng `3041`) |
+| `openc serve <theme>` | Chạy server xem theme (mặc định cổng `3100`) |
 | `openc build <theme>` | Build tĩnh theme ra thư mục `.cache/theme-dev-build/` (không chạy server) |
 | `openc render <theme>` | Render một trang/template ra output mà không chạy server (xem chi tiết cờ bằng `--help`) |
 | `openc extract <theme>` | Quét chuỗi text trong theme để dịch + lint anti-pattern (không chạy server, mặc định chỉ báo cáo) |
@@ -53,10 +53,10 @@ hoặc đường dẫn tới thư mục theme (ví dụ `openc serve ./my-theme`
 ### Ví dụ
 
 ```bash
-# Chạy theme muse, mở http://muse.localhost:3041
+# Chạy theme muse, mở http://muse.localhost:3100
 openc serve muse
 
-# Đổi cổng (khi 3041 đã bị chiếm)
+# Đổi cổng (khi 3100 đã bị chiếm)
 openc serve muse --port 3042
 
 # Dùng bộ dữ liệu demo khác thay cho demo/ mặc định của theme
@@ -88,7 +88,7 @@ openc extract muse --write
 
 | Cờ | Mặc định | Ý nghĩa |
 |---|---|---|
-| `--port <n>` | `3041` | Cổng HTTP của server. |
+| `--port <n>` | `3100` | Cổng HTTP của server. |
 | `--data <đường-dẫn>` | `themes/_system/<slug>/demo/` | Thư mục demo JSON dùng làm nguồn dữ liệu. |
 | `--db <đường-dẫn>` | `:memory:` | File SQLite seed từ demo JSON. Không truyền thì dùng bộ nhớ tạm, tắt server là mất. |
 | `--check` | tắt | Chạy kiểm tra contract của theme trước khi serve (xem mục [Kiểm tra tĩnh](#kiểm-tra-tĩnh-validation-gates)). |
@@ -229,18 +229,18 @@ liệu bền đều không có — và sẽ không bao giờ có.
 Script E2E `npm run test:theme-e2e` (chạy
 `scripts/test-theme-w3c-e2e.mjs` bằng `puppeteer-core` với Chrome thật)
 đọc URL đích từ biến môi trường `THEME_E2E_URL`, mặc định là
-`http://luster.localhost:3041`. Trỏ nó vào theme dev server thay cho
+`http://luster.localhost:3100`. Trỏ nó vào theme dev server thay cho
 server thật:
 
 ```bash
-# Terminal 1: chạy mock server ở cổng 3041
+# Terminal 1: chạy mock server ở cổng 3100
 openc serve muse
 
 # Terminal 2: chạy E2E trỏ vào mock server
-THEME_E2E_URL=http://muse.localhost:3041 npm run test:theme-e2e
+THEME_E2E_URL=http://muse.localhost:3100 npm run test:theme-e2e
 ```
 
-Quy ước cổng là `3041` (khác cổng `3040` của `npm run dev`). Nếu chạy
+Quy ước cổng là `3100` (khác cổng `3040` của `npm run dev` và cổng `3041` mà test E2E của web-base dùng mặc định — đổi sang 3100 để tránh đụng cổng). Nếu chạy
 server ở cổng khác thì đổi `THEME_E2E_URL` theo cổng đó.
 
 Hai biến môi trường khác của script E2E (xem đầu file
@@ -330,7 +330,7 @@ Hai biến môi trường khác của script E2E (xem đầu file
   (Lưu ý: render bằng demo của theme khác chỉ để xem layout chung, nội
   dung sẽ là của theme được lấy demo.)
 
-### `EADDRINUSE` / `Port 3041 is already in use`
+### `EADDRINUSE` / `Port 3100 is already in use`
 
 - Cổng đã có process khác giữ (có thể là một lần chạy `openc serve` trước
   đó chưa tắt, hoặc server thật đang chạy). Dừng process cũ, hoặc đổi
@@ -371,4 +371,4 @@ Hai biến môi trường khác của script E2E (xem đầu file
 - Validator contract: `src/vendor/validateThemeContracts.mjs`
   (`node src/vendor/validateThemeContracts.mjs [themeDir] [--strict]`).
 - E2E suite: `scripts/test-theme-w3c-e2e.mjs`
-  (`THEME_E2E_URL=http://<slug>.localhost:3041 npm run test:theme-e2e`).
+  (`THEME_E2E_URL=http://<slug>.localhost:3100 npm run test:theme-e2e`).
