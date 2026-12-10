@@ -1,0 +1,212 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign per_page = section.settings.products_per_page | default: 12 | plus: 0
+  assign card_hover = section.settings.card_hover | default: 'inherit'
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+-%}
+
+<div
+  class="color-{{ scheme }} bg-bg text-fg"
+  data-reveal
+  {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  {% if card_hover != 'inherit' and card_hover != blank %}data-card-hover-override="{{ card_hover | escape }}"{% endif %}
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 space-y-8">
+    <div class="space-y-4">
+      <nav class="breadcrumb mb-0" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url | default: '/' | escape }}">Home</a>
+        <span>/</span>
+        <span class="text-fg font-medium">{{ collection.title | default: 'All products' | escape }}</span>
+      </nav>
+      <div class="max-w-2xl space-y-2.5">
+        <h1 class="h1">{{ collection.title | default: 'All products' | escape }}</h1>
+        {%- if collection.description != blank -%}
+          <div class="rte text-sm sm:text-base text-fg-secondary leading-relaxed">
+            {{ collection.description }}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- assign pf = collection.filters.first -%}
+    {%- assign has_price_filter = false -%}
+    {%- if pf.min_value.value != blank or pf.max_value.value != blank -%}
+      {%- assign has_price_filter = true -%}
+    {%- endif -%}
+
+    {%- if section.settings.enable_sorting != false or section.settings.enable_price_filter != false -%}
+      <collection-facets class="collection-toolbar block">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            {%- if section.settings.enable_price_filter != false -%}
+              <div class="filter-popover" data-filter-popover>
+                <button
+                  type="button"
+                  class="button button--outline button--sm"
+                  data-filter-toggle
+                  aria-expanded="false"
+                  aria-controls="CollectionFilterPanel-{{ section.id }}"
+                >
+                  <span class="icon w-3.5 h-3.5">{% icon 'filter' %}</span>
+                  <span>Filter by price</span>
+                  {%- if has_price_filter -%}
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  {%- endif -%}
+                </button>
+
+                <div id="CollectionFilterPanel-{{ section.id }}" class="filter-popover__panel space-y-4" hidden data-filter-panel>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-fg-muted">Price range</span>
+                    {%- if has_price_filter -%}
+                      <a href="{{ pf.url_to_remove | default: collection.url | escape }}" class="text-xs font-medium text-primary hover:underline">Reset</a>
+                    {%- endif -%}
+                  </div>
+
+                  <form class="space-y-3" data-price-filter-form>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <div class="field">
+                        <label for="FilterMin-{{ section.id }}" class="field__label">Min price</label>
+                        <input
+                          id="FilterMin-{{ section.id }}"
+                          type="number"
+                          min="0"
+                          placeholder="0"
+                          value="{{ pf.min_value.value | escape }}"
+                          data-price-min
+                          class="field__input--sm tabular-nums"
+                        />
+                      </div>
+                      <div class="field">
+                        <label for="FilterMax-{{ section.id }}" class="field__label">Max price</label>
+                        <input
+                          id="FilterMax-{{ section.id }}"
+                          type="number"
+                          min="0"
+                          placeholder="Any"
+                          value="{{ pf.max_value.value | escape }}"
+                          data-price-max
+                          class="field__input--sm tabular-nums"
+                        />
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                      <button type="submit" class="button button--sm button--full">Apply filter</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              {%- if has_price_filter -%}
+                <a href="{{ pf.url_to_remove | default: collection.url | escape }}" class="filter-chip">
+                  <span class="tabular-nums">
+                    {%- if pf.min_value.value != blank and pf.max_value.value != blank -%}
+                      {{ pf.min_value.value | money | escape }} – {{ pf.max_value.value | money | escape }}
+                    {%- elsif pf.min_value.value != blank -%}
+                      From {{ pf.min_value.value | money | escape }}
+                    {%- else -%}
+                      Up to {{ pf.max_value.value | money | escape }}
+                    {%- endif -%}
+                  </span>
+                  <span class="icon w-3 h-3 text-fg-muted">{% icon 'close' %}</span>
+                </a>
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 ml-auto">
+            {%- if collection.products_count != blank -%}
+              <span class="text-xs text-fg-muted tabular-nums">{{ collection.products_count | escape }} products</span>
+            {%- endif -%}
+            {%- if section.settings.enable_sorting != false -%}
+              <div class="flex items-center gap-2">
+                <label for="CollectionSort" class="text-xs font-medium text-fg-secondary whitespace-nowrap">Sort by</label>
+                <select id="CollectionSort" data-sort-select class="!w-auto min-w-[11rem] text-xs">
+                  <option value="manual" {% if collection.sort_by == 'manual' or collection.sort_by == blank %}selected{% endif %}>Featured</option>
+                  <option value="best-selling" {% if collection.sort_by == 'best-selling' %}selected{% endif %}>Best selling</option>
+                  <option value="title-ascending" {% if collection.sort_by == 'title-ascending' %}selected{% endif %}>Alphabetically, A-Z</option>
+                  <option value="title-descending" {% if collection.sort_by == 'title-descending' %}selected{% endif %}>Alphabetically, Z-A</option>
+                  <option value="price-ascending" {% if collection.sort_by == 'price-ascending' %}selected{% endif %}>Price: Low to High</option>
+                  <option value="price-descending" {% if collection.sort_by == 'price-descending' %}selected{% endif %}>Price: High to Low</option>
+                  <option value="created-descending" {% if collection.sort_by == 'created-descending' %}selected{% endif %}>Newest</option>
+                  <option value="created-ascending" {% if collection.sort_by == 'created-ascending' %}selected{% endif %}>Oldest</option>
+                </select>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      </collection-facets>
+    {%- endif -%}
+
+    {%- paginate collection.products by per_page -%}
+      {%- if collection.products.size > 0 -%}
+        <div class="grid gap-x-5 gap-y-8 md:gap-x-6 md:gap-y-10 grid-cols-2 md:grid-cols-3 lg:grid-cols-4" data-paginated-grid data-reveal-group data-stagger="40">
+          {%- for product in collection.products -%}
+            {% render 'product-card', product: product, card_hover: section.settings.card_hover %}
+          {%- endfor -%}
+        </div>
+        {% render 'pagination', paginate: paginate %}
+      {%- else -%}
+        <div class="empty-state">
+          <h2 class="h4">No products found</h2>
+          <p class="text-sm text-fg-secondary">This collection has no items matching your criteria.</p>
+          <a href="{{ routes.all_products_collection_url | escape }}" class="button button--sm">View all products</a>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 24, "step": 4, "default": 12 },
+    { "type": "checkbox", "id": "enable_sorting", "label": "Enable sort selector", "default": true },
+    { "type": "checkbox", "id": "enable_price_filter", "label": "Enable price range filter", "default": true },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "card_hover",
+      "label": "Card hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "zoom", "label": "Zoom" },
+        { "value": "swap-media", "label": "Secondary image swap" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "zoom-out", "label": "Zoom out" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ]
+}
+{% endschema %}

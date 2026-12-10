@@ -1,0 +1,116 @@
+{%- liquid
+  assign img = product.featured_image
+  assign second_img = product.images[1]
+  assign first_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign hover_override = card_hover | default: 'inherit'
+-%}
+
+<article
+  class="card h-full group"
+  data-product-card
+  {% if hover_override != 'inherit' and hover_override != blank %}data-hover="{{ hover_override | escape }}"{% endif %}
+>
+  <div class="card__media" data-card-media>
+    <a href="{{ product.url | escape }}" class="block w-full h-full">
+      {%- if img != blank -%}
+        <img
+          src="{{ img | image_url: width: 720 | escape }}"
+          alt="{{ img.alt | default: product.title | escape }}"
+          loading="lazy"
+        />
+        {%- if second_img != blank -%}
+          <img
+            src="{{ second_img | image_url: width: 720 | escape }}"
+            alt="{{ second_img.alt | default: product.title | escape }}"
+            data-media-secondary
+            loading="lazy"
+          />
+        {%- endif -%}
+      {%- else -%}
+        <div class="w-full h-full flex items-center justify-center text-fg-muted p-6">
+          <span class="icon w-7 h-7 opacity-40">{% icon 'image' %}</span>
+        </div>
+      {%- endif -%}
+    </a>
+
+    {%- if product.available == false -%}
+      <span class="badge badge--sm absolute top-2.5 left-2.5">Sold out</span>
+    {%- elsif product.isFlashSale -%}
+      <span class="badge badge--sm badge--primary absolute top-2.5 left-2.5">Flash sale</span>
+    {%- elsif product.compare_at_price > product.price -%}
+      <span class="badge badge--sm badge--primary absolute top-2.5 left-2.5">Sale</span>
+    {%- endif -%}
+
+    {%- liquid
+      assign allow_quick_view = true
+      if show_quick_view == false
+        assign allow_quick_view = false
+      endif
+      assign show_quick_view = false
+      if allow_quick_view and product.url != blank
+        assign show_quick_view = true
+      endif
+      assign show_quick_add = false
+      if product.available != false and first_variant.id != blank
+        assign show_quick_add = true
+      endif
+    -%}
+    {%- if show_quick_view or show_quick_add -%}
+      <div data-card-quick class="absolute inset-x-2.5 bottom-2.5 hidden sm:flex items-center justify-end gap-1.5">
+        {%- if show_quick_view -%}
+          <button
+            type="button"
+            class="icon-button icon-button--outline icon-button--sm shadow-soft"
+            data-quick-view-trigger
+            data-quick-view-url="{{ product.url | escape }}"
+            aria-label="Quick view"
+            title="Quick view"
+          >
+            <span class="icon w-3.5 h-3.5">{% icon 'eye' %}</span>
+          </button>
+        {%- endif -%}
+        {%- if show_quick_add -%}
+          <button
+            type="button"
+            class="button button--secondary button--sm shadow-soft"
+            data-quick-add="{{ first_variant.id | escape }}"
+            aria-label="Add to cart"
+          >
+            <span class="icon w-3.5 h-3.5">{% icon 'plus' %}</span>
+            <span>Quick add</span>
+          </button>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="card__body">
+    <div>
+      {%- if product.vendor != blank -%}
+        <div class="text-xs text-fg-muted mb-1 truncate">{{ product.vendor | escape }}</div>
+      {%- endif -%}
+      <a href="{{ product.url | escape }}" class="card__title block text-sm font-medium text-fg leading-snug line-clamp-2">
+        {{ product.title | escape }}
+      </a>
+    </div>
+
+    <div class="price mt-0.5">
+      <span>{{ product.price | money | escape }}</span>
+      {%- if product.compare_at_price > product.price -%}
+        <span class="price__compare">{{ product.compare_at_price | money | escape }}</span>
+      {%- endif -%}
+    </div>
+
+    {%- assign card_rating = product.metafields.reviews.rating.value | default: product.avgRating -%}
+    {%- assign card_rev_count = product.metafields.reviews.rating_count | default: product.reviewCount | default: 0 -%}
+    {%- if card_rating != blank and card_rating > 0 -%}
+      <div class="flex items-center gap-1 text-xs text-fg-secondary mt-1" data-card-rating>
+        <span class="icon w-3.5 h-3.5 text-primary">{% icon 'star' %}</span>
+        <span class="font-medium text-fg">{{ card_rating | round: 1 | escape }}</span>
+        {%- if card_rev_count > 0 -%}
+          <span class="text-fg-muted">({{ card_rev_count | escape }})</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</article>

@@ -1,0 +1,100 @@
+{%- liquid
+  assign nav_menu = menu
+  assign drawer_scheme = menu_scheme | default: 'scheme-1'
+  assign show_account = enable_account
+-%}
+
+<div id="MobileNavDrawer" class="drawer drawer--left" data-overlay="drawer" data-nav-drawer role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+  <div class="overlay-backdrop" data-close-overlay></div>
+  <div class="drawer__panel color-{{ drawer_scheme }} bg-bg text-fg flex flex-col" data-overlay-panel>
+    <div class="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
+      <span class="h4">{{ shop.name | escape }}</span>
+      <button type="button" class="icon-button" aria-label="Close" data-close-overlay>
+        <span class="icon">{% icon 'close' %}</span>
+      </button>
+    </div>
+
+    <nav class="p-4 flex flex-col gap-1 overflow-y-auto flex-1" aria-label="Mobile navigation">
+      {%- for link in nav_menu.links -%}
+        {%- if link.links != blank -%}
+          <details class="group rounded-xl" data-drawer-accordion>
+            <summary class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-sm font-medium text-fg hover:bg-surface-hover cursor-pointer list-none">
+              <span>{{ link.title | escape }}</span>
+              <span class="icon w-4 h-4 text-fg-muted transition-transform duration-200 group-open:rotate-180">{% icon 'chevron-down' %}</span>
+            </summary>
+            <div class="pl-4 pr-2 pb-2 ml-3 border-l border-border space-y-1">
+              {%- if link.url != blank and link.url != '#' -%}
+                <a href="{{ link.url | escape }}" class="block px-3 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-primary hover:bg-surface-hover">
+                  View all
+                </a>
+              {%- endif -%}
+              {%- for childlink in link.links -%}
+                {%- if childlink.links != blank -%}
+                  <details class="group/sub rounded-lg" data-drawer-accordion>
+                    <summary class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-hover cursor-pointer list-none">
+                      <span>{{ childlink.title | escape }}</span>
+                      <span class="icon w-3.5 h-3.5 text-fg-muted transition-transform duration-200 group-open/sub:rotate-180">{% icon 'chevron-down' %}</span>
+                    </summary>
+                    <div class="pl-3 ml-2 border-l border-border space-y-0.5 py-1">
+                      {%- if childlink.url != blank and childlink.url != '#' -%}
+                        <a href="{{ childlink.url | escape }}" class="block px-3 py-1.5 rounded-lg text-xs font-medium text-fg-muted hover:text-fg hover:bg-surface-hover">
+                          {{ childlink.title | escape }}
+                        </a>
+                      {%- endif -%}
+                      {%- for grandchildlink in childlink.links -%}
+                        <a href="{{ grandchildlink.url | escape }}" class="block px-3 py-1.5 rounded-lg text-sm text-fg-secondary hover:text-fg hover:bg-surface-hover">
+                          {{ grandchildlink.title | escape }}
+                        </a>
+                      {%- endfor -%}
+                    </div>
+                  </details>
+                {%- else -%}
+                  <a href="{{ childlink.url | escape }}" class="block px-3 py-2 rounded-lg text-sm text-fg-secondary hover:text-fg hover:bg-surface-hover">
+                    {{ childlink.title | escape }}
+                  </a>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </details>
+        {%- else -%}
+          <a href="{{ link.url | escape }}" class="px-4 py-3 rounded-xl text-sm font-medium text-fg hover:bg-surface-hover {% if link.active %}bg-bubble{% endif %}">
+            {{ link.title | escape }}
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+
+      <div class="divider my-3"></div>
+
+      {%- if show_account != false -%}
+        <a href="{{ routes.account_url | escape }}" class="flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-hover">
+          <span class="icon w-4 h-4">{% icon 'user' %}</span>
+          <span>Account</span>
+        </a>
+      {%- endif -%}
+
+      {%- if localization.available_languages.size > 1 -%}
+        <div class="px-4 py-2">
+          {% form 'localization' %}
+            <input type="hidden" name="return_to" value="{{ request.path | default: '/' | escape }}" />
+            <label for="MobileDrawerLocale" class="sr-only">Language</label>
+            <div class="flex items-center gap-2">
+              <span class="icon w-4 h-4 text-fg-muted shrink-0">{% icon 'globe' %}</span>
+              <select
+                id="MobileDrawerLocale"
+                name="locale_code"
+                data-locale-select
+                class="w-full min-h-0 py-1.5 px-2.5 text-xs rounded-lg border border-border bg-bg text-fg"
+              >
+                {%- for lang in localization.available_languages -%}
+                  <option value="{{ lang.iso_code | escape }}" {% if lang.iso_code == localization.language.iso_code %}selected{% endif %}>
+                    {{ lang.endonym_name | default: lang.name | escape }}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {% endform %}
+        </div>
+      {%- endif -%}
+    </nav>
+  </div>
+</div>

@@ -1,0 +1,158 @@
+{%- liquid
+  assign nav_menu = menu
+  assign mode = menu_type | default: 'dropdown'
+  assign panel_scheme = menu_scheme | default: 'scheme-1'
+  assign align_cls = 'justify-center'
+  if logo_pos == 'middle-center'
+    assign align_cls = 'justify-start'
+  elsif logo_pos == 'top-left'
+    assign align_cls = 'justify-start'
+  endif
+-%}
+
+{%- if nav_menu.links.size > 0 -%}
+  <nav
+    class="flex flex-wrap items-center gap-1 {{ align_cls }}"
+    aria-label="Primary navigation"
+    data-header-nav
+  >
+    {%- for link in nav_menu.links -%}
+      {%- if link.links != blank -%}
+        <div
+          class="{% if mode == 'mega' %}static{% else %}relative{% endif %}"
+          data-header-menu
+          data-menu-mode="{{ mode | escape }}"
+        >
+          <a
+            href="{{ link.url | escape }}"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-hover transition-colors {% if link.active or link.child_active %}bg-bubble text-fg{% endif %}"
+            data-header-menu-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            <span>{{ link.title | escape }}</span>
+            <span class="icon w-3.5 h-3.5 transition-transform duration-200" data-header-chevron>{% icon 'chevron-down' %}</span>
+          </a>
+
+          {%- if mode == 'mega' -%}
+            <div
+              class="color-{{ panel_scheme }} bg-bg text-fg border-b border-border shadow-popup left-0 right-0 top-full py-7 z-[var(--z-dropdown)]"
+              data-header-menu-panel
+              hidden
+            >
+              <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
+                {%- if link.levels > 1 -%}
+                  <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                    {%- for childlink in link.links -%}
+                      <div class="space-y-2.5">
+                        <a
+                          href="{{ childlink.url | escape }}"
+                          class="block text-sm font-semibold text-fg hover:text-primary transition-colors {% if childlink.current %}text-primary{% endif %}"
+                        >
+                          {{ childlink.title | escape }}
+                        </a>
+                        {%- if childlink.links != blank -%}
+                          <ul class="space-y-1.5 list-none p-0 m-0" role="list">
+                            {%- for grandchildlink in childlink.links -%}
+                              <li>
+                                <a
+                                  href="{{ grandchildlink.url | escape }}"
+                                  class="block text-sm text-fg-secondary hover:text-fg transition-colors py-0.5 {% if grandchildlink.current %}text-primary font-medium{% endif %}"
+                                >
+                                  {{ grandchildlink.title | escape }}
+                                </a>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </div>
+                    {%- endfor -%}
+                  </div>
+                {%- else -%}
+                  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {%- for childlink in link.links -%}
+                      <a
+                        href="{{ childlink.url | escape }}"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-hover transition-colors {% if childlink.current %}bg-surface text-fg font-semibold{% endif %}"
+                      >
+                        {{ childlink.title | escape }}
+                      </a>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- else -%}
+            <div
+              class="color-{{ panel_scheme }} bg-bg text-fg border border-border rounded-card shadow-popup min-w-[220px] py-2 z-[var(--z-dropdown)] left-0 top-full mt-1"
+              data-header-menu-panel
+              hidden
+            >
+              <ul class="list-none p-0 m-0" role="list">
+                {%- for childlink in link.links -%}
+                  <li>
+                    {%- if childlink.links == blank -%}
+                      <a
+                        href="{{ childlink.url | escape }}"
+                        class="block px-4 py-2 text-sm text-fg-secondary hover:text-fg hover:bg-surface-hover transition-colors {% if childlink.current %}bg-surface text-fg font-medium{% endif %}"
+                      >
+                        {{ childlink.title | escape }}
+                      </a>
+                    {%- else -%}
+                      <div class="relative" data-header-submenu>
+                        <button
+                          type="button"
+                          class="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm text-fg-secondary hover:text-fg hover:bg-surface-hover bg-transparent border-0 cursor-pointer text-left transition-colors"
+                          data-header-submenu-trigger
+                          aria-expanded="false"
+                        >
+                          <span>{{ childlink.title | escape }}</span>
+                          <span class="icon w-3.5 h-3.5 text-fg-muted">{% icon 'chevron-right' %}</span>
+                        </button>
+                        <div
+                          class="color-{{ panel_scheme }} bg-bg text-fg border border-border rounded-card shadow-popup min-w-[200px] py-2 z-[var(--z-dropdown)] left-full top-0 ml-1"
+                          data-header-submenu-panel
+                          hidden
+                        >
+                          <ul class="list-none p-0 m-0" role="list">
+                            {%- if childlink.url != blank and childlink.url != '#' -%}
+                              <li>
+                                <a
+                                  href="{{ childlink.url | escape }}"
+                                  class="block px-4 py-2 text-xs font-semibold uppercase tracking-wider text-fg-muted hover:text-fg border-b border-border mb-1"
+                                >
+                                  {{ childlink.title | escape }}
+                                </a>
+                              </li>
+                            {%- endif -%}
+                            {%- for grandchildlink in childlink.links -%}
+                              <li>
+                                <a
+                                  href="{{ grandchildlink.url | escape }}"
+                                  class="block px-4 py-2 text-sm text-fg-secondary hover:text-fg hover:bg-surface-hover transition-colors {% if grandchildlink.current %}bg-surface text-fg font-medium{% endif %}"
+                                >
+                                  {{ grandchildlink.title | escape }}
+                                </a>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        </div>
+                      </div>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        </div>
+      {%- else -%}
+        <a
+          href="{{ link.url | escape }}"
+          class="px-3.5 py-2 rounded-full text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-hover transition-colors {% if link.active %}bg-bubble text-fg{% endif %}"
+        >
+          {{ link.title | escape }}
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </nav>
+{%- endif -%}

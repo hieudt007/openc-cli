@@ -1,0 +1,34 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ shop.name | escape }} - Gift card</title>
+    {{ 'tokens.css' | asset_url | stylesheet_tag }}
+    {% render 'theme-variables' %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'tailwind.min.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body class="color-scheme-1 bg-bg text-fg antialiased">
+    <main class="max-w-narrow mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center space-y-6">
+      <div class="text-lg font-semibold">{{ shop.name | escape }}</div>
+      <h1 class="h1">Gift Card</h1>
+      <div class="rounded-surface bg-surface p-8 space-y-4 max-w-md mx-auto">
+        <div class="text-3xl font-semibold text-primary">
+          {{ gift_card.balance | money | escape }}
+        </div>
+        {%- if gift_card.code != blank -%}
+          <div class="rounded-card bg-bg p-3 text-sm font-mono tracking-wider text-fg border border-border">
+            {{ gift_card.code | escape }}
+          </div>
+        {%- endif -%}
+        <p class="text-xs text-fg-secondary">Use this gift card code at checkout to redeem your balance.</p>
+      </div>
+      <div>
+        <a href="{{ routes.all_products_collection_url | default: '/products' | escape }}" class="button">Continue shopping</a>
+      </div>
+    </main>
+  </body>
+</html>

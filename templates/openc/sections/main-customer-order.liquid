@@ -1,0 +1,128 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+-%}
+
+<div
+  class="color-{{ scheme }} bg-bg text-fg"
+  data-reveal
+  {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
+      <div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="h2">{{ section.settings.heading | default: 'Order' | escape }} {{ order.name | default: order.order_number | escape }}</h1>
+          {%- if order.financial_status != blank -%}
+            <span class="badge badge--primary">{{ order.financial_status | escape }}</span>
+          {%- endif -%}
+          {%- if order.fulfillment_status != blank -%}
+            <span class="badge">{{ order.fulfillment_status | escape }}</span>
+          {%- endif -%}
+        </div>
+        <p class="text-sm text-fg-muted mt-1">{{ order.created_at | date: '%b %d, %Y' | escape }}</p>
+      </div>
+      <a href="{{ routes.account_url | escape }}" class="button button--outline button--sm">Back to account</a>
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-8 space-y-4">
+        <div class="divide-y divide-border border-t border-b border-border">
+          {%- for line_item in order.line_items -%}
+            <div class="flex items-center justify-between gap-4 py-4 text-sm">
+              <div>
+                <div class="font-medium text-fg">{{ line_item.title | escape }}</div>
+                <div class="text-xs text-fg-muted">Qty: {{ line_item.quantity | escape }}</div>
+              </div>
+              <span class="price">{{ line_item.final_line_price | default: line_item.line_price | default: line_item.price | money | escape }}</span>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="space-y-2 text-sm">
+          {%- if order.subtotal_price != blank -%}
+            <div class="flex items-center justify-between text-fg-secondary">
+              <span>Subtotal</span>
+              <span>{{ order.subtotal_price | money | escape }}</span>
+            </div>
+          {%- endif -%}
+          {%- if order.total_discounts > 0 -%}
+            <div class="flex items-center justify-between text-success">
+              <span>Discount</span>
+              <span>-{{ order.total_discounts | money | escape }}</span>
+            </div>
+          {%- endif -%}
+          {%- if order.total_shipping_price != blank -%}
+            <div class="flex items-center justify-between text-fg-secondary">
+              <span>Shipping</span>
+              <span>{%- if order.total_shipping_price == 0 -%}Free{%- else -%}{{ order.total_shipping_price | money | escape }}{%- endif -%}</span>
+            </div>
+          {%- endif -%}
+          <div class="divider"></div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-medium text-fg">Total</span>
+            <span class="h4">{{ order.total_price | money | escape }}</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-4 surface p-6 space-y-4 text-sm">
+        <h2 class="h4">Order details</h2>
+        {%- if order.payment_method != blank -%}
+          <div>
+            <div class="text-xs text-fg-muted">Payment method</div>
+            <div class="font-medium text-fg uppercase mt-0.5">{{ order.payment_method | escape }}</div>
+          </div>
+        {%- endif -%}
+        {%- if order.shipping_address != blank -%}
+          <div class="space-y-0.5">
+            <div class="text-xs text-fg-muted">Shipping address</div>
+            {%- if order.shipping_address.name != blank -%}<div class="font-medium text-fg">{{ order.shipping_address.name | escape }}</div>{%- endif -%}
+            {%- if order.shipping_address.phone != blank -%}<div class="text-fg-secondary">{{ order.shipping_address.phone | escape }}</div>{%- endif -%}
+            {%- if order.shipping_address.address1 != blank -%}<div class="text-fg-secondary">{{ order.shipping_address.address1 | escape }}</div>{%- endif -%}
+            {%- if order.shipping_address.province != blank -%}<div class="text-fg-secondary">{{ order.shipping_address.province | escape }}</div>{%- endif -%}
+          </div>
+        {%- endif -%}
+      </aside>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer order",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "Title prefix", "default": "Order" },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,249 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Open Commerce",
+    "theme_version": "1.0.0",
+    "theme_author": "OpenSale",
+    "theme_documentation_url": "https://opensale.vn",
+    "theme_support_url": "https://opensale.vn",
+    "theme_category": "Modern & Minimal",
+    "theme_description": "Clean ChatGPT & OpenSale inspired OS 2.0 base theme with Motion DNA presets and unboxed typography."
+  },
+  {
+    "name": "Logo & Favicon",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Brand logo",
+        "info": "Shown in the header and center preloader when Logo Pulse is selected."
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "min": 60,
+        "max": 240,
+        "step": 4,
+        "unit": "px",
+        "label": "Logo width",
+        "default": 120
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Browser favicon"
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          { "type": "color", "id": "background", "label": "Background", "default": "#FFFFFF" },
+          { "type": "color", "id": "surface", "label": "Soft surface", "default": "#F9F9F9" },
+          { "type": "color", "id": "bubble", "label": "Pill & bubble surface", "default": "#F4F4F4" },
+          { "type": "color", "id": "text", "label": "Primary text", "default": "#0D0D0D" },
+          { "type": "color", "id": "text_secondary", "label": "Secondary text", "default": "#5D5D5D" },
+          { "type": "color", "id": "text_muted", "label": "Muted text", "default": "#8E8E8E" },
+          { "type": "color", "id": "primary", "label": "Primary brand accent", "default": "#4F3BE4" },
+          { "type": "color", "id": "primary_fg", "label": "Primary button text", "default": "#FFFFFF" },
+          { "type": "color", "id": "border", "label": "Hairline divider", "default": "#E5E5E5" }
+        ],
+        "role": {
+          "text": "text",
+          "background": { "solid": "background", "gradient": "background" },
+          "links": "primary",
+          "icons": "text",
+          "primary_button": "primary",
+          "on_primary_button": "primary_fg",
+          "primary_button_border": "primary",
+          "secondary_button": "surface",
+          "on_secondary_button": "text",
+          "secondary_button_border": "border"
+        }
+      },
+      { "type": "header", "content": "Global Color Tokens (Fallback)" },
+      { "type": "color", "id": "color_background", "label": "Main background", "default": "#FFFFFF" },
+      { "type": "color", "id": "color_text", "label": "Main text", "default": "#0D0D0D" },
+      { "type": "color", "id": "color_primary", "label": "Brand primary color", "default": "#4F3BE4" },
+      { "type": "color", "id": "color_primary_foreground", "label": "Primary button text color", "default": "#FFFFFF" },
+      { "type": "color", "id": "color_secondary", "label": "Secondary text color", "default": "#5D5D5D" },
+      { "type": "color", "id": "color_surface", "label": "Surface background", "default": "#F9F9F9" },
+      { "type": "color", "id": "color_border", "label": "Hairline divider color", "default": "#E5E5E5" },
+      { "type": "color", "id": "color_border_strong", "label": "Input border color", "default": "#D4D4D4" },
+      { "type": "color", "id": "color_sale", "label": "Sale badge color", "default": "#DC2626" }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      { "type": "font_picker", "id": "type_header_font", "default": "inter_n6", "label": "Heading font" },
+      { "type": "range", "id": "heading_scale", "min": 90, "max": 140, "step": 5, "unit": "%", "label": "Heading scale", "default": 100 },
+      { "type": "font_picker", "id": "type_body_font", "default": "inter_n4", "label": "Body font" },
+      { "type": "range", "id": "body_scale", "min": 90, "max": 130, "step": 5, "unit": "%", "label": "Body scale", "default": 100 }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      { "type": "range", "id": "page_width", "min": 1100, "max": 1600, "step": 20, "default": 1280, "unit": "px", "label": "Maximum container width" },
+      {
+        "type": "select",
+        "id": "surface_radius",
+        "label": "Corner radius preset",
+        "options": [
+          { "value": "sharp", "label": "Sharp minimal" },
+          { "value": "soft", "label": "Soft modern (ChatGPT balanced)" },
+          { "value": "rounded", "label": "Extra rounded" }
+        ],
+        "default": "soft"
+      },
+      {
+        "type": "select",
+        "id": "button_shape",
+        "label": "Button shape",
+        "options": [
+          { "value": "pill", "label": "Pill" },
+          { "value": "rounded", "label": "Rounded" }
+        ],
+        "default": "pill"
+      },
+      {
+        "type": "select",
+        "id": "card_image_ratio",
+        "label": "Product card image ratio",
+        "options": [
+          { "value": "square", "label": "1:1 Square" },
+          { "value": "product", "label": "4:5 Commerce" },
+          { "value": "portrait", "label": "3:4 Portrait" },
+          { "value": "landscape", "label": "4:3 Landscape" }
+        ],
+        "default": "square"
+      },
+      {
+        "type": "select",
+        "id": "card_image_fit",
+        "label": "Product image fit",
+        "info": "Applies to product cards, cart drawer, and checkout thumbnails.",
+        "options": [
+          { "value": "cover", "label": "Fill frame (Cover)" },
+          { "value": "contain", "label": "Show full product (Contain)" }
+        ],
+        "default": "cover"
+      }
+    ]
+  },
+  {
+    "name": "Pagination & Lazy Loading",
+    "settings": [
+      {
+        "type": "select",
+        "id": "pagination_mode",
+        "label": "Pagination mode",
+        "info": "Applies uniformly across collection pages, all products, search results, blogs, and optional lazy-loaded sections.",
+        "options": [
+          { "value": "numbered", "label": "Page numbers" },
+          { "value": "load_more", "label": "Load more button" },
+          { "value": "infinite", "label": "Infinite scroll" }
+        ],
+        "default": "numbered"
+      },
+      {
+        "type": "range",
+        "id": "lazy_load_steps",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "default": 3,
+        "label": "Infinite scroll auto-load limit (steps)",
+        "info": "Maximum automatic loads before pausing and showing a Load more button to avoid endless loading."
+      }
+    ]
+  },
+  {
+    "name": "Animations & Effects",
+    "settings": [
+      {
+        "type": "select",
+        "id": "motion_preset",
+        "label": "Motion rhythm preset",
+        "info": "Switches animation timing & easing curves storewide.",
+        "options": [
+          { "value": "editorial", "label": "Editorial — Smooth & calm" },
+          { "value": "snappy", "label": "Snappy — Fast & crisp" },
+          { "value": "playful", "label": "Playful — Spring bounce" },
+          { "value": "minimal", "label": "Minimal — Reduced motion" }
+        ],
+        "default": "editorial"
+      },
+      {
+        "type": "select",
+        "id": "preloader_style",
+        "label": "Page preloader style",
+        "options": [
+          { "value": "none", "label": "Off" },
+          { "value": "top-bar", "label": "Slim top progress bar" },
+          { "value": "center-bar", "label": "Centered progress bar" },
+          { "value": "logo-pulse", "label": "Centered pulsing logo" }
+        ],
+        "default": "top-bar"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_scroll_reveal",
+        "label": "Scroll reveal animations",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "reveal_style",
+        "label": "Scroll reveal style",
+        "options": [
+          { "value": "fade-up", "label": "Fade up" },
+          { "value": "fade-in", "label": "Fade in" },
+          { "value": "zoom-out", "label": "Subtle zoom out" },
+          { "value": "clip-up", "label": "Clip curtain up" }
+        ],
+        "default": "fade-up"
+      },
+      {
+        "type": "select",
+        "id": "card_hover_style",
+        "label": "Product card hover effect",
+        "options": [
+          { "value": "zoom", "label": "Subtle image zoom" },
+          { "value": "swap-media", "label": "Swap secondary image & zoom" },
+          { "value": "lift", "label": "Soft card lift" },
+          { "value": "none", "label": "None" }
+        ],
+        "default": "swap-media"
+      },
+      {
+        "type": "select",
+        "id": "banner_hover_style",
+        "label": "Banner media hover effect",
+        "options": [
+          { "value": "zoom", "label": "Smooth media zoom" },
+          { "value": "overlay-reveal", "label": "Contrast overlay boost" },
+          { "value": "none", "label": "None" }
+        ],
+        "default": "zoom"
+      },
+      {
+        "type": "select",
+        "id": "button_hover_style",
+        "label": "Button hover effect",
+        "options": [
+          { "value": "lift", "label": "Subtle lift" },
+          { "value": "slide-fill", "label": "Subtle sweep fill" },
+          { "value": "arrow-shift", "label": "Arrow slide" },
+          { "value": "none", "label": "Default" }
+        ],
+        "default": "arrow-shift"
+      }
+    ]
+  }
+]

@@ -1,0 +1,145 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign image_pos = section.settings.image_position | default: 'left'
+  assign banner_hover = section.settings.banner_hover | default: 'inherit'
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+  assign media_image = section.settings.image
+  if media_image == blank and product != blank
+    if section.id contains '2'
+      assign media_image = product.images[2] | default: product.images[1] | default: product.featured_image
+    else
+      assign media_image = product.images[1] | default: product.featured_image
+    endif
+  endif
+-%}
+
+<div class="color-{{ scheme }} bg-bg text-fg" data-reveal {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}>
+  <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-16" data-banner {% if banner_hover != 'inherit' and banner_hover != blank %}data-hover="{{ banner_hover | escape }}"{% endif %}>
+      <div class="lg:col-span-6 overflow-hidden rounded-surface bg-surface {% if image_pos == 'right' %}lg:order-2{% endif %}" data-banner-media>
+        {%- if media_image != blank -%}
+          <img
+            src="{{ media_image | image_url: width: 1200 | escape }}"
+            alt="{{ media_image.alt | default: section.settings.heading | escape }}"
+            class="w-full aspect-[4/3] object-cover"
+            loading="lazy"
+          />
+        {%- else -%}
+          <div class="w-full aspect-[4/3] flex items-center justify-center p-8 text-fg-muted">
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'w-full h-full opacity-55' }}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="lg:col-span-6 flex flex-col items-start {% if image_pos == 'right' %}lg:order-1{% endif %}">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="badge badge--primary mb-3">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        {% if section.settings.heading != blank %}<h2 class="h2">{{ section.settings.heading | escape }}</h2>{% endif %}
+
+        {%- if section.settings.text != blank -%}
+          <div class="mt-4 space-y-3 text-sm sm:text-base text-fg-secondary leading-relaxed">
+            {{ section.settings.text }}
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.button_label != blank -%}
+          <div class="mt-7">
+            <a
+              href="{{ section.settings.button_link | default: routes.all_products_collection_url | escape }}"
+              class="button"
+              {% if btn_hover != 'inherit' and btn_hover != blank %}data-hover="{{ btn_hover | escape }}"{% endif %}
+            >
+              <span>{{ section.settings.button_label | escape }}</span>
+              <span class="icon icon-arrow w-4 h-4">{% icon 'arrow-right' %}</span>
+            </a>
+          </div>
+        {%- endif -%}
+
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'custom_liquid' -%}
+            <div class="mt-4 w-full" {{ block.shopify_attributes }}>
+              {{ block.settings.custom_liquid }}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Image with text",
+  "content_block": true,
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Desktop image placement",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Badge", "default": "Craftsmanship" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Built around clarity and utility" },
+    { "type": "richtext", "id": "text", "label": "Content", "default": "<p>Every detail is considered — from tactile materials to effortless everyday use.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Learn more" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "banner_hover",
+      "label": "Image hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "zoom", "label": "Smooth zoom" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "zoom-out", "label": "Zoom out" },
+        { "value": "clip-up", "label": "Clip curtain up" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [{ "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }]
+    }
+  ],
+  "presets": [{ "name": "Image with text" }]
+}
+{% endschema %}

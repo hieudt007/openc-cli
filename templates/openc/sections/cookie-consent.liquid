@@ -1,0 +1,158 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+
+  assign consent_enabled = true
+  if section.settings.enable == false
+    assign consent_enabled = false
+  endif
+
+  assign consent_layout = section.settings.layout | default: 'floating-card'
+  assign consent_position = section.settings.position | default: 'bottom-left'
+  assign consent_delay_ms = section.settings.delay | default: 1 | times: 1000
+  assign consent_text = section.settings.text | default: 'We use cookies to improve your browsing experience, personalize content, and analyze traffic.'
+  assign policy_text = section.settings.policy_text | default: 'Privacy Policy'
+  assign policy_link = section.settings.policy_link
+  assign accept_label = section.settings.accept_text | default: 'Accept all'
+  assign decline_label = section.settings.decline_text | default: 'Reject non-essential'
+-%}
+
+<cookie-consent
+  class="group fixed z-40 bottom-5 left-5 w-[calc(100%-2.5rem)] max-w-md opacity-0 translate-y-3 transition-all duration-300 data-[position=bottom-right]:left-auto data-[position=bottom-right]:right-5 data-[layout=bottom-bar]:inset-x-0 data-[layout=bottom-bar]:bottom-0 data-[layout=bottom-bar]:w-full data-[layout=bottom-bar]:max-w-full data-[open=true]:opacity-100 data-[open=true]:translate-y-0"
+  data-cookie-consent
+  data-layout="{{ consent_layout | escape }}"
+  data-position="{{ consent_position | escape }}"
+  data-delay="{{ consent_delay_ms | escape }}"
+  {% unless consent_enabled %}data-disabled="true"{% endunless %}
+  role="region"
+  aria-label="Cookie consent"
+  aria-hidden="true"
+  hidden
+>
+  <div class="p-4 bg-bg text-fg border border-border rounded-card shadow-popup group-data-[layout=bottom-bar]:rounded-none group-data-[layout=bottom-bar]:border-x-0 group-data-[layout=bottom-bar]:border-b-0 group-data-[layout=bottom-bar]:px-6 color-{{ scheme }}" data-cookie-card>
+    <div
+      data-reveal="visible"
+      {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+      {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+    >
+      <div class="flex items-start gap-3">
+        <span class="w-8 h-8 rounded-full bg-surface text-primary flex items-center justify-center shrink-0">
+          <span class="icon w-4 h-4">{% icon 'shield-check' %}</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs text-fg-secondary leading-relaxed">
+            {{ consent_text | escape }}
+            {%- if policy_link != blank and policy_text != blank -%}
+              <a href="{{ policy_link | escape }}" class="text-primary font-medium hover:underline ml-1">
+                {{ policy_text | escape }}
+              </a>
+            {%- endif -%}
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-3 pt-3 border-t border-border space-y-2.5" data-cookie-prefs hidden>
+        <label class="flex items-center gap-2 text-xs text-fg-muted">
+          <input type="checkbox" checked disabled />
+          <span>Essential cookies (Required)</span>
+        </label>
+        <label class="flex items-center gap-2 text-xs text-fg cursor-pointer" data-cookie-analytics>
+          <input type="checkbox" checked />
+          <span>Analytics &amp; Performance</span>
+        </label>
+        <label class="flex items-center gap-2 text-xs text-fg cursor-pointer" data-cookie-marketing>
+          <input type="checkbox" checked />
+          <span>Marketing &amp; Personalization</span>
+        </label>
+        <div class="pt-1">
+          <button type="button" class="button button--outline button--sm" data-cookie-action="save-prefs">
+            Save preferences
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
+        <button type="button" class="button button--ghost button--sm" data-cookie-action="toggle-prefs">
+          Customize
+        </button>
+        <button type="button" class="button button--outline button--sm" data-cookie-action="decline">
+          {{ decline_label | escape }}
+        </button>
+        <button type="button" class="button button--sm" data-cookie-action="accept">
+          {{ accept_label | escape }}
+        </button>
+      </div>
+    </div>
+  </div>
+</cookie-consent>
+
+{% schema %}
+{
+  "name": "Cookie consent",
+  "tag": "aside",
+  "enabled_on": {
+    "groups": ["custom.overlay"]
+  },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "enable", "label": "Enable cookie consent banner", "default": true },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout style",
+      "options": [
+        { "value": "floating-card", "label": "Floating card" },
+        { "value": "bottom-bar", "label": "Bottom bar" }
+      ],
+      "default": "floating-card"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position (floating card)",
+      "options": [
+        { "value": "bottom-left", "label": "Bottom left" },
+        { "value": "bottom-right", "label": "Bottom right" }
+      ],
+      "default": "bottom-left"
+    },
+    { "type": "range", "id": "delay", "min": 0, "max": 10, "step": 1, "unit": "s", "label": "Display delay", "default": 1 },
+    { "type": "textarea", "id": "text", "label": "Message", "default": "We use cookies to improve your browsing experience, personalize content, and analyze traffic." },
+    { "type": "text", "id": "policy_text", "label": "Policy link text", "default": "Privacy Policy" },
+    { "type": "url", "id": "policy_link", "label": "Privacy policy URL" },
+    { "type": "text", "id": "accept_text", "label": "Accept button label", "default": "Accept all" },
+    { "type": "text", "id": "decline_text", "label": "Decline button label", "default": "Reject non-essential" },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cookie consent"
+    }
+  ]
+}
+{% endschema %}

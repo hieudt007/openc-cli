@@ -1,0 +1,77 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+  assign search_placeholder = section.settings.placeholder | default: 'Search products...'
+-%}
+
+<div id="SearchModal" class="modal modal--top" data-overlay="modal" role="dialog" aria-modal="true" aria-label="Search" aria-hidden="true">
+  <div class="overlay-backdrop" data-close-overlay></div>
+  <div class="modal__dialog color-{{ scheme }} bg-bg text-fg p-0 overflow-hidden" data-overlay-panel>
+    <div
+      data-reveal="visible"
+      {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+      {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+    >
+      <predictive-search class="block">
+        <form action="{{ routes.search_url | escape }}" method="get" class="flex items-center gap-3 px-4 py-3 border-b border-border">
+          <span class="icon text-fg-muted shrink-0">{% icon 'search' %}</span>
+          <input
+            type="search"
+            name="q"
+            placeholder="{{ search_placeholder | escape }}"
+            aria-label="Search products"
+            autocomplete="off"
+            class="!border-0 !shadow-none !px-0 !min-h-0 bg-transparent text-base flex-1"
+          />
+          <button type="button" class="icon-button shrink-0" aria-label="Close" data-close-overlay>
+            <span class="icon">{% icon 'close' %}</span>
+          </button>
+        </form>
+        <div data-predictive-results class="max-h-[60vh] overflow-y-auto px-3 py-2"></div>
+      </predictive-search>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search drawer",
+  "tag": "aside",
+  "enabled_on": {
+    "groups": ["custom.overlay"]
+  },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "placeholder", "label": "Search input placeholder", "default": "Search products..." },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Search drawer"
+    }
+  ]
+}
+{% endschema %}

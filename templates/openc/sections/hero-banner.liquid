@@ -1,0 +1,348 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign layout = section.settings.layout | default: 'overlay'
+  assign full_width = true
+  if section.settings.full_width == false
+    assign full_width = false
+  endif
+  assign text_position = section.settings.text_position | default: 'bottom-left'
+  assign overlay_strength = section.settings.overlay_strength | default: 'medium'
+
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign banner_hover = section.settings.banner_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+
+  assign slider_engine = section.settings.slider_engine | default: 'swiper'
+  assign loop_enabled = true
+  if section.settings.loop == false
+    assign loop_enabled = false
+  endif
+  assign show_dots = true
+  if section.settings.show_dots == false
+    assign show_dots = false
+  endif
+  assign show_arrows = true
+  if section.settings.show_arrows == false
+    assign show_arrows = false
+  endif
+  assign autoplay_ms = 0
+  if section.settings.enable_autoplay != false
+    assign autoplay_ms = section.settings.autoplay_speed | default: 5 | times: 1000
+  endif
+
+  assign slide_count = 0
+  for block in section.blocks
+    if block.type == 'slide'
+      assign slide_count = slide_count | plus: 1
+    endif
+  endfor
+
+  assign is_full_bleed = false
+  if layout == 'overlay' and full_width
+    assign is_full_bleed = true
+  endif
+
+  assign wrapper_cls = 'max-w-container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20'
+  assign slider_gap = 24
+  assign track_cls = 'flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth'
+  if is_full_bleed
+    assign wrapper_cls = 'w-full'
+    assign slider_gap = 0
+    assign track_cls = 'flex snap-x snap-mandatory overflow-x-auto scroll-smooth'
+  elsif layout == 'overlay'
+    assign wrapper_cls = 'max-w-container mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10'
+  endif
+
+  assign has_multi_slides = false
+  if slide_count > 1
+    assign has_multi_slides = true
+  endif
+-%}
+
+<div
+  class="color-{{ scheme }} bg-bg text-fg"
+  data-reveal
+  {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  {% if banner_hover != 'inherit' and banner_hover != blank %}data-banner-hover-override="{{ banner_hover | escape }}"{% endif %}
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div class="{{ wrapper_cls }}">
+    {%- if slide_count > 1 -%}
+      <ui-slider
+        class="block relative"
+        data-slider-engine="{{ slider_engine | escape }}"
+        data-slider-per-view="1"
+        data-slider-gap="{{ slider_gap | escape }}"
+        data-slider-loop="{{ loop_enabled }}"
+        data-slider-autoplay="{{ autoplay_ms | escape }}"
+      >
+        <div data-slider-track class="{{ track_cls }}">
+          {%- assign slide_idx = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'slide' -%}
+              {%- assign slide_idx = slide_idx | plus: 1 -%}
+              {%- liquid
+                assign is_first_slide = false
+                assign heading_tag = 'h2'
+                if slide_idx == 1
+                  assign is_first_slide = true
+                  if is_content_block != true
+                    assign heading_tag = 'h1'
+                  endif
+                endif
+              -%}
+              <div class="w-full shrink-0 snap-start">
+                {% render 'hero-slide',
+                  s_layout: layout,
+                  s_full_width: is_full_bleed,
+                  s_text_position: text_position,
+                  s_overlay_strength: overlay_strength,
+                  s_product: product,
+                  s_eyebrow: block.settings.eyebrow,
+                  s_heading: block.settings.heading,
+                  s_subheading: block.settings.subheading,
+                  s_image: block.settings.image,
+                  s_mobile_image: block.settings.mobile_image,
+                  s_primary_label: block.settings.primary_label,
+                  s_primary_link: block.settings.primary_link,
+                  s_secondary_label: block.settings.secondary_label,
+                  s_secondary_link: block.settings.secondary_link,
+                  s_btn_hover: btn_hover,
+                  s_banner_hover: banner_hover,
+                  s_heading_tag: heading_tag,
+                  s_is_first: is_first_slide,
+                  s_has_slider: has_multi_slides,
+                  s_attrs: block.shopify_attributes
+                %}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- if show_dots or show_arrows -%}
+          {%- if layout == 'overlay' -%}
+            <div class="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-6 z-20">
+              <div class="max-w-container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+                {%- if show_dots -%}
+                  <div class="pointer-events-auto ui-slider__pagination !mt-0 !justify-start" data-slider-pagination></div>
+                {%- else -%}
+                  <div></div>
+                {%- endif -%}
+                {%- if show_arrows -%}
+                  <div class="pointer-events-auto flex items-center justify-end gap-2 shrink-0">
+                    <button
+                      type="button"
+                      class="icon-button bg-black/35 text-white border border-white/25 backdrop-blur-sm hover:bg-black/55"
+                      aria-label="Previous slide"
+                      data-slider-prev
+                    >
+                      <span class="icon w-4 h-4">{% icon 'chevron-left' %}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-button bg-black/35 text-white border border-white/25 backdrop-blur-sm hover:bg-black/55"
+                      aria-label="Next slide"
+                      data-slider-next
+                    >
+                      <span class="icon w-4 h-4">{% icon 'chevron-right' %}</span>
+                    </button>
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- else -%}
+            <div class="mt-6 flex items-center justify-between gap-4">
+              {%- if show_dots -%}
+                <div class="ui-slider__pagination !mt-0 !justify-start" data-slider-pagination></div>
+              {%- else -%}
+                <div></div>
+              {%- endif -%}
+              {%- if show_arrows -%}
+                <div class="flex items-center justify-end gap-2 shrink-0">
+                  <button type="button" class="icon-button icon-button--outline" aria-label="Previous slide" data-slider-prev>
+                    <span class="icon w-4 h-4">{% icon 'chevron-left' %}</span>
+                  </button>
+                  <button type="button" class="icon-button icon-button--outline" aria-label="Next slide" data-slider-next>
+                    <span class="icon w-4 h-4">{% icon 'chevron-right' %}</span>
+                  </button>
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+      </ui-slider>
+    {%- elsif slide_count == 1 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'slide' -%}
+          {%- liquid
+            assign heading_tag = 'h1'
+            if is_content_block
+              assign heading_tag = 'h2'
+            endif
+          -%}
+          {% render 'hero-slide',
+            s_layout: layout,
+            s_full_width: is_full_bleed,
+            s_text_position: text_position,
+            s_overlay_strength: overlay_strength,
+            s_product: product,
+            s_eyebrow: block.settings.eyebrow,
+            s_heading: block.settings.heading,
+            s_subheading: block.settings.subheading,
+            s_image: block.settings.image,
+            s_mobile_image: block.settings.mobile_image,
+            s_primary_label: block.settings.primary_label,
+            s_primary_link: block.settings.primary_link,
+            s_secondary_label: block.settings.secondary_label,
+            s_secondary_link: block.settings.secondary_link,
+            s_btn_hover: btn_hover,
+            s_banner_hover: banner_hover,
+            s_heading_tag: heading_tag,
+            s_is_first: true,
+            s_has_slider: false,
+            s_attrs: block.shopify_attributes
+          %}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'custom_liquid' -%}
+        <div class="mt-6 max-w-container mx-auto px-4 sm:px-6 lg:px-8 w-full" {{ block.shopify_attributes }}>
+          {{ block.settings.custom_liquid }}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Hero banner",
+  "content_block": true,
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout style",
+      "options": [
+        { "value": "overlay", "label": "Full-bleed Image + Text overlay" },
+        { "value": "split", "label": "Split editorial (Image + Text)" },
+        { "value": "centered", "label": "Centered showcase" }
+      ],
+      "default": "overlay"
+    },
+    { "type": "checkbox", "id": "full_width", "label": "Full viewport width (overlay layout)", "default": true },
+    {
+      "type": "select",
+      "id": "text_position",
+      "label": "Text alignment (overlay layout)",
+      "options": [
+        { "value": "bottom-left", "label": "Bottom left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "bottom-left"
+    },
+    {
+      "type": "select",
+      "id": "overlay_strength",
+      "label": "Text contrast scrim (overlay layout)",
+      "options": [
+        { "value": "light", "label": "Light" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "medium"
+    },
+    { "type": "header", "content": "Slider settings (when adding Slide blocks)" },
+    {
+      "type": "select",
+      "id": "slider_engine",
+      "label": "Slider engine",
+      "options": [
+        { "value": "swiper", "label": "Swiper carousel (touch & drag)" },
+        { "value": "native", "label": "Native CSS scroll snap" }
+      ],
+      "default": "swiper"
+    },
+    { "type": "checkbox", "id": "loop", "label": "Infinite loop", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Show pagination pills", "default": true },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show prev/next arrows", "default": true },
+    { "type": "checkbox", "id": "enable_autoplay", "label": "Auto-advance slides", "default": true },
+    { "type": "range", "id": "autoplay_speed", "label": "Auto-advance delay", "min": 3, "max": 10, "step": 1, "unit": "s", "default": 5 },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "banner_hover",
+      "label": "Banner media hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "zoom", "label": "Editorial zoom" },
+        { "value": "overlay-reveal", "label": "Overlay contrast" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "zoom-out", "label": "Zoom out" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Hero slide (Image + Text)",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "eyebrow", "label": "Badge", "default": "New Release" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Thoughtful essentials for everyday work" },
+        { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Clean utility, calm surfaces, and dependable craftsmanship built to elevate your routine." },
+        { "type": "image_picker", "id": "image", "label": "Slide image (Desktop)" },
+        { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (Optional)" },
+        { "type": "text", "id": "primary_label", "label": "Primary button label", "default": "Shop collection" },
+        { "type": "url", "id": "primary_link", "label": "Primary button link" },
+        { "type": "text", "id": "secondary_label", "label": "Secondary button label", "default": "Browse catalog" },
+        { "type": "url", "id": "secondary_link", "label": "Secondary button link" }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [{ "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero banner",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
+    }
+  ]
+}
+{% endschema %}

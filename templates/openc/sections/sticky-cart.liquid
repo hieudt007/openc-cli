@@ -1,0 +1,256 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign main_media = current_variant.featured_image | default: product.featured_image
+  assign rating_val = product.metafields.reviews.rating.value | default: product.avgRating
+  assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size | default: 0
+  assign always_visible = false
+  if section.settings.always_visible == true
+    assign always_visible = true
+  endif
+  assign show_desktop = true
+  if section.settings.show_on_desktop == false
+    assign show_desktop = false
+  endif
+  assign show_mobile = true
+  if section.settings.show_on_mobile == false
+    assign show_mobile = false
+  endif
+  assign show_info = true
+  if section.settings.show_product_info == false
+    assign show_info = false
+  endif
+  assign show_variants = true
+  if section.settings.show_variant_picker == false
+    assign show_variants = false
+  endif
+  assign show_qty = false
+  if section.settings.show_quantity == true
+    assign show_qty = true
+  endif
+  assign show_add = true
+  if section.settings.show_add_to_cart == false
+    assign show_add = false
+  endif
+  assign show_buy_now = true
+  if section.settings.show_buy_now == false
+    assign show_buy_now = false
+  endif
+  assign show_rating = false
+  if section.settings.show_rating == true
+    assign show_rating = true
+  endif
+
+  assign is_available = true
+  if current_variant.available == false or product.available == false
+    assign is_available = false
+  endif
+
+  assign vis_cls = 'block'
+  if show_desktop == false and show_mobile == false
+    assign vis_cls = 'hidden'
+  elsif show_desktop == false
+    assign vis_cls = 'md:hidden'
+  elsif show_mobile == false
+    assign vis_cls = 'hidden md:block'
+  endif
+-%}
+
+<div
+  class="fixed inset-x-0 bottom-0 z-40 translate-y-[110%] opacity-0 invisible pointer-events-none transition-all duration-300 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100 data-[visible=true]:visible data-[visible=true]:pointer-events-auto color-{{ scheme }} bg-bg text-fg border-t border-border shadow-popup {{ vis_cls }}"
+  data-sticky-cart
+  data-product-id="{{ product.id | escape }}"
+  data-always-visible="{% if always_visible %}true{% else %}false{% endif %}"
+  data-checkout-url="{{ routes.checkout_url | default: '/checkout' | escape }}"
+  {% if always_visible %}data-visible="true" aria-hidden="false"{% else %}aria-hidden="true"{% endif %}
+  {% if product == blank %}hidden{% endif %}
+>
+  {%- if product != blank -%}
+    <div
+      class="max-w-container mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 sm:gap-4"
+      data-reveal="visible"
+      {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+      {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+    >
+      {%- if show_info -%}
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          {%- if main_media != blank -%}
+            <div class="w-11 h-11 rounded-sm overflow-hidden bg-surface shrink-0">
+              <img
+                src="{{ main_media | image_url: width: 160 | escape }}"
+                alt="{{ main_media.alt | default: product.title | escape }}"
+                class="w-full h-full object-cover"
+                loading="lazy"
+                data-sticky-img
+              />
+            </div>
+          {%- endif -%}
+
+          <div class="min-w-0 space-y-0.5">
+            <div class="text-sm font-medium text-fg truncate">{{ product.title | escape }}</div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              {%- liquid
+                assign active_price = current_variant.price | default: product.price
+                assign active_compare = current_variant.compare_at_price | default: product.compare_at_price
+              -%}
+              <span class="font-semibold text-fg" data-sticky-price>{{ active_price | money | escape }}</span>
+              <s
+                class="text-fg-muted"
+                data-sticky-compare
+                {% unless active_compare > active_price %}hidden{% endunless %}
+              >
+                {{ active_compare | money | escape }}
+              </s>
+              {%- if show_rating and rating_val != blank -%}
+                <span class="inline-flex items-center gap-1 text-fg-secondary">
+                  <span class="icon w-3.5 h-3.5 text-primary">{% icon 'star' %}</span>
+                  <span class="font-medium text-fg">{{ rating_val | round: 1 | escape }}</span>
+                  {%- if rating_count > 0 -%}
+                    <span>({{ rating_count | escape }})</span>
+                  {%- endif -%}
+                </span>
+              {%- endif -%}
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 {% unless show_info %}w-full justify-center{% endunless %}">
+        {%- if show_variants and product.has_only_default_variant == false and product.variants.size > 0 -%}
+          <div class="hidden sm:block">
+            <label for="StickyVariant-{{ section.id }}" class="sr-only">Variant</label>
+            <select
+              id="StickyVariant-{{ section.id }}"
+              data-sticky-variant
+              class="!w-auto max-w-[180px] !min-h-0 !py-2 !px-3 text-xs rounded-full border border-border-strong bg-bg text-fg"
+            >
+              {%- for variant in product.variants -%}
+                {%- assign v_img = variant.featured_image | default: main_media -%}
+                <option
+                  value="{{ variant.id | escape }}"
+                  {% if variant.id == current_variant.id %}selected{% endif %}
+                  {% if variant.available == false %}disabled{% endif %}
+                  data-price-raw="{{ variant.price | escape }}"
+                  data-compare-raw="{{ variant.compare_at_price | default: 0 | escape }}"
+                  {% if v_img != blank %}data-image-src="{{ v_img | image_url: width: 160 | escape }}"{% endif %}
+                  data-available="{% if variant.available %}true{% else %}false{% endif %}"
+                  data-options="{{ variant.options | join: '||' | escape }}"
+                >
+                  {{ variant.title | escape }}{% if variant.available == false %} — Sold out{% endif %}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- endif -%}
+
+        {%- if show_qty -%}
+          <div class="hidden md:flex items-center">
+            <quantity-input class="qty-control--sm">
+              <button type="button" class="icon-button" aria-label="Decrease quantity" data-qty-step="-1">
+                <span class="icon w-3.5 h-3.5">{% icon 'minus' %}</span>
+              </button>
+              <input
+                type="number"
+                value="1"
+                min="1"
+                aria-label="Quantity"
+                data-sticky-qty
+                class="qty-control__input"
+              />
+              <button type="button" class="icon-button" aria-label="Increase quantity" data-qty-step="1">
+                <span class="icon w-3.5 h-3.5">{% icon 'plus' %}</span>
+              </button>
+            </quantity-input>
+          </div>
+        {%- endif -%}
+
+        <div class="flex items-center gap-2">
+          {%- if show_add -%}
+            <button
+              type="button"
+              class="button button--sm sm:button--md {% if show_buy_now %}button--secondary{% endif %}"
+              data-sticky-add
+              data-variant-id="{{ current_variant.id | escape }}"
+              data-add-text="Add to cart"
+              data-soldout-text="Sold out"
+              {% unless is_available %}disabled{% endunless %}
+            >
+              <span class="icon w-4 h-4 hidden sm:inline-flex">{% icon 'shopping-cart' %}</span>
+              <span data-sticky-add-label>
+                {%- if is_available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+              </span>
+            </button>
+          {%- endif -%}
+
+          {%- if show_buy_now -%}
+            <button
+              type="button"
+              class="button button--sm sm:button--md"
+              data-sticky-buy-now
+              data-variant-id="{{ current_variant.id | escape }}"
+              data-buy-text="Buy now"
+              data-soldout-text="Sold out"
+              {% unless is_available %}disabled{% endunless %}
+            >
+              <span data-sticky-buy-label>
+                {%- if is_available -%}Buy now{%- else -%}Sold out{%- endif -%}
+              </span>
+            </button>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Sticky Add to Cart",
+  "tag": "aside",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "show_on_desktop", "label": "Show on desktop", "default": true },
+    { "type": "checkbox", "id": "show_on_mobile", "label": "Show on mobile", "default": true },
+    { "type": "checkbox", "id": "always_visible", "label": "Always visible", "default": false },
+    { "type": "checkbox", "id": "show_product_info", "label": "Show product info", "default": true },
+    { "type": "checkbox", "id": "show_variant_picker", "label": "Show variant selector", "default": true },
+    { "type": "checkbox", "id": "show_quantity", "label": "Show quantity selector", "default": false },
+    { "type": "checkbox", "id": "show_add_to_cart", "label": "Show Add to cart button", "default": true },
+    { "type": "checkbox", "id": "show_buy_now", "label": "Show Buy now button", "default": true },
+    { "type": "checkbox", "id": "show_rating", "label": "Show star rating", "default": false },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sticky Add to Cart"
+    }
+  ]
+}
+{% endschema %}
