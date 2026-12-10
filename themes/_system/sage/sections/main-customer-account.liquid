@@ -1,0 +1,107 @@
+{{ 'sections/main-customer-account.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+-%}
+
+<div
+  class="color-{{ scheme }} main-customer-account"
+  data-reveal
+  {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div class="container section-pad">
+    <div class="main-customer-account__head">
+      <div>
+        <h1 class="h2">{{ section.settings.heading | default: 'My account' | escape }}</h1>
+        {%- if customer.email != blank -%}
+          <p class="main-customer-account__email">{{ customer.email | escape }}</p>
+        {%- endif -%}
+      </div>
+      <button type="button" class="button button--outline button--sm" data-customer-logout>Sign out</button>
+    </div>
+
+    <div class="main-customer-account__layout">
+      <div class="main-customer-account__orders">
+        <h2 class="h4">Order history</h2>
+        {%- if customer.orders.size > 0 -%}
+          <div class="main-customer-account__order-list">
+            {%- for order in customer.orders -%}
+              <a href="{{ order.customer_url | escape }}" class="main-customer-account__order">
+                <div>
+                  <div class="main-customer-account__order-name">{{ order.name | default: order.order_number | escape }}</div>
+                  <div class="main-customer-account__order-date">{{ order.created_at | date: '%b %d, %Y' | escape }}</div>
+                </div>
+                <div class="cluster main-customer-account__order-meta">
+                  <span class="badge">{{ order.financial_status_label | default: 'Confirmed' | escape }}</span>
+                  <span class="price">{{ order.total_price | money | escape }}</span>
+                </div>
+              </a>
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <div class="empty-state">
+            <h3 class="h4">No orders yet</h3>
+            <p class="main-customer-account__empty-text">You have not placed any orders yet.</p>
+            <a href="{{ routes.all_products_collection_url | escape }}" class="button button--sm">Start shopping</a>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <aside class="main-customer-account__side">
+        <div class="main-customer-account__panel">
+          <h2 class="h4">Account details</h2>
+          <div class="main-customer-account__details">
+            {%- if customer.name != blank -%}<div>{{ customer.name | escape }}</div>{%- endif -%}
+            {%- if customer.email != blank -%}<div>{{ customer.email | escape }}</div>{%- endif -%}
+            {%- if customer.phone != blank -%}<div>{{ customer.phone | escape }}</div>{%- endif -%}
+          </div>
+        </div>
+
+        <div class="main-customer-account__panel" data-account-wishlist>
+          <h2 class="h4">Saved items</h2>
+          <div class="main-customer-account__wishlist" data-account-wishlist-items hidden></div>
+          <p class="main-customer-account__wishlist-empty" data-account-wishlist-empty hidden>No saved products yet.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer account",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "My account" },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,251 @@
+{{ 'sections/newsletter-popup.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+
+  assign popup_enabled = true
+  if section.settings.enable == false
+    assign popup_enabled = false
+  endif
+
+  assign popup_mode = section.settings.mode | default: 'newsletter'
+  assign popup_layout = section.settings.layout | default: 'split'
+  assign popup_delay_s = section.settings.delay | default: 5
+  assign popup_delay_ms = popup_delay_s | times: 1000
+  assign popup_cooldown = section.settings.cooldown_days | default: 7
+  assign popup_image = section.settings.image
+  assign popup_badge = section.settings.badge
+  assign popup_heading = section.settings.heading
+  assign popup_text = section.settings.text
+  assign popup_placeholder = section.settings.placeholder | default: 'Enter your email'
+  assign popup_btn_label = section.settings.button_label | default: 'Subscribe'
+  assign popup_cta_link = section.settings.cta_link | default: routes.all_products_collection_url
+  assign popup_dismiss_label = section.settings.dismiss_label | default: 'No, thanks'
+
+  assign ask_name = false
+  if section.settings.ask_name == true
+    assign ask_name = true
+  endif
+
+  assign has_media = false
+  if popup_image != blank
+    assign has_media = true
+  endif
+-%}
+
+<newsletter-popup
+  data-delay="{{ popup_delay_ms | escape }}"
+  data-cooldown-days="{{ popup_cooldown | escape }}"
+  {% unless popup_enabled %}data-disabled="true"{% endunless %}
+>
+  <div
+    id="NewsletterPopupModal"
+    class="modal newsletter-popup"
+    data-overlay="modal"
+    data-newsletter-modal
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ popup_heading | escape }}"
+  >
+    <div class="overlay-backdrop" data-close-overlay data-newsletter-dismiss></div>
+    <div class="modal__dialog color-{{ scheme }} newsletter-popup__dialog" data-overlay-panel>
+      <div
+        data-reveal="visible"
+        {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+        {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+      >
+      {%- if popup_mode == 'image-only' -%}
+        <div class="newsletter-popup__poster">
+          <button
+            type="button"
+            class="icon-button icon-button--outline newsletter-popup__poster-close"
+            aria-label="Close"
+            data-close-overlay
+            data-newsletter-dismiss
+          >
+            <span class="icon newsletter-popup__icon--sm">{% icon 'close' %}</span>
+          </button>
+          <a href="{{ popup_cta_link | escape }}" class="newsletter-popup__poster-link" data-newsletter-dismiss>
+            {%- if has_media -%}
+              <img
+                src="{{ popup_image | image_url: width: 1000 | escape }}"
+                alt="{{ popup_heading | escape }}"
+                class="newsletter-popup__poster-img"
+                loading="lazy"
+              />
+            {%- else -%}
+              <div class="newsletter-popup__poster-fallback">
+                {% if popup_badge != blank %}<span class="badge badge--primary">{{ popup_badge | escape }}</span>{% endif %}
+                {% if popup_heading != blank %}<h2 class="h2">{{ popup_heading | escape }}</h2>{% endif %}
+                {% if popup_text != blank %}<p class="newsletter-popup__text">{{ popup_text | escape }}</p>{% endif %}
+              </div>
+            {%- endif -%}
+          </a>
+        </div>
+      {%- else -%}
+        <div class="newsletter-popup__grid {% if has_media and popup_layout == 'split' %}newsletter-popup__grid--split{% endif %}">
+          {%- if has_media -%}
+            <div class="newsletter-popup__media {% if popup_layout == 'split' %}newsletter-popup__media--split{% endif %}">
+              <img
+                src="{{ popup_image | image_url: width: 900 | escape }}"
+                alt="{{ popup_heading | escape }}"
+                class="newsletter-popup__img {% if popup_layout == 'split' %}newsletter-popup__img--split{% else %}newsletter-popup__img--banner{% endif %}"
+                loading="lazy"
+              />
+            </div>
+          {%- endif -%}
+
+          <div class="newsletter-popup__content">
+            <div class="newsletter-popup__top">
+              <div>
+                {%- if popup_badge != blank -%}
+                  <span class="badge badge--primary">{{ popup_badge | escape }}</span>
+                {%- endif -%}
+              </div>
+              <button
+                type="button"
+                class="icon-button"
+                aria-label="Close"
+                data-close-overlay
+                data-newsletter-dismiss
+              >
+                <span class="icon newsletter-popup__icon--sm">{% icon 'close' %}</span>
+              </button>
+            </div>
+
+            <div class="newsletter-popup__heading-block">
+              {% if popup_heading != blank %}<h2 class="h3">{{ popup_heading | escape }}</h2>{% endif %}
+              {%- if popup_text != blank -%}
+                <p class="newsletter-popup__text">{{ popup_text | escape }}</p>
+              {%- endif -%}
+            </div>
+
+            {%- if popup_mode == 'banner' -%}
+              <div class="newsletter-popup__cta">
+                <a href="{{ popup_cta_link | escape }}" class="button button--full" data-newsletter-dismiss>
+                  <span>{{ popup_btn_label | escape }}</span>
+                  <span class="icon newsletter-popup__icon--sm">{% icon 'arrow-right' %}</span>
+                </a>
+              </div>
+            {%- else -%}
+              <storefront-form class="newsletter-popup__form-wrap" data-success-message="{{ 'Thank you! Check your inbox for your welcome offer.' | t }}">
+                <form action="/contact" method="post" class="newsletter-popup__form" data-newsletter-form>
+                  <input type="hidden" name="form_type" value="customer" />
+                  <input type="hidden" name="contact[tags]" value="newsletter,popup" />
+
+                  {%- if ask_name -%}
+                    <input type="text" name="contact[name]" placeholder="Full name" aria-label="Full name" autocomplete="name" />
+                  {%- endif -%}
+
+                  <input
+                    type="email"
+                    name="contact[email]"
+                    required
+                    placeholder="{{ popup_placeholder | escape }}"
+                    aria-label="Email address"
+                    autocomplete="email"
+                    class="field__input field__input--pill"
+                  />
+
+                  <p data-form-status class="newsletter-popup__status hidden" role="status"></p>
+
+                  <button type="submit" class="button button--full">{{ popup_btn_label | escape }}</button>
+                </form>
+              </storefront-form>
+            {%- endif -%}
+
+            <div class="newsletter-popup__dismiss">
+              <button
+                type="button"
+                class="button button--ghost button--sm"
+                data-close-overlay
+                data-newsletter-dismiss
+              >
+                {{ popup_dismiss_label | escape }}
+              </button>
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+      </div>
+    </div>
+  </div>
+</newsletter-popup>
+
+{% schema %}
+{
+  "name": "Newsletter popup",
+  "tag": "aside",
+  "enabled_on": {
+    "groups": ["custom.overlay"]
+  },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "enable", "label": "Enable automatic popup", "default": true },
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Modal type",
+      "options": [
+        { "value": "newsletter", "label": "Newsletter signup form" },
+        { "value": "banner", "label": "Announcement / Promo banner (CTA button)" },
+        { "value": "image-only", "label": "Clickable banner poster only" }
+      ],
+      "default": "newsletter"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Image & content layout",
+      "options": [
+        { "value": "split", "label": "Split (banner image left, content right)" },
+        { "value": "banner-top", "label": "Top banner image + content below" }
+      ],
+      "default": "split"
+    },
+    { "type": "range", "id": "delay", "min": 0, "max": 30, "step": 1, "unit": "s", "label": "Display delay", "default": 5 },
+    { "type": "range", "id": "cooldown_days", "min": 1, "max": 30, "step": 1, "unit": "d", "label": "Cooldown days after closing", "default": 7 },
+    { "type": "image_picker", "id": "image", "label": "Banner image" },
+    { "type": "text", "id": "badge", "label": "Badge", "default": "Welcome gift" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Unlock 10% off your first order" },
+    { "type": "textarea", "id": "text", "label": "Description", "default": "Join our list for early access to new drops and subscriber-only offers." },
+    { "type": "text", "id": "placeholder", "label": "Email placeholder (newsletter mode)", "default": "Enter your email" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Claim 10% off" },
+    { "type": "url", "id": "cta_link", "label": "Banner CTA / Poster link" },
+    { "type": "checkbox", "id": "ask_name", "label": "Ask for customer name (newsletter mode)", "default": false },
+    { "type": "text", "id": "dismiss_label", "label": "Dismiss link label", "default": "No, thanks" },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter popup"
+    }
+  ]
+}
+{% endschema %}

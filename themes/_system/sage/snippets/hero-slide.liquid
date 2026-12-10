@@ -1,0 +1,302 @@
+{{ 'sections/snippet-hero-slide.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Renders a single Hero Slide (overlay full-image, split editorial, or centered showcase) for hero-banner.liquid.
+  Required variables:
+  - s_layout, s_full_width, s_text_position, s_overlay_strength
+  - s_eyebrow, s_heading, s_subheading, s_rating_text
+  - s_image, s_mobile_image, s_image_2, s_image_3, s_image_4
+  - s_primary_label, s_primary_link, s_secondary_label, s_secondary_link
+  - s_btn_hover, s_banner_hover, s_heading_tag, s_is_first, s_has_slider, s_attrs
+{%- endcomment -%}
+
+{%- liquid
+  assign resolved_eyebrow = s_eyebrow
+  assign resolved_heading = s_heading
+  assign resolved_subheading = s_subheading
+  assign resolved_image = s_image
+  if s_product != blank
+    if resolved_eyebrow == blank
+      assign resolved_eyebrow = s_product.vendor | default: s_product.collections.first.title
+    endif
+    if resolved_heading == blank
+      assign resolved_heading = s_product.title
+    endif
+    if resolved_subheading == blank
+      assign product_summary = s_product.excerpt | default: s_product.description | strip_html | strip
+      if product_summary != blank
+        assign resolved_subheading = product_summary | truncate: 180
+      endif
+    endif
+    if resolved_image == blank
+      assign resolved_image = s_product.featured_image
+    endif
+  endif
+
+  assign img_loading = 'lazy'
+  assign img_fetch = ''
+  if s_is_first
+    assign img_loading = 'eager'
+    assign img_fetch = 'high'
+  endif
+
+  assign scrim_modifier = 'hero-slide--scrim-medium'
+  if s_overlay_strength == 'light'
+    assign scrim_modifier = 'hero-slide--scrim-light'
+  elsif s_overlay_strength == 'dark'
+    assign scrim_modifier = 'hero-slide--scrim-dark'
+  endif
+
+  assign copy_modifier = 'hero-slide__copy--bottom-left'
+  if s_text_position == 'center'
+    assign copy_modifier = 'hero-slide__copy--center'
+  endif
+-%}
+
+{%- if s_layout == 'overlay' -%}
+  <div
+    class="hero-slide hero-slide--overlay {{ scrim_modifier }}"
+    data-banner
+    {% if s_banner_hover != 'inherit' and s_banner_hover != blank %}data-hover="{{ s_banner_hover | escape }}"{% endif %}
+    {{ s_attrs }}
+  >
+    <div class="hero-slide__media" data-banner-media>
+      {%- if resolved_image != blank -%}
+        {%- if s_mobile_image != blank -%}
+          <img
+            src="{{ s_mobile_image | image_url: width: 900 | escape }}"
+            alt="{{ s_mobile_image.alt | default: resolved_heading | escape }}"
+            class="hero-slide__img hero-slide__img--mobile"
+            loading="{{ img_loading }}"
+            {% if img_fetch != blank %}fetchpriority="{{ img_fetch }}"{% endif %}
+          />
+          <img
+            src="{{ resolved_image | image_url: width: 1920 | escape }}"
+            alt="{{ resolved_image.alt | default: resolved_heading | escape }}"
+            class="hero-slide__img hero-slide__img--desktop"
+            loading="{{ img_loading }}"
+            {% if img_fetch != blank %}fetchpriority="{{ img_fetch }}"{% endif %}
+          />
+        {%- else -%}
+          <img
+            src="{{ resolved_image | image_url: width: 1920 | escape }}"
+            alt="{{ resolved_image.alt | default: resolved_heading | escape }}"
+            class="hero-slide__img"
+            loading="{{ img_loading }}"
+            {% if img_fetch != blank %}fetchpriority="{{ img_fetch }}"{% endif %}
+          />
+        {%- endif -%}
+      {%- else -%}
+        <div class="hero-slide__placeholder">
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'hero-slide__placeholder-svg' }}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="hero-slide__scrim"></div>
+
+    <div class="hero-slide__content">
+      <div class="container">
+        <div class="hero-slide__copy {{ copy_modifier }} stack--component">
+          {%- if resolved_eyebrow != blank -%}
+            <span class="badge badge--primary">{{ resolved_eyebrow | escape }}</span>
+          {%- endif -%}
+
+          {% if resolved_heading != blank %}<{{ s_heading_tag }} class="hero-slide__title">{{ resolved_heading | escape }}</{{ s_heading_tag }}>{% endif %}
+
+          {%- if resolved_subheading != blank -%}
+            <p class="hero-slide__text hero-slide__text--on-image">
+              {{ resolved_subheading | escape }}
+            </p>
+          {%- endif -%}
+
+          {%- if s_primary_label != blank or s_secondary_label != blank -%}
+            <div class="cluster hero-slide__actions">
+              {%- if s_primary_label != blank -%}
+                <a
+                  href="{{ s_primary_link | default: routes.all_products_collection_url | escape }}"
+                  class="button button--lg"
+                  {% if s_btn_hover != 'inherit' and s_btn_hover != blank %}data-hover="{{ s_btn_hover | escape }}"{% endif %}
+                >
+                  <span>{{ s_primary_label | escape }}</span>
+                  <span class="icon">{% icon 'arrow-right' %}</span>
+                </a>
+              {%- endif -%}
+              {%- if s_secondary_label != blank -%}
+                <a
+                  href="{{ s_secondary_link | default: routes.collections_url | escape }}"
+                  class="button button--secondary button--lg"
+                  {% if s_btn_hover != 'inherit' and s_btn_hover != blank %}data-hover="{{ s_btn_hover | escape }}"{% endif %}
+                >
+                  {{ s_secondary_label | escape }}
+                </a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- elsif s_layout == 'centered' -%}
+  <div class="hero-slide hero-slide--centered" {{ s_attrs }}>
+    <div class="hero-slide__copy hero-slide__copy--center stack--component">
+      {%- if resolved_eyebrow != blank -%}
+        <span class="eyebrow">{{ resolved_eyebrow | escape }}</span>
+      {%- endif -%}
+
+      {% if resolved_heading != blank %}<{{ s_heading_tag }} class="hero-slide__title">{{ resolved_heading | escape }}</{{ s_heading_tag }}>{% endif %}
+
+      {%- if resolved_subheading != blank -%}
+        <p class="hero-slide__text">
+          {{ resolved_subheading | escape }}
+        </p>
+      {%- endif -%}
+
+      {%- if s_primary_label != blank or s_secondary_label != blank -%}
+        <div class="cluster hero-slide__actions hero-slide__actions--center">
+          {%- if s_primary_label != blank -%}
+            <a
+              href="{{ s_primary_link | default: routes.all_products_collection_url | escape }}"
+              class="button button--lg"
+              {% if s_btn_hover != 'inherit' and s_btn_hover != blank %}data-hover="{{ s_btn_hover | escape }}"{% endif %}
+            >
+              <span>{{ s_primary_label | escape }}</span>
+              <span class="icon">{% icon 'arrow-right' %}</span>
+            </a>
+          {%- endif -%}
+          {%- if s_secondary_label != blank -%}
+            <a
+              href="{{ s_secondary_link | default: routes.collections_url | escape }}"
+              class="button button--secondary button--lg"
+              {% if s_btn_hover != 'inherit' and s_btn_hover != blank %}data-hover="{{ s_btn_hover | escape }}"{% endif %}
+            >
+              {{ s_secondary_label | escape }}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if resolved_image != blank -%}
+      <div
+        class="hero-slide__media hero-slide__media--below"
+        data-banner
+        {% if s_banner_hover != 'inherit' and s_banner_hover != blank %}data-hover="{{ s_banner_hover | escape }}"{% endif %}
+      >
+        <div data-banner-media>
+          <img
+            src="{{ resolved_image | image_url: width: 1600 | escape }}"
+            alt="{{ resolved_image.alt | default: resolved_heading | escape }}"
+            class="hero-slide__img hero-slide__img--wide"
+            loading="{{ img_loading }}"
+            {% if img_fetch != blank %}fetchpriority="{{ img_fetch }}"{% endif %}
+          />
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+{%- else -%}
+  <div
+    class="hero-slide hero-slide--split"
+    data-banner
+    {% if s_banner_hover != 'inherit' and s_banner_hover != blank %}data-hover="{{ s_banner_hover | escape }}"{% endif %}
+    {{ s_attrs }}
+  >
+    <div class="hero-slide__copy stack--component">
+      {%- if s_rating_text != blank -%}
+        <p class="hero-slide__rating">
+          <span class="hero-slide__stars">
+            {%- for i in (1..5) -%}
+              <span class="icon">{% icon 'star' %}</span>
+            {%- endfor -%}
+          </span>
+          <span>{{ s_rating_text | escape }}</span>
+        </p>
+      {%- endif -%}
+
+      {%- if resolved_eyebrow != blank -%}
+        <span class="eyebrow">{{ resolved_eyebrow | escape }}</span>
+      {%- endif -%}
+
+      {% if resolved_heading != blank %}<{{ s_heading_tag }} class="hero-slide__title">{{ resolved_heading | escape }}</{{ s_heading_tag }}>{% endif %}
+
+      {%- if resolved_subheading != blank -%}
+        <p class="hero-slide__text">
+          {{ resolved_subheading | escape }}
+        </p>
+      {%- endif -%}
+
+      {%- if s_primary_label != blank or s_secondary_label != blank -%}
+        <div class="cluster hero-slide__actions">
+          {%- if s_primary_label != blank -%}
+            <a
+              href="{{ s_primary_link | default: routes.all_products_collection_url | escape }}"
+              class="button button--lg"
+              {% if s_btn_hover != 'inherit' and s_btn_hover != blank %}data-hover="{{ s_btn_hover | escape }}"{% endif %}
+            >
+              <span>{{ s_primary_label | escape }}</span>
+              <span class="icon">{% icon 'arrow-right' %}</span>
+            </a>
+          {%- endif -%}
+          {%- if s_secondary_label != blank -%}
+            <a
+              href="{{ s_secondary_link | default: routes.collections_url | escape }}"
+              class="button button--outline button--lg"
+              {% if s_btn_hover != 'inherit' and s_btn_hover != blank %}data-hover="{{ s_btn_hover | escape }}"{% endif %}
+            >
+              {{ s_secondary_label | escape }}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="hero-slide__collage" data-banner-media>
+      {%- if resolved_image != blank -%}
+        <div class="hero-slide__collage-item">
+          <img
+            src="{{ resolved_image | image_url: width: 1200 | escape }}"
+            alt="{{ resolved_image.alt | default: resolved_heading | escape }}"
+            class="hero-slide__collage-img"
+            loading="{{ img_loading }}"
+            {% if img_fetch != blank %}fetchpriority="{{ img_fetch }}"{% endif %}
+          />
+        </div>
+      {%- endif -%}
+      {%- if s_image_2 != blank -%}
+        <div class="hero-slide__collage-item">
+          <img
+            src="{{ s_image_2 | image_url: width: 900 | escape }}"
+            alt="{{ s_image_2.alt | default: resolved_heading | escape }}"
+            class="hero-slide__collage-img"
+            loading="lazy"
+          />
+        </div>
+      {%- endif -%}
+      {%- if s_image_3 != blank -%}
+        <div class="hero-slide__collage-item">
+          <img
+            src="{{ s_image_3 | image_url: width: 900 | escape }}"
+            alt="{{ s_image_3.alt | default: resolved_heading | escape }}"
+            class="hero-slide__collage-img"
+            loading="lazy"
+          />
+        </div>
+      {%- endif -%}
+      {%- if s_image_4 != blank -%}
+        <div class="hero-slide__collage-item">
+          <img
+            src="{{ s_image_4 | image_url: width: 900 | escape }}"
+            alt="{{ s_image_4.alt | default: resolved_heading | escape }}"
+            class="hero-slide__collage-img"
+            loading="lazy"
+          />
+        </div>
+      {%- endif -%}
+      {%- if resolved_image == blank and s_image_2 == blank and s_image_3 == blank and s_image_4 == blank -%}
+        <div class="hero-slide__collage-placeholder">
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'hero-slide__placeholder-svg' }}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}

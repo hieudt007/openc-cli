@@ -845,12 +845,19 @@ function hydratePickers(
   contextData: Record<string, unknown>,
 ): void {
   if (!settingsObj || !schemaSettings) return;
+  // Picker settings are resolved against the context drops — EXCEPT `blog`:
+  // production keeps a blog picker as its handle string, and themes look the
+  // blog up as `blogs[section.settings.blog]`; replacing the handle with the
+  // blog object makes that lookup return blank, so featured-blog /
+  // related-posts render their empty fallback. `collection` / `product` /
+  // `page` / `link_list` pickers stay resolved: themes use those settings
+  // as objects first (with a drop-lookup fallback), so resolving them is
+  // safe and matches what existing sections expect.
   const drops: Record<string, string> = {
     collection: "collections",
     link_list: "linklists",
     product: "all_products",
     page: "pages",
-    blog: "blogs",
   };
   for (const setting of schemaSettings) {
     if (!setting.id || !(setting.type && setting.type in drops)) continue;
@@ -970,6 +977,35 @@ function readTemplateJson(themeDir: string, templateName: string): { json: Templ
   }
 }
 
+/**
+ * Apply demo `content/theme-overrides.json` to a parsed template JSON.
+ * Overrides are keyed `templates/<name>.json` -> dotted path -> value, e.g.
+ * `sections.hero.blocks.slide-1.settings.image`. Unknown/broken paths are
+ * skipped (a demo must never crash the render). The store already replaced
+ * `@media/<file>` tokens with `/demo-media/<file>` at load time.
+ */
+function applyTemplateOverrides(templateJson: TemplateJson, overrides: unknown): void {
+  if (!overrides || typeof overrides !== "object") return;
+  for (const [dotted, value] of Object.entries(overrides as Record<string, unknown>)) {
+    const parts = dotted.split(".");
+    let node: Record<string, unknown> = templateJson as unknown as Record<string, unknown>;
+    let ok = true;
+    for (let i = 0; i < parts.length - 1; i++) {
+      const next = node[parts[i]];
+      if (!next || typeof next !== "object") { ok = false; break; }
+      node = next as Record<string, unknown>;
+    }
+    if (ok) node[parts[parts.length - 1]] = value;
+  }
+}
+
+/** Overrides for one template, read from the render context's shop drop. */
+function overridesForTemplate(context: Record<string, unknown>, templateName: string): unknown {
+  const shop = context.shop as Record<string, unknown> | undefined;
+  const all = shop?.theme_overrides as Record<string, unknown> | undefined;
+  return all?.[`templates/${templateName}.json`];
+}
+
 export async function renderThemePage(
   engine: Liquid,
   themeDir: string,
@@ -997,6 +1033,7 @@ export async function renderThemePage(
     let layoutExtra: Record<string, unknown> = {};
     if (hasJson) {
       const { json: templateJson } = readTemplateJson(dir, templateName);
+      applyTemplateOverrides(templateJson, overridesForTemplate(baseContext, templateName));
       contentForLayout = await renderSectionsFromOrder(engine, dir, templateJson, baseContext);
       const mainSection =
         templateJson.sections?.main ??
@@ -1052,6 +1089,7 @@ export async function renderThemeSection(
     "index";
   assertSafeTemplateName(templateName);
   const { json: templateJson, jsonPath } = readTemplateJson(dir, templateName);
+  applyTemplateOverrides(templateJson, overridesForTemplate(context, templateName));
 
   let sectionConfig = templateJson.sections?.[sectionId];
   if (!sectionConfig) {

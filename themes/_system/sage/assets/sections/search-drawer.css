@@ -1,0 +1,39 @@
+/* Sage — Search drawer (spotlight)
+   DNA: white modal, pill search input, small result cards.
+   Shared primitives (.modal, .modal__dialog, .overlay-backdrop,
+   .icon-button, .field__input) live in base.css. */
+
+.search-drawer__dialog {
+  padding: var(--space-0);
+  overflow: hidden;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.search-drawer__search {
+  display: block;
+}
+
+.search-drawer__form {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-component);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+}
+
+.search-drawer__form-icon {
+  flex-shrink: 0;
+  color: var(--color-foreground-muted);
+}
+
+.search-drawer__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-drawer__results {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-3);
+}

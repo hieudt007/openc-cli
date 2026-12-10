@@ -1,0 +1,149 @@
+/* Sage — Image with text
+   Split layout: 2-column editorial (image left/right per setting).
+   Banner layout: full-bleed image with a dark scrim and light overlay text.
+   App variant: optional leaf rating line + App Store / Google Play links
+   (settings rating_text, app_store_link, google_play_link). */
+
+.image-with-text__layout {
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .image-with-text__layout--image-right .image-with-text__media {
+    order: 2;
+  }
+}
+
+.image-with-text__media {
+  overflow: hidden;
+  border-radius: var(--surface-radius);
+  background-color: var(--color-surface);
+}
+
+.image-with-text__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--aspect-landscape);
+  object-fit: cover;
+}
+
+.image-with-text__copy {
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.image-with-text__text {
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.image-with-text__rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-micro);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.image-with-text__stars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  color: var(--color-leaf);
+}
+
+.image-with-text__stars .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.image-with-text__stars svg {
+  fill: currentColor;
+}
+
+.image-with-text__actions {
+  gap: var(--gap-micro);
+}
+
+.image-with-text__custom {
+  width: 100%;
+}
+
+.image-with-text__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: var(--aspect-landscape);
+  padding: var(--space-8);
+  color: var(--color-foreground-muted);
+}
+
+.image-with-text__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--opacity-half);
+}
+
+/* --- Banner (full-bleed) --- */
+.image-with-text__banner {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface);
+}
+
+.image-with-text__banner-media {
+  position: absolute;
+  inset: var(--space-0);
+}
+
+.image-with-text__banner-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-with-text__banner-media .image-with-text__placeholder {
+  aspect-ratio: auto;
+}
+
+.image-with-text__scrim {
+  position: absolute;
+  inset: var(--space-0);
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-backdrop), transparent);
+}
+
+.image-with-text__banner-content {
+  position: relative;
+  z-index: var(--z-10);
+  padding-block: var(--space-20);
+}
+
+@media (min-width: 768px) {
+  .image-with-text__banner-content {
+    padding-block: var(--space-32);
+  }
+}
+
+.image-with-text__title--on-image {
+  color: rgb(var(--color-white-rgb));
+}
+
+.image-with-text__copy--on-image {
+  max-width: var(--max-w-2xl);
+}
+
+.image-with-text__copy--on-image .image-with-text__rating {
+  color: rgb(var(--color-white-rgb));
+}
+
+.image-with-text__text--on-image {
+  color: rgb(var(--color-white-rgb));
+  opacity: var(--opacity-subtle);
+}

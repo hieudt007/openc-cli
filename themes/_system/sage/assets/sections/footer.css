@@ -1,0 +1,281 @@
+/* Sage — Footer (sections/footer)
+   Design DNA: dark footer (scheme-5, #1d1d1d), secondary text #c7c7c7,
+   leaf accent #5dbc8b comes from the scheme-5 primary. Brand + link
+   columns + newsletter + socials on top, legal / locale / payments below.
+   Scheme colors come from the color-{{ scheme }} wrapper. */
+
+.footer {
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.footer__inner {
+  padding-block: var(--gap-section);
+}
+
+@media (min-width: 768px) {
+  .footer__inner {
+    padding-block: var(--space-20);
+  }
+}
+
+.footer__grid {
+  display: grid;
+  gap: var(--gap-block);
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.footer__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__col--brand,
+  .footer__col--newsletter,
+  .footer__col--social,
+  .footer__col--custom {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .footer__col--brand {
+    grid-column: span 6;
+  }
+
+  .footer__col--brand-narrow {
+    grid-column: span 4;
+  }
+
+  .footer__col--links {
+    grid-column: span 3;
+  }
+
+  .footer__col--links-narrow {
+    grid-column: span 2;
+  }
+
+  .footer__col--newsletter {
+    grid-column: span 4;
+  }
+
+  .footer__col--social {
+    grid-column: span 3;
+  }
+
+  .footer__col--custom {
+    grid-column: span 4;
+  }
+}
+
+/* Brand column */
+.footer__brand-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground);
+}
+
+.footer__brand-text {
+  max-width: var(--max-w-sm);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.footer__contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+  padding-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.footer__contact-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-micro);
+}
+
+.footer__contact-row .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex-shrink: 0;
+}
+
+/* Headings + links */
+.footer__heading {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.footer__text {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.footer__link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.footer__link {
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.footer__link:hover {
+  color: var(--color-foreground);
+}
+
+.footer__link--inline {
+  font-size: var(--font-size-xs);
+}
+
+/* Mobile accordions for link columns; static headings on desktop */
+.footer__accordion {
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.footer__accordion .footer__link-list {
+  padding-bottom: var(--space-4);
+}
+
+.footer__links-desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .footer__accordion {
+    display: none;
+  }
+
+  .footer__links-desktop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-component);
+  }
+}
+
+/* Newsletter */
+.footer__newsletter-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.footer__newsletter-row {
+  display: flex;
+  gap: var(--gap-micro);
+}
+
+.footer__newsletter-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.footer__form-status {
+  font-size: var(--font-size-xs);
+  color: var(--color-success);
+}
+
+/* Social icons */
+.footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-micro);
+}
+
+/* Bottom bar: legal left, locale + payments right */
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-top: var(--gap-block);
+  padding-top: var(--gap-block);
+  border-top: var(--border-hairline) solid var(--color-border);
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-component);
+}
+
+.footer__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-component);
+}
+
+.footer__text-button {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+  cursor: pointer;
+}
+
+.footer__text-button:hover {
+  color: var(--color-foreground);
+}
+
+.footer__locale {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-micro);
+}
+
+.footer__locale .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-foreground-muted);
+}
+
+.footer__payments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-micro);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer__payment {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer__payment svg {
+  display: block;
+  height: var(--space-6);
+  width: auto;
+}

@@ -1,0 +1,127 @@
+{{ 'sections/snippet-product-card.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign img = product.featured_image
+  assign second_img = product.images[1]
+  assign first_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign hover_override = card_hover | default: 'inherit'
+  assign allergens = product.metafields.custom.allergens
+  if allergens.value != blank
+    assign allergens = allergens.value
+  endif
+-%}
+
+<article
+  class="card card--product"
+  data-product-card
+  {% if hover_override != 'inherit' and hover_override != blank %}data-hover="{{ hover_override | escape }}"{% endif %}
+>
+  <div class="card__media" data-card-media>
+    <a href="{{ product.url | escape }}" class="card__media-link">
+      {%- if img != blank -%}
+        <img
+          src="{{ img | image_url: width: 720 | escape }}"
+          alt="{{ img.alt | default: product.title | escape }}"
+          loading="lazy"
+        />
+        {%- if second_img != blank -%}
+          <img
+            src="{{ second_img | image_url: width: 720 | escape }}"
+            alt="{{ second_img.alt | default: product.title | escape }}"
+            data-media-secondary
+            loading="lazy"
+          />
+        {%- endif -%}
+      {%- else -%}
+        <div class="card__media-placeholder">
+          <span class="icon">{% icon 'image' %}</span>
+        </div>
+      {%- endif -%}
+    </a>
+
+    {%- if product.available == false -%}
+      <span class="badge badge--sm card__badge card__badge--status">Sold out</span>
+    {%- elsif product.isFlashSale -%}
+      <span class="badge badge--sm badge--success card__badge card__badge--status">Flash sale</span>
+    {%- elsif product.compare_at_price > product.price -%}
+      <span class="badge badge--sm badge--success card__badge card__badge--status">Sale</span>
+    {%- endif -%}
+
+    {%- if product.tags contains 'new' and product.available != false -%}
+      <span class="badge badge--sm badge--leaf card__badge card__badge--new">New</span>
+    {%- endif -%}
+
+    {%- liquid
+      assign allow_quick_view = true
+      if show_quick_view == false
+        assign allow_quick_view = false
+      endif
+      assign show_quick_view = false
+      if allow_quick_view and product.url != blank
+        assign show_quick_view = true
+      endif
+      assign show_quick_add = false
+      if product.available != false and first_variant.id != blank
+        assign show_quick_add = true
+      endif
+    -%}
+    {%- if show_quick_view -%}
+      <div data-card-quick class="card__quick">
+        <button
+          type="button"
+          class="icon-button icon-button--outline icon-button--sm icon-button--overlay"
+          data-quick-view-trigger
+          data-quick-view-url="{{ product.url | escape }}"
+          aria-label="Quick view"
+          title="Quick view"
+        >
+          <span class="icon">{% icon 'eye' %}</span>
+        </button>
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="card__body">
+    <div class="price card__price">
+      <span>{{ product.price | money | escape }}</span>
+      {%- if product.compare_at_price > product.price -%}
+        <span class="price__compare">{{ product.compare_at_price | money | escape }}</span>
+      {%- endif -%}
+    </div>
+
+    <a href="{{ product.url | escape }}" class="card__title line-clamp-2">
+      {{ product.title | escape }}
+    </a>
+
+    {%- if allergens != blank -%}
+      <div class="card__allergen">
+        <span class="card__allergen-label">Contains</span>
+        <span>{{ allergens | escape }}</span>
+      </div>
+    {%- endif -%}
+
+    {%- assign card_rating = product.metafields.reviews.rating.value | default: product.avgRating -%}
+    {%- assign card_rev_count = product.metafields.reviews.rating_count | default: product.reviewCount | default: 0 -%}
+    {%- if card_rating != blank and card_rating > 0 -%}
+      <div class="card__rating" data-card-rating>
+        <span class="icon card__rating-star">{% icon 'star' %}</span>
+        <span class="card__rating-value">{{ card_rating | round: 1 | escape }}</span>
+        {%- if card_rev_count > 0 -%}
+          <span class="card__rating-count">({{ card_rev_count | escape }})</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if show_quick_add -%}
+      <button
+        type="button"
+        class="button button--outline button--full card__buy"
+        data-quick-add="{{ first_variant.id | escape }}"
+        aria-label="Buy now"
+      >
+        Buy now
+      </button>
+    {%- elsif product.available == false -%}
+      <button type="button" class="button button--outline button--full card__buy" disabled>Sold out</button>
+    {%- endif -%}
+  </div>
+</article>

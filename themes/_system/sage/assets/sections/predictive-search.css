@@ -1,0 +1,118 @@
+/* Sage — Predictive search results
+   DNA: small cards, pill suggestion chips, hairline-free list rows.
+   Shared primitives (.cluster, .badge, .cart-line__media, .truncate)
+   live in base.css. */
+
+.predictive-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.predictive-search__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.predictive-search__label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-foreground-muted);
+}
+
+.predictive-search__products {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.predictive-search__product {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-component);
+  padding: var(--space-2-5);
+  border-radius: var(--card-radius);
+  border: var(--border-hairline) solid transparent;
+  transition:
+    border-color var(--duration-fast) var(--ease-default),
+    background-color var(--duration-fast) var(--ease-default);
+}
+
+.predictive-search__product:hover {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.predictive-search__media {
+  width: var(--space-12);
+  flex-shrink: 0;
+}
+
+.predictive-search__media-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-foreground-muted);
+}
+
+.predictive-search__icon--sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.predictive-search__product-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.predictive-search__vendor {
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.predictive-search__product-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.predictive-search__product-price {
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-secondary);
+}
+
+.predictive-search__links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.predictive-search__link {
+  display: block;
+  padding: var(--space-1-5) var(--space-2-5);
+  border-radius: var(--control-radius);
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+  transition:
+    color var(--duration-fast) var(--ease-default),
+    background-color var(--duration-fast) var(--ease-default);
+}
+
+.predictive-search__link:hover {
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+}
+
+.predictive-search__empty {
+  padding-block: var(--space-4);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  color: var(--color-foreground-muted);
+}

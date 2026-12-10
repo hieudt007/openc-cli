@@ -1,0 +1,144 @@
+/* Sage — Cookie consent
+   DNA: dark banner (ink background, pale text), leaf accept action.
+   Dark values resolve through scheme tokens (scheme-1 foreground is
+   the DNA ink #1d1d1d). Shared primitives (.button) live in base.css. */
+
+.cookie-consent {
+  position: fixed;
+  z-index: var(--z-40);
+  bottom: var(--space-5);
+  left: var(--space-5);
+  width: calc(100% - var(--space-10));
+  max-width: var(--max-w-md);
+  opacity: var(--opacity-0);
+  transform: translateY(var(--space-3));
+  transition:
+    opacity var(--duration-base) var(--ease-default),
+    transform var(--duration-base) var(--ease-default);
+}
+
+.cookie-consent[data-open="true"] {
+  opacity: var(--opacity-100);
+  transform: translateY(var(--space-0));
+}
+
+.cookie-consent[data-position="bottom-right"] {
+  left: auto;
+  right: var(--space-5);
+}
+
+.cookie-consent[data-layout="bottom-bar"] {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+}
+
+.cookie-consent__card {
+  padding: var(--space-4);
+  border-radius: var(--card-radius);
+  border: var(--border-hairline) solid var(--color-foreground-muted);
+  background-color: var(--color-foreground);
+  color: var(--color-primary-foreground);
+  box-shadow: var(--shadow-popup);
+}
+
+.cookie-consent[data-layout="bottom-bar"] .cookie-consent__card {
+  border-radius: var(--radius-none);
+  border-inline: 0;
+  border-bottom: 0;
+  padding-inline: var(--space-6);
+}
+
+.cookie-consent__intro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-component);
+}
+
+.cookie-consent__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.cookie-consent__icon--sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.cookie-consent__text-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cookie-consent__text {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-primary-foreground);
+}
+
+.cookie-consent__policy {
+  margin-left: var(--space-1);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-leaf-soft);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.cookie-consent__prefs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-hairline) solid var(--color-foreground-muted);
+}
+
+.cookie-consent__pref {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-micro);
+  font-size: var(--font-size-xs);
+  color: var(--color-primary-foreground);
+  cursor: pointer;
+}
+
+.cookie-consent__pref:first-child {
+  color: var(--color-foreground-muted);
+  cursor: default;
+}
+
+.cookie-consent__prefs-save {
+  padding-top: var(--gap-micro);
+}
+
+.cookie-consent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-micro);
+  margin-top: var(--space-3);
+}
+
+.cookie-consent__customize {
+  appearance: none;
+  border: 0;
+  background-color: transparent;
+  padding: var(--space-1-5) var(--space-2);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary-foreground);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+  cursor: pointer;
+}

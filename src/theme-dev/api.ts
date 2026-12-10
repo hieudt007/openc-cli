@@ -260,6 +260,15 @@ export function buildCartJson(store: DemoStore, cart: CartState): AnyRecord {
   };
 }
 
+/** Collection slug out of a product view's `collections` entry: the view
+ * carries light collection OBJECTS (Shopify shape), older callers passed
+ * plain slugs — accept both. */
+function collectionSlug(c: unknown): string {
+  if (typeof c === "string") return c;
+  if (c && typeof c === "object") return String((c as AnyRecord).handle ?? (c as AnyRecord).slug ?? "");
+  return "";
+}
+
 /** Shopify Ajax product JSON, mirroring production /products/:slug.js. */
 function shopifyProductJson(product: ProductView, shopName: string): AnyRecord {
   const base = Number(product.effective_price ?? product.price ?? 0);
@@ -282,7 +291,7 @@ function shopifyProductJson(product: ProductView, shopName: string): AnyRecord {
   return {
     id: product.slug, title: String(product.title), handle: product.slug,
     description: String(product.description ?? ""), vendor: shopName,
-    type: Array.isArray(product.collections) && product.collections.length > 0 ? String(product.collections[0]) : "",
+    type: Array.isArray(product.collections) && product.collections.length > 0 ? collectionSlug(product.collections[0]) : "",
     tags: [], price: Math.round(base * 100), price_min: Math.round(base * 100), price_max: Math.round(base * 100),
     available: true, compare_at_price: compareAt != null ? Math.round(compareAt * 100) : null,
     has_only_default_variant: rawVariants.length <= 1 && optionNames.length === 0,
@@ -807,7 +816,7 @@ export async function handleMockApi(
         sendError(res, 404, "Product not found");
         return true;
       }
-      const collections = (base.collections as string[]) ?? [];
+      const collections = ((base.collections as unknown[]) ?? []).map(collectionSlug).filter(Boolean);
       let recs: ProductView[] = [];
       for (const slug of collections) {
         recs = (store.listProducts({ collection: slug, limit: limit + 1 }) as ProductView[]).filter((p) => p.slug !== base.slug);
@@ -834,7 +843,7 @@ export async function handleMockApi(
       let recs: ProductView[] = [];
       const base = store.getProductBySlug(ids[0]) as ProductView | null;
       if (base) {
-        const collections = (base.collections as string[]) ?? [];
+        const collections = ((base.collections as unknown[]) ?? []).map(collectionSlug).filter(Boolean);
         for (const slug of collections) {
           recs = (store.listProducts({ collection: slug, limit: limit + ids.length }) as ProductView[]).filter((p) => !ids.includes(p.slug));
           if (recs.length > 0) break;

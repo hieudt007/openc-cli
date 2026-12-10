@@ -1,0 +1,130 @@
+/* Sage — Customer account
+   DNA: white canvas, hairline order rows, sage side panels.
+   Shared primitives (.container, .section-pad, .cluster, .badge,
+   .price, .button, .empty-state) live in base.css. */
+
+.main-customer-account {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.main-customer-account__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+}
+
+.main-customer-account__email {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.main-customer-account__layout {
+  display: grid;
+  gap: var(--gap-block);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .main-customer-account__layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .main-customer-account__orders {
+    grid-column: span 8 / span 8;
+  }
+
+  .main-customer-account__side {
+    grid-column: span 4 / span 4;
+  }
+}
+
+.main-customer-account__orders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+}
+
+.main-customer-account__order-list {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--border-hairline) solid var(--color-border);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+}
+
+.main-customer-account__order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  padding: var(--space-4) var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+  border-radius: var(--control-radius);
+  transition: background-color var(--duration-fast) var(--ease-default);
+}
+
+.main-customer-account__order:hover {
+  background-color: var(--color-surface);
+}
+
+.main-customer-account__order-name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.main-customer-account__order-date {
+  margin-top: var(--space-0-5);
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.main-customer-account__order-meta {
+  gap: var(--gap-component);
+}
+
+.main-customer-account__empty-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.main-customer-account__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+}
+
+.main-customer-account__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  padding: var(--space-6);
+  border-radius: var(--surface-radius);
+  background-color: var(--color-surface);
+}
+
+.main-customer-account__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.main-customer-account__wishlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.main-customer-account__wishlist-empty {
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
