@@ -13,6 +13,18 @@
  *
  * Usage:
  *   THEME_E2E_URL=http://luster.localhost:3100 node scripts/test-theme-w3c-e2e.mjs
+ *
+ * Deviations from the web-base original (openc-cli port):
+ * - Console errors from sandbox-blocked Google Fonts and the favicon are
+ *   ignored (environment noise, not theme errors); every other console or
+ *   network error still fails the running case.
+ * - The Prisma cleanup at the end is removed: the CLI uses :memory: SQLite,
+ *   so test data disappears when the server restarts.
+ * - T5 reads the real total page count from the rendered pagination instead
+ *   of hardcoding 13 (the original was written for luster's large catalog);
+ *   expectations follow the true end-of-list state of the loader.
+ * - T8 asserts the review form actually exists before asserting it opened
+ *   (the original passed vacuously when the form was absent).
  */
 
 import fs from 'node:fs';
@@ -333,15 +345,26 @@ async function main() {
       assert(initialCount > 0, 'No product cards in [data-paginated-grid]');
 
       // Mount a live <pagination-loader data-pagination-mode="infinite" data-lazy-steps="1"> pointing to real ?page=2
-      // to exercise IntersectionObserver fetch + ThemeAutoMount + step-limit disconnect without changing shop settings
+      // to exercise IntersectionObserver fetch + ThemeAutoMount + step-limit disconnect without changing shop settings.
+      // NOTE: total pages come from the rendered pagination, NOT a hardcoded
+      // number — the original hardcoded 13 for luster's catalog, while the
+      // muse demo has 2 pages at 12/page. The loader's end-of-list state
+      // (empty next-url, trigger button removed) is the correct behaviour
+      // after the last page; see plugin-commerce.js loadNextPage.
       const nextHref = await page.evaluate(() => {
         const link = document.querySelector('.pagination a[href*="page=2"]');
         return link ? link.getAttribute('href') : null;
       });
       assert(Boolean(nextHref), 'Page 2 link not found on /collections/all');
+      const totalPages = await page.evaluate(() => {
+        const nums = [...document.querySelectorAll('.pagination a[href*="page="]')]
+          .map((a) => Number(new URL(a.getAttribute('href'), location.origin).searchParams.get('page')))
+          .filter((n) => Number.isFinite(n) && n >= 1);
+        return nums.length ? Math.max(...nums) : 1;
+      });
 
       const fetchPage2Promise = page.waitForResponse((res) => res.url().includes('page=2') && res.status() === 200);
-      await page.evaluate((href) => {
+      await page.evaluate((href, total) => {
         const oldNav = document.querySelector('.pagination');
         const loader = document.createElement('pagination-loader');
         loader.setAttribute('data-pagination-loader', '');
@@ -349,12 +372,12 @@ async function main() {
         loader.setAttribute('data-lazy-steps', '1');
         loader.setAttribute('data-next-url', href);
         loader.setAttribute('data-current-page', '1');
-        loader.setAttribute('data-total-pages', '13');
-        loader.innerHTML = `<button type="button" data-pagination-trigger><span data-pagination-label>Load more</span></button><span data-pagination-progress>Page 1 of 13</span>`;
+        loader.setAttribute('data-total-pages', String(total));
+        loader.innerHTML = `<button type="button" data-pagination-trigger><span data-pagination-label>Load more</span></button><span data-pagination-progress>Page 1 of ${total}</span>`;
         oldNav.replaceWith(loader);
         window.ThemeAutoMount?.mount(loader.parentElement);
         loader.scrollIntoView({ behavior: 'instant', block: 'center' });
-      }, nextHref);
+      }, nextHref, totalPages);
       await fetchPage2Promise;
       await delay(300);
 
@@ -363,10 +386,21 @@ async function main() {
         nextUrl: document.querySelector('[data-pagination-loader]')?.getAttribute('data-next-url') || '',
         progress: document.querySelector('[data-pagination-progress]')?.textContent?.trim() || '',
         btnStillEnabled: !document.querySelector('[data-pagination-trigger]')?.hasAttribute('disabled'),
+        triggerRemoved: document.querySelector('[data-pagination-trigger]') === null,
       }));
       assert(afterAutoCount.cards > initialCount, `Infinite loader did not append cards (${initialCount} -> ${afterAutoCount.cards})`);
-      assert(afterAutoCount.nextUrl.includes('page=3'), `Expected nextUrl=page=3 after step 1, got ${afterAutoCount.nextUrl}`);
-      assert(afterAutoCount.btnStillEnabled, 'Load more fallback button should remain clickable after reaching lazy_load_steps=1 cap');
+      if (totalPages > 2) {
+        // More pages remain after the auto step: the loader must point at
+        // the next page and the manual button must stay clickable (the
+        // lazy-step cap only stops auto-fetching).
+        assert(afterAutoCount.nextUrl.includes('page=3'), `Expected nextUrl=page=3 after step 1, got ${afterAutoCount.nextUrl}`);
+        assert(afterAutoCount.btnStillEnabled, 'Load more fallback button should remain clickable after reaching lazy_load_steps=1 cap');
+      } else {
+        // Page 2 is the last page: the loader clears next-url and removes
+        // the trigger button (end of list), per plugin-commerce.js.
+        assert(afterAutoCount.nextUrl === '', `Expected empty nextUrl at end of list, got ${afterAutoCount.nextUrl}`);
+        assert(afterAutoCount.triggerRemoved, 'Load more button should be removed at end of list');
+      }
 
       // Wait 500ms at bottom to prove observer stopped auto-fetching past step=1!
       await delay(500);
@@ -490,12 +524,19 @@ async function main() {
     // 8. Product Review Dropzone & Submission
     await runCase('T8 Review File Dropzone & Live Upload/Submit (plugin-ui + plugin-reviews)', async () => {
       await page.waitForFunction(() => !document.querySelector('[data-overlay][data-opening="true"]'), { timeout: 4000 }).catch(() => {});
+      // Fail loudly if the review section did not render at all: the
+      // original `?.hasAttribute` check passed vacuously (undefined -> !)
+      // when [data-review-form-wrap] was absent from the page.
+      const hasToggle = await page.evaluate(() => Boolean(document.querySelector('[data-review-toggle]')));
+      assert(hasToggle, '[data-review-toggle] not found on the page — the product-reviews section did not render');
       await page.evaluate(() => {
         const btn = document.querySelector('[data-review-toggle]');
         btn?.scrollIntoView({ block: 'center', behavior: 'instant' });
         btn?.click();
       });
       await delay(250);
+      const formWrapExists = await page.evaluate(() => Boolean(document.querySelector('[data-review-form-wrap]')));
+      assert(formWrapExists, '[data-review-form-wrap] not found on the page — the product-reviews section did not render');
       const formOpen = await page.evaluate(() => !document.querySelector('[data-review-form-wrap]')?.hasAttribute('hidden'));
       assert(formOpen, '[data-review-form-wrap] did not open after clicking [data-review-toggle]');
       const hasDropzone = await page.evaluate(() => Boolean(document.querySelector('[data-file-dropzone] input[data-review-files]')));
