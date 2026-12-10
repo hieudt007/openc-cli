@@ -67,8 +67,19 @@ async function main() {
   const pageErrors = [];
   const failedRequests = [];
 
+  // Known environment noise, ignored on purpose (verified with a probe:
+  // msg.location().url is the failing resource URL):
+  // - Google Fonts (fonts.googleapis.com / fonts.gstatic.com) is blocked by
+  //   the sandbox network tunnel (ERR_TUNNEL_CONNECTION_FAILED); the theme
+  //   falls back to system fonts, so this is not a theme failure.
+  // - /favicon.ico 404s when no favicon is configured (the dev server now
+  //   answers it, this is belt-and-braces).
+  // Any other console error still fails the case it happens in.
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
+      const failedUrl = msg.location()?.url ?? '';
+      if (/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//.test(failedUrl)) return;
+      if (failedUrl.endsWith('/favicon.ico')) return;
       consoleErrors.push(`[${page.url()}] ${msg.text()}`);
     }
   });
@@ -686,33 +697,11 @@ async function main() {
   } finally {
     await browser.close();
 
-    // Clean up temporary E2E review, newsletter lead & order from DB so tenant_luster stays pristine
-    const cleanupOrderRefs = [...new Set([...createdOrderCodes, 'cmx670r040003tth0o2orkvlo', 'cmx67a8k9000htth04fhowp4p'])];
-    try {
-      const { defaultPrisma } = await import('../src/db.js');
-      const shop = await defaultPrisma.tenantShop.findFirst({ where: { slug: 'luster' } });
-      if (shop?.dbSchemaName) {
-        const schema = shop.dbSchemaName;
-        await defaultPrisma.$executeRawUnsafe(
-          `DELETE FROM "${schema}"."ProductReview" WHERE "customerName" LIKE 'E2E Tester%'`,
-        ).catch(() => {});
-        await defaultPrisma.$executeRawUnsafe(
-          `DELETE FROM "${schema}"."LeadForm" WHERE email = 'e2e-test@luster.test'`,
-        ).catch(() => {});
-        for (const ref of cleanupOrderRefs) {
-          await defaultPrisma.$executeRawUnsafe(
-            `DELETE FROM "${schema}"."CartOrder" WHERE id = $1 OR "orderCode" = $1`,
-            ref,
-          ).catch(() => {});
-        }
-        await defaultPrisma.$executeRawUnsafe(
-          `DELETE FROM "${schema}"."CartOrder" WHERE "customerName" = 'E2E Tester'`,
-        ).catch(() => {});
-      }
-      await defaultPrisma.$disconnect();
-    } catch (cleanupErr) {
-      console.warn('⚠️ Cleanup warning:', cleanupErr.message);
-    }
+    // No cleanup needed: the dev server keeps its demo data in an in-memory
+    // SQLite database (and carts in RAM), so any review / newsletter lead /
+    // order the run created vanishes when the server restarts. (The web-base
+    // version deleted those rows from Postgres via Prisma; openc-cli has no
+    // Prisma and no src/db.js, so that import was only producing a warning.)
   }
 
   console.log('\n================ SUMMARY ================');
