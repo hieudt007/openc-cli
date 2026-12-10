@@ -6,6 +6,8 @@
  *   openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]
  *   openc render <theme> --template <name> [--data <demo-dir-or-json>]
  *   openc extract <theme> [--write]
+ *   openc new <slug> [--from <path>]
+ *   openc check <theme>
  *   openc --help
  *
  * <theme> is either a slug (looked up under ./themes/_system, the web-base
@@ -36,6 +38,10 @@ const THEMES_ROOT = path.resolve(process.cwd(), "themes", "_system");
 // so `openc` works no matter where it is installed or invoked from.
 const CLI_DIR = path.dirname(fileURLToPath(import.meta.url));
 const VENDOR_DIR = path.join(CLI_DIR, "vendor");
+// Bundled base theme for `openc new` (copy of web-base themes/_system/openc;
+// see templates/openc/PROVENANCE.md). No git is ever used to fetch it.
+const TEMPLATES_DIR = path.join(CLI_DIR, "..", "templates");
+const BUNDLED_BASE_THEME_DIR = path.join(TEMPLATES_DIR, "openc");
 const DEFAULT_PORT = 3100;
 const DEFAULT_BUILD_DIR = ".cache/theme-dev-build";
 const CART_COOKIE = "theme_dev_cart";
@@ -49,6 +55,8 @@ Usage:
   openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]
   openc render <theme> --template <name> [--data <demo-dir-or-json>]
   openc extract <theme> [--write]
+  openc new <slug> [--from <path>]
+  openc check <theme>
   openc --help
 
   <theme> is a slug (theme under ./themes/_system) or a theme directory path.
@@ -65,6 +73,13 @@ Commands:
           default; --write adds new theme-only strings to
           <theme>/locales/lingui.vi.json.
           Needs no demo data and does not start a server.
+  new     Scaffold a new theme from the bundled base theme (templates/openc)
+          or from --from <path>. Creates ./themes/_system/<slug> and renames
+          the slug inside it. The new theme has no demo/ package yet: create
+          one (theme-demo-package skill) before previewing it.
+  check   Run every theme validator on a theme directory (Liquid/CSS/JS/
+          multilingual/shared/metadata/contracts + scheme/Tailwind guards)
+          and exit non-zero on failure. Same gates as "build --check".
 
 Flags:
   --port <n>       Serve port (default 3100).
@@ -72,6 +87,8 @@ Flags:
   --db <path>      SQLite path for the demo store, or :memory: (default: store default).
   --out <dir>      Build output dir.
   --template <n>   Template name for render (without .json).
+  --from <path>    (new only) Base theme directory to copy instead of the
+                   bundled templates/openc.
   --check          Run the vendored contract validator
                    (src/vendor/validateThemeContracts.mjs <themeDir> --strict)
                    and log pass/fail.
@@ -85,6 +102,8 @@ const SERVE_USAGE = `Usage: openc serve <theme> [--port 3100] [--data <demo-dir-
 const BUILD_USAGE = `Usage: openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]`;
 const RENDER_USAGE = `Usage: openc render <theme> --template <name> [--data <demo-dir-or-json>]`;
 const EXTRACT_USAGE = `Usage: openc extract <theme> [--write]`;
+const NEW_USAGE = `Usage: openc new <slug> [--from <path>]`;
+const CHECK_USAGE = `Usage: openc check <theme>`;
 
 /* ------------------------------------------------------------------ types */
 
@@ -162,6 +181,8 @@ function commandUsage(command: string | undefined): string {
   if (command === "build") return BUILD_USAGE;
   if (command === "render") return RENDER_USAGE;
   if (command === "extract") return EXTRACT_USAGE;
+  if (command === "new") return NEW_USAGE;
+  if (command === "check") return CHECK_USAGE;
   return USAGE;
 }
 
@@ -521,6 +542,71 @@ function runContractCheck(themeDir: string): Promise<boolean> {
       resolve(code === 0 && guardsOk);
     });
   });
+}
+
+function runSubprocess(command: string, args: string[], cwd: string): Promise<number> {
+  return new Promise((resolve) => {
+    const child: ChildProcess = spawn(command, args, { cwd, stdio: "inherit" });
+    child.on("error", () => resolve(1));
+    child.on("close", (code) => resolve(code ?? 1));
+  });
+}
+
+/**
+ * Shared theme gates used by `openc check` and `build --check`: every
+ * ported validator (Liquid/CSS/JS/multilingual/shared styles/DOM lock)
+ * plus the contract check (contracts + scheme/Tailwind guards). Each gate
+ * prints its own report; this function adds one PASS/FAIL line per gate
+ * and returns true only if every non-skipped gate passes.
+ *
+ * The metadata gate (validate-metadata.mjs) is SKIPPED, not failed: it
+ * scans web-base's src/graphql/metadata/objects, which openc-cli does not
+ * ship, so there is no metadata input to check here.
+ *
+ * Validators run with cwd set to the package root so their
+ * process.cwd()-relative lookups (e.g. the vendored locales) resolve the
+ * same way no matter where `openc` is invoked from. The theme dir is
+ * always passed as an absolute path.
+ */
+async function runThemeChecks(themeDir: string): Promise<boolean> {
+  const pkgRoot = path.join(CLI_DIR, "..");
+  const tsx = resolveTsxCli();
+  const gates: Array<{ name: string; file: string; runner: "tsx" | "node" }> = [
+    { name: "Liquid", file: "scripts/validateThemeLiquid.ts", runner: "tsx" },
+    { name: "CSS", file: "scripts/validateThemeCss.ts", runner: "tsx" },
+    { name: "JS", file: "scripts/validateThemeJs.ts", runner: "tsx" },
+    { name: "Multilingual", file: "scripts/validateThemeMultilingual.ts", runner: "tsx" },
+    { name: "Shared styles", file: "scripts/validateThemeSharedStyles.mjs", runner: "node" },
+    { name: "DOM lock", file: "scripts/validateCloneDomLock.ts", runner: "tsx" },
+  ];
+  let passed = 0;
+  let failed = 0;
+  for (const gate of gates) {
+    const scriptPath = path.join(pkgRoot, gate.file);
+    if (!fs.existsSync(scriptPath)) {
+      log(`[check] ${gate.name}: SKIPPED (script not found: ${gate.file}).`);
+      continue;
+    }
+    log(`[check] ${gate.name}: running ${gate.file} ...`);
+    const code =
+      gate.runner === "tsx"
+        ? await runSubprocess(process.execPath, [tsx, scriptPath, themeDir], pkgRoot)
+        : await runSubprocess(process.execPath, [scriptPath, themeDir], pkgRoot);
+    if (code === 0) {
+      passed += 1;
+      log(`[check] ${gate.name}: PASS.`);
+    } else {
+      failed += 1;
+      logError(`[check] ${gate.name}: FAIL (exit code ${code}).`);
+    }
+  }
+  log("[check] Metadata: SKIPPED (validate-metadata.mjs scans web-base src/graphql/metadata/objects, which openc-cli does not ship).");
+  log("[check] Contracts + guards:");
+  const contractsOk = await runContractCheck(themeDir);
+  if (contractsOk) passed += 1;
+  else failed += 1;
+  log(`[check] ${passed} gate(s) passed, ${failed} gate(s) failed.`);
+  return failed === 0;
 }
 
 /* ------------------------------------------------------- string extraction */
@@ -1051,7 +1137,7 @@ async function cmdBuild(slug: string, opts: Map<string, string | true>): Promise
   log(`Built ${written} template(s) into ${outDir}.`);
 
   if (opts.get("check") === true) {
-    await runContractCheck(themeDir);
+    await runThemeChecks(themeDir);
   }
 }
 
@@ -1092,6 +1178,123 @@ async function cmdExtract(slug: string, opts: Map<string, string | true>): Promi
   }
 }
 
+/* ------------------------------------------------------- theme scaffolding */
+
+/**
+ * theme-redesign skill rule: theme (and category) names must not contain
+ * `&`, `and` or `và`. Checked per hyphen/underscore segment so names like
+ * "candle" (which merely contains "and" as a substring) still pass.
+ */
+function validateNewSlug(slug: string): void {
+  if (!SLUG_RE.test(slug)) {
+    fail(`Invalid theme slug '${slug}' (lowercase letters, digits, '-' and '_' only).`);
+  }
+  if (slug.includes("&")) {
+    fail(`Invalid theme slug '${slug}': theme names must not contain '&' (theme-redesign skill rule).`);
+  }
+  const segments = slug.toLowerCase().split(/[-_]/);
+  if (segments.includes("and") || segments.includes("và")) {
+    fail(`Invalid theme slug '${slug}': theme names must not contain 'and' or 'và' (theme-redesign skill rule).`);
+  }
+}
+
+function countFilesRecursive(dir: string): number {
+  let count = 0;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) count += countFilesRecursive(p);
+    else if (entry.isFile()) count += 1;
+  }
+  return count;
+}
+
+function writeJsonFile(file: string, value: unknown): void {
+  fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+/**
+ * Scaffold a new theme from the bundled base theme (templates/openc) or
+ * from --from <path>. The destination is always ./themes/_system/<slug>
+ * so the new theme is immediately addressable by slug. Renames the slug
+ * inside the copy (config/settings_schema.json theme_info.theme_name and
+ * section-contracts.json "theme" + description path). Refuses to overwrite
+ * an existing directory. Never touches git or any other repository: the
+ * base theme is the bundled copy (see templates/openc/PROVENANCE.md).
+ */
+async function cmdNew(slug: string, opts: Map<string, string | true>): Promise<void> {
+  validateNewSlug(slug);
+  const fromOpt = optString(opts, "from");
+  const sourceDir =
+    fromOpt !== undefined ? path.resolve(process.cwd(), fromOpt) : BUNDLED_BASE_THEME_DIR;
+  const sourceSlug = path.basename(sourceDir);
+  if (!fs.existsSync(sourceDir) || !fs.statSync(sourceDir).isDirectory()) {
+    fail(`Base theme directory not found: ${sourceDir}.`);
+  }
+  if (!fs.existsSync(path.join(sourceDir, "layout", "theme.liquid"))) {
+    fail(`Base theme is missing layout/theme.liquid: ${sourceDir}.`);
+  }
+  const destDir = path.join(THEMES_ROOT, slug);
+  if (fs.existsSync(destDir)) {
+    fail(`Theme directory already exists: ${destDir} (refusing to overwrite).`);
+  }
+  fs.cpSync(sourceDir, destDir, { recursive: true });
+  const copied = countFilesRecursive(destDir);
+
+  const displayName = slug.charAt(0).toUpperCase() + slug.slice(1);
+  const schemaFile = path.join(destDir, "config", "settings_schema.json");
+  if (fs.existsSync(schemaFile)) {
+    const schema = readJsonFile<unknown>(schemaFile);
+    // settings_schema.json is a top-level array whose first element is the
+    // { name: "theme_info", theme_name, ... } group; tolerate the object
+    // shape ({ theme_info: {...} }) too.
+    const groups = Array.isArray(schema) ? schema : [schema];
+    for (const group of groups) {
+      if (group && typeof group === "object") {
+        const g = group as Record<string, unknown>;
+        const themeInfo =
+          g["name"] === "theme_info"
+            ? g
+            : (g["theme_info"] as Record<string, unknown> | undefined);
+        if (themeInfo && typeof themeInfo === "object") {
+          themeInfo["theme_name"] = displayName;
+        }
+      }
+    }
+    writeJsonFile(schemaFile, schema);
+  }
+  const contractsFile = path.join(destDir, "section-contracts.json");
+  if (fs.existsSync(contractsFile)) {
+    const contracts = readJsonFile<Record<string, unknown>>(contractsFile);
+    if (typeof contracts["theme"] === "string") contracts["theme"] = slug;
+    if (typeof contracts["description"] === "string") {
+      contracts["description"] = (contracts["description"] as string).replace(
+        `themes/_system/${sourceSlug}`,
+        `themes/_system/${slug}`,
+      );
+    }
+    writeJsonFile(contractsFile, contracts);
+  }
+
+  log(`Created theme '${slug}' from ${sourceDir}`);
+  log(`Theme dir: ${destDir}`);
+  log(`Files copied: ${copied} (theme_name set to '${displayName}'; section-contracts.json theme set to '${slug}').`);
+  log(
+    `NOTE: the new theme has no demo/ package yet. Create one first (theme-demo-package skill), ` +
+      `then preview it with \`openc serve ${slug}\` (default port 3100).`,
+  );
+}
+
+/**
+ * `openc check <theme>`: run every theme gate and fail the process when
+ * any gate fails. Same gates as `build --check`.
+ */
+async function cmdCheck(slug: string, _opts: Map<string, string | true>): Promise<void> {
+  const themeDir = resolveThemeDir(slug);
+  const ok = await runThemeChecks(themeDir);
+  if (!ok) fail(`Theme check FAILED for '${slug}'. See the gate failures above.`);
+  log(`Theme check PASSED for '${slug}'.`);
+}
+
 /* --------------------------------------------------------------------- main */
 
 async function main(): Promise<void> {
@@ -1103,9 +1306,16 @@ async function main(): Promise<void> {
   }
   if (command === undefined) {
     console.error(USAGE);
-    fail("No command given (serve | build | render | extract).");
+    fail("No command given (serve | build | render | extract | new | check).");
   }
-  if (command !== "serve" && command !== "build" && command !== "render" && command !== "extract") {
+  if (
+    command !== "serve" &&
+    command !== "build" &&
+    command !== "render" &&
+    command !== "extract" &&
+    command !== "new" &&
+    command !== "check"
+  ) {
     fail(`Unknown command '${command}'. ${USAGE}`);
   }
   if (!slug) fail(`Theme slug required. ${commandUsage(command)}`);
@@ -1119,6 +1329,12 @@ async function main(): Promise<void> {
   } else if (command === "extract") {
     requireFlags(opts, ["write", "help"], command);
     await cmdExtract(slug, opts);
+  } else if (command === "new") {
+    requireFlags(opts, ["from", "help"], command);
+    await cmdNew(slug, opts);
+  } else if (command === "check") {
+    requireFlags(opts, ["help"], command);
+    await cmdCheck(slug, opts);
   } else {
     requireFlags(opts, ["template", "data", "db", "help"], command);
     await cmdRender(slug, opts);
