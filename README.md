@@ -70,6 +70,22 @@ Dữ liệu demo của theme (nằm trong `demo/` của theme: `products.json`,
 sản phẩm, collection, tìm kiếm, giỏ hàng kiểu Shopify (`/cart.js`),
 wishlist. Chi tiết đầy đủ xem [docs/theme-dev-server.md](docs/theme-dev-server.md).
 
+## Phát triển
+
+```bash
+npm install   # cài devDependencies, đồng thời kích hoạt hook qua `prepare`
+npm run check # kiểm tra transpile 7 file .ts (không phải typecheck đầy đủ)
+```
+
+Repo dùng [husky](https://typicode.github.io/husky/) (`prepare`: `husky`,
+giống web-base) với hook `.husky/pre-commit` chạy `npm run check` trước
+mỗi commit — lỗi transpile thì commit bị chặn. Hook **không** chạy kiểm tra
+contracts của theme (`validateThemeContracts.mjs`) vì repo này không chứa
+theme nào và validator đó bắt buộc cần thư mục theme có
+`section-contracts.json`; kiểm tra contracts bằng `openc serve <theme>
+--check` trên theme thật. Khi cần bỏ qua hook (chỉ dùng trong trường hợp
+đặc biệt): `git commit --no-verify`.
+
 ## Giới hạn đã biết
 
 - Không có checkout/thanh toán thật, đăng nhập khách hàng, admin hay
