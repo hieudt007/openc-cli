@@ -178,7 +178,29 @@ không phải vì CLI xử lý giống production, mà vì CLI có **đủ bề 
   `localization` (ngôn ngữ + danh sách ngôn ngữ từ demo),
   `cart`, `linklists`, `blogs`/`articles`, `search` (kèm `performed` và
   `resources`), `paginate`, `recommendations` (PDP cross-sell),
-  `request`, `content_for_header`, `canonical_url`.
+  `request`, `content_for_header`, `canonical_url`,
+  `active_plugins` (xem dưới).
+- **Menu dạng cây kiểu Shopify.** `linklists[<handle>].links` trả cây link
+  dựng từ `parent_id`: mỗi link có `title` (lấy từ `label`), `url`,
+  `links` (mảng con, rỗng nếu không có con), `levels` (1 nếu không có
+  con, cộng 1 mỗi tầng con), `active`/`child_active`/`current` (luôn
+  `false` khi preview). Nhờ đó header-nav render được dropdown/mega menu
+  và chữ link, thay vì link phẳng chữ trống như trước.
+- **`active_plugins`.** Biến global liệt kê plugin của shop đang bật trong
+  production; CLI chỉ bật các plugin mà nó đã stub backend tương ứng.
+  Hiện tại chỉ có `'product-review'` — section product-reviews của theme
+  chỉ render nội dung khi biến này chứa `'product-review'` (hoặc
+  `always_show` bật). Thêm key mới vào đây chỉ cùng lúc với stub backend
+  của nó, để section bị cổng bởi plugin không bao giờ render rỗng hoặc
+  hỏng.
+- **Review có ảnh.** Bảng `product_reviews` có cột `attachments` (JSON);
+  seeder map trường `attachmentUrls` từ demo JSON
+  `content/records/product_reviews.json`; view review trả
+  `attachmentUrls` (mảng, mặc định rỗng) nên template render được nút
+  xem ảnh `[data-review-media-trigger]`. Review gửi qua API cũng lưu
+  `attachmentUrls` nếu có. Demo gốc của muse không có review nào kèm
+  ảnh, nên muốn thấy thumbnail phải thêm `attachmentUrls` vào demo
+  (xem mục E2E bên dưới).
 - **Metafield.** Sản phẩm, collection và bài viết có drop `metafields`
   đọc từ bảng `metafields` (seed từ trường `metafields` tùy chọn trong
   demo JSON, dạng `{ namespace: { key: value } }`); `shop.metafields`
