@@ -25,7 +25,7 @@ Theme dev server giải quyết đúng điểm đau này:
   storefront của theme đó.
 - **Sửa là thấy ngay.** Sửa file `.liquid` / `.css` trong theme rồi refresh
   trình duyệt, không cần build lại hay restart server.
-- **Dùng được làm target cho E2E.** Chạy `npm run test:theme-e2e` trỏ vào
+- **Dùng được làm target cho E2E.** Chạy `node scripts/test-theme-w3c-e2e.mjs` trỏ vào
   server này thay vì đợi provision tenant thật (xem mục
   [Dùng làm target cho E2E](#dùng-làm-target-cho-e2e)).
 
@@ -37,8 +37,8 @@ Theme dev server giải quyết đúng điểm đau này:
 
 ## Lệnh
 
-Entry point duy nhất là lệnh `openc` (chạy `src/cli.ts` qua `tsx`), với 4 subcommand
-`serve` | `build` | `render` | `extract`:
+Entry point duy nhất là lệnh `openc` (chạy `src/cli.ts` qua `tsx`), với 6 subcommand
+`serve` | `build` | `render` | `extract` | `new` | `check`:
 
 | Lệnh | Việc làm |
 |---|---|
@@ -46,6 +46,8 @@ Entry point duy nhất là lệnh `openc` (chạy `src/cli.ts` qua `tsx`), với
 | `openc build <theme>` | Build tĩnh theme ra thư mục `.cache/theme-dev-build/` (không chạy server) |
 | `openc render <theme>` | Render một trang/template ra output mà không chạy server (xem chi tiết cờ bằng `--help`) |
 | `openc extract <theme>` | Quét chuỗi text trong theme để dịch + lint anti-pattern (không chạy server, mặc định chỉ báo cáo) |
+| `openc new <slug>` | Tạo theme mới từ theme nền đóng gói `templates/openc` (hoặc `--from <path>` để nhân bản theme khác) |
+| `openc check <theme>` | Chạy toàn bộ cổng validation trên một thư mục theme, exit non-zero khi có cổng fail |
 
 `<theme>` là slug của theme trong `themes/_system/` (ví dụ `muse`, `copper`)
 hoặc đường dẫn tới thư mục theme (ví dụ `openc serve ./my-theme`).
@@ -82,6 +84,12 @@ openc extract muse
 
 # Quét rồi ghi chuỗi mới của riêng theme vào locales/lingui.vi.json
 openc extract muse --write
+
+# Tạo theme mới tên copper từ theme nền đóng gói
+openc new copper
+
+# Kiểm tra toàn bộ cổng validation của theme muse
+openc check muse
 ```
 
 ### Các cờ thường dùng
@@ -226,10 +234,9 @@ liệu bền đều không có — và sẽ không bao giờ có.
 
 ## Dùng làm target cho E2E
 
-Script E2E `npm run test:theme-e2e` (chạy
-`scripts/test-theme-w3c-e2e.mjs` bằng `puppeteer-core` với Chrome thật)
-đọc URL đích từ biến môi trường `THEME_E2E_URL`, mặc định là
-`http://luster.localhost:3100`. Trỏ nó vào theme dev server thay cho
+Script E2E `scripts/test-theme-w3c-e2e.mjs` (chạy bằng `puppeteer-core`
+với Chrome thật) đọc URL đích từ biến môi trường `THEME_E2E_URL`, mặc
+định là `http://luster.localhost:3100`. Trỏ nó vào theme dev server thay cho
 server thật:
 
 ```bash
@@ -237,7 +244,7 @@ server thật:
 openc serve muse
 
 # Terminal 2: chạy E2E trỏ vào mock server
-THEME_E2E_URL=http://muse.localhost:3100 npm run test:theme-e2e
+THEME_E2E_URL=http://muse.localhost:3100 node scripts/test-theme-w3c-e2e.mjs
 ```
 
 Quy ước cổng là `3100` (khác cổng `3040` của `npm run dev` và cổng `3041` mà test E2E của web-base dùng mặc định — đổi sang 3100 để tránh đụng cổng). Nếu chạy
@@ -269,27 +276,85 @@ Hai biến môi trường khác của script E2E (xem đầu file
 
 ## Kiểm tra tĩnh (validation gates)
 
-- `openc serve <theme> --check` — khi serve, chạy nền
-  `validateThemeContracts --strict` cho đúng theme đang chạy
-  (tương đương `node src/vendor/validateThemeContracts.mjs
-  themes/_system/<slug> --strict`: kiểm tra schema section, contract
-  `section-contracts.json`, hook `data-*` và cấm ngoặc trong
-  `{% if/elsif/unless %}`). Check chạy nền và **không chặn serve**:
-  pass/fail chỉ được log ra console, server vẫn chạy tiếp.
-- `--check` **không** thay thế các gate đầy đủ. Trước khi bàn giao theme,
-  chạy đủ:
-  - `npm run validate:theme` — quét CSS toàn bộ theme
-    (`tsx scripts/validateThemeCss.ts`, chuẩn Zero Magic Numbers).
-  - `npm run validate:liquid` — quét file Liquid
-    (`tsx scripts/validateThemeLiquid.ts`, chuẩn Zero Inline SVG).
-  - `npm run validate:shared` — kiểm tra shared styles
-    (`node scripts/validateThemeSharedStyles.mjs`).
-  - `npm run validate:contracts` — script này mặc định kiểm tra
-    `themes/_system/openc --strict`; để kiểm tra theme khác, truyền rõ
-    thư mục: `node src/vendor/validateThemeContracts.mjs
-    themes/_system/muse --strict`.
-  - `npm run validate:demo` — kiểm tra demo JSON
-    (`tsx scripts/theme-demo.ts validate --all`).
+- `openc check <theme-dir>` — chạy toàn bộ cổng validation đã port sang
+  `scripts/` trên một thư mục theme, in kết quả từng cổng và **exit
+  non-zero khi có cổng fail**: Liquid (`validateThemeLiquid.ts`, chuẩn
+  Zero Inline SVG), CSS (`validateThemeCss.ts`, chuẩn Zero Magic
+  Numbers), JS (`validateThemeJs.ts`), Multilingual
+  (`validateThemeMultilingual.ts`, nạp cả từ điển platform
+  `src/vendor/locales/lingui.vi.json`), Shared styles
+  (`validateThemeSharedStyles.mjs`), DOM lock
+  (`validateCloneDomLock.ts`, skip khi theme chưa khóa), Contracts +
+  scheme/Tailwind guards (`validateThemeContracts.mjs --strict`).
+  Cổng Metadata bị skip có lý do (xem dưới).
+- `openc build <theme> --check` — build tĩnh rồi chạy đúng bộ cổng trên
+  (dùng chung logic với `openc check`, không duplicate code). Build vẫn
+  exit 0 ngay cả khi check fail, khác với `openc check`.
+- `openc serve <theme> --check` — chỉ chạy kiểm tra contract
+  (`validateThemeContracts --strict`) nền cho theme đang chạy;
+  **không chặn serve**: pass/fail chỉ log ra console, server vẫn chạy
+  tiếp.
+- Chạy từng cổng riêng lẻ (từ thư mục gốc openc-cli):
+  - `npx tsx scripts/validateThemeLiquid.ts <theme-dir>`
+  - `npx tsx scripts/validateThemeCss.ts <theme-dir>`
+  - `npx tsx scripts/validateThemeJs.ts <theme-dir>`
+  - `npx tsx scripts/validateThemeMultilingual.ts <theme-dir>`
+  - `node scripts/validateThemeSharedStyles.mjs <theme-dir>`
+  - `node src/vendor/validateThemeContracts.mjs <theme-dir> --strict`
+  - `npx tsx scripts/theme-demo.ts validate <slug>` — kiểm tra gói demo
+    (chạy từ thư mục chứa `themes/_system/<slug>`, vd. sau `openc new`).
+- Cổng Metadata (`scripts/validate-metadata.mjs`) **không chạy được**
+  trong openc-cli: nó quét `src/graphql/metadata/objects` của web-base,
+  thư mục này không có trong repo này — `openc check` báo SKIP với lý
+  do.
+
+## Theme nền đóng gói và `openc new`
+
+Repo đóng gói theme nền `openc` (bản copy của web-base
+`themes/_system/openc`, xem `templates/openc/PROVENANCE.md`) để làm điểm
+xuất phát cho theme mới và cho skill `theme-redesign`:
+
+```bash
+openc new copper                    # tạo ./themes/_system/copper từ templates/openc
+openc new copper --from ./my-theme  # nhân bản một theme khác thay vì theme nền
+```
+
+`openc new` đổi `theme_name` trong `config/settings_schema.json`
+(`theme_info`) và `theme`/`description` trong `section-contracts.json`
+theo slug mới; từ chối nếu thư mục đích đã tồn tại, và từ chối slug chứa
+`&`, `and`, `và` (luật của skill). Theme mới **chưa có gói `demo/`** —
+tạo gói demo theo skill `theme-demo-package` trước khi preview
+(`openc serve` sẽ fail-closed nếu không có demo).
+
+Bản copy đóng gói là ảnh chụp tại thời điểm fetch (ngày ghi trong
+`PROVENANCE.md`); nó không tự cập nhật theo web-base. Muốn lấy bản mới,
+fetch lại qua GitHub API — **không** dùng git chéo repo, repo này không
+có lệnh nào gọi git sang web-base.
+
+## Audit, visual baseline và demo
+
+Các script audit/E2E/visual đã port sang `scripts/`, chạy từ thư mục gốc
+openc-cli với preview ở cổng `3100`:
+
+```bash
+openc serve muse --port 3100   # terminal 1: mock server
+
+# terminal 2: kiểm tra spacing (cần Chrome thật qua puppeteer-core)
+node scripts/auditThemeSpacing.mjs --theme <theme-dir> --url http://localhost:3100
+# cổng runtime gate (route trả 200, không lỗi JS nghiêm trọng)
+node scripts/verify_theme_runtime_gate.mjs --base-url http://localhost:3100 --routes "/,/collections/all"
+# chụp baseline hình ảnh để so sánh giữa các lần sửa
+node scripts/verify_theme_visual_baseline.mjs --capture --base-url http://localhost:3100 --routes "/,/collections/all"
+# E2E đầy đủ (xem mục Dùng làm target cho E2E; T10 checkout không pass trên mock theo thiết kế)
+THEME_E2E_URL=http://muse.localhost:3100 node scripts/test-theme-w3c-e2e.mjs
+# demo: validate / pack / rehash (export/import cần tenant web-base nên bị chặn)
+npx tsx scripts/theme-demo.ts validate <slug>
+```
+
+Cần Chrome thật (biến `CHROME_PATH` hoặc `PUPPETEER_EXECUTABLE_PATH`)
+cho E2E, runtime gate và visual baseline. `theme-demo.ts` lấy theme theo
+slug dưới `themes/_system/` của thư mục hiện tại — chạy từ thư mục chứa
+layout đó (vd. sau `openc new`).
 
 ## Hạn chế đã biết
 
@@ -321,11 +386,11 @@ Hai biến môi trường khác của script E2E (xem đầu file
 
 - Theme đó không có thư mục `demo/` trong `themes/_system/<slug>/`.
   Server **fail-closed** (báo lỗi và thoát) chứ không tự bịa dữ liệu.
-- Trường hợp đã biết: **`openc` không có gói `demo/`** nên
-  `openc serve openc` sẽ lỗi. Chọn theme có demo (ví dụ `muse`,
+- Trường hợp đã biết: **theme nền đóng gói `templates/openc` không có gói `demo/`** nên
+  `openc serve ./templates/openc` sẽ lỗi. Chọn theme có demo (ví dụ `muse`,
   `copper`) hoặc truyền bộ demo khác qua `--data`:
   ```bash
-  openc serve openc --data themes/_system/muse/demo
+  openc serve ./templates/openc --data themes/_system/muse/demo
   ```
   (Lưu ý: render bằng demo của theme khác chỉ để xem layout chung, nội
   dung sẽ là của theme được lấy demo.)
@@ -363,11 +428,13 @@ Hai biến môi trường khác của script E2E (xem đầu file
 ## Xem thêm
 
 - Entry point CLI: `src/cli.ts` (subcommand
-  `serve` | `build` | `render` | `extract`).
-- Adapter Liquid: `scripts/theme-dev/liquid.ts` (header file liệt kê
+  `serve` | `build` | `render` | `extract` | `new` | `check`).
+- Adapter Liquid: `src/theme-dev/liquid.ts` (header file liệt kê
   filter/tag tái dùng / tự cài đặt lại).
-- Seed SQLite từ demo JSON: `scripts/theme-dev/` (cùng thư mục với
+- Seed SQLite từ demo JSON: `src/theme-dev/` (cùng thư mục với
   adapter).
+- Skills phát triển theme: `.agents/skills/` (7 skill, xem README).
+- Theme nền đóng gói: `templates/openc/` (`PROVENANCE.md` ghi nguồn).
 - Validator contract: `src/vendor/validateThemeContracts.mjs`
   (`node src/vendor/validateThemeContracts.mjs [themeDir] [--strict]`).
 - E2E suite: `scripts/test-theme-w3c-e2e.mjs`

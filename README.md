@@ -61,6 +61,12 @@ openc extract muse
 # Quét rồi ghi chuỗi mới của riêng theme vào locales/lingui.vi.json
 openc extract muse --write
 
+# Tạo theme mới từ theme nền đóng gói sẵn (templates/openc)
+openc new copper
+
+# Kiểm tra toàn bộ cổng validation của một theme (exit non-zero khi fail)
+openc check muse
+
 # Xem đầy đủ cờ và cách dùng
 openc --help
 ```
@@ -74,24 +80,35 @@ wishlist. Chi tiết đầy đủ xem [docs/theme-dev-server.md](docs/theme-dev-
 
 ```bash
 npm install   # cài devDependencies, đồng thời kích hoạt hook qua `prepare`
-npm run check # kiểm tra transpile 7 file .ts (không phải typecheck đầy đủ)
+npm run check # kiểm tra transpile 48 file .ts/.mjs trong src/ và scripts/ (không phải typecheck đầy đủ)
 ```
 
 Repo dùng [husky](https://typicode.github.io/husky/) (`prepare`: `husky`,
 giống web-base) với hook `.husky/pre-commit` chạy `npm run check` trước
-mỗi commit — lỗi transpile thì commit bị chặn. Hook **không** chạy kiểm tra
-contracts của theme (`validateThemeContracts.mjs`) vì repo này không chứa
-theme nào và validator đó bắt buộc cần thư mục theme có
-`section-contracts.json`; kiểm tra contracts bằng `openc serve <theme>
---check` trên theme thật. Khi cần bỏ qua hook (chỉ dùng trong trường hợp
+mỗi commit — lỗi transpile thì commit bị chặn. Hook **không** chạy kiểm tra theme (các validator cần một thư mục theme cụ thể); kiểm tra theme bằng `openc check <theme-dir>` hoặc `openc build <theme-dir> --check`. Khi cần bỏ qua hook (chỉ dùng trong trường hợp
 đặc biệt): `git commit --no-verify`.
+
+## Skills phát triển theme
+
+Repo đóng gói 7 skill phát triển theme (adapt từ web-base
+`.agents/skills/`, xem header provenance trong từng file) ở
+`.agents/skills/`: `shopify-theme-dev`, `theme-redesign`,
+`theme-clone`, `theme-multilingual`, `theme-design-craft`,
+`ui-review-critic`, `theme-demo-package`. Các skill viết lệnh theo
+`openc` + cổng `3100` và trỏ vào các script đã port sang `scripts/`
+(xem [docs/theme-dev-server.md](docs/theme-dev-server.md)).
 
 ## Giới hạn đã biết
 
 - Không có checkout/thanh toán thật, đăng nhập khách hàng, admin hay
   webhook — các endpoint đó trả 404 JSON theo thiết kế.
 - Theme cần có gói `demo/` (hoặc trỏ `--data` tới dữ liệu khác) thì server
-  mới có dữ liệu để hiển thị. Theme nền `openc` không có `demo/`.
+  mới có dữ liệu để hiển thị. Theme nền `openc` được đóng gói sẵn trong
+  repo ở `templates/openc/` (nguồn: web-base master, xem
+  `templates/openc/PROVENANCE.md`); nó không có `demo/` nên
+  `openc serve templates/openc` sẽ fail-closed — tạo theme mới bằng
+  `openc new <slug>` rồi tạo gói demo theo skill `theme-demo-package`
+  trước khi preview.
 - Chưa chạy `typecheck`/`test` đầy đủ cho repo này; mức kiểm chứng hiện tại
   là transpile-only (`npm run check`) + chạy thử với theme `muse`.
 
@@ -107,13 +124,17 @@ openc serve muse            # open http://muse.localhost:3100
 openc serve ./my-theme      # or pass a theme directory path
 openc build muse
 openc extract muse --write
+openc new copper            # scaffold a new theme from the bundled openc base
+openc check muse            # run every validation gate on a theme
 ```
 
 Requires Node.js `>= 22` (`node:sqlite` needs `>= 22.5`). Demo data from the
 theme's `demo/` package is seeded into SQLite at startup; mocked storefront
 APIs cover products, collections, search, Shopify-style cart and wishlist.
 Checkout, payments, customer auth, admin and webhooks are intentionally not
-mocked (404 JSON). Full guide: [docs/theme-dev-server.md](docs/theme-dev-server.md).
+mocked (404 JSON). The openc base theme ships bundled in `templates/openc/`;
+seven adapted theme skills live in `.agents/skills/`.
+Full guide: [docs/theme-dev-server.md](docs/theme-dev-server.md).
 
 ## License
 
