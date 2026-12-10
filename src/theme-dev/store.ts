@@ -52,6 +52,8 @@ export interface DemoProduct {
   variants: DemoVariant[];
   collections: string[];
   flat: Record<string, unknown>;
+  /** Optional per-product metafields: { namespace: { key: value } }. Seed into the metafields table. */
+  metafields?: Record<string, Record<string, unknown>>;
 }
 export interface DemoCategory {
   type: string;
@@ -63,6 +65,8 @@ export interface DemoCategory {
   contentBlocks: unknown;
   seo: unknown;
   coverImage: string | null;
+  /** Optional per-collection metafields: { namespace: { key: value } }. */
+  metafields?: Record<string, Record<string, unknown>>;
 }
 export interface DemoPost {
   type: string;
@@ -75,6 +79,17 @@ export interface DemoPost {
   status: string;
   layout: string | null;
   categories: string[];
+  /** Optional per-article metafields: { namespace: { key: value } }. */
+  metafields?: Record<string, Record<string, unknown>>;
+}
+export interface DemoPage {
+  slug: string;
+  title: string;
+  body: string | null;
+  excerpt: string | null;
+  coverImage: string | null;
+  status: string;
+  layout: string | null;
 }
 export interface DemoRecord {
   entityId: string;
@@ -90,8 +105,12 @@ export interface DemoStore {
   searchProducts(q: string, opts?: { limit?: number; offset?: number }): { results: unknown[]; total: number };
   listPosts(): unknown[];
   getPostBySlug(slug: string): unknown | null;
+  listPages(): unknown[];
+  getPageBySlug(slug: string): unknown | null;
   getMenu(handle: string): unknown | null;
   listReviews(productSlug: string): unknown[];
+  /** Insert a submitted review (status "pending", like production) and return its view. */
+  addReview(productSlug: string, data: { customerName: string; rating: number; comment?: string | null; attachmentUrls?: string[] }): unknown;
   getShop(): Record<string, unknown>;
   close(): void;
 }
@@ -187,6 +206,9 @@ function applyViOverlay<T extends Record<string, unknown>>(content: T, vi: DemoO
   for (const p of (out.posts as DemoPost[] | undefined) ?? []) {
     apply(entityKey("post", p.slug, p.type), p as unknown as Record<string, unknown>, ["title", "excerpt", "body"]);
   }
+  for (const pg of (out.pages as DemoPage[] | undefined) ?? []) {
+    apply(entityKey("page", pg.slug), pg as unknown as Record<string, unknown>, ["title", "excerpt", "body"]);
+  }
   const records = (out.records as Record<string, DemoRecord[]> | undefined) ?? {};
   for (const r of records.product_reviews ?? []) {
     const overlay = vi[`record:product_reviews:${r.entityId}`];
@@ -202,9 +224,12 @@ interface LoadedDemo {
   categories: DemoCategory[];
   products: DemoProduct[];
   posts: DemoPost[];
+  pages: DemoPage[];
   menus: DemoRecord[];
   reviews: DemoRecord[];
   themeOverrides: Record<string, Record<string, unknown>>;
+  /** Optional metaobjects payload (content/metaobjects.json, {} when absent). */
+  metaobjects: Record<string, unknown>;
   contentHash: string;
 }
 
@@ -224,6 +249,8 @@ function loadDemoDir(demoDir: string): LoadedDemo {
     categories: readJsonIfExists<DemoCategory[]>(path.join(demoDir, "content", "categories.json"), []),
     products: readJsonIfExists<DemoProduct[]>(path.join(demoDir, "content", "products.json"), []),
     posts: readJsonIfExists<DemoPost[]>(path.join(demoDir, "content", "posts.json"), []),
+    pages: readJsonIfExists<DemoPage[]>(path.join(demoDir, "content", "pages.json"), []),
+    metaobjects: readJsonIfExists<Record<string, unknown>>(path.join(demoDir, "content", "metaobjects.json"), {}),
     records: {
       menus: readJsonIfExists<DemoRecord[]>(path.join(demoDir, "content", "records", "menus.json"), []),
       product_reviews: readJsonIfExists<DemoRecord[]>(path.join(demoDir, "content", "records", "product_reviews.json"), []),
@@ -232,7 +259,7 @@ function loadDemoDir(demoDir: string): LoadedDemo {
   };
   // Keep the English copy for *_en fields, apply vi overlay for the base fields.
   const base = applyViOverlay(
-    { products: en.products, categories: en.categories, posts: en.posts, records: en.records },
+    { products: en.products, categories: en.categories, posts: en.posts, pages: en.pages, records: en.records },
     vi,
   );
   const resolvedEn = replaceMediaTokens(en);
@@ -247,9 +274,11 @@ function loadDemoDir(demoDir: string): LoadedDemo {
     categories: resolvedBase.categories as DemoCategory[],
     products: resolvedBase.products as DemoProduct[],
     posts: resolvedBase.posts as DemoPost[],
+    pages: resolvedBase.pages as DemoPage[],
     menus: resolvedBase.records.menus as DemoRecord[],
     reviews: resolvedBase.records.product_reviews as DemoRecord[],
     themeOverrides: replaceMediaTokens(en.themeOverrides),
+    metaobjects: replaceMediaTokens(en.metaobjects),
     contentHash: manifest.contentHash || hash,
   };
 }
@@ -343,6 +372,16 @@ CREATE TABLE IF NOT EXISTS product_reviews (
   customer_name TEXT, rating INTEGER NOT NULL DEFAULT 5,
   comment TEXT, comment_en TEXT, title TEXT, status TEXT NOT NULL DEFAULT 'approved'
 );
+CREATE TABLE IF NOT EXISTS metafields (
+  owner_type TEXT NOT NULL, owner_slug TEXT NOT NULL,
+  namespace TEXT NOT NULL, key TEXT NOT NULL, value_json TEXT NOT NULL,
+  PRIMARY KEY (owner_type, owner_slug, namespace, key)
+);
+CREATE TABLE IF NOT EXISTS pages (
+  slug TEXT PRIMARY KEY, title TEXT NOT NULL,
+  body TEXT, excerpt TEXT, cover_image TEXT,
+  status TEXT NOT NULL DEFAULT 'published', layout TEXT
+);
 CREATE INDEX IF NOT EXISTS idx_variants_product ON variants(product_slug);
 CREATE INDEX IF NOT EXISTS idx_pc_collection ON product_collections(collection_slug);
 CREATE INDEX IF NOT EXISTS idx_reviews_product ON product_reviews(product_slug);
@@ -400,7 +439,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
   for (const p of readJsonIfExists<DemoPost[]>(path.join(demoDir, "content", "posts.json"), [])) enPostBySlug.set(`${p.type}:${p.slug}`, replaceMediaTokens(p));
 
   const db = new DatabaseSync(options.dbPath ?? ":memory:");
-  db.exec("DROP TABLE IF EXISTS product_reviews; DROP TABLE IF EXISTS menu_links; DROP TABLE IF EXISTS menus; DROP TABLE IF EXISTS posts; DROP TABLE IF EXISTS product_collections; DROP TABLE IF EXISTS variants; DROP TABLE IF EXISTS collections; DROP TABLE IF EXISTS products; DROP TABLE IF EXISTS meta;");
+  db.exec("DROP TABLE IF EXISTS product_reviews; DROP TABLE IF EXISTS menu_links; DROP TABLE IF EXISTS menus; DROP TABLE IF EXISTS posts; DROP TABLE IF EXISTS pages; DROP TABLE IF EXISTS metafields; DROP TABLE IF EXISTS product_collections; DROP TABLE IF EXISTS variants; DROP TABLE IF EXISTS collections; DROP TABLE IF EXISTS products; DROP TABLE IF EXISTS meta;");
   db.exec(SCHEMA);
 
   const insertProduct = db.prepare(
@@ -422,7 +461,24 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
   const insertReview = db.prepare(
     `INSERT INTO product_reviews (id, product_slug, customer_name, rating, comment, comment_en, title, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
   );
+  const insertMetafield = db.prepare(
+    `INSERT OR REPLACE INTO metafields (owner_type, owner_slug, namespace, key, value_json) VALUES (?, ?, ?, ?, ?)`,
+  );
+  const insertPage = db.prepare(
+    `INSERT INTO pages (slug, title, body, excerpt, cover_image, status, layout) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  );
   const insertMeta = db.prepare(`INSERT INTO meta (key, value) VALUES (?, ?)`);
+
+  /** Seed an optional demo `metafields` object ({ namespace: { key: value } }) into the metafields table. */
+  const seedMetafields = (ownerType: string, ownerSlug: string, mf: Record<string, Record<string, unknown>> | undefined) => {
+    if (!mf || typeof mf !== "object") return;
+    for (const [ns, keys] of Object.entries(mf)) {
+      if (!keys || typeof keys !== "object") continue;
+      for (const [k, v] of Object.entries(keys as Record<string, unknown>)) {
+        insertMetafield.run(ownerType, ownerSlug, ns, k, JSON.stringify(v ?? null));
+      }
+    }
+  };
 
   db.exec("BEGIN");
   try {
@@ -433,6 +489,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
         c.excerpt, en?.excerpt ?? c.excerpt, c.body, en?.body ?? c.body,
         c.coverImage ?? null, JSON.stringify(c.seo ?? null), JSON.stringify(c.contentBlocks ?? null),
       );
+      seedMetafields("collection", c.slug, c.metafields);
     }
     for (const p of demo.products) {
       const en = enBySlug.get(p.slug);
@@ -450,6 +507,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
         insertVariant.run(v.key, p.slug, v.sku ?? null, JSON.stringify(v.attributes ?? {}), vPrice, toVnd(v.salePrice, manifest), v.stock ?? null, v.status ?? "selling");
       }
       for (const slug of p.collections ?? []) insertProductCollection.run(p.slug, slug);
+      seedMetafields("product", p.slug, p.metafields);
     }
     for (const p of demo.posts) {
       const en = enPostBySlug.get(`${p.type}:${p.slug}`);
@@ -457,6 +515,13 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
         p.slug, p.type, p.title, en?.title ?? p.title, p.body, en?.body ?? p.body,
         p.excerpt, en?.excerpt ?? p.excerpt, p.coverImage ?? null, p.status ?? "published", p.layout ?? null,
         JSON.stringify(p.categories ?? []),
+      );
+      seedMetafields("article", p.slug, p.metafields);
+    }
+    for (const pg of demo.pages) {
+      insertPage.run(
+        pg.slug, pg.title, pg.body ?? null, pg.excerpt ?? null,
+        pg.coverImage ?? null, pg.status ?? "published", pg.layout ?? null,
       );
     }
     for (const r of demo.menus) {
@@ -492,6 +557,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     // not record-level: store it media-resolved so the renderer (W1) can apply
     // it to theme templates. No demo record is mutated by it.
     insertMeta.run("theme_overrides", JSON.stringify(demo.themeOverrides));
+    insertMeta.run("metaobjects", JSON.stringify(demo.metaobjects ?? {}));
     db.exec("COMMIT");
   } catch (err) {
     try {
@@ -502,6 +568,24 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     db.close();
     throw err;
   }
+
+  /** Nested metafields drop for one owner: { namespace: { key: parsed value } }. */
+  const getMetafields = (ownerType: string, ownerSlug: string): Record<string, Record<string, unknown>> => {
+    const rows = db.prepare(`SELECT namespace, key, value_json FROM metafields WHERE owner_type = ? AND owner_slug = ?`).all(ownerType, ownerSlug) as Array<Record<string, unknown>>;
+    const out: Record<string, Record<string, unknown>> = {};
+    for (const r of rows) {
+      const ns = String(r.namespace);
+      (out[ns] ??= {})[String(r.key)] = parseJson(String(r.value_json ?? "null"), null);
+    }
+    return out;
+  };
+
+  const reviewRowToView = (r: Record<string, unknown>): Record<string, unknown> => ({
+    id: String(r.id), product_slug: String(r.product_slug),
+    customer_name: r.customer_name ?? null, rating: Number(r.rating ?? 5),
+    comment: r.comment ?? null, comment_en: r.comment_en ?? null,
+    title: r.title ?? null, status: String(r.status),
+  });
 
   const productRowToView = (row: Record<string, unknown>): Record<string, unknown> => {
     const slug = String(row.slug);
@@ -527,6 +611,19 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
         available: v.stock == null || Number(v.stock) > 0,
       };
     });
+    const reviewCount = Number(row.review_count ?? 0);
+    const avgRating = Number(row.avg_rating ?? 0);
+    const approvedReviews = (
+      db.prepare(`SELECT * FROM product_reviews WHERE product_slug = ? AND status = 'approved' ORDER BY rowid`).all(slug) as Array<Record<string, unknown>>
+    ).map(reviewRowToView);
+    // Metafields: seeded demo values, plus the `reviews` namespace computed
+    // from approved reviews (same rule as production: rating + count).
+    // Seeded values win when the demo defines the namespace itself.
+    const seededMf = getMetafields("product", slug);
+    const reviewsNs: Record<string, unknown> = { ...((seededMf["reviews"] as Record<string, unknown> | undefined) ?? {}) };
+    if (reviewsNs["rating"] == null) reviewsNs["rating"] = { value: Math.round(avgRating * 10) / 10 };
+    if (reviewsNs["rating_count"] == null) reviewsNs["rating_count"] = reviewCount;
+    const metafields = { ...seededMf, reviews: reviewsNs };
     return {
       id: slug, slug, handle: slug, title: String(row.name), name: String(row.name), name_en: row.name_en ?? null,
       sku: row.sku ?? null, price, sale_price: salePrice, effective_price: effective,
@@ -537,7 +634,12 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       status: row.status, layout: row.layout ?? null, has_variants: Number(row.has_variants) === 1,
       variants: variantViews, collections, content_blocks: parseJson(String(row.content_blocks ?? "null"), null),
       flat: parseJson(String(row.flat ?? "{}"), {}),
-      review_count: Number(row.review_count ?? 0), avg_rating: Number(row.avg_rating ?? 0),
+      review_count: reviewCount, avg_rating: avgRating,
+      // camelCase aliases the theme templates actually read (avgRating,
+      // reviewCount, reviews) — the snake_case fields above stay for APIs.
+      avgRating, reviewCount,
+      reviews: approvedReviews,
+      metafields,
       url: `/products/${slug}`,
     };
   };
@@ -559,6 +661,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       cover_image: row.cover_image ?? null, image: row.cover_image ?? null,
       seo: parseJson(String(row.seo ?? "null"), null),
       content_blocks: parseJson(String(row.content_blocks ?? "null"), null),
+      metafields: getMetafields("collection", slug),
       products_count: Number(count?.c ?? 0), products: products.map(productRowToView), url: `/collections/${slug}`,
     };
   };
@@ -571,7 +674,18 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     cover_image: row.cover_image ?? null, image: row.cover_image ?? null,
     status: row.status, layout: row.layout ?? null,
     categories: parseJson<string[]>(String(row.categories ?? "[]"), []),
+    metafields: getMetafields("article", String(row.slug)),
     url: `/blogs/${String(row.slug)}`,
+  });
+
+  const pageRowToView = (row: Record<string, unknown>): Record<string, unknown> => ({
+    id: String(row.slug), slug: String(row.slug), handle: String(row.slug),
+    title: String(row.title),
+    body: row.body ?? null, excerpt: row.excerpt ?? null,
+    cover_image: row.cover_image ?? null, image: row.cover_image ?? null,
+    status: row.status, layout: row.layout ?? null,
+    metafields: {},
+    url: `/pages/${String(row.slug)}`,
   });
 
   const store: DemoStore = {
@@ -630,6 +744,16 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       return row ? postRowToView(row) : null;
     },
 
+    listPages() {
+      const rows = db.prepare(`SELECT * FROM pages ORDER BY rowid`).all() as Array<Record<string, unknown>>;
+      return rows.map(pageRowToView);
+    },
+
+    getPageBySlug(slug) {
+      const row = db.prepare(`SELECT * FROM pages WHERE slug = ?`).get(slug) as Record<string, unknown> | undefined;
+      return row ? pageRowToView(row) : null;
+    },
+
     getMenu(handle) {
       const row = db.prepare(`SELECT * FROM menus WHERE handle = ?`).get(handle) as Record<string, unknown> | undefined;
       if (!row) return null;
@@ -647,12 +771,22 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       const rows = db
         .prepare(`SELECT * FROM product_reviews WHERE product_slug = ? AND status = 'approved' ORDER BY rowid`)
         .all(productSlug) as Array<Record<string, unknown>>;
-      return rows.map((r) => ({
-        id: String(r.id), product_slug: String(r.product_slug),
-        customer_name: r.customer_name ?? null, rating: Number(r.rating ?? 5),
-        comment: r.comment ?? null, comment_en: r.comment_en ?? null,
-        title: r.title ?? null, status: String(r.status),
-      }));
+      return rows.map(reviewRowToView);
+    },
+
+    addReview(productSlug, data) {
+      const id = `review-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
+      insertReview.run(
+        id, productSlug,
+        data.customerName, Math.max(1, Math.min(5, Math.round(data.rating))),
+        data.comment ?? null, null, null, "pending",
+      );
+      return {
+        id, product_slug: productSlug, customer_name: data.customerName,
+        rating: Math.max(1, Math.min(5, Math.round(data.rating))),
+        comment: data.comment ?? null, comment_en: null, title: null, status: "pending",
+        attachmentUrls: Array.isArray(data.attachmentUrls) ? data.attachmentUrls : [],
+      };
     },
 
     getShop() {
@@ -669,6 +803,12 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
         vnd_per_unit: manifest.vndPerUnit,
         content_hash: meta.get("content_hash") ?? demo.contentHash,
         theme_overrides: parseJson(meta.get("theme_overrides") ?? "{}", {}),
+        // Metaobjects from the optional demo content/metaobjects.json ({} when
+        // the demo has none). Exposed as shop.metaobjects in Liquid.
+        metaobjects: parseJson(meta.get("metaobjects") ?? "{}", {}),
+        // Shop metafields: seeded only when the demo defines them (no demo
+        // file carries any today); the drop always exists, empty by default.
+        metafields: getMetafields("shop", "shop"),
       };
     },
 

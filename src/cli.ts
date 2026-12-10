@@ -30,7 +30,7 @@ import { resolveThemeSettings } from "./theme-dev/settings.js";
 import { findDeadSchemeFields, findUnscopedColorAliases } from "./vendor/schemeAliasCheck.js";
 import { findTailwindLeaks } from "./vendor/themeTailwindGuard.js";
 import { openDemoStore } from "./theme-dev/store.js";
-import { buildCartJson, createCartStore, handleMockApi } from "./theme-dev/api.js";
+import { buildCartJson, createCartStore, getMockOrder, handleMockApi, listMockOrders } from "./theme-dev/api.js";
 
 const THEMES_ROOT = path.resolve(process.cwd(), "themes", "_system");
 // Directory of this file (src/) and the vendored web-base helpers next to it.
@@ -115,10 +115,41 @@ type DemoStore = {
   searchProducts: (q: string, opts?: Record<string, unknown>) => unknown;
   listPosts: () => unknown;
   getPostBySlug: (slug: string) => unknown;
+  listPages: () => unknown;
+  getPageBySlug: (slug: string) => unknown;
   getMenu: (handle: string) => unknown;
   listReviews: (productSlug: string) => unknown;
+  addReview: (productSlug: string, data: Record<string, unknown>) => unknown;
   getShop: () => unknown;
 };
+
+/**
+ * Fake logged-in customer for preview only (contract stub, NOT a login):
+ * lets the account + checkout templates render with a customer drop, the way
+ * production does for a signed-in shopper. There is no auth behind it —
+ * /account/login still has no OTP flow and /api/customer/otp stays 404.
+ */
+function buildStubCustomer(): Record<string, unknown> {
+  const orders = listMockOrders().map((o) => {
+    const order = o as Record<string, unknown>;
+    return {
+      ...order,
+      customer_url: `/order-confirmation/${String(order["orderId"] ?? order["order_code"] ?? "")}`,
+    };
+  });
+  const defaultAddress = {
+    name: "Demo Customer", first_name: "Demo", last_name: "Customer",
+    phone: "0900000000", address1: "123 Demo Street", address2: "",
+    city: "Ho Chi Minh City", province: "Ho Chi Minh City", zip: "700000",
+    country: "Vietnam",
+  };
+  return {
+    id: "mock-customer", first_name: "Demo", last_name: "Customer",
+    name: "Demo Customer", email: "demo@example.test", phone: "0900000000",
+    default_address: defaultAddress, addresses: [defaultAddress],
+    orders, orders_count: orders.length,
+  };
+}
 
 type LiquidEngine = unknown;
 type Carts = Record<string, unknown>;
@@ -364,16 +395,18 @@ interface DevContext {
 
 async function buildBaseContext(env: DevContext, pagePath: string): Promise<Context> {
   const { store } = env;
-  const [products, collections, posts, shopData] = await Promise.all([
+  const [products, collections, posts, pages, shopData] = await Promise.all([
     safe(() => store.listProducts(), []),
     safe(() => store.listCollections(), []),
     safe(() => store.listPosts(), []),
+    safe(() => store.listPages(), []),
     safe(() => store.getShop(), null),
   ]);
   const shop = asObject(shopData);
   const productList = asArray(products);
   const collectionList = asArray(collections);
   const postList = asArray(posts);
+  const pageList = asArray(pages);
 
   // Shopify-style `collections` drop: a real array (so {% for %} and .size see
   // only the real collections) with handle-keyed properties attached (so
@@ -409,6 +442,34 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
     (blog["articles"] as Array<Record<string, unknown>>).push(post);
   }
 
+  // `all_products`: handle-keyed product map (the `products` array above is
+  // the ordered list; this is the lookup drop themes read as
+  // all_products[handle] and that hydratePickers resolves section pickers
+  // against). Built from the same views, so no second query.
+  const allProducts: Record<string, unknown> = {};
+  for (const p of productList) {
+    const handle = String(p["handle"] ?? p["slug"] ?? "");
+    if (handle) allProducts[handle] = p;
+  }
+
+  // `pages`: handle-keyed map from the optional demo content/pages.json
+  // (empty when the demo has no pages — the drop still exists).
+  const pagesDrop: Record<string, unknown> = {};
+  for (const pg of pageList) {
+    const handle = String(pg["handle"] ?? pg["slug"] ?? "");
+    if (handle) pagesDrop[handle] = pg;
+  }
+
+  // `localization`: language + available languages from the demo manifest
+  // locales (en + vi for the muse demo). The current language stays "en"
+  // to match request.locale; only the list is real data.
+  const demoLocales = Array.isArray(shop["locales"]) ? (shop["locales"] as unknown[]).map(String) : ["en"];
+  const availableLanguages = (demoLocales.length > 0 ? demoLocales : ["en"]).map((code) => ({
+    iso_code: code,
+    name: code === "vi" ? "Vietnamese" : "English",
+    endonym_name: code === "vi" ? "Tiếng Việt" : "English",
+  }));
+
   const cart = await resolveCart(env.store, env.carts, env.req);
 
   return {
@@ -417,6 +478,9 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
       url: env.baseUrl,
       currency: "VND",
       money_format: "{{amount}}₫",
+      description: "",
+      // shop.turnstile is intentionally NOT mocked: it is a production
+      // captcha site key, so templates read it as nil here.
       ...shop,
       url: env.baseUrl,
       currency: "VND",
@@ -428,10 +492,18 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
       collections_url: "/collections",
       cart_url: "/cart",
       search_url: "/search",
+      account_url: "/account",
       account_login_url: "/account/login",
     },
     collections: collectionsDrop,
     products: productList,
+    all_products: allProducts,
+    pages: pagesDrop,
+    customer: buildStubCustomer(),
+    localization: {
+      language: { iso_code: "en" },
+      available_languages: availableLanguages,
+    },
     cart,
     linklists,
     blogs,
@@ -548,6 +620,25 @@ async function contextForTemplate(
     if (product) {
       const reviews = await safe(() => store.listReviews(String(asObject(product)["handle"] ?? slug)), []);
       ctx["reviews"] = reviews;
+      // `recommendations.products`: same-collection products for the PDP
+      // cross-sell fallback (product.metafields.custom.cross_sell | default:
+      // recommendations.products). Never the product itself.
+      const handle = String(asObject(product)["handle"] ?? slug);
+      const ownCollections = (asObject(product)["collections"] as unknown[]) ?? [];
+      let recs: Array<Record<string, unknown>> = [];
+      for (const c of ownCollections) {
+        const collSlug = String(c ?? "");
+        if (!collSlug) continue;
+        const found = asArray(await safe(() => store.listProducts({ collection: collSlug }), []));
+        recs = found.filter((p) => String(p["handle"] ?? p["slug"] ?? "") !== handle);
+        if (recs.length > 0) break;
+      }
+      if (recs.length === 0) {
+        recs = asArray(await safe(() => store.listProducts(), [])).filter(
+          (p) => String(p["handle"] ?? p["slug"] ?? "") !== handle,
+        );
+      }
+      ctx["recommendations"] = { products: recs.slice(0, 4) };
     }
   } else if (templateName === "collection") {
     const slug = String(extra["collectionSlug"] ?? "");
@@ -596,7 +687,32 @@ async function contextForTemplate(
       ? await safe(() => store.searchProducts(q), { results: [], total: 0 })
       : { results: [], total: 0 };
     const results = asArray((found as Record<string, unknown>)["results"]);
-    ctx["search"] = { terms: q, results, results_count: results.length };
+    // `search.performed` (the template gates on it) + `search.resources`
+    // (same shape as /search/suggest JSON) so the search page renders
+    // products, collections and articles like production.
+    const qLower = q.toLowerCase();
+    const matchedCollections = q
+      ? asArray(base["collections"]).filter((c) => `${c["title"] ?? ""} ${c["excerpt"] ?? ""}`.toLowerCase().includes(qLower))
+      : [];
+    const matchedArticles = q
+      ? asArray(base["articles"]).filter((p) => `${p["title"] ?? ""} ${p["excerpt"] ?? ""} ${p["body"] ?? ""}`.toLowerCase().includes(qLower))
+      : [];
+    ctx["search"] = {
+      terms: q, performed: q.length > 0, results, results_count: results.length,
+      resources: {
+        products: results,
+        collections: matchedCollections.map((c) => ({ title: c["title"], handle: c["slug"], url: `/collections/${c["slug"]}` })),
+        articles: matchedArticles.map((p) => ({ title: p["title"], handle: p["slug"], url: `/blogs/${p["slug"]}` })),
+        pages: [],
+        queries: q ? [q] : [],
+      },
+    };
+  } else if (templateName === "page" || templateName.startsWith("page.")) {
+    const slug = String(extra["pageSlug"] ?? "");
+    ctx["page"] = slug ? await safe(() => store.getPageBySlug(slug), null) : null;
+  } else if (templateName === "order-confirmation") {
+    const code = String(extra["orderCode"] ?? "");
+    ctx["order"] = code ? getMockOrder(code) ?? null : null;
   }
   return ctx;
 }
@@ -935,14 +1051,26 @@ async function handlePageRoute(
     extra = { query: query.get("q") ?? "" };
   } else if (segments[0] === "checkout" && segments.length === 1) {
     templateName = "checkout";
+  } else if (segments[0] === "account" && segments.length === 1) {
+    templateName = "customers/account";
+  } else if (segments[0] === "account" && segments.length === 2 && segments[1] === "login") {
+    templateName = "customers/login";
   } else if (segments[0] === "contact" && segments.length === 1) {
     templateName = "page.contact";
-  } else if (segments[0] === "order-confirmation" && segments.length === 1) {
+  } else if (segments[0] === "order-confirmation") {
     templateName = "order-confirmation";
+    extra = { orderCode: segments[1] ?? "" };
   } else if (segments[0] === "pages" && segments.length === 2) {
     templateName = `page.${segments[1]}`;
+    extra = { pageSlug: segments[1] };
   } else if (segments[0] === "cart" && segments.length === 1) {
     templateName = "cart";
+  }
+
+  // /pages/:handle: a per-page template (page.<handle>.json) wins, otherwise
+  // the generic page.json renders with the `page` drop (production behaviour).
+  if (templateName !== undefined && templateName.startsWith("page.") && !templateExists(env.themeDir, templateName) && templateExists(env.themeDir, "page")) {
+    templateName = "page";
   }
 
   if (templateName === undefined || !templateExists(env.themeDir, templateName)) {

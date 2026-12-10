@@ -572,7 +572,18 @@ function registerDevFilters(engine: Liquid, state: DevEngineState): void {
   engine.registerFilter("format_address", () => "");
   engine.registerFilter("payment_type_svg_tag", () => "");
   engine.registerFilter("login_button", () => "");
-  engine.registerFilter("metafield_tag", () => "");
+  engine.registerFilter("metafield_tag", (input: unknown) => {
+    // Minimal render for a metafield value: plain text passes through, a
+    // Shopify metafield object ({ value }) renders its value. Anything else
+    // (files, JSON blobs, references) has no dev rendering — empty string.
+    if (input == null) return "";
+    if (typeof input === "string" || typeof input === "number" || typeof input === "boolean") return String(input);
+    if (typeof input === "object") {
+      const value = (input as Record<string, unknown>)["value"];
+      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return String(value);
+    }
+    return "";
+  });
   engine.registerFilter("payment_button", () => "");
   engine.registerFilter("payment_terms", () => "");
   engine.registerFilter("format_code", (code: unknown) => `<pre><code>${escapeAttr(code)}</code></pre>`);
