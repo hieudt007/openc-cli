@@ -1,0 +1,680 @@
+/**
+ * Theme dev mock store: loads a theme demo package (JSON, source of truth)
+ * and seeds it into SQLite (node:sqlite, no new dependency). All API queries
+ * go through SQL; the raw JSON is never filtered in JS after seeding.
+ *
+ * URL convention: `@media/<file>` tokens resolve to `/demo-media/<file>`,
+ * served as static files from the theme's `demo/media/` directory (W1).
+ * Product ids are the product slugs; variant ids are the demo variant keys.
+ * Prices are stored as integer VND (USD x vndPerUnit, rounded to 1000).
+ */
+import { DatabaseSync } from "node:sqlite";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+
+// --- Demo package shapes (mirror src/services/themes/demo/demoPackage.ts) ---
+export interface DemoManifest {
+  version: number;
+  theme: string;
+  shop: { slug: string; name: string };
+  sourceLocale: "en";
+  baseLocale: "vi";
+  locales: string[];
+  sourceCurrency: "USD" | "VND";
+  vndPerUnit: number;
+  plugins: string[];
+  contentHash: string;
+}
+export interface DemoVariant {
+  key: string;
+  sku: string | null;
+  attributes: Record<string, string>;
+  price: string;
+  salePrice: string | null;
+  stock: number | null;
+  status: string | null;
+}
+export interface DemoProduct {
+  slug: string;
+  name: string;
+  sku: string | null;
+  price: string;
+  salePrice: string | null;
+  stock: number | null;
+  excerpt: string | null;
+  description: string | null;
+  contentBlocks: unknown;
+  imageUrls: string[];
+  status: string;
+  layout: string | null;
+  hasVariants: boolean;
+  variants: DemoVariant[];
+  collections: string[];
+  flat: Record<string, unknown>;
+}
+export interface DemoCategory {
+  type: string;
+  slug: string;
+  name: string;
+  parent: string | null;
+  excerpt: string | null;
+  body: string | null;
+  contentBlocks: unknown;
+  seo: unknown;
+  coverImage: string | null;
+}
+export interface DemoPost {
+  type: string;
+  slug: string;
+  title: string;
+  body: string | null;
+  contentBlocks: unknown;
+  excerpt: string | null;
+  coverImage: string | null;
+  status: string;
+  layout: string | null;
+  categories: string[];
+}
+export interface DemoRecord {
+  entityId: string;
+  data: Record<string, unknown>;
+}
+export type DemoOverlay = Record<string, Record<string, string>>;
+
+export interface DemoStore {
+  listProducts(opts?: { collection?: string; sort?: string; limit?: number; offset?: number }): unknown[];
+  getProductBySlug(slug: string): unknown | null;
+  listCollections(): unknown[];
+  getCollectionBySlug(slug: string): unknown | null;
+  searchProducts(q: string, opts?: { limit?: number; offset?: number }): { results: unknown[]; total: number };
+  listPosts(): unknown[];
+  getPostBySlug(slug: string): unknown | null;
+  getMenu(handle: string): unknown | null;
+  listReviews(productSlug: string): unknown[];
+  getShop(): Record<string, unknown>;
+  close(): void;
+}
+
+const MEDIA_TOKEN = /@media\/([A-Za-z0-9._-]+)/g;
+const DEMO_MEDIA_URL = "/demo-media/";
+
+function fail(message: string): never {
+  throw new Error(message);
+}
+
+function readJsonFile<T>(file: string): T {
+  let raw: string;
+  try {
+    raw = fs.readFileSync(file, "utf8");
+  } catch {
+    fail(`Cannot read file: ${file}`);
+  }
+  try {
+    return JSON.parse(raw!) as T;
+  } catch (err) {
+    fail(`Invalid JSON in ${file}: ${(err as Error).message}`);
+  }
+}
+
+function readJsonIfExists<T>(file: string, fallback: T): T {
+  return fs.existsSync(file) ? readJsonFile<T>(file) : fallback;
+}
+
+function clone<T>(v: T): T {
+  return JSON.parse(JSON.stringify(v)) as T;
+}
+
+function setPath(obj: Record<string, unknown>, dotted: string, value: unknown): void {
+  const parts = dotted.split(".");
+  let cur: Record<string, unknown> = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const next = cur[parts[i]];
+    if (next == null || typeof next !== "object") cur[parts[i]] = {};
+    cur = cur[parts[i]] as Record<string, unknown>;
+  }
+  cur[parts[parts.length - 1]] = value;
+}
+
+/** Resolve `@media/<file>` tokens to `/demo-media/<file>` URLs, recursively. */
+function replaceMediaTokens<T>(value: T): T {
+  const walk = (v: unknown): unknown => {
+    if (typeof v === "string") return v.replace(MEDIA_TOKEN, (_m, f: string) => `${DEMO_MEDIA_URL}${f}`);
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === "object") {
+      const out: Record<string, unknown> = {};
+      for (const [k, x] of Object.entries(v as Record<string, unknown>)) out[k] = walk(x);
+      return out;
+    }
+    return v;
+  };
+  return walk(value) as T;
+}
+
+/** USD -> VND, same rule as the production importer: round to nearest 1000, min 1000. */
+function toVnd(raw: string | null | undefined, manifest: DemoManifest): number | null {
+  if (raw == null || raw === "") return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return null;
+  if (manifest.sourceCurrency === "VND") return Math.round(n);
+  return Math.max(1000, Math.round((n * manifest.vndPerUnit) / 1000) * 1000);
+}
+
+function entityKey(kind: string, slug: string, type?: string): string {
+  if (kind === "product") return `product:${slug}`;
+  if (kind === "category") return `category:${type ?? "product"}:${slug}`;
+  if (kind === "post") return `post:${type ?? "post"}:${slug}`;
+  return `${kind}:${slug}`;
+}
+
+/** Apply the vi overlay onto a cloned content tree; base data is vi (as in production). */
+function applyViOverlay<T extends Record<string, unknown>>(content: T, vi: DemoOverlay): T {
+  const out = clone(content);
+  const apply = (key: string, entity: Record<string, unknown>, paths: string[]) => {
+    const overlay = vi[key];
+    if (!overlay) return;
+    for (const p of paths) {
+      const text = overlay[p];
+      if (typeof text === "string" && text.trim()) setPath(entity, p, text);
+    }
+  };
+  for (const p of (out.products as DemoProduct[] | undefined) ?? []) {
+    apply(entityKey("product", p.slug), p as unknown as Record<string, unknown>, ["name", "excerpt", "description"]);
+  }
+  for (const c of (out.categories as DemoCategory[] | undefined) ?? []) {
+    apply(entityKey("category", c.slug, c.type), c as unknown as Record<string, unknown>, ["name", "excerpt", "body"]);
+  }
+  for (const p of (out.posts as DemoPost[] | undefined) ?? []) {
+    apply(entityKey("post", p.slug, p.type), p as unknown as Record<string, unknown>, ["title", "excerpt", "body"]);
+  }
+  const records = (out.records as Record<string, DemoRecord[]> | undefined) ?? {};
+  for (const r of records.product_reviews ?? []) {
+    const overlay = vi[`record:product_reviews:${r.entityId}`];
+    if (!overlay) continue;
+    if (typeof overlay["data.comment"] === "string" && overlay["data.comment"].trim()) r.data.comment = overlay["data.comment"];
+    if (typeof overlay["data.title"] === "string" && overlay["data.title"].trim()) r.data.title = overlay["data.title"];
+  }
+  return out;
+}
+
+interface LoadedDemo {
+  manifest: DemoManifest;
+  categories: DemoCategory[];
+  products: DemoProduct[];
+  posts: DemoPost[];
+  menus: DemoRecord[];
+  reviews: DemoRecord[];
+  themeOverrides: Record<string, Record<string, unknown>>;
+  contentHash: string;
+}
+
+function loadDemoDir(demoDir: string): LoadedDemo {
+  if (!fs.existsSync(demoDir) || !fs.statSync(demoDir).isDirectory()) {
+    fail(`Demo directory not found: ${demoDir}`);
+  }
+  const manifestFile = path.join(demoDir, "manifest.json");
+  if (!fs.existsSync(manifestFile)) fail(`Demo manifest not found: ${manifestFile}`);
+  const manifest = readJsonFile<DemoManifest>(manifestFile);
+  if (!manifest || typeof manifest !== "object" || !manifest.shop?.slug || !manifest.theme) {
+    fail(`Invalid demo manifest (missing theme/shop): ${manifestFile}`);
+  }
+  if (manifest.version !== 1) fail(`Unsupported demo package version ${manifest.version} in ${manifestFile}`);
+  const vi = readJsonIfExists<DemoOverlay>(path.join(demoDir, "i18n", "vi.json"), {});
+  const en = {
+    categories: readJsonIfExists<DemoCategory[]>(path.join(demoDir, "content", "categories.json"), []),
+    products: readJsonIfExists<DemoProduct[]>(path.join(demoDir, "content", "products.json"), []),
+    posts: readJsonIfExists<DemoPost[]>(path.join(demoDir, "content", "posts.json"), []),
+    records: {
+      menus: readJsonIfExists<DemoRecord[]>(path.join(demoDir, "content", "records", "menus.json"), []),
+      product_reviews: readJsonIfExists<DemoRecord[]>(path.join(demoDir, "content", "records", "product_reviews.json"), []),
+    },
+    themeOverrides: readJsonIfExists<Record<string, Record<string, unknown>>>(path.join(demoDir, "content", "theme-overrides.json"), {}),
+  };
+  // Keep the English copy for *_en fields, apply vi overlay for the base fields.
+  const base = applyViOverlay(
+    { products: en.products, categories: en.categories, posts: en.posts, records: en.records },
+    vi,
+  );
+  const resolvedEn = replaceMediaTokens(en);
+  const resolvedBase = replaceMediaTokens(base);
+  const hash = crypto
+    .createHash("sha256")
+    .update(JSON.stringify({ manifest, en: resolvedEn }))
+    .digest("hex")
+    .slice(0, 16);
+  return {
+    manifest,
+    categories: resolvedBase.categories as DemoCategory[],
+    products: resolvedBase.products as DemoProduct[],
+    posts: resolvedBase.posts as DemoPost[],
+    menus: resolvedBase.records.menus as DemoRecord[],
+    reviews: resolvedBase.records.product_reviews as DemoRecord[],
+    themeOverrides: replaceMediaTokens(en.themeOverrides),
+    contentHash: manifest.contentHash || hash,
+  };
+}
+
+/**
+ * `--data` override: a single .json file is a products-only override merged
+ * over the theme demo data (same slug replaces, new slug is added). Prices in
+ * the override use the manifest sourceCurrency, like the demo files.
+ */
+function applyProductsOverride(demo: LoadedDemo, enProducts: DemoProduct[], file: string): void {
+  const parsed = readJsonFile<unknown>(file);
+  const list: DemoProduct[] = Array.isArray(parsed)
+    ? (parsed as DemoProduct[])
+    : Array.isArray((parsed as { products?: unknown }).products)
+      ? ((parsed as { products: DemoProduct[] }).products)
+      : typeof (parsed as DemoProduct).slug === "string"
+        ? [parsed as DemoProduct]
+        : fail(`Products override must be an array of products, { products: [...] }, or a single product: ${file}`);
+  const bySlug = new Map(demo.products.map((p) => [p.slug, p]));
+  for (const p of list) {
+    if (!p || typeof p.slug !== "string" || !p.slug) fail(`Products override entry without a slug in ${file}`);
+    bySlug.set(p.slug, replaceMediaTokens(clone(p)));
+  }
+  demo.products = [...bySlug.values()];
+  void enProducts;
+}
+
+function resolveDemoDir(themeDir: string, dataDir?: string): { demoDir: string; overrideFile?: string } {
+  if (!dataDir) return { demoDir: path.join(themeDir, "demo") };
+  let stat: fs.Stats;
+  try {
+    stat = fs.statSync(dataDir);
+  } catch {
+    fail(`--data path not found: ${dataDir}`);
+  }
+  if (stat.isFile()) {
+    if (!dataDir.toLowerCase().endsWith(".json")) fail(`--data file must be a .json file: ${dataDir}`);
+    return { demoDir: path.join(themeDir, "demo"), overrideFile: dataDir };
+  }
+  // Directory: same demo/ layout inside it; accept the directory itself if it holds manifest.json.
+  if (fs.existsSync(path.join(dataDir, "manifest.json"))) return { demoDir: dataDir };
+  if (fs.existsSync(path.join(dataDir, "demo", "manifest.json"))) return { demoDir: path.join(dataDir, "demo") };
+  fail(`--data directory has no demo package (expected manifest.json or demo/manifest.json inside): ${dataDir}`);
+}
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS products (
+  slug TEXT PRIMARY KEY, name TEXT NOT NULL, name_en TEXT, sku TEXT,
+  price INTEGER NOT NULL, sale_price INTEGER, stock INTEGER,
+  excerpt TEXT, excerpt_en TEXT, description TEXT, description_en TEXT,
+  image_urls TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT 'active',
+  layout TEXT, has_variants INTEGER NOT NULL DEFAULT 0,
+  content_blocks TEXT, flat TEXT NOT NULL DEFAULT '{}',
+  review_count INTEGER NOT NULL DEFAULT 0, avg_rating REAL NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS variants (
+  id TEXT PRIMARY KEY, product_slug TEXT NOT NULL REFERENCES products(slug),
+  sku TEXT, attributes TEXT NOT NULL DEFAULT '{}',
+  price INTEGER NOT NULL, sale_price INTEGER, stock INTEGER, status TEXT
+);
+CREATE TABLE IF NOT EXISTS collections (
+  slug TEXT PRIMARY KEY, type TEXT NOT NULL DEFAULT 'product',
+  name TEXT NOT NULL, name_en TEXT, parent TEXT,
+  excerpt TEXT, excerpt_en TEXT, body TEXT, body_en TEXT,
+  cover_image TEXT, seo TEXT, content_blocks TEXT
+);
+CREATE TABLE IF NOT EXISTS product_collections (
+  product_slug TEXT NOT NULL REFERENCES products(slug),
+  collection_slug TEXT NOT NULL REFERENCES collections(slug),
+  PRIMARY KEY (product_slug, collection_slug)
+);
+CREATE TABLE IF NOT EXISTS posts (
+  slug TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'post',
+  title TEXT NOT NULL, title_en TEXT, body TEXT, body_en TEXT,
+  excerpt TEXT, excerpt_en TEXT, cover_image TEXT,
+  status TEXT NOT NULL DEFAULT 'published', layout TEXT, categories TEXT NOT NULL DEFAULT '[]',
+  PRIMARY KEY (slug, type)
+);
+CREATE TABLE IF NOT EXISTS menus (
+  handle TEXT PRIMARY KEY, entity_id TEXT NOT NULL, name TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS menu_links (
+  id TEXT NOT NULL, menu_handle TEXT NOT NULL REFERENCES menus(handle),
+  label TEXT NOT NULL, url TEXT NOT NULL DEFAULT '/',
+ sort_order INTEGER NOT NULL DEFAULT 0,
+  parent_id TEXT, PRIMARY KEY (menu_handle, id)
+);
+CREATE TABLE IF NOT EXISTS product_reviews (
+  id TEXT PRIMARY KEY, product_slug TEXT NOT NULL,
+  customer_name TEXT, rating INTEGER NOT NULL DEFAULT 5,
+  comment TEXT, comment_en TEXT, title TEXT, status TEXT NOT NULL DEFAULT 'approved'
+);
+CREATE INDEX IF NOT EXISTS idx_variants_product ON variants(product_slug);
+CREATE INDEX IF NOT EXISTS idx_pc_collection ON product_collections(collection_slug);
+CREATE INDEX IF NOT EXISTS idx_reviews_product ON product_reviews(product_slug);
+`;
+
+function parseJson<T>(raw: string | null, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+const SORT_SQL: Record<string, string> = {
+  "price-ascending": "effective_price ASC, p.name ASC",
+  "price-descending": "effective_price DESC, p.name ASC",
+  "price": "effective_price ASC, p.name ASC",
+  "title-ascending": "p.name ASC",
+  "title-descending": "p.name DESC",
+  "name": "p.name ASC",
+  "name-ascending": "p.name ASC",
+  "name-descending": "p.name DESC",
+  "newest": "p.rowid DESC",
+  "relevance": "p.rowid ASC",
+};
+
+function clampInt(v: number | undefined, fallback: number, min: number, max: number): number {
+  if (v == null || !Number.isFinite(v)) return fallback;
+  return Math.min(max, Math.max(min, Math.floor(v)));
+}
+
+function escapeLike(q: string): string {
+  return q.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
+}
+
+export function openDemoStore(options: { themeDir: string; dataDir?: string; dbPath?: string }): DemoStore {
+  const { themeDir } = options;
+  if (!themeDir || !fs.existsSync(themeDir) || !fs.statSync(themeDir).isDirectory()) {
+    fail(`Theme directory not found: ${themeDir}`);
+  }
+  const { demoDir, overrideFile } = resolveDemoDir(themeDir, options.dataDir);
+  const demo = loadDemoDir(demoDir);
+  const manifest = demo.manifest;
+  if (overrideFile) {
+    // English copy of the base products, for *_en fields of merged products.
+    const enProducts = readJsonIfExists<DemoProduct[]>(path.join(demoDir, "content", "products.json"), []);
+    applyProductsOverride(demo, replaceMediaTokens(enProducts), overrideFile);
+  }
+  const enBySlug = new Map<string, DemoProduct>();
+  for (const p of readJsonIfExists<DemoProduct[]>(path.join(demoDir, "content", "products.json"), [])) enBySlug.set(p.slug, replaceMediaTokens(p));
+  const enCatBySlug = new Map<string, DemoCategory>();
+  for (const c of readJsonIfExists<DemoCategory[]>(path.join(demoDir, "content", "categories.json"), [])) enCatBySlug.set(`${c.type}:${c.slug}`, replaceMediaTokens(c));
+  const enPostBySlug = new Map<string, DemoPost>();
+  for (const p of readJsonIfExists<DemoPost[]>(path.join(demoDir, "content", "posts.json"), [])) enPostBySlug.set(`${p.type}:${p.slug}`, replaceMediaTokens(p));
+
+  const db = new DatabaseSync(options.dbPath ?? ":memory:");
+  db.exec("DROP TABLE IF EXISTS product_reviews; DROP TABLE IF EXISTS menu_links; DROP TABLE IF EXISTS menus; DROP TABLE IF EXISTS posts; DROP TABLE IF EXISTS product_collections; DROP TABLE IF EXISTS variants; DROP TABLE IF EXISTS collections; DROP TABLE IF EXISTS products; DROP TABLE IF EXISTS meta;");
+  db.exec(SCHEMA);
+
+  const insertProduct = db.prepare(
+    `INSERT INTO products (slug, name, name_en, sku, price, sale_price, stock, excerpt, excerpt_en, description, description_en, image_urls, status, layout, has_variants, content_blocks, flat)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  const insertVariant = db.prepare(
+    `INSERT INTO variants (id, product_slug, sku, attributes, price, sale_price, stock, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  const insertCollection = db.prepare(
+    `INSERT INTO collections (slug, type, name, name_en, parent, excerpt, excerpt_en, body, body_en, cover_image, seo, content_blocks) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  const insertProductCollection = db.prepare(`INSERT OR IGNORE INTO product_collections (product_slug, collection_slug) VALUES (?, ?)`);
+  const insertPost = db.prepare(
+    `INSERT INTO posts (slug, type, title, title_en, body, body_en, excerpt, excerpt_en, cover_image, status, layout, categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  const insertMenu = db.prepare(`INSERT INTO menus (handle, entity_id, name) VALUES (?, ?, ?)`);
+  const insertMenuLink = db.prepare(`INSERT INTO menu_links (id, menu_handle, label, url, sort_order, parent_id) VALUES (?, ?, ?, ?, ?, ?)`);
+  const insertReview = db.prepare(
+    `INSERT INTO product_reviews (id, product_slug, customer_name, rating, comment, comment_en, title, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  const insertMeta = db.prepare(`INSERT INTO meta (key, value) VALUES (?, ?)`);
+
+  db.exec("BEGIN");
+  try {
+    for (const c of demo.categories) {
+      const en = enCatBySlug.get(`${c.type}:${c.slug}`);
+      insertCollection.run(
+        c.slug, c.type, c.name, en?.name ?? c.name, c.parent ?? null,
+        c.excerpt, en?.excerpt ?? c.excerpt, c.body, en?.body ?? c.body,
+        c.coverImage ?? null, JSON.stringify(c.seo ?? null), JSON.stringify(c.contentBlocks ?? null),
+      );
+    }
+    for (const p of demo.products) {
+      const en = enBySlug.get(p.slug);
+      const price = toVnd(p.price, manifest);
+      if (price == null) fail(`Product '${p.slug}' has no valid price in ${demoDir}`);
+      insertProduct.run(
+        p.slug, p.name, en?.name ?? p.name, p.sku ?? null, price, toVnd(p.salePrice, manifest), p.stock ?? null,
+        p.excerpt, en?.excerpt ?? p.excerpt, p.description, en?.description ?? p.description,
+        JSON.stringify(p.imageUrls ?? []), p.status ?? "active", p.layout ?? null,
+        p.hasVariants ? 1 : 0, JSON.stringify(p.contentBlocks ?? null), JSON.stringify(p.flat ?? {}),
+      );
+      for (const v of p.variants ?? []) {
+        const vPrice = toVnd(v.price, manifest);
+        if (vPrice == null) fail(`Variant '${v.key}' of product '${p.slug}' has no valid price in ${demoDir}`);
+        insertVariant.run(v.key, p.slug, v.sku ?? null, JSON.stringify(v.attributes ?? {}), vPrice, toVnd(v.salePrice, manifest), v.stock ?? null, v.status ?? "selling");
+      }
+      for (const slug of p.collections ?? []) insertProductCollection.run(p.slug, slug);
+    }
+    for (const p of demo.posts) {
+      const en = enPostBySlug.get(`${p.type}:${p.slug}`);
+      insertPost.run(
+        p.slug, p.type, p.title, en?.title ?? p.title, p.body, en?.body ?? p.body,
+        p.excerpt, en?.excerpt ?? p.excerpt, p.coverImage ?? null, p.status ?? "published", p.layout ?? null,
+        JSON.stringify(p.categories ?? []),
+      );
+    }
+    for (const r of demo.menus) {
+      const data = (r.data ?? {}) as Record<string, unknown>;
+      const handle = String(data.handle ?? data.slug ?? r.entityId);
+      insertMenu.run(handle, r.entityId, String(data.name ?? handle));
+      const items = Array.isArray(data.items) ? (data.items as Array<Record<string, unknown>>) : [];
+      for (const it of items) {
+        insertMenuLink.run(String(it.id ?? `${handle}-${it.sortOrder ?? 0}`), handle, String(it.label ?? ""), String(it.url ?? "/"), Number(it.sortOrder ?? 0), it.parentId != null ? String(it.parentId) : null);
+      }
+    }
+    for (const r of demo.reviews) {
+      const data = (r.data ?? {}) as Record<string, unknown>;
+      const productSlug = String(data.productSlug ?? "");
+      if (!productSlug) continue;
+      insertReview.run(
+        r.entityId, productSlug, data.customerName != null ? String(data.customerName) : null,
+        Number(data.rating ?? 5), data.comment != null ? String(data.comment) : null,
+        null, data.title != null ? String(data.title) : null, String(data.status ?? "approved"),
+      );
+    }
+    // Rating aggregates from approved reviews only (same rule as production).
+    db.exec(
+      `UPDATE products SET review_count = (SELECT COUNT(*) FROM product_reviews r WHERE r.product_slug = products.slug AND r.status = 'approved'),
+       avg_rating = COALESCE((SELECT AVG(r.rating) FROM product_reviews r WHERE r.product_slug = products.slug AND r.status = 'approved'), 0)`,
+    );
+    insertMeta.run("theme", manifest.theme);
+    insertMeta.run("shop_slug", manifest.shop.slug);
+    insertMeta.run("shop_name", manifest.shop.name);
+    insertMeta.run("currency", "VND");
+    insertMeta.run("content_hash", demo.contentHash);
+    // theme-overrides.json is template-level (hero/tile images, section settings),
+    // not record-level: store it media-resolved so the renderer (W1) can apply
+    // it to theme templates. No demo record is mutated by it.
+    insertMeta.run("theme_overrides", JSON.stringify(demo.themeOverrides));
+    db.exec("COMMIT");
+  } catch (err) {
+    try {
+      db.exec("ROLLBACK");
+    } catch {
+      // Ignore rollback failure; the original error is reported.
+    }
+    db.close();
+    throw err;
+  }
+
+  const productRowToView = (row: Record<string, unknown>): Record<string, unknown> => {
+    const slug = String(row.slug);
+    const price = Number(row.price);
+    const salePrice = row.sale_price != null ? Number(row.sale_price) : null;
+    const effective = salePrice ?? price;
+    const variants = db
+      .prepare(`SELECT * FROM variants WHERE product_slug = ? ORDER BY rowid`)
+      .all(slug) as Array<Record<string, unknown>>;
+    const collections = (
+      db.prepare(`SELECT collection_slug FROM product_collections WHERE product_slug = ? ORDER BY rowid`).all(slug) as Array<Record<string, unknown>>
+    ).map((r) => String(r.collection_slug));
+    const images = parseJson<string[]>(String(row.image_urls ?? "[]"), []);
+    const variantViews = variants.map((v) => {
+      const attrs = parseJson<Record<string, string>>(String(v.attributes ?? "{}"), {});
+      const vPrice = Number(v.price);
+      const vSale = v.sale_price != null ? Number(v.sale_price) : null;
+      return {
+        id: String(v.id), key: String(v.id), sku: v.sku ?? null, attributes: attrs,
+        options: Object.values(attrs), title: Object.values(attrs).join(" / ") || "Default Title",
+        price: vSale ?? vPrice, compare_at_price: vSale != null ? vPrice : null,
+        sale_price: vSale, stock: v.stock ?? null, status: v.status ?? "selling",
+        available: v.stock == null || Number(v.stock) > 0,
+      };
+    });
+    return {
+      id: slug, slug, handle: slug, title: String(row.name), name: String(row.name), name_en: row.name_en ?? null,
+      sku: row.sku ?? null, price, sale_price: salePrice, effective_price: effective,
+      compare_at_price: salePrice != null ? price : null, stock: row.stock ?? null,
+      excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
+      description: row.description ?? null, description_en: row.description_en ?? null,
+      images, image_urls: images, featured_image: images[0] ?? null,
+      status: row.status, layout: row.layout ?? null, has_variants: Number(row.has_variants) === 1,
+      variants: variantViews, collections, content_blocks: parseJson(String(row.content_blocks ?? "null"), null),
+      flat: parseJson(String(row.flat ?? "{}"), {}),
+      review_count: Number(row.review_count ?? 0), avg_rating: Number(row.avg_rating ?? 0),
+      url: `/products/${slug}`,
+    };
+  };
+
+  const collectionRowToView = (row: Record<string, unknown>): Record<string, unknown> => {
+    const slug = String(row.slug);
+    const count = db.prepare(`SELECT COUNT(*) AS c FROM product_collections WHERE collection_slug = ?`).get(slug) as { c: number };
+    // Shopify-style collection drop: the view always carries its products, so
+    // featured-collection sections and {% paginate collection.products %} work
+    // without a second lookup. Demo data is small, so no cap is applied here.
+    const products = db
+      .prepare(`SELECT p.* FROM products p INNER JOIN product_collections pc ON pc.product_slug = p.slug WHERE pc.collection_slug = ? ORDER BY p.rowid`)
+      .all(slug) as Array<Record<string, unknown>>;
+    return {
+      id: slug, slug, handle: slug, type: String(row.type), title: String(row.name), name: String(row.name),
+      name_en: row.name_en ?? null, parent: row.parent ?? null,
+      excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
+      body: row.body ?? null, body_en: row.body_en ?? null,
+      cover_image: row.cover_image ?? null, image: row.cover_image ?? null,
+      seo: parseJson(String(row.seo ?? "null"), null),
+      content_blocks: parseJson(String(row.content_blocks ?? "null"), null),
+      products_count: Number(count?.c ?? 0), products: products.map(productRowToView), url: `/collections/${slug}`,
+    };
+  };
+
+  const postRowToView = (row: Record<string, unknown>): Record<string, unknown> => ({
+    id: String(row.slug), slug: String(row.slug), handle: String(row.slug), type: String(row.type),
+    title: String(row.title), title_en: row.title_en ?? null,
+    body: row.body ?? null, body_en: row.body_en ?? null,
+    excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
+    cover_image: row.cover_image ?? null, image: row.cover_image ?? null,
+    status: row.status, layout: row.layout ?? null,
+    categories: parseJson<string[]>(String(row.categories ?? "[]"), []),
+    url: `/blogs/${String(row.slug)}`,
+  });
+
+  const store: DemoStore = {
+    listProducts(opts = {}) {
+      const limit = clampInt(opts.limit, 50, 1, 100);
+      const offset = clampInt(opts.offset, 0, 0, 100000);
+      const sort = SORT_SQL[opts.sort ?? ""] ?? SORT_SQL.relevance;
+      const select = `SELECT p.*, COALESCE(p.sale_price, p.price) AS effective_price FROM products p`;
+      let rows: Array<Record<string, unknown>>;
+      if (opts.collection) {
+        rows = db
+          .prepare(
+            `${select} INNER JOIN product_collections pc ON pc.product_slug = p.slug WHERE pc.collection_slug = ? ORDER BY ${sort} LIMIT ? OFFSET ?`,
+          )
+          .all(opts.collection, limit, offset) as Array<Record<string, unknown>>;
+      } else {
+        rows = db.prepare(`${select} ORDER BY ${sort} LIMIT ? OFFSET ?`).all(limit, offset) as Array<Record<string, unknown>>;
+      }
+      return rows.map(productRowToView);
+    },
+
+    getProductBySlug(slug) {
+      const row = db.prepare(`SELECT p.*, COALESCE(p.sale_price, p.price) AS effective_price FROM products p WHERE p.slug = ?`).get(slug) as Record<string, unknown> | undefined;
+      return row ? productRowToView(row) : null;
+    },
+
+    listCollections() {
+      const rows = db.prepare(`SELECT * FROM collections ORDER BY rowid`).all() as Array<Record<string, unknown>>;
+      return rows.map(collectionRowToView);
+    },
+
+    getCollectionBySlug(slug) {
+      const row = db.prepare(`SELECT * FROM collections WHERE slug = ?`).get(slug) as Record<string, unknown> | undefined;
+      return row ? collectionRowToView(row) : null;
+    },
+
+    searchProducts(q, opts = {}) {
+      const limit = clampInt(opts.limit, 50, 1, 100);
+      const offset = clampInt(opts.offset, 0, 0, 100000);
+      const term = `%${escapeLike(q.trim().toLowerCase())}%`;
+      const where = `WHERE lower(name) LIKE ? ESCAPE '\\' OR lower(name_en) LIKE ? ESCAPE '\\' OR lower(excerpt) LIKE ? ESCAPE '\\' OR lower(description) LIKE ? ESCAPE '\\'`;
+      const totalRow = db.prepare(`SELECT COUNT(*) AS c FROM products ${where}`).get(term, term, term, term) as { c: number };
+      const rows = db
+        .prepare(`SELECT p.*, COALESCE(p.sale_price, p.price) AS effective_price FROM products p ${where} ORDER BY p.rowid LIMIT ? OFFSET ?`)
+        .all(term, term, term, term, limit, offset) as Array<Record<string, unknown>>;
+      return { results: rows.map(productRowToView), total: Number(totalRow?.c ?? 0) };
+    },
+
+    listPosts() {
+      const rows = db.prepare(`SELECT * FROM posts ORDER BY rowid`).all() as Array<Record<string, unknown>>;
+      return rows.map(postRowToView);
+    },
+
+    getPostBySlug(slug) {
+      const row = db.prepare(`SELECT * FROM posts WHERE slug = ?`).get(slug) as Record<string, unknown> | undefined;
+      return row ? postRowToView(row) : null;
+    },
+
+    getMenu(handle) {
+      const row = db.prepare(`SELECT * FROM menus WHERE handle = ?`).get(handle) as Record<string, unknown> | undefined;
+      if (!row) return null;
+      const links = db.prepare(`SELECT * FROM menu_links WHERE menu_handle = ? ORDER BY sort_order, rowid`).all(handle) as Array<Record<string, unknown>>;
+      return {
+        handle: String(row.handle), slug: String(row.handle), name: String(row.name),
+        links: links.map((l) => ({
+          id: String(l.id), label: String(l.label), url: String(l.url),
+          sort_order: Number(l.sort_order ?? 0), parent_id: l.parent_id != null ? String(l.parent_id) : null,
+        })),
+      };
+    },
+
+    listReviews(productSlug) {
+      const rows = db
+        .prepare(`SELECT * FROM product_reviews WHERE product_slug = ? AND status = 'approved' ORDER BY rowid`)
+        .all(productSlug) as Array<Record<string, unknown>>;
+      return rows.map((r) => ({
+        id: String(r.id), product_slug: String(r.product_slug),
+        customer_name: r.customer_name ?? null, rating: Number(r.rating ?? 5),
+        comment: r.comment ?? null, comment_en: r.comment_en ?? null,
+        title: r.title ?? null, status: String(r.status),
+      }));
+    },
+
+    getShop() {
+      const meta = new Map<string, string>();
+      for (const r of db.prepare(`SELECT key, value FROM meta`).all() as Array<{ key: string; value: string }>) meta.set(r.key, r.value);
+      return {
+        name: meta.get("shop_name") ?? manifest.shop.name,
+        slug: meta.get("shop_slug") ?? manifest.shop.slug,
+        theme: manifest.theme,
+        currency: "VND",
+        currency_symbol: "₫",
+        locales: [...manifest.locales],
+        source_currency: manifest.sourceCurrency,
+        vnd_per_unit: manifest.vndPerUnit,
+        content_hash: meta.get("content_hash") ?? demo.contentHash,
+        theme_overrides: parseJson(meta.get("theme_overrides") ?? "{}", {}),
+      };
+    },
+
+    close() {
+      db.close();
+    },
+  };
+  return store;
+}

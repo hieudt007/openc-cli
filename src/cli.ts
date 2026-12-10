@@ -1,0 +1,1108 @@
+/**
+ * OPEN C CLI — offline theme preview server + static builder (moved from
+ * web-base PR #32, now a standalone installable package).
+ *
+ *   openc serve <theme> [--port 3041] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]
+ *   openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]
+ *   openc render <theme> --template <name> [--data <demo-dir-or-json>]
+ *   openc extract <theme> [--write]
+ *   openc --help
+ *
+ * <theme> is either a slug (looked up under ./themes/_system, the web-base
+ * layout) or a theme directory path (relative or absolute).
+ *
+ * Data comes from the theme demo package (themes/_system/<slug>/demo by
+ * default) via src/theme-dev/store.js; Liquid rendering via
+ * src/theme-dev/liquid.js; mock Storefront/Cart APIs via src/theme-dev/api.js.
+ * Fail-closed: missing theme dir, settings_data.json, layout/theme.liquid or
+ * demo data is a startup error, never a silent empty page.
+ */
+import { spawn, type ChildProcess } from "node:child_process";
+import fs from "node:fs";
+import http, { type IncomingMessage, type ServerResponse } from "node:http";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createDevLiquidEngine, loadThemeSettings, renderThemePage } from "./theme-dev/liquid.js";
+import { openDemoStore } from "./theme-dev/store.js";
+import { buildCartJson, createCartStore, handleMockApi } from "./theme-dev/api.js";
+
+const THEMES_ROOT = path.resolve(process.cwd(), "themes", "_system");
+// Directory of this file (src/) and the vendored web-base helpers next to it.
+// The vendored scripts are resolved from here, never from process.cwd(),
+// so `openc` works no matter where it is installed or invoked from.
+const CLI_DIR = path.dirname(fileURLToPath(import.meta.url));
+const VENDOR_DIR = path.join(CLI_DIR, "vendor");
+const DEFAULT_PORT = 3041;
+const DEFAULT_BUILD_DIR = ".cache/theme-dev-build";
+const CART_COOKIE = "theme_dev_cart";
+const WATCH_DEBOUNCE_MS = 150;
+const SLUG_RE = /^[a-z0-9][a-z0-9_-]*$/;
+
+const USAGE = `theme-dev-server — offline theme preview server and static builder
+
+Usage:
+  openc serve <theme> [--port 3041] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]
+  openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]
+  openc render <theme> --template <name> [--data <demo-dir-or-json>]
+  openc extract <theme> [--write]
+  openc --help
+
+  <theme> is a slug (theme under ./themes/_system) or a theme directory path.
+
+Commands:
+  serve   Start the preview server (default port 3041, http://<theme>.localhost:3041).
+          Watches the theme dir and reloads the Liquid engine on .liquid/.css/.json changes.
+  build   Statically render every templates/*.json template to HTML files.
+          Default out dir: <theme>/.cache/theme-dev-build/
+  render  Render one template to stdout.
+  extract Scan the theme for hardcoded UI text and lint anti-patterns, by
+          running the vendored src/vendor/extractThemeStrings.ts (the same
+          tool web-base runs as "npm run theme:extract"). Report only by
+          default; --write adds new theme-only strings to
+          <theme>/locales/lingui.vi.json.
+          Needs no demo data and does not start a server.
+
+Flags:
+  --port <n>       Serve port (default 3041).
+  --data <path>    Demo data dir or JSON file (default themes/_system/<slug>/demo).
+  --db <path>      SQLite path for the demo store, or :memory: (default: store default).
+  --out <dir>      Build output dir.
+  --template <n>   Template name for render (without .json).
+  --check          Run the vendored contract validator
+                   (src/vendor/validateThemeContracts.mjs <themeDir> --strict)
+                   and log pass/fail.
+  --write          (extract only) Write new theme-only strings to
+                   <theme>/locales/lingui.vi.json. Without it,
+                   extract only reports and writes nothing.
+  --help           Show this help.
+`;
+
+const SERVE_USAGE = `Usage: openc serve <theme> [--port 3041] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]`;
+const BUILD_USAGE = `Usage: openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]`;
+const RENDER_USAGE = `Usage: openc render <theme> --template <name> [--data <demo-dir-or-json>]`;
+const EXTRACT_USAGE = `Usage: openc extract <theme> [--write]`;
+
+/* ------------------------------------------------------------------ types */
+
+type DemoStore = {
+  listProducts: (opts?: Record<string, unknown>) => unknown;
+  getProductBySlug: (slug: string) => unknown;
+  listCollections: () => unknown;
+  getCollectionBySlug: (slug: string) => unknown;
+  searchProducts: (q: string, opts?: Record<string, unknown>) => unknown;
+  listPosts: () => unknown;
+  getPostBySlug: (slug: string) => unknown;
+  getMenu: (handle: string) => unknown;
+  listReviews: (productSlug: string) => unknown;
+  getShop: () => unknown;
+};
+
+type LiquidEngine = unknown;
+type Carts = Record<string, unknown>;
+type Context = Record<string, unknown>;
+
+function fail(message: string): never {
+  throw new Error(message);
+}
+
+function log(message: string): void {
+  console.log(`theme-dev-server: ${message}`);
+}
+
+function logError(message: string): void {
+  console.error(`theme-dev-server: ${message}`);
+}
+
+/* ------------------------------------------------------------- arg parsing */
+
+interface ParsedArgs {
+  command: string | undefined;
+  slug: string | undefined;
+  opts: Map<string, string | true>;
+}
+
+const BOOLEAN_FLAGS = new Set(["check", "help", "write"]);
+
+function parseArgs(argv: string[]): ParsedArgs {
+  const command = argv[0] && !argv[0].startsWith("--") ? argv[0] : undefined;
+  const rest = command === undefined ? argv : argv.slice(1);
+  const slug = rest[0] && !rest[0].startsWith("--") ? rest[0] : undefined;
+  const flagArgs = slug === undefined ? rest : rest.slice(1);
+  const opts = new Map<string, string | true>();
+  for (let i = 0; i < flagArgs.length; i += 1) {
+    const token = flagArgs[i];
+    if (!token.startsWith("--")) fail(`Unexpected argument '${token}'. ${commandUsage(command)}`);
+    const eq = token.indexOf("=");
+    const name = eq >= 0 ? token.slice(2, eq) : token.slice(2);
+    if (!name) fail(`Invalid flag '${token}'. ${commandUsage(command)}`);
+    if (BOOLEAN_FLAGS.has(name)) {
+      if (eq >= 0) fail(`Flag --${name} takes no value. ${commandUsage(command)}`);
+      opts.set(name, true);
+      continue;
+    }
+    const value = eq >= 0 ? token.slice(eq + 1) : flagArgs[i + 1];
+    if (eq < 0) {
+      if (value === undefined || value.startsWith("--")) {
+        fail(`Flag --${name} requires a value. ${commandUsage(command)}`);
+      }
+      i += 1;
+    }
+    if (!value) fail(`Flag --${name} requires a non-empty value. ${commandUsage(command)}`);
+    opts.set(name, value);
+  }
+  return { command, slug, opts };
+}
+
+function commandUsage(command: string | undefined): string {
+  if (command === "serve") return SERVE_USAGE;
+  if (command === "build") return BUILD_USAGE;
+  if (command === "render") return RENDER_USAGE;
+  if (command === "extract") return EXTRACT_USAGE;
+  return USAGE;
+}
+
+function requireFlags(opts: Map<string, string | true>, allowed: string[], command: string): void {
+  for (const name of opts.keys()) {
+    if (!allowed.includes(name)) {
+      fail(`Unknown flag --${name} for '${command}'. ${commandUsage(command)}`);
+    }
+  }
+}
+
+function optString(opts: Map<string, string | true>, name: string): string | undefined {
+  const v = opts.get(name);
+  return typeof v === "string" ? v : undefined;
+}
+
+/* ---------------------------------------------------------- theme resolution */
+
+/**
+ * A theme is addressed either by slug (looked up under ./themes/_system,
+ * the web-base layout) or by a directory path (relative or absolute).
+ * Path mode is what makes the standalone CLI usable with a theme folder
+ * checked out anywhere, e.g. `openc serve ./my-theme`.
+ */
+function isThemePathArg(arg: string): boolean {
+  return arg.includes("/") || arg.includes(path.sep);
+}
+
+/** Display name for a theme: the slug, or the directory name in path mode. */
+function themeName(arg: string, themeDir: string): string {
+  return isThemePathArg(arg) ? path.basename(themeDir) : arg;
+}
+
+function resolveThemeDir(arg: string): string {
+  const themeDir = isThemePathArg(arg)
+    ? path.resolve(process.cwd(), arg)
+    : path.join(THEMES_ROOT, arg);
+  if (!isThemePathArg(arg) && !SLUG_RE.test(arg)) {
+    fail(`Invalid theme slug '${arg}' (lowercase letters, digits, '-' and '_' only).`);
+  }
+  if (!fs.existsSync(themeDir) || !fs.statSync(themeDir).isDirectory()) {
+    fail(
+      isThemePathArg(arg)
+        ? `Theme directory not found: ${themeDir}.`
+        : `Theme directory not found: ${themeDir} (no theme '${arg}' under themes/_system).`,
+    );
+  }
+  if (!fs.existsSync(path.join(themeDir, "layout", "theme.liquid"))) {
+    fail(`Missing required file: ${path.join(themeDir, "layout", "theme.liquid")}.`);
+  }
+  if (!fs.existsSync(path.join(themeDir, "config", "settings_data.json"))) {
+    fail(`Missing required file: ${path.join(themeDir, "config", "settings_data.json")}.`);
+  }
+  return themeDir;
+}
+
+/**
+ * Extract only needs the theme directory to exist: it scans .liquid/.json
+ * files and needs neither demo data nor layout/theme.liquid, so unlike
+ * resolveThemeDir it does not require those.
+ */
+function resolveThemeDirForExtract(arg: string): string {
+  const themeDir = isThemePathArg(arg)
+    ? path.resolve(process.cwd(), arg)
+    : path.join(THEMES_ROOT, arg);
+  if (!isThemePathArg(arg) && !SLUG_RE.test(arg)) {
+    fail(`Invalid theme slug '${arg}' (lowercase letters, digits, '-' and '_' only).`);
+  }
+  if (!fs.existsSync(themeDir) || !fs.statSync(themeDir).isDirectory()) {
+    fail(
+      isThemePathArg(arg)
+        ? `Theme directory not found: ${themeDir}.`
+        : `Theme directory not found: ${themeDir} (no theme '${arg}' under themes/_system).`,
+    );
+  }
+  return themeDir;
+}
+
+function resolveDataDir(themeDir: string, dataOpt: string | undefined): string {
+  if (dataOpt !== undefined) {
+    const resolved = path.resolve(process.cwd(), dataOpt);
+    if (!fs.existsSync(resolved)) {
+      fail(`Demo data path not found: ${resolved} (pass --data <demo-dir-or-json>).`);
+    }
+    return resolved;
+  }
+  const demoDir = path.join(themeDir, "demo");
+  if (!fs.existsSync(demoDir)) {
+    fail(
+      `Demo data directory not found: ${demoDir}. Pass --data <demo-dir-or-json> to point at demo data.`,
+    );
+  }
+  return demoDir;
+}
+
+function readJsonFile<T>(file: string): T {
+  return JSON.parse(fs.readFileSync(file, "utf8")) as T;
+}
+
+function listTemplateNames(themeDir: string): string[] {
+  const dir = path.join(themeDir, "templates");
+  if (!fs.existsSync(dir)) fail(`Missing required directory: ${dir}.`);
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => f.slice(0, -".json".length))
+    .sort();
+}
+
+function templateExists(themeDir: string, name: string): boolean {
+  return fs.existsSync(path.join(themeDir, "templates", `${name}.json`));
+}
+
+/* ------------------------------------------------------------ cart handling */
+
+function parseCookies(req: IncomingMessage): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of (req.headers.cookie ?? "").split(";")) {
+    const eq = part.indexOf("=");
+    if (eq > 0) out[part.slice(0, eq).trim()] = decodeURIComponent(part.slice(eq + 1).trim());
+  }
+  return out;
+}
+
+/**
+ * Call a store method that may be sync or async and fall back on error. The
+ * demo store methods are synchronous, so calling .catch() on their plain
+ * return value would throw — always go through this helper instead.
+ */
+async function safe<T>(fn: () => T | Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await fn();
+  } catch {
+    return fallback;
+  }
+}
+
+/** Resolve the Shopify-shaped cart drop from the theme_dev_cart cookie. */
+async function resolveCart(
+  store: DemoStore,
+  carts: Carts,
+  req: IncomingMessage,
+): Promise<Record<string, unknown>> {
+  const emptyState = { id: "", lines: [], note: null, attributes: {}, discountCode: null, wishlist: [] };
+  const cartId = parseCookies(req)[CART_COOKIE];
+  if (!cartId) return buildCartJson(store as never, emptyState as never) as Record<string, unknown>;
+  const getter = carts["getCart"] ?? carts["get"];
+  if (typeof getter === "function") {
+    try {
+      const cart = await (getter as (id: string) => unknown).call(carts, cartId);
+      if (cart && typeof cart === "object") {
+        return buildCartJson(store as never, cart as never) as Record<string, unknown>;
+      }
+    } catch (err) {
+      logError(`Failed to load cart ${cartId}: ${(err as Error).message}`);
+    }
+  }
+  return buildCartJson(store as never, emptyState as never) as Record<string, unknown>;
+}
+
+/* ---------------------------------------------------------- context building */
+
+function asArray(value: unknown): Array<Record<string, unknown>> {
+  return Array.isArray(value) ? (value as Array<Record<string, unknown>>) : [];
+}
+
+function asObject(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+}
+
+interface DevContext {
+  store: DemoStore;
+  carts: Carts;
+  settings: unknown;
+  slug: string;
+  baseUrl: string;
+  req: IncomingMessage;
+}
+
+async function buildBaseContext(env: DevContext, pagePath: string): Promise<Context> {
+  const { store } = env;
+  const [products, collections, posts, shopData] = await Promise.all([
+    safe(() => store.listProducts(), []),
+    safe(() => store.listCollections(), []),
+    safe(() => store.listPosts(), []),
+    safe(() => store.getShop(), null),
+  ]);
+  const shop = asObject(shopData);
+  const productList = asArray(products);
+  const collectionList = asArray(collections);
+  const postList = asArray(posts);
+
+  // Shopify-style `collections` drop: a real array (so {% for %} and .size see
+  // only the real collections) with handle-keyed properties attached (so
+  // collections[handle] and collections.all resolve, like production).
+  // NOTE: do NOT turn this into a plain object map — LiquidJS `for` over an
+  // object yields its keys, which would break the list-collections template.
+  const collectionsDrop = collectionList as Array<Record<string, unknown>> & Record<string, unknown>;
+  for (const c of collectionList) {
+    const handle = String(c["handle"] ?? c["slug"] ?? "");
+    if (handle) collectionsDrop[handle] = c;
+  }
+  collectionsDrop["all"] = {
+    id: "all", slug: "all", handle: "all", title: "All products", name: "All products",
+    products: productList, products_count: productList.length, url: "/collections/all",
+  };
+
+  // Menus: best effort — a missing menu is an empty linklist, never a crash.
+  const linklists: Record<string, unknown> = {};
+  for (const handle of ["main-menu", "footer"]) {
+    try {
+      const menu = await store.getMenu(handle);
+      if (menu) linklists[handle] = menu;
+    } catch {
+      // No menu with this handle in the demo data.
+    }
+  }
+
+  // Blogs: group posts by their blog handle.
+  const blogs: Record<string, Record<string, unknown>> = {};
+  for (const post of postList) {
+    const handle = String(post["blog_handle"] ?? post["blog"] ?? "news");
+    const blog = (blogs[handle] ??= { handle, title: handle, articles: [] });
+    (blog["articles"] as Array<Record<string, unknown>>).push(post);
+  }
+
+  const cart = await resolveCart(env.store, env.carts, env.req);
+
+  return {
+    shop: {
+      name: shop["name"] ?? env.slug,
+      url: env.baseUrl,
+      currency: "VND",
+      money_format: "{{amount}}₫",
+      ...shop,
+      url: env.baseUrl,
+      currency: "VND",
+    },
+    settings: env.settings,
+    routes: {
+      root_url: "/",
+      all_products_collection_url: "/collections/all",
+      collections_url: "/collections",
+      cart_url: "/cart",
+      search_url: "/search",
+      account_login_url: "/account/login",
+    },
+    collections: collectionsDrop,
+    products: productList,
+    cart,
+    linklists,
+    blogs,
+    articles: postList,
+    request: {
+      path: pagePath,
+      host: env.req.headers.host ?? "",
+      locale: { iso_code: "en" },
+    },
+    content_for_header: "",
+    canonical_url: `${env.baseUrl}${pagePath}`,
+  };
+}
+
+/** Enrich the base context with the drops a specific template expects. */
+async function contextForTemplate(
+  env: DevContext,
+  base: Context,
+  templateName: string,
+  extra: Record<string, unknown> = {},
+): Promise<Context> {
+  const ctx: Context = { ...base, template: templateName, page_title: String(base["shop"] ? (asObject(base["shop"])["name"] ?? env.slug) : env.slug), ...extra };
+  const { store } = env;
+  if (templateName === "product") {
+    const slug = String(extra["productSlug"] ?? "");
+    const product = slug
+      ? await safe(() => store.getProductBySlug(slug), null)
+      : (asArray(base["products"])[0] ?? null);
+    ctx["product"] = product ?? null;
+    if (product) {
+      const reviews = await safe(() => store.listReviews(String(asObject(product)["handle"] ?? slug)), []);
+      ctx["reviews"] = reviews;
+    }
+  } else if (templateName === "collection") {
+    const slug = String(extra["collectionSlug"] ?? "");
+    let collection: unknown = null;
+    if (slug === "all") {
+      collection = { handle: "all", title: "All products", products: base["products"], products_count: asArray(base["products"]).length, url: "/collections/all" };
+    } else if (slug) {
+      collection = await safe(() => store.getCollectionBySlug(slug), null);
+    } else {
+      collection = asArray(base["collections"])[0] ?? null;
+    }
+    ctx["collection"] = collection ?? null;
+  } else if (templateName === "article") {
+    const slug = String(extra["postSlug"] ?? "");
+    const article = slug
+      ? await safe(() => store.getPostBySlug(slug), null)
+      : (asArray(base["articles"])[0] ?? null);
+    ctx["article"] = article ?? null;
+    if (article) {
+      const handle = String(asObject(article)["blog_handle"] ?? asObject(article)["blog"] ?? "news");
+      ctx["blog"] = (asObject(base["blogs"]) as Record<string, unknown>)[handle] ?? null;
+    }
+  } else if (templateName === "blog") {
+    const handle = String(extra["blogHandle"] ?? "");
+    const blogs = asObject(base["blogs"]) as Record<string, unknown>;
+    ctx["blog"] = (handle ? blogs[handle] : Object.values(blogs)[0]) ?? null;
+  } else if (templateName === "search") {
+    const q = String(extra["query"] ?? "");
+    const found = q
+      ? await safe(() => store.searchProducts(q), { results: [], total: 0 })
+      : { results: [], total: 0 };
+    const results = asArray((found as Record<string, unknown>)["results"]);
+    ctx["search"] = { terms: q, results, results_count: results.length };
+  }
+  return ctx;
+}
+
+/* ------------------------------------------------------- contract check (--check) */
+
+function runContractCheck(themeDir: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const child: ChildProcess = spawn(
+      "node",
+      [path.join(VENDOR_DIR, "validateThemeContracts.mjs"), themeDir, "--strict"],
+      { cwd: process.cwd(), stdio: "inherit" },
+    );
+    child.on("error", (err) => {
+      logError(`Contract check failed to start: ${err.message}`);
+      resolve(false);
+    });
+    child.on("close", (code) => {
+      if (code === 0) log("Contract check passed (validateThemeContracts.mjs --strict).");
+      else logError(`Contract check FAILED (exit code ${code}).`);
+      resolve(code === 0);
+    });
+  });
+}
+
+/* ------------------------------------------------------- string extraction */
+
+/**
+ * Resolve the tsx CLI entrypoint through normal Node module resolution, so
+ * it works whether tsx is nested under this package or hoisted to a parent
+ * node_modules (e.g. a global install).
+ */
+function resolveTsxCli(): string {
+  const require = createRequire(import.meta.url);
+  try {
+    return require.resolve("tsx/cli");
+  } catch {
+    const pkgJson = require.resolve("tsx/package.json");
+    return path.join(path.dirname(pkgJson), "dist", "cli.mjs");
+  }
+}
+
+/**
+ * Run the vendored string extractor (src/vendor/extractThemeStrings.ts) as
+ * a subprocess and return its exit code. Reuse — not a copy — is deliberate:
+ * the original script is top-level code (it parses process.argv and runs
+ * on import, and exports nothing), so importing it would execute the scan
+ * inside this process and exit it. Spawning keeps a single source of
+ * truth for the extraction regexes and the Lingui dictionary logic:
+ * `openc extract` always behaves exactly like web-base's
+ * `npm run theme:extract`. The child inherits stdio, so its report prints
+ * as-is. Extract is NOT wired into serve --check or watch mode: it only
+ * reads files when explicitly invoked, and --write must stay an explicit,
+ * separate action. The extractor is run with this package's own tsx (via
+ * the resolved tsx CLI entrypoint), never with `npx`, so it works offline
+ * and in global installs.
+ */
+function runStringExtract(themeDir: string, write: boolean): Promise<number> {
+  return new Promise((resolve) => {
+    const scriptPath = path.join(VENDOR_DIR, "extractThemeStrings.ts");
+    if (!fs.existsSync(scriptPath)) {
+      logError(`String extractor not found: ${scriptPath}.`);
+      resolve(1);
+      return;
+    }
+    const args = [resolveTsxCli(), scriptPath, themeDir];
+    if (write) args.push("--write");
+    const child: ChildProcess = spawn(process.execPath, args, { cwd: process.cwd(), stdio: "inherit" });
+    child.on("error", (err) => {
+      logError(`String extractor failed to start: ${err.message}`);
+      resolve(1);
+    });
+    child.on("close", (code) => {
+      resolve(code ?? 1);
+    });
+  });
+}
+
+/* ------------------------------------------------------------- static assets */
+
+const CONTENT_TYPES: Record<string, string> = {
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".ico": "image/x-icon",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".otf": "font/otf",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".pdf": "application/pdf",
+  ".mp4": "video/mp4",
+};
+
+function serveStaticFile(res: ServerResponse, themeDir: string, relPath: string): boolean {
+  return serveStaticFileFrom(res, path.resolve(themeDir, "assets"), relPath);
+}
+
+/** Serve a file from an explicit base dir, guarding against path traversal. */
+function serveStaticFileFrom(res: ServerResponse, baseDir: string, relPath: string): boolean {
+  const dir = path.resolve(baseDir);
+  const file = path.resolve(dir, relPath);
+  if (!file.startsWith(dir + path.sep)) return false;
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return false;
+  res.writeHead(200, { "content-type": CONTENT_TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
+  return true;
+}
+
+/* ---------------------------------------------------------- section rendering */
+
+interface SectionEntry {
+  type?: string;
+  settings?: Record<string, unknown>;
+  blocks?: Record<string, { type?: string; settings?: Record<string, unknown> }>;
+  block_order?: string[];
+}
+
+/**
+ * Render one section through the Liquid engine directly (Shopify Section
+ * Rendering API shape is assembled by the caller). Returns null when the
+ * engine does not expose a file renderer.
+ */
+async function renderSection(
+  engine: LiquidEngine,
+  themeDir: string,
+  sectionId: string,
+  ctx: Context,
+): Promise<string | null> {
+  const renderFile = (engine as { renderFile?: unknown })["renderFile"];
+  if (typeof renderFile !== "function") return null;
+  const indexJson = path.join(themeDir, "templates", "index.json");
+  if (!fs.existsSync(indexJson)) return null;
+  const sections = asObject(readJsonFile<Record<string, unknown>>(indexJson)["sections"]) as Record<
+    string,
+    SectionEntry
+  >;
+  const entry = sections[sectionId];
+  if (!entry?.type) return null;
+  const blocks = (entry.block_order ?? Object.keys(entry.blocks ?? {})).map((id) => ({
+    id,
+    type: (entry.blocks ?? {})[id]?.type ?? "",
+    settings: (entry.blocks ?? {})[id]?.settings ?? {},
+  }));
+  const scope: Context = {
+    ...ctx,
+    section: { id: sectionId, settings: entry.settings ?? {}, blocks },
+  };
+  const html = await (renderFile as (file: string, scope: Context) => Promise<string> | string).call(
+    engine,
+    `sections/${entry.type}.liquid`,
+    scope,
+  );
+  return String(html);
+}
+
+/* ------------------------------------------------------------------- server */
+
+interface ServerEnv {
+  store: DemoStore;
+  carts: Carts;
+  slug: string;
+  themeDir: string;
+  demoMediaDir: string;
+  baseUrl: string;
+  getEngine: () => LiquidEngine;
+  getSettings: () => unknown;
+}
+
+function sendHtml(res: ServerResponse, status: number, html: string): void {
+  res.writeHead(status, { "content-type": "text/html; charset=utf-8" });
+  res.end(html);
+}
+
+function sendJson(res: ServerResponse, status: number, value: unknown): void {
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(value));
+}
+
+async function render404(
+  env: ServerEnv,
+  req: IncomingMessage,
+  res: ServerResponse,
+  pagePath: string,
+): Promise<void> {
+  if (templateExists(env.themeDir, "404")) {
+    try {
+      const base = await buildBaseContext(
+        { store: env.store, carts: env.carts, settings: env.getSettings(), slug: env.slug, baseUrl: env.baseUrl, req },
+        pagePath,
+      );
+      const ctx = await contextForTemplate(
+        { store: env.store, carts: env.carts, settings: env.getSettings(), slug: env.slug, baseUrl: env.baseUrl, req },
+        base,
+        "404",
+      );
+      const html = await renderThemePage(env.getEngine(), env.themeDir, "404", ctx);
+      sendHtml(res, 404, String(html));
+      return;
+    } catch (err) {
+      logError(`Failed to render 404 template: ${(err as Error).message}`);
+    }
+  }
+  sendHtml(res, 404, "<!doctype html><html><body><h1>404 — Page not found</h1></body></html>");
+}
+
+async function handlePageRoute(
+  env: ServerEnv,
+  req: IncomingMessage,
+  res: ServerResponse,
+  pagePath: string,
+  query: URLSearchParams,
+): Promise<void> {
+  const segments = pagePath.split("/").filter(Boolean);
+  let templateName: string | undefined;
+  let extra: Record<string, unknown> = {};
+
+  if (pagePath === "/") {
+    templateName = "index";
+  } else if (segments[0] === "products" && segments.length === 1) {
+    templateName = "collection";
+    extra = { collectionSlug: "all" };
+  } else if (segments[0] === "products" && segments.length === 2) {
+    templateName = "product";
+    extra = { productSlug: segments[1] };
+  } else if (segments[0] === "collections" && segments.length === 1) {
+    templateName = "list-collections";
+  } else if (segments[0] === "collections" && segments.length === 2) {
+    templateName = "collection";
+    extra = { collectionSlug: segments[1] };
+  } else if (segments[0] === "blogs" && segments.length === 2) {
+    templateName = "blog";
+    extra = { blogHandle: segments[1] };
+  } else if (segments[0] === "blogs" && segments.length === 3) {
+    templateName = "article";
+    extra = { blogHandle: segments[1], postSlug: segments[2] };
+  } else if (segments[0] === "search" && segments.length === 1) {
+    templateName = "search";
+    extra = { query: query.get("q") ?? "" };
+  } else if (segments[0] === "checkout" && segments.length === 1) {
+    templateName = "checkout";
+  } else if (segments[0] === "contact" && segments.length === 1) {
+    templateName = "page.contact";
+  } else if (segments[0] === "order-confirmation" && segments.length === 1) {
+    templateName = "order-confirmation";
+  } else if (segments[0] === "pages" && segments.length === 2) {
+    templateName = `page.${segments[1]}`;
+  } else if (segments[0] === "cart" && segments.length === 1) {
+    templateName = "cart";
+  }
+
+  if (templateName === undefined || !templateExists(env.themeDir, templateName)) {
+    await render404(env, req, res, pagePath);
+    return;
+  }
+
+  // Product / collection / article slugs that do not exist in demo data are 404s.
+  if (templateName === "product" && extra["productSlug"]) {
+    const product = await safe(() => env.store.getProductBySlug(String(extra["productSlug"])), null);
+    if (!product) {
+      await render404(env, req, res, pagePath);
+      return;
+    }
+  }
+  if (templateName === "collection" && extra["collectionSlug"] && extra["collectionSlug"] !== "all") {
+    const collection = await safe(() => env.store.getCollectionBySlug(String(extra["collectionSlug"])), null);
+    if (!collection) {
+      await render404(env, req, res, pagePath);
+      return;
+    }
+  }
+  if (templateName === "article" && extra["postSlug"]) {
+    const post = await safe(() => env.store.getPostBySlug(String(extra["postSlug"])), null);
+    if (!post) {
+      await render404(env, req, res, pagePath);
+      return;
+    }
+  }
+
+  const devCtx: DevContext = {
+    store: env.store,
+    carts: env.carts,
+    settings: env.getSettings(),
+    slug: env.slug,
+    baseUrl: env.baseUrl,
+    req,
+  };
+  const base = await buildBaseContext(devCtx, pagePath);
+  const ctx = await contextForTemplate(devCtx, base, templateName, extra);
+  const html = await renderThemePage(env.getEngine(), env.themeDir, templateName, ctx);
+  sendHtml(res, 200, String(html));
+}
+
+function createRequestHandler(env: ServerEnv): (req: IncomingMessage, res: ServerResponse) => void {
+  return (req, res) => {
+    void (async () => {
+      try {
+        const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+        const pagePath = decodeURIComponent(url.pathname);
+
+        // (1) Mock Storefront / Cart API — handled by src/theme-dev/api.js.
+        if (await handleMockApi(req, res, { store: env.store, carts: env.carts })) return;
+
+        // (2) Theme static assets.
+        if (pagePath.startsWith("/assets/")) {
+          if (serveStaticFile(res, env.themeDir, pagePath.slice("/assets/".length))) return;
+          await render404(env, req, res, pagePath);
+          return;
+        }
+        if (pagePath.startsWith("/cdn/")) {
+          const rest = pagePath.slice("/cdn/".length).replace(/^shop\/files\//, "");
+          if (serveStaticFile(res, env.themeDir, rest)) return;
+          await render404(env, req, res, pagePath);
+          return;
+        }
+        // (2b) Demo media files referenced as /demo-media/<file> in demo data.
+        if (pagePath.startsWith("/demo-media/")) {
+          if (serveStaticFileFrom(res, env.demoMediaDir, pagePath.slice("/demo-media/".length))) return;
+          await render404(env, req, res, pagePath);
+          return;
+        }
+
+        // (3) Section Rendering API: /?sections=<id1,id2>
+        const sectionsParam = url.searchParams.get("sections");
+        if (sectionsParam !== null) {
+          const ids = sectionsParam.split(",").map((s) => s.trim()).filter(Boolean);
+          const devCtx: DevContext = {
+            store: env.store,
+            carts: env.carts,
+            settings: env.getSettings(),
+            slug: env.slug,
+            baseUrl: env.baseUrl,
+            req,
+          };
+          const base = await buildBaseContext(devCtx, pagePath);
+          const ctx = await contextForTemplate(devCtx, base, "index");
+          const sections: Record<string, string> = {};
+          for (const id of ids) {
+            const html = await renderSection(env.getEngine(), env.themeDir, id, ctx);
+            if (html === null) {
+              sendJson(res, 500, {
+                error: "Section rendering is not supported by the Liquid engine (no renderFile).",
+              });
+              return;
+            }
+            sections[id] = html;
+          }
+          sendJson(res, 200, { sections });
+          return;
+        }
+
+        // (4) Page routes.
+        await handlePageRoute(env, req, res, pagePath, url.searchParams);
+      } catch (err) {
+        // Never crash the server on a render error: log + 500 with the message (dev mode).
+        const message = err instanceof Error ? err.message : String(err);
+        logError(`${req.method} ${req.url} — ${message}`);
+        if (!res.headersSent) {
+          sendHtml(
+            res,
+            500,
+            `<!doctype html><html><body><h1>500 — Render error</h1><pre>${escapeHtml(message)}</pre></body></html>`,
+          );
+        } else {
+          res.end();
+        }
+      }
+    })();
+  };
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/* -------------------------------------------------------------- watch mode */
+
+function watchThemeDir(
+  themeDir: string,
+  onReload: (relPath: string) => void,
+): Array<fs.FSWatcher> {
+  const watchers: Array<fs.FSWatcher> = [];
+  const dirs = [
+    themeDir,
+    "layout",
+    "sections",
+    "snippets",
+    "templates",
+    "assets",
+    "config",
+    "locales",
+  ]
+    .map((d) => (d === themeDir ? themeDir : path.join(themeDir, d)))
+    .filter((d) => fs.existsSync(d) && fs.statSync(d).isDirectory());
+  let timer: NodeJS.Timeout | undefined;
+  let pending: string | undefined;
+  for (const dir of dirs) {
+    try {
+      const watcher = fs.watch(dir, (eventType, filename) => {
+        if (!filename || !/\.(liquid|css|json)$/.test(filename)) return;
+        pending = path.relative(themeDir, path.join(dir, filename)).replace(/\\/g, "/");
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (pending) {
+            onReload(pending);
+            pending = undefined;
+          }
+        }, WATCH_DEBOUNCE_MS);
+      });
+      watcher.on("error", (err) => logError(`Watcher error on ${dir}: ${err.message}`));
+      watchers.push(watcher);
+    } catch (err) {
+      logError(`Cannot watch ${dir}: ${(err as Error).message}`);
+    }
+  }
+  return watchers;
+}
+
+/* ----------------------------------------------------------------- commands */
+
+async function cmdServe(slug: string, opts: Map<string, string | true>): Promise<void> {
+  const portRaw = optString(opts, "port");
+  const port = portRaw !== undefined ? Number(portRaw) : DEFAULT_PORT;
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    fail(`Invalid --port '${portRaw}' (must be an integer 1-65535).`);
+  }
+  const themeDir = resolveThemeDir(slug);
+  const name = themeName(slug, themeDir);
+  const dataDir = resolveDataDir(themeDir, optString(opts, "data"));
+  const dbPath = optString(opts, "db");
+
+  const store = (await openDemoStore({ themeDir, dataDir, dbPath })) as DemoStore;
+  const carts = (await createCartStore()) as Carts;
+  const baseUrl = `http://${name}.localhost:${port}`;
+
+  // Liquid engine + settings, reloadable by the watcher.
+  const liquidModule = (await import("./theme-dev/liquid.js")) as Record<string, unknown>;
+  const clearDevLiquidEngine = liquidModule["clearDevLiquidEngine"] as
+    | ((themeDir: string) => unknown)
+    | undefined;
+  const clearCache =
+    typeof liquidModule["clearDevLiquidCache"] === "function"
+      ? (liquidModule["clearDevLiquidCache"] as (engine: unknown) => unknown)
+      : typeof liquidModule["clearLiquidCache"] === "function"
+        ? (liquidModule["clearLiquidCache"] as (engine: unknown) => unknown)
+        : undefined;
+  let engine: LiquidEngine = createDevLiquidEngine(themeDir, { baseUrl });
+  let settings: unknown = await loadThemeSettings(themeDir);
+
+  const reload = async (relPath: string): Promise<void> => {
+    try {
+      if (typeof clearDevLiquidEngine === "function") {
+        clearDevLiquidEngine(themeDir);
+      } else if (clearCache) {
+        await clearCache(engine);
+      } else {
+        engine = createDevLiquidEngine(themeDir, { baseUrl });
+      }
+      settings = await loadThemeSettings(themeDir);
+      log(`Changed ${relPath} — reloaded theme.`);
+    } catch (err) {
+      logError(`Reload after change to ${relPath} failed: ${(err as Error).message}`);
+    }
+  };
+
+  const env: ServerEnv = {
+    store,
+    carts,
+    slug: name,
+    themeDir,
+    demoMediaDir: path.join(dataDir, "media"),
+    baseUrl,
+    getEngine: () => engine,
+    getSettings: () => settings,
+  };
+  const server = http.createServer(createRequestHandler(env));
+  server.on("error", (err: NodeJS.ErrnoException) => {
+    if (err.code === "EADDRINUSE") fail(`Port ${port} is already in use (try --port <other>).`);
+    fail(`Server error: ${err.message}`);
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, () => resolve());
+  });
+  log(`Serving theme '${name}' at ${baseUrl}`);
+  log(`Theme dir: ${themeDir}`);
+  log(`Demo data: ${dataDir}${dbPath ? ` (db: ${dbPath})` : ""}`);
+  log("Watching theme files for changes (.liquid/.css/.json). Press Ctrl+C to stop.");
+
+  watchThemeDir(themeDir, (relPath) => {
+    void reload(relPath);
+  });
+
+  if (opts.get("check") === true) {
+    // Non-blocking: serving continues whether the check passes or fails.
+    void runContractCheck(themeDir);
+  }
+
+  await new Promise<void>((resolve) => {
+    const shutdown = (): void => {
+      server.close(() => resolve());
+    };
+    process.on("SIGINT", shutdown);
+    process.on("SIGTERM", shutdown);
+  });
+}
+
+async function cmdBuild(slug: string, opts: Map<string, string | true>): Promise<void> {
+  const themeDir = resolveThemeDir(slug);
+  const name = themeName(slug, themeDir);
+  const dataDir = resolveDataDir(themeDir, optString(opts, "data"));
+  const dbPath = optString(opts, "db");
+  const outDir = path.resolve(
+    process.cwd(),
+    optString(opts, "out") ?? path.join(themeDir, DEFAULT_BUILD_DIR),
+  );
+
+  const store = (await openDemoStore({ themeDir, dataDir, dbPath })) as DemoStore;
+  const carts = (await createCartStore()) as Carts;
+  const baseUrl = `http://${name}.localhost:${DEFAULT_PORT}`;
+  const engine: LiquidEngine = createDevLiquidEngine(themeDir, { baseUrl });
+  const settings: unknown = await loadThemeSettings(themeDir);
+
+  const names = listTemplateNames(themeDir);
+  if (names.length === 0) fail(`No templates found in ${path.join(themeDir, "templates")}.`);
+  fs.mkdirSync(outDir, { recursive: true });
+
+  // A dummy request object is enough for context building (no cart cookie).
+  const fakeReq = { headers: {} } as IncomingMessage;
+  const devCtx: DevContext = { store, carts, settings, slug: name, baseUrl, req: fakeReq };
+  const base = await buildBaseContext(devCtx, "/");
+  let written = 0;
+  for (const name of names) {
+    const ctx = await contextForTemplate(devCtx, base, name);
+    const html = await renderThemePage(engine, themeDir, name, ctx);
+    const outFile = path.join(outDir, `${name}.html`);
+    fs.writeFileSync(outFile, `${String(html)}\n`);
+    log(`Rendered ${name}.json → ${path.relative(process.cwd(), outFile)}`);
+    written += 1;
+  }
+  log(`Built ${written} template(s) into ${outDir}.`);
+
+  if (opts.get("check") === true) {
+    await runContractCheck(themeDir);
+  }
+}
+
+async function cmdRender(slug: string, opts: Map<string, string | true>): Promise<void> {
+  const templateName = optString(opts, "template");
+  if (!templateName) fail(`--template <name> is required for render. ${RENDER_USAGE}`);
+  const themeDir = resolveThemeDir(slug);
+  const name = themeName(slug, themeDir);
+  const dataDir = resolveDataDir(themeDir, optString(opts, "data"));
+  const dbPath = optString(opts, "db");
+
+  if (!templateExists(themeDir, templateName)) {
+    fail(`Template not found: ${path.join(themeDir, "templates", `${templateName}.json`)}.`);
+  }
+  const store = (await openDemoStore({ themeDir, dataDir, dbPath })) as DemoStore;
+  const carts = (await createCartStore()) as Carts;
+  const baseUrl = `http://${name}.localhost:${DEFAULT_PORT}`;
+  const engine: LiquidEngine = createDevLiquidEngine(themeDir, { baseUrl });
+  const settings: unknown = await loadThemeSettings(themeDir);
+
+  const fakeReq = { headers: {} } as IncomingMessage;
+  const devCtx: DevContext = { store, carts, settings, slug: name, baseUrl, req: fakeReq };
+  const base = await buildBaseContext(devCtx, "/");
+  const ctx = await contextForTemplate(devCtx, base, templateName);
+  const html = await renderThemePage(engine, themeDir, templateName, ctx);
+  process.stdout.write(String(html));
+}
+
+async function cmdExtract(slug: string, opts: Map<string, string | true>): Promise<void> {
+  const themeDir = resolveThemeDirForExtract(slug);
+  const write = opts.get("write") === true;
+  if (!write) {
+    log("Report only — nothing will be written. Pass --write to add new theme strings to locales/lingui.vi.json.");
+  }
+  const code = await runStringExtract(themeDir, write);
+  if (code !== 0) {
+    fail(`String extraction failed (exit code ${code}).`);
+  }
+}
+
+/* --------------------------------------------------------------------- main */
+
+async function main(): Promise<void> {
+  const { command, slug, opts } = parseArgs(process.argv.slice(2));
+
+  if (opts.get("help") === true || command === "help") {
+    console.log(command === undefined ? USAGE : commandUsage(command));
+    return;
+  }
+  if (command === undefined) {
+    console.error(USAGE);
+    fail("No command given (serve | build | render | extract).");
+  }
+  if (command !== "serve" && command !== "build" && command !== "render" && command !== "extract") {
+    fail(`Unknown command '${command}'. ${USAGE}`);
+  }
+  if (!slug) fail(`Theme slug required. ${commandUsage(command)}`);
+
+  if (command === "serve") {
+    requireFlags(opts, ["port", "data", "db", "check", "help"], command);
+    await cmdServe(slug, opts);
+  } else if (command === "build") {
+    requireFlags(opts, ["out", "data", "db", "check", "help"], command);
+    await cmdBuild(slug, opts);
+  } else if (command === "extract") {
+    requireFlags(opts, ["write", "help"], command);
+    await cmdExtract(slug, opts);
+  } else {
+    requireFlags(opts, ["template", "data", "db", "help"], command);
+    await cmdRender(slug, opts);
+  }
+}
+
+main()
+  .then(() => process.exit(process.exitCode ?? 0))
+  .catch((err) => {
+    console.error(`theme-dev-server: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  });
