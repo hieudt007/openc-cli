@@ -326,6 +326,14 @@ theo slug mới; từ chối nếu thư mục đích đã tồn tại, và từ 
 tạo gói demo theo skill `theme-demo-package` trước khi preview
 (`openc serve` sẽ fail-closed nếu không có demo).
 
+Theme mới **kế thừa Tailwind từ theme nền** (`assets/tailwind.min.css`,
+38KB pre-compiled, các section đang dùng utility class của nó), nên
+`openc check` sẽ fail cổng Tailwind guard cho tới khi Tailwind được gỡ
+theo skill `theme-redesign` (Giai đoạn 3) — guard chỉ whitelist theme
+đúng tên `openc`. Đây là hành vi đúng của guard, không phải bug của
+`openc new`. Theme mới cũng kế thừa 1 lỗi Multilingual của theme nền
+(`sections/newsletter-popup.liquid`, `data-success-message` viết cứng).
+
 Bản copy đóng gói là ảnh chụp tại thời điểm fetch (ngày ghi trong
 `PROVENANCE.md`); nó không tự cập nhật theo web-base. Muốn lấy bản mới,
 fetch lại qua GitHub API — **không** dùng git chéo repo, repo này không

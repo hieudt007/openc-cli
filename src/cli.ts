@@ -1282,6 +1282,12 @@ async function cmdNew(slug: string, opts: Map<string, string | true>): Promise<v
     `NOTE: the new theme has no demo/ package yet. Create one first (theme-demo-package skill), ` +
       `then preview it with \`openc serve ${slug}\` (default port 3100).`,
   );
+  log(
+    `NOTE: the new theme inherits Tailwind from the base theme (assets/tailwind.min.css, ` +
+      `38KB pre-compiled, used by the sections), so \`openc check\` will fail the Tailwind ` +
+      `guard until Tailwind is removed (theme-redesign skill, Stage 3). The guard whitelists ` +
+      `only the theme named "openc" itself.`,
+  );
 }
 
 /**
