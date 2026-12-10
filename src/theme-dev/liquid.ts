@@ -68,6 +68,7 @@ import { Liquid } from "liquidjs";
 import wpautop from "wpautop";
 import { registerShopifyCompatTags } from "../vendor/shopifyLiquidTags.js";
 import { ensureRichContentHtml } from "../vendor/markdownContent.js";
+import { buildFontHeadHtml } from "./fonts.js";
 
 /** Same resource limits as production `LIQUID_LIMITS` (liquidEngineFactory.ts). */
 export const DEV_LIQUID_LIMITS = {
@@ -1013,7 +1014,10 @@ export async function renderThemePage(
     const layoutContext = { ...baseContext, ...layoutExtra, content_for_layout: contentForLayout };
     activeContext.set(engine, layoutContext);
     try {
-      return await engine.renderFile("layout/theme", layoutContext, { globals: layoutContext });
+      const html = String(await engine.renderFile("layout/theme", layoutContext, { globals: layoutContext }));
+      // Production adds the font tags to <head> in publicPageRenderer, not in the layout.
+      const fontHead = buildFontHeadHtml((layoutContext.settings ?? {}) as Record<string, unknown>);
+      return fontHead && html.includes("</head>") ? html.replace("</head>", () => `${fontHead}\n</head>`) : html;
     } catch (err) {
       throw new Error(`Failed to render layout "layout/theme.liquid": ${(err as Error).message}`);
     }

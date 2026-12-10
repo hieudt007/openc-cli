@@ -23,7 +23,10 @@ import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createDevLiquidEngine, loadThemeSettings, renderThemePage } from "./theme-dev/liquid.js";
+import { createDevLiquidEngine, renderThemePage } from "./theme-dev/liquid.js";
+import { resolveThemeSettings } from "./theme-dev/settings.js";
+import { findDeadSchemeFields, findUnscopedColorAliases } from "./vendor/schemeAliasCheck.js";
+import { findTailwindLeaks } from "./vendor/themeTailwindGuard.js";
 import { openDemoStore } from "./theme-dev/store.js";
 import { buildCartJson, createCartStore, handleMockApi } from "./theme-dev/api.js";
 
@@ -479,6 +482,27 @@ async function contextForTemplate(
 
 /* ------------------------------------------------------- contract check (--check) */
 
+/** web-base `validate:theme` guards that need only the theme dir (scheme aliases, dead scheme fields, Tailwind leaks). */
+function runThemeGuards(themeDir: string): boolean {
+  const problems: string[] = [];
+  for (const m of findUnscopedColorAliases(themeDir)) {
+    problems.push(`colour alias not redeclared in the scheme block (changing a section scheme will not recolour children): ${m}`);
+  }
+  for (const id of findDeadSchemeFields(themeDir)) {
+    problems.push(`scheme field "${id}" is editable but theme-variables.liquid never reads it`);
+  }
+  for (const leak of findTailwindLeaks(themeDir)) {
+    problems.push(`Tailwind is only allowed in the "openc" theme: ${leak}`);
+  }
+  if (problems.length === 0) {
+    log("Theme guards passed (scheme aliases, dead scheme fields, Tailwind leaks).");
+    return true;
+  }
+  for (const p of problems) logError(p);
+  logError(`Theme guards FAILED (${problems.length} problem(s)).`);
+  return false;
+}
+
 function runContractCheck(themeDir: string): Promise<boolean> {
   return new Promise((resolve) => {
     const child: ChildProcess = spawn(
@@ -493,7 +517,8 @@ function runContractCheck(themeDir: string): Promise<boolean> {
     child.on("close", (code) => {
       if (code === 0) log("Contract check passed (validateThemeContracts.mjs --strict).");
       else logError(`Contract check FAILED (exit code ${code}).`);
-      resolve(code === 0);
+      const guardsOk = runThemeGuards(themeDir);
+      resolve(code === 0 && guardsOk);
     });
   });
 }
@@ -930,7 +955,7 @@ async function cmdServe(slug: string, opts: Map<string, string | true>): Promise
         ? (liquidModule["clearLiquidCache"] as (engine: unknown) => unknown)
         : undefined;
   let engine: LiquidEngine = createDevLiquidEngine(themeDir, { baseUrl });
-  let settings: unknown = await loadThemeSettings(themeDir);
+  let settings: unknown = resolveThemeSettings(themeDir);
 
   const reload = async (relPath: string): Promise<void> => {
     try {
@@ -941,7 +966,7 @@ async function cmdServe(slug: string, opts: Map<string, string | true>): Promise
       } else {
         engine = createDevLiquidEngine(themeDir, { baseUrl });
       }
-      settings = await loadThemeSettings(themeDir);
+      settings = resolveThemeSettings(themeDir);
       log(`Changed ${relPath} — reloaded theme.`);
     } catch (err) {
       logError(`Reload after change to ${relPath} failed: ${(err as Error).message}`);
@@ -1004,7 +1029,7 @@ async function cmdBuild(slug: string, opts: Map<string, string | true>): Promise
   const carts = (await createCartStore()) as Carts;
   const baseUrl = `http://${name}.localhost:${DEFAULT_PORT}`;
   const engine: LiquidEngine = createDevLiquidEngine(themeDir, { baseUrl });
-  const settings: unknown = await loadThemeSettings(themeDir);
+  const settings: unknown = resolveThemeSettings(themeDir);
 
   const names = listTemplateNames(themeDir);
   if (names.length === 0) fail(`No templates found in ${path.join(themeDir, "templates")}.`);
@@ -1045,7 +1070,7 @@ async function cmdRender(slug: string, opts: Map<string, string | true>): Promis
   const carts = (await createCartStore()) as Carts;
   const baseUrl = `http://${name}.localhost:${DEFAULT_PORT}`;
   const engine: LiquidEngine = createDevLiquidEngine(themeDir, { baseUrl });
-  const settings: unknown = await loadThemeSettings(themeDir);
+  const settings: unknown = resolveThemeSettings(themeDir);
 
   const fakeReq = { headers: {} } as IncomingMessage;
   const devCtx: DevContext = { store, carts, settings, slug: name, baseUrl, req: fakeReq };
