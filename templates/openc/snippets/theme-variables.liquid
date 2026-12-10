@@ -88,7 +88,6 @@
     {%- if settings.color_primary != blank -%}--color-primary: {{ settings.color_primary }};{%- endif -%}
     {%- if settings.color_primary_foreground != blank -%}--color-primary-foreground: {{ settings.color_primary_foreground }};{%- endif -%}
     {%- if settings.color_border != blank -%}--color-border: {{ settings.color_border }};{%- endif -%}
-    {%- if settings.color_border_strong != blank -%}--color-border-strong: {{ settings.color_border_strong }};{%- endif -%}
     {%- if settings.color_sale != blank -%}--color-danger: {{ settings.color_sale }};{%- endif -%}
     {%- if body_font.family != blank -%}
       --font-body-family: {{ body_font.family }}, "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -109,10 +108,16 @@
       --color-foreground-secondary: {{ s.text_secondary | default: settings.color_secondary | default: '#5D5D5D' }};
       --color-foreground-muted: {{ s.text_muted | default: '#8E8E8E' }};
       --color-primary: {{ s.primary | default: settings.color_primary | default: '#4F3BE4' }};
-      --color-primary-hover: {{ s.primary | default: settings.color_primary | default: '#4338CA' }};
+      --color-primary-hover: color-mix(in srgb, var(--color-foreground) 14%, var(--color-primary));
+      --color-primary-soft: color-mix(in srgb, var(--color-primary) 12%, var(--color-background));
       --color-primary-foreground: {{ s.primary_fg | default: settings.color_primary_foreground | default: '#FFFFFF' }};
       --color-border: {{ s.border | default: settings.color_border | default: '#E5E5E5' }};
-      --color-border-strong: {{ s.border | default: settings.color_border_strong | default: '#D4D4D4' }};
+      --color-border-strong: color-mix(in srgb, var(--color-foreground) 14%, var(--color-border));
+      --color-surface-active: color-mix(in srgb, var(--color-foreground) 10%, var(--color-background));
+      /* Tailwind @theme sinh `:root { --color-x: var(--color-x) }` (tu tham chieu -> vo hieu). Moi bien nay phai duoc khai bao lai o day, neu khong bg-danger / text-success... khong co tac dung. */
+      --color-success: #10A37F;
+      --color-warning: #D97706;
+      --color-danger: {{ settings.color_sale | default: '#EF4444' }};
       /* Alias Tailwind (bg-bg, text-fg...) khai bao o :root se bi chot theo scheme 1 -> khai bao lai trong tung scheme de doi theo scheme cua section. */
       --color-bg: var(--color-background);
       --color-fg: var(--color-foreground);

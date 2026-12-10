@@ -5,7 +5,7 @@ This directory is a copy of the `openc` system theme from web-base
 theme without needing a web-base checkout.
 
 - Source: `hieudt007/web-base`, `themes/_system/openc`, branch `master`.
-- Fetched: 2026-12-10 via the GitHub API (file-by-file, no git clone).
+- Fetched: 2026-12-10 via the GitHub API (file-by-file, no git clone). Colour-scheme fixes (theme-variables.liquid, settings_schema/data.json, tailwind.min.css) re-synced from web-base master `3af0d596a` on 2026-12-10.
 - Master HEAD at fetch time was `09232c20bc`. The next master commit after
   the fetch, `b10cc93b6` ("fix(themes): font_picker handles now emit R2
   @font-face; picker lists server font catalog"), changed no file under

@@ -27,7 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createDevLiquidEngine, renderStandaloneSection, renderThemePage } from "./theme-dev/liquid.js";
 import { resolveThemeSettings } from "./theme-dev/settings.js";
-import { findDeadSchemeFields, findUnscopedColorAliases } from "./vendor/schemeAliasCheck.js";
+import { findCyclicThemeColors, findDeadSchemeFields, findFrozenSchemeColors, findUnscopedColorAliases } from "./vendor/schemeAliasCheck.js";
 import { findTailwindLeaks } from "./vendor/themeTailwindGuard.js";
 import { openDemoStore } from "./theme-dev/store.js";
 import { buildCartJson, createCartStore, getMockOrder, handleMockApi, listMockOrders } from "./theme-dev/api.js";
@@ -734,11 +734,17 @@ function runThemeGuards(themeDir: string): boolean {
   for (const id of findDeadSchemeFields(themeDir)) {
     problems.push(`scheme field "${id}" is editable but theme-variables.liquid never reads it`);
   }
+  for (const v of findCyclicThemeColors(themeDir)) {
+    problems.push(`Tailwind self-referencing colour ${v} is not redeclared in the scheme block (bg-x/text-x resolve to nothing)`);
+  }
+  for (const m of findFrozenSchemeColors(themeDir)) {
+    problems.push(`colour does not follow the section scheme: ${m}`);
+  }
   for (const leak of findTailwindLeaks(themeDir)) {
     problems.push(`Tailwind is only allowed in the "openc" theme: ${leak}`);
   }
   if (problems.length === 0) {
-    log("Theme guards passed (scheme aliases, dead scheme fields, Tailwind leaks).");
+    log("Theme guards passed (scheme aliases, dead scheme fields, cyclic/frozen colours, Tailwind leaks).");
     return true;
   }
   for (const p of problems) logError(p);
