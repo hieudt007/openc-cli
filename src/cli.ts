@@ -486,6 +486,12 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
       currency: "VND",
     },
     settings: env.settings,
+    // Production global listing the shop's enabled plugins. The CLI only
+    // enables plugins whose backends it actually stubs; today that is
+    // 'product-review' (the product-reviews section renders only when this
+    // is present or the section's always_show is on). Add a key here only
+    // together with its stub, so a gated section never renders broken.
+    active_plugins: ["product-review"],
     routes: {
       root_url: "/",
       all_products_collection_url: "/collections/all",

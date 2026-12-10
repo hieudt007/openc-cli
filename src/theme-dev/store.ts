@@ -370,7 +370,8 @@ CREATE TABLE IF NOT EXISTS menu_links (
 CREATE TABLE IF NOT EXISTS product_reviews (
   id TEXT PRIMARY KEY, product_slug TEXT NOT NULL,
   customer_name TEXT, rating INTEGER NOT NULL DEFAULT 5,
-  comment TEXT, comment_en TEXT, title TEXT, status TEXT NOT NULL DEFAULT 'approved'
+  comment TEXT, comment_en TEXT, title TEXT, status TEXT NOT NULL DEFAULT 'approved',
+  attachments TEXT
 );
 CREATE TABLE IF NOT EXISTS metafields (
   owner_type TEXT NOT NULL, owner_slug TEXT NOT NULL,
@@ -459,7 +460,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
   const insertMenu = db.prepare(`INSERT INTO menus (handle, entity_id, name) VALUES (?, ?, ?)`);
   const insertMenuLink = db.prepare(`INSERT INTO menu_links (id, menu_handle, label, url, sort_order, parent_id) VALUES (?, ?, ?, ?, ?, ?)`);
   const insertReview = db.prepare(
-    `INSERT INTO product_reviews (id, product_slug, customer_name, rating, comment, comment_en, title, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO product_reviews (id, product_slug, customer_name, rating, comment, comment_en, title, status, attachments) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   const insertMetafield = db.prepare(
     `INSERT OR REPLACE INTO metafields (owner_type, owner_slug, namespace, key, value_json) VALUES (?, ?, ?, ?, ?)`,
@@ -537,10 +538,14 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       const data = (r.data ?? {}) as Record<string, unknown>;
       const productSlug = String(data.productSlug ?? "");
       if (!productSlug) continue;
+      const attachmentUrls = Array.isArray(data.attachmentUrls)
+        ? (data.attachmentUrls as unknown[]).map(String)
+        : [];
       insertReview.run(
         r.entityId, productSlug, data.customerName != null ? String(data.customerName) : null,
         Number(data.rating ?? 5), data.comment != null ? String(data.comment) : null,
         null, data.title != null ? String(data.title) : null, String(data.status ?? "approved"),
+        JSON.stringify(attachmentUrls),
       );
     }
     // Rating aggregates from approved reviews only (same rule as production).
@@ -585,6 +590,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     customer_name: r.customer_name ?? null, rating: Number(r.rating ?? 5),
     comment: r.comment ?? null, comment_en: r.comment_en ?? null,
     title: r.title ?? null, status: String(r.status),
+    attachmentUrls: parseJson<string[]>(typeof r.attachments === "string" ? r.attachments : null, []),
   });
 
   const productRowToView = (row: Record<string, unknown>): Record<string, unknown> => {
@@ -758,12 +764,41 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       const row = db.prepare(`SELECT * FROM menus WHERE handle = ?`).get(handle) as Record<string, unknown> | undefined;
       if (!row) return null;
       const links = db.prepare(`SELECT * FROM menu_links WHERE menu_handle = ? ORDER BY sort_order, rowid`).all(handle) as Array<Record<string, unknown>>;
+      // Build a Shopify-style link tree: flat rows carry parent_id, but
+      // themes read `link.title` and `link.links` (children). A link with
+      // no children has levels = 1; each level of children adds 1.
+      type MenuLink = Record<string, unknown> & { links: MenuLink[] };
+      const byId = new Map<string, MenuLink>();
+      for (const l of links) {
+        const node: MenuLink = {
+          id: String(l.id), label: String(l.label), title: String(l.label), url: String(l.url),
+          sort_order: Number(l.sort_order ?? 0), parent_id: l.parent_id != null ? String(l.parent_id) : null,
+          links: [], levels: 1, active: false, child_active: false, current: false,
+        };
+        byId.set(node.id as string, node);
+      }
+      const roots: MenuLink[] = [];
+      for (const node of byId.values()) {
+        const parentId = node.parent_id as string | null;
+        if (parentId && byId.has(parentId)) {
+          byId.get(parentId)!.links.push(node);
+        } else {
+          roots.push(node);
+        }
+      }
+      const computeLevels = (node: MenuLink): number => {
+        if (node.links.length === 0) {
+          node.levels = 1;
+          return 1;
+        }
+        const depth = Math.max(...node.links.map(computeLevels)) + 1;
+        node.levels = depth;
+        return depth;
+      };
+      roots.forEach(computeLevels);
       return {
         handle: String(row.handle), slug: String(row.handle), name: String(row.name),
-        links: links.map((l) => ({
-          id: String(l.id), label: String(l.label), url: String(l.url),
-          sort_order: Number(l.sort_order ?? 0), parent_id: l.parent_id != null ? String(l.parent_id) : null,
-        })),
+        links: roots,
       };
     },
 
@@ -776,16 +811,18 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
 
     addReview(productSlug, data) {
       const id = `review-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
+      const attachmentUrls = Array.isArray(data.attachmentUrls) ? data.attachmentUrls : [];
       insertReview.run(
         id, productSlug,
         data.customerName, Math.max(1, Math.min(5, Math.round(data.rating))),
         data.comment ?? null, null, null, "pending",
+        JSON.stringify(attachmentUrls),
       );
       return {
         id, product_slug: productSlug, customer_name: data.customerName,
         rating: Math.max(1, Math.min(5, Math.round(data.rating))),
         comment: data.comment ?? null, comment_en: null, title: null, status: "pending",
-        attachmentUrls: Array.isArray(data.attachmentUrls) ? data.attachmentUrls : [],
+        attachmentUrls,
       };
     },
 
