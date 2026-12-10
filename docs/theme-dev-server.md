@@ -187,7 +187,8 @@ thì tin file code.
 
 | Method | Đường dẫn | Mục đích |
 |---|---|---|
-| `GET` | `/search/suggest` | Gợi ý tìm kiếm nhanh (predictive search, case E2E T4) |
+| `GET` | `/search/suggest` | Gợi ý tìm kiếm nhanh (predictive search, case E2E T4). Không `section_id` → JSON; `?section_id=predictive-search` → HTML của section đã render (theme JS chèn thẳng vào khung kết quả) |
+| `GET` | `/api/cart/recommendations?ids=...` | Sản phẩm gợi ý cho giỏ hàng (cross-sell, T9) — các sản phẩm cùng collection với sản phẩm trong giỏ, trừ chính các sản phẩm đó |
 | `POST` | `/api/cart/add` | Thêm sản phẩm vào giỏ (T9) |
 | `POST` | `/api/cart/change` | Đổi số lượng / biến thể trong giỏ (T9) |
 | `POST` | `/api/cart/update` | Cập nhật giỏ hàng (T9) |
@@ -202,6 +203,15 @@ thì tin file code.
 | `GET` | `/api/search?q=...` | Tìm kiếm đầy đủ (sản phẩm + collection + bài viết) |
 | `GET` | `/recommendations/products?product_id=...` | Sản phẩm gợi ý cùng collection |
 | `GET`/`POST` | `/api/customer/wishlist` | Wishlist (theo giỏ, không cần đăng nhập) |
+| `GET` | `/favicon.ico` | Favicon SVG nội tuyến (tránh 404 console ở mọi trang) |
+
+Trang collection phân trang theo `?page=` (mặc định trang 1) và `?sort_by=`
+(`price-ascending`, `price-descending`, `title-ascending`,
+`title-descending`, `created-descending`…), số sản phẩm mỗi trang lấy từ
+`products_per_page` của section `main-collection` trong
+`templates/collection.json` (mặc định 12). Context Liquid có thêm drop
+`paginate` (`pages`, `current_page`, `previous`, `next`, `parts`) cho
+snippet pagination; `collection.products_count` vẫn là tổng số sản phẩm.
 
 Gửi review (`POST /reviews`, `POST /api/reviews/upload`) và customer chat
 (`POST /api/customer-chat/init`) **không** được triển khai — gọi vào sẽ nhận

@@ -25,7 +25,7 @@ import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createDevLiquidEngine, renderThemePage } from "./theme-dev/liquid.js";
+import { createDevLiquidEngine, renderStandaloneSection, renderThemePage } from "./theme-dev/liquid.js";
 import { resolveThemeSettings } from "./theme-dev/settings.js";
 import { findDeadSchemeFields, findUnscopedColorAliases } from "./vendor/schemeAliasCheck.js";
 import { findTailwindLeaks } from "./vendor/themeTailwindGuard.js";
@@ -446,6 +446,90 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Collection pagination (route layer owns slicing, like production:   */
+/* the vendored {% paginate %} tag is a pass-through, it does not cut  */
+/* the array itself).                                                 */
+/* ------------------------------------------------------------------ */
+
+/** Products per page for the collection template (templates/collection.json -> main section settings, default 12). */
+function getCollectionPerPage(themeDir: string): number {
+  try {
+    const json = JSON.parse(fs.readFileSync(path.join(themeDir, "templates", "collection.json"), "utf-8")) as {
+      sections?: Record<string, { settings?: Record<string, unknown> }>;
+    };
+    const raw = json.sections?.main?.settings?.products_per_page;
+    const n = typeof raw === "number" ? raw : Number(raw);
+    if (Number.isFinite(n) && n >= 1 && n <= 100) return Math.floor(n);
+  } catch {
+    // Missing/invalid template JSON: fall back to the schema default.
+  }
+  return 12;
+}
+
+/** Sort a copy of the collection products the way Shopify's sort_by does. Unknown values keep store order. */
+function sortCollectionProducts(products: Array<Record<string, unknown>>, sortBy: string): Array<Record<string, unknown>> {
+  const sorted = [...products];
+  const priceOf = (p: Record<string, unknown>) => Number(p["effective_price"] ?? p["price"] ?? 0);
+  const titleOf = (p: Record<string, unknown>) => String(p["title"] ?? p["name"] ?? "");
+  switch (sortBy) {
+    case "price-ascending":
+      sorted.sort((a, b) => priceOf(a) - priceOf(b) || titleOf(a).localeCompare(titleOf(b)));
+      break;
+    case "price-descending":
+      sorted.sort((a, b) => priceOf(b) - priceOf(a) || titleOf(a).localeCompare(titleOf(b)));
+      break;
+    case "title-ascending":
+      sorted.sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
+      break;
+    case "title-descending":
+      sorted.sort((a, b) => titleOf(b).localeCompare(titleOf(a)));
+      break;
+    case "created-descending":
+      sorted.reverse(); // Store order is oldest first (rowid ASC); newest first = reversed.
+      break;
+    default:
+      break; // created-ascending, best-selling, featured, manual, "": store order.
+  }
+  return sorted;
+}
+
+/** Shopify-style `paginate` drop for the pagination snippet (numbered mode): pages, current_page, previous/next, parts. */
+function buildPaginateDrop(
+  pagePath: string,
+  sortBy: string,
+  currentPage: number,
+  pages: number,
+  pageSize: number,
+  items: number,
+): Record<string, unknown> {
+  const urlFor = (page: number): string => {
+    const params = new URLSearchParams();
+    if (sortBy) params.set("sort_by", sortBy);
+    params.set("page", String(page));
+    return `${pagePath}?${params.toString()}`;
+  };
+  // Windowed parts: first, last, current ± 1, with "…" gaps in between.
+  const shown = new Set<number>([1, pages]);
+  for (let p = currentPage - 1; p <= currentPage + 1; p++) if (p >= 1 && p <= pages) shown.add(p);
+  const parts: Array<Record<string, unknown>> = [];
+  let last = 0;
+  for (const p of [...shown].sort((a, b) => a - b)) {
+    if (p - last > 1) parts.push({ title: "…", url: "", is_link: false });
+    parts.push({ title: p, url: urlFor(p), is_link: p !== currentPage });
+    last = p;
+  }
+  return {
+    page_size: pageSize,
+    current_page: currentPage,
+    pages,
+    items,
+    previous: currentPage > 1 ? { title: currentPage - 1, url: urlFor(currentPage - 1), is_link: true } : null,
+    next: currentPage < pages ? { title: currentPage + 1, url: urlFor(currentPage + 1), is_link: true } : null,
+    parts,
+  };
+}
+
 /** Enrich the base context with the drops a specific template expects. */
 async function contextForTemplate(
   env: DevContext,
@@ -475,7 +559,23 @@ async function contextForTemplate(
     } else {
       collection = asArray(base["collections"])[0] ?? null;
     }
-    ctx["collection"] = collection ?? null;
+    // Pagination (route layer): slice collection.products by ?page= and the
+    // template's products_per_page, honour ?sort_by=, and expose a
+    // Shopify-style `paginate` drop. products_count stays the TOTAL so the
+    // "N products" label is right on every page; the {% paginate %} tag
+    // itself is a pass-through, so the section iterates only this page.
+    const colObj = asObject(collection ?? {});
+    const perPage = Number(extra["__perPage"] ?? 12) || 12;
+    const sortBy = String(extra["__sortBy"] ?? "");
+    const sorted = sortCollectionProducts(asArray(colObj["products"] ?? []), sortBy);
+    const total = sorted.length;
+    const pages = Math.max(1, Math.ceil(total / perPage));
+    let currentPage = parseInt(String(extra["__page"] ?? "1"), 10);
+    if (!Number.isFinite(currentPage) || currentPage < 1) currentPage = 1;
+    if (currentPage > pages) currentPage = pages;
+    const pagePath = String(asObject(base["request"])["path"] ?? `/collections/${slug || "all"}`);
+    ctx["collection"] = { ...colObj, products: sorted.slice((currentPage - 1) * perPage, currentPage * perPage), products_count: total };
+    ctx["paginate"] = buildPaginateDrop(pagePath, sortBy, currentPage, pages, perPage, total);
   } else if (templateName === "article") {
     const slug = String(extra["postSlug"] ?? "");
     const article = slug
@@ -850,6 +950,17 @@ async function handlePageRoute(
     return;
   }
 
+  // Collection pages honour ?page= / ?sort_by= (passed with a __ prefix so
+  // they never collide with Liquid drops).
+  if (templateName === "collection") {
+    extra = {
+      ...extra,
+      __page: query.get("page") ?? "",
+      __sortBy: query.get("sort_by") ?? "",
+      __perPage: getCollectionPerPage(env.themeDir),
+    };
+  }
+
   // Product / collection / article slugs that do not exist in demo data are 404s.
   if (templateName === "product" && extra["productSlug"]) {
     const product = await safe(() => env.store.getProductBySlug(String(extra["productSlug"])), null);
@@ -895,7 +1006,21 @@ function createRequestHandler(env: ServerEnv): (req: IncomingMessage, res: Serve
         const pagePath = decodeURIComponent(url.pathname);
 
         // (1) Mock Storefront / Cart API — handled by src/theme-dev/api.js.
-        if (await handleMockApi(req, res, { store: env.store, carts: env.carts })) return;
+        // The API can render sections as HTML (Shopify-style ?section_id=);
+        // the renderer lives in liquid.js, so pass a callback that builds
+        // the page context and renders the section by type.
+        if (await handleMockApi(req, res, {
+          store: env.store,
+          carts: env.carts,
+          renderSection: async (sectionType, context) => {
+            const devCtx: DevContext = {
+              store: env.store, carts: env.carts, settings: env.getSettings(),
+              slug: env.slug, baseUrl: env.baseUrl, req,
+            };
+            const base = await buildBaseContext(devCtx, "/search");
+            return renderStandaloneSection(env.getEngine(), env.themeDir, sectionType, { ...base, ...context });
+          },
+        })) return;
 
         // (2) Theme static assets.
         if (pagePath.startsWith("/assets/")) {

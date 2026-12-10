@@ -82,6 +82,15 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(payload);
 }
 
+function sendHtml(res: ServerResponse, status: number, html: string): void {
+  res.writeHead(status, {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "private, no-store, no-cache, must-revalidate, max-age=0",
+    "Content-Length": Buffer.byteLength(html),
+  });
+  res.end(html);
+}
+
 function sendError(res: ServerResponse, status: number, message: string): void {
   sendJson(res, status, { error: message });
 }
@@ -326,7 +335,14 @@ const NOT_IMPLEMENTED_NON_GET_PREFIXES = ["/checkout", "/order-confirmation"];
 export async function handleMockApi(
   req: IncomingMessage,
   res: ServerResponse,
-  deps: { store: DemoStore; carts: CartStore },
+  deps: {
+    store: DemoStore;
+    carts: CartStore;
+    // Optional section renderer (wired by the serve command, which owns the
+    // Liquid engine): renders one section by type with a caller-supplied
+    // context. Used for Shopify-style `?section_id=` HTML responses.
+    renderSection?: (sectionType: string, context: Record<string, unknown>) => Promise<string>;
+  },
 ): Promise<boolean> {
   const { store, carts } = deps;
   const url = new URL(req.url ?? "/", "http://localhost");
@@ -368,6 +384,19 @@ export async function handleMockApi(
     if (method === "GET" && pathname === "/api/health") {
       const shop = store.getShop();
       sendJson(res, 200, { ok: true, theme: shop.theme ?? null, mode: "theme-dev-mock" });
+      return true;
+    }
+
+    // --- Favicon: tiny inline SVG so browsers don't log a 404 on every page
+    // (the theme only emits a <link rel="icon"> when settings.favicon is set).
+    if (method === "GET" && pathname === "/favicon.ico") {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="4" fill="#2A3743"/><text x="8" y="12" font-size="10" font-family="sans-serif" font-weight="bold" fill="#FFFFFF" text-anchor="middle">O</text></svg>`;
+      res.writeHead(200, {
+        "Content-Type": "image/svg+xml",
+        "Cache-Control": "public, max-age=86400",
+        "Content-Length": Buffer.byteLength(svg),
+      });
+      res.end(svg);
       return true;
     }
 
@@ -580,26 +609,43 @@ export async function handleMockApi(
       return true;
     }
 
-    // --- Predictive search (JSON form; production renders an HTML section) ---
+    // --- Predictive search ---
+    // JSON form by default. With ?section_id=predictive-search the theme JS
+    // (initPredictiveSearch) does `results.innerHTML = await res.text()`, so
+    // it needs the section rendered as HTML, like production
+    // (GET /search/suggest?section_id=... renders the section). The JSON
+    // shape is unchanged for callers without section_id.
     if (method === "GET" && (pathname === "/search/suggest" || pathname === "/search/suggest.json")) {
       const q = (query.get("q") ?? "").trim();
-      const cap = 5;
-      const products = q ? store.searchProducts(q, { limit: cap }).results as ProductView[] : [];
+      const sectionId = query.get("section_id") ?? "";
+      const products = q ? store.searchProducts(q, { limit: 10 }).results as ProductView[] : [];
       const collections = q
-        ? (store.listCollections() as AnyRecord[]).filter((c) => String(c.title).toLowerCase().includes(q.toLowerCase())).slice(0, cap)
+        ? (store.listCollections() as AnyRecord[]).filter((c) => String(c.title).toLowerCase().includes(q.toLowerCase())).slice(0, 5)
         : [];
       const articles = q
-        ? (store.listPosts() as AnyRecord[]).filter((p) => `${p.title ?? ""} ${p.excerpt ?? ""}`.toLowerCase().includes(q.toLowerCase())).slice(0, cap)
+        ? (store.listPosts() as AnyRecord[]).filter((p) => `${p.title ?? ""} ${p.excerpt ?? ""}`.toLowerCase().includes(q.toLowerCase())).slice(0, 5)
         : [];
+      const resources = {
+        queries: q ? [q] : [],
+        collections: collections.map((c) => ({ title: c.title, url: `/collections/${c.slug}`, image: c.cover_image ?? null })),
+        pages: [],
+        articles: articles.map((p) => ({ title: p.title, url: `/blogs/${p.slug}`, image: p.cover_image ?? null })),
+        products: products.map((p) => ({ id: p.slug, title: String(p.title), handle: p.slug, url: `/products/${p.slug}`, price: Number(p.effective_price ?? 0), featured_image: (p.images as string[])[0] ?? null })),
+      };
+      if (sectionId === "predictive-search" && deps.renderSection) {
+        try {
+          const html = await deps.renderSection("predictive-search", {
+            predictive_search: { performed: q.length > 0, terms: q, resources },
+          });
+          sendHtml(res, 200, html);
+        } catch (err) {
+          sendError(res, 500, `Failed to render section "predictive-search": ${(err as Error).message}`);
+        }
+        return true;
+      }
       sendJson(res, 200, {
         performed: q.length > 0, terms: q,
-        resources: {
-          queries: q ? [q] : [],
-          collections: collections.map((c) => ({ title: c.title, url: `/collections/${c.slug}`, image: c.cover_image ?? null })),
-          pages: [],
-          articles: articles.map((p) => ({ title: p.title, url: `/blogs/${p.slug}`, image: p.cover_image ?? null })),
-          products: products.map((p) => ({ id: p.slug, title: String(p.title), handle: p.slug, url: `/products/${p.slug}`, price: Number(p.effective_price ?? 0), featured_image: (p.images as string[])[0] ?? null })),
-        },
+        resources: { ...resources, products: resources.products.slice(0, 5) },
       });
       return true;
     }
@@ -666,6 +712,15 @@ export async function handleMockApi(
     }
 
     // --- Recommendations (same-collection products, capped) ---
+    // Shared shape for /recommendations/products and /api/cart/recommendations:
+    // the cart drawer JS reads p.title, p.url, p.featured_image, p.price and
+    // p.variants[0].id (quick-add) from it.
+    const toRecommendationProduct = (p: ProductView) => ({
+      id: p.slug, title: String(p.title), handle: p.slug,
+      price: Number(p.effective_price ?? 0), compare_at_price: p.compare_at_price ?? null,
+      featured_image: (p.images as string[])[0] ?? null, url: `/products/${p.slug}`,
+      variants: (p.variants as Array<AnyRecord>).map((v) => ({ id: v.id, price: v.price, available: v.available })),
+    });
     if (method === "GET" && (pathname === "/recommendations/products" || pathname === "/recommendations/products.json")) {
       const limit = parseIntParam(query.get("limit"), 4, 1, 10);
       const productId = query.get("product_id");
@@ -673,7 +728,7 @@ export async function handleMockApi(
       if (productIds) {
         const ids = productIds.split(",").map((s) => s.trim()).filter(Boolean).slice(0, limit);
         const products = ids.map((id) => store.getProductBySlug(id) as ProductView | null).filter((p): p is ProductView => p != null);
-        sendJson(res, 200, { products: products.map((p) => ({ id: p.slug, title: String(p.title), handle: p.slug, price: Number(p.effective_price ?? 0), compare_at_price: p.compare_at_price ?? null, featured_image: (p.images as string[])[0] ?? null, url: `/products/${p.slug}` })) });
+        sendJson(res, 200, { products: products.map(toRecommendationProduct) });
         return true;
       }
       if (!productId) {
@@ -693,12 +748,33 @@ export async function handleMockApi(
       }
       if (recs.length === 0) recs = (store.listProducts({ limit: limit + 1 }) as ProductView[]).filter((p) => p.slug !== base.slug);
       sendJson(res, 200, {
-        products: recs.slice(0, limit).map((p) => ({
-          id: p.slug, title: String(p.title), handle: p.slug,
-          price: Number(p.effective_price ?? 0), compare_at_price: p.compare_at_price ?? null,
-          featured_image: (p.images as string[])[0] ?? null, url: `/products/${p.slug}`,
-        })),
+        products: recs.slice(0, limit).map(toRecommendationProduct),
       });
+      return true;
+    }
+
+    // --- Cart recommendations (what the cart drawer JS calls) ---
+    // GET /api/cart/recommendations?ids=<cart product slugs> returns other
+    // products from the same collections as the cart items (never the cart
+    // items themselves), so the drawer can render cross-sells.
+    if (method === "GET" && pathname === "/api/cart/recommendations") {
+      const limit = parseIntParam(query.get("limit"), 4, 1, 10);
+      const ids = (query.get("ids") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+      if (ids.length === 0) {
+        sendJson(res, 200, { products: [] });
+        return true;
+      }
+      let recs: ProductView[] = [];
+      const base = store.getProductBySlug(ids[0]) as ProductView | null;
+      if (base) {
+        const collections = (base.collections as string[]) ?? [];
+        for (const slug of collections) {
+          recs = (store.listProducts({ collection: slug, limit: limit + ids.length }) as ProductView[]).filter((p) => !ids.includes(p.slug));
+          if (recs.length > 0) break;
+        }
+      }
+      if (recs.length === 0) recs = (store.listProducts({ limit: limit + ids.length }) as ProductView[]).filter((p) => !ids.includes(p.slug));
+      sendJson(res, 200, { products: recs.slice(0, limit).map(toRecommendationProduct) });
       return true;
     }
 

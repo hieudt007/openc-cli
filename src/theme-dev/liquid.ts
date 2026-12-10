@@ -1073,3 +1073,29 @@ export async function renderThemeSection(
     activeContext.delete(engine);
   }
 }
+
+/**
+ * Render one section by TYPE (not by template instance), with settings taken
+ * from the section schema defaults — the same path `{% section 'name' %}`
+ * uses. Used by the mock API for Shopify-style `?section_id=` rendering
+ * (e.g. `/search/suggest?section_id=predictive-search`, where the theme JS
+ * injects the response HTML into the results container). The caller must
+ * supply the context the section reads (e.g. `predictive_search`).
+ */
+export async function renderStandaloneSection(
+  engine: Liquid,
+  themeDir: string,
+  sectionType: string,
+  context: Record<string, unknown>,
+): Promise<string> {
+  if (!/^[A-Za-z0-9_-]+$/.test(sectionType)) throw new Error(`Invalid section id: "${sectionType}"`);
+  const dir = path.resolve(themeDir);
+  const state = stateFor(engine, dir);
+  const baseContext: Record<string, unknown> = { ...context, __sectionHooks: state.hooks };
+  activeContext.set(engine, baseContext);
+  try {
+    return await state.hooks.renderSingleSection(sectionType, baseContext);
+  } finally {
+    activeContext.delete(engine);
+  }
+}
