@@ -15,6 +15,11 @@ origin path and the web-base commit it was copied from. Keep those headers.
 | `schemeAliasCheck.ts` | `src/services/themes/schemeAliasCheck.ts` | `findUnscopedColorAliases` / `findDeadSchemeFields`, run by `--check` (part of web-base `validate:theme`). Verbatim; `node:fs` + `node:path` only. |
 | `themeTailwindGuard.ts` | `src/services/themes/themeTailwindGuard.ts` | `findTailwindLeaks` (only the `openc` theme may use Tailwind), run by `--check`. Verbatim. |
 | `systemFonts.ts` | `src/config/systemFonts.ts` | R2 system-font catalog used by `src/theme-dev/fonts.ts` to emit `@font-face`. One adaptation: the `getAppDomain` import (tenant/env coupled) is replaced by a local function. |
+| `FrontendCodeValidator.ts` | `src/services/validation/FrontendCodeValidator.ts` | The `FrontendCodeValidator` class used by `scripts/validateThemeCss.ts`, `scripts/validateThemeLiquid.ts` and `scripts/compileSectionCss.ts`. Verbatim except the header and two rewired imports: `../themes/themeSchema.js` → `./themeSchema.js`, `../themes/shopifyLiquidTags.js` → `./shopifyLiquidTags.js`. Imports only `liquidjs` otherwise. |
+| `themeSchema.ts` | `src/services/themes/themeSchema.ts` (subset — PORTED, not verbatim) | Only `registerSchemaTag` (source lines 24–52), copied verbatim; it depends only on `type { Liquid }`. Needed by `FrontendCodeValidator.ts`. The rest of `themeSchema.ts` was NOT ported: `resolveSchemaTranslations`, `extractSchemaFromSection`, `getThemeSections`, `validateContentBlocksBundle` depend on tenant/DB-coupled modules (`tenantStorage`, `TenantDatabaseRouter`, `ThemePathResolver`, `LinguiStorefrontTranslator`). |
+| `demo/demoSlug.ts` | `src/services/themes/demo/demoSlug.ts` | `demoShopSlug` / `legacyDemoShopSlugs`, used by `scripts/theme-demo.ts`. Verbatim (master, fetch 2026-12-10; blob SHA a76313da…). |
+| `demo/demoPackage.ts` | `src/services/themes/demo/demoPackage.ts` | Demo-package load/hash/pack (`loadDemoPackage`, `computeDemoHash`, `packDemoZip`, …), used by `scripts/theme-demo.ts`. Verbatim (master, fetch 2026-12-10; blob SHA 711a6f93…). Requires the `adm-zip` dependency. |
+| `demo/mediaFetcher.ts` | `src/services/themes/demo/mediaFetcher.ts` | `fetchDemoMedia` (Unsplash → `demo/media/` + LICENSES.json), used by `scripts/theme-demo.ts fetch-media`. Verbatim (master, fetch 2026-12-10; blob SHA 31cafc9e7…). Requires `sharp` + `UNSPLASH_ACCESS_KEY`. |
 
 ## Rules for updating a vendored file
 
@@ -35,5 +40,6 @@ web-base `src/services/themes/themeSettings.ts` imports tenant storage and cache
 
 ## Not covered yet
 
-- The CSS magic-number check (`validate:theme`, `FrontendCodeValidator`) and `validate:liquid` / `validate:multilingual` / `validate:shared` / `validate:js`: `FrontendCodeValidator` imports `themeSchema` (DB coupled). It needs a DB-free split upstream in web-base first.
+- `scripts/verify_section_render_dom.ts`: renders sections through production `themeRenderer` with Prisma + tenant context — not portable to the offline CLI. `openc build`/`render` cover static rendering instead.
+- `scripts/rename_theme_slug.ts`: renames a theme for tenants in the database (Prisma `tenantShop`/`option.active_theme`) — not portable. `openc new` covers scaffolding a new theme from the bundled base theme instead.
 - Fonts uploaded into a theme's own `assets/fonts/` (web-base scans them per tenant); only R2 system fonts and `custom_font_*` are emitted.

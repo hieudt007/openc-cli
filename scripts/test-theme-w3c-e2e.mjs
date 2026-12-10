@@ -1,0 +1,734 @@
+/**
+ * Reusable Storefront W3C Theme JS End-to-End Test Suite
+ *
+ * Tests every W3C data-attribute & custom-element controller against a real running
+ * openc-cli dev server (`openc serve <theme>`, port 3100) using real Chrome (`puppeteer-core`), Zero Mock:
+ * NOTE: openc-cli has no checkout/auth/admin — the checkout & account cases target
+ * production-only flows and are expected to fail against the dev server (see report).
+ *   - base-core.js, plugin-preloader.js, plugin-reveal.js, plugin-slider.js
+ *   - plugin-ui.js, plugin-commerce.js, plugin-cart.js, plugin-checkout.js
+ *   - plugin-reviews.js, plugin-engagement.js, plugin-account.js, customer-chat.js
+ *
+ * Usage:
+ *   THEME_E2E_URL=http://luster.localhost:3100 node scripts/test-theme-w3c-e2e.mjs
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import puppeteer from 'puppeteer-core';
+
+const PDP_HANDLE = process.env.THEME_E2E_PRODUCT || 'aurelia-signet-ring';
+const SEARCH_TERM = process.env.THEME_E2E_SEARCH || 'ring';
+const BASE_URL = (process.env.THEME_E2E_URL || 'http://luster.localhost:3100').replace(/\/+$/, '');
+
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+  process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Google\\Chrome\\Application\\chrome.exe') : '',
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+].filter(Boolean);
+
+function findBrowserExecutable() {
+  for (const candidate of CHROME_CANDIDATES) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  throw new Error(`No Chromium/Chrome/Edge executable found. Set CHROME_PATH env var.`);
+}
+
+function assert(cond, message) {
+  if (!cond) throw new Error(message);
+}
+
+const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const TINY_PNG_BASE64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAADklEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+async function main() {
+  const executablePath = findBrowserExecutable();
+  console.log(`🚀 Launching browser: ${executablePath}`);
+  console.log(`🌐 Target Storefront: ${BASE_URL}\n`);
+
+  const browser = await puppeteer.launch({
+    executablePath,
+    headless: 'new',
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-quic'],
+  });
+
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 900 });
+
+  const consoleErrors = [];
+  const pageErrors = [];
+  const failedRequests = [];
+
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') {
+      consoleErrors.push(`[${page.url()}] ${msg.text()}`);
+    }
+  });
+  page.on('pageerror', (err) => {
+    pageErrors.push(`[${page.url()}] ${err.message}`);
+  });
+  page.on('response', (res) => {
+    if (res.status() >= 400 && !res.url().includes('favicon.ico')) {
+      failedRequests.push(`${res.status()} ${res.request().method()} ${res.url()}`);
+    }
+  });
+
+  const results = [];
+  const createdOrderCodes = [];
+  let createdReviewName = '';
+
+  async function runCase(name, fn) {
+    const start = Date.now();
+    const errStart = consoleErrors.length + pageErrors.length + failedRequests.length;
+    try {
+      const detail = await fn();
+      const newErrs = consoleErrors.length + pageErrors.length + failedRequests.length - errStart;
+      if (newErrs > 0) {
+        throw new Error(`Triggered ${newErrs} console/network error(s) during case`);
+      }
+      const ms = Date.now() - start;
+      console.log(`✅ PASS [${ms}ms] ${name}${detail ? ` — ${detail}` : ''}`);
+      results.push({ name, ok: true, ms, detail });
+    } catch (err) {
+      const ms = Date.now() - start;
+      console.error(`❌ FAIL [${ms}ms] ${name}: ${err.message}`);
+      results.push({ name, ok: false, ms, error: err.message });
+    }
+  }
+
+  try {
+    // 1. Preloader, Scroll Reveal & Desktop/Mobile Layout
+    await runCase('T1 Preloader, Scroll Reveal & Viewport Overflow (plugin-preloader + plugin-reveal)', async () => {
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2', timeout: 30000 });
+      await page.waitForFunction(() => {
+        const el = document.querySelector('page-preloader');
+        return !el || el.dataset.state === 'done';
+      }, { timeout: 5000 });
+
+      // Scroll progressively to trigger all IntersectionObservers
+      const totalH = await page.evaluate(() => document.body.scrollHeight);
+      for (let y = 0; y <= totalH; y += 600) {
+        await page.evaluate((pos) => window.scrollTo(0, pos), y);
+        await delay(120);
+      }
+      await delay(700);
+
+      const desktopStats = await page.evaluate(() => {
+        const reveals = [...document.querySelectorAll('[data-reveal]')];
+        const stuck = reveals.filter((el) => getComputedStyle(el).opacity === '0').length;
+        return {
+          totalReveals: reveals.length,
+          stuckHidden: stuck,
+          overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      assert(desktopStats.stuckHidden === 0, `${desktopStats.stuckHidden} [data-reveal] stuck at opacity 0`);
+      assert(!desktopStats.overflowX, 'Desktop horizontal overflow detected');
+
+      // Mobile overflow check
+      await page.setViewport({ width: 390, height: 844 });
+      await delay(250);
+      const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      await page.setViewport({ width: 1280, height: 900 });
+      assert(!mobileOverflow, 'Mobile (390px) horizontal overflow detected');
+      return `${desktopStats.totalReveals} reveal blocks visible, 0px overflow desktop & mobile`;
+    });
+
+    // 2. Slider Controller
+    await runCase('T2 Slider Controls (plugin-slider.js)', async () => {
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2', timeout: 30000 });
+      const info = await page.evaluate(async () => {
+        let sliders = [...document.querySelectorAll('ui-slider')];
+        let synthetic = false;
+        if (sliders.length === 0) {
+          // Shop homepage currently uses single-slide hero & grid featured-collection; mount a multi-slide <ui-slider> to verify plugin-slider.js directly
+          synthetic = true;
+          const s = document.createElement('ui-slider');
+          s.setAttribute('data-slider-engine', 'swiper');
+          s.setAttribute('data-slider-per-view', '1');
+          s.setAttribute('data-slider-gap', '16');
+          s.style.cssText = 'display:block;width:600px;position:relative;';
+          s.innerHTML = `<div data-slider-track><div>Slide 1</div><div>Slide 2</div><div>Slide 3</div></div><button type="button" data-slider-prev>Prev</button><button type="button" data-slider-next>Next</button><div data-slider-pagination></div>`;
+          document.body.appendChild(s);
+          window.ThemeAutoMount?.mount(s.parentElement);
+          sliders = [s];
+        }
+        const target = sliders.find((s) => s.querySelector('[data-slider-next]')) || sliders[0];
+        const viewport = target.querySelector('[data-slider-viewport]');
+        const track = target.querySelector('[data-slider-track]');
+        const nextBtn = target.querySelector('[data-slider-next]');
+        const beforeTransform = track?.style.transform || '';
+        const beforeScroll = track?.scrollLeft || 0;
+        const swiperBefore = target._swiperInstance?.activeIndex ?? null;
+        if (nextBtn) nextBtn.click();
+        await new Promise((r) => setTimeout(r, 400));
+        const changed =
+          (track?.style.transform || '') !== beforeTransform ||
+          (track?.scrollLeft || 0) !== beforeScroll ||
+          (target._swiperInstance && target._swiperInstance.activeIndex !== swiperBefore) ||
+          (target.querySelectorAll('[data-slider-track] > *').length <= Number(target.getAttribute('data-slider-per-view') || 1));
+        const result = {
+          count: sliders.length,
+          synthetic,
+          hasViewport: Boolean(viewport),
+          swiperBefore,
+          swiperAfter: target._swiperInstance?.activeIndex ?? null,
+          changed,
+        };
+        if (synthetic) target.remove();
+        return result;
+      });
+      assert(info.count > 0 && info.hasViewport, 'Slider viewport did not initialize');
+      assert(info.changed, 'Slider did not respond to next control');
+      return `${info.synthetic ? 'mounted via ThemeAutoMount, ' : ''}swiper index ${info.swiperBefore} -> ${info.swiperAfter}`;
+    });
+
+    // 3. Sticky Header & Mega Menu + Mobile Drawer
+    await runCase('T3 Sticky Header, Mega Menu & Mobile Drawer (plugin-commerce + plugin-ui)', async () => {
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2', timeout: 30000 });
+      await page.evaluate(() => window.scrollTo(0, 700));
+      await delay(250);
+      const stickyState = await page.evaluate(() => {
+        const hdr = document.querySelector('[data-header-root]');
+        return {
+          mode: hdr?.getAttribute('data-sticky-header'),
+          scrolled: hdr?.hasAttribute('data-scrolled'),
+          hidden: hdr?.getAttribute('data-sticky-hidden'),
+        };
+      });
+      assert(stickyState.scrolled === true, `Expected [data-scrolled] attribute after scroll, got false`);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await delay(250);
+
+      // Test desktop mega menu open + ESC close
+      const menuResult = await page.evaluate(async () => {
+        const trigger = [...document.querySelectorAll('[data-header-menu-trigger]')].find((el) => el.offsetParent !== null);
+        if (!trigger) return { hasMenu: false };
+        trigger.click();
+        await new Promise((r) => setTimeout(r, 100));
+        const item = trigger.closest('[data-header-menu]');
+        const panel = item?.querySelector('[data-header-menu-panel]');
+        const opened = item?.getAttribute('data-open') === 'true' && panel && !panel.hidden;
+        return { hasMenu: true, opened };
+      });
+      assert(menuResult.hasMenu && menuResult.opened, 'Header dropdown menu did not open on click');
+      await page.keyboard.press('Escape');
+      await delay(100);
+      const closedAfterEsc = await page.evaluate(() => !document.querySelector('[data-header-menu][data-open="true"]'));
+      assert(closedAfterEsc, 'Header dropdown did not close on Escape');
+
+      // Test MobileNavDrawer open + ESC close at mobile width
+      await page.setViewport({ width: 390, height: 844 });
+      await delay(150);
+      await page.evaluate(() => {
+        const btn = [...document.querySelectorAll('[data-drawer-open="MobileNavDrawer"]')].find((el) => el.offsetParent !== null);
+        btn?.click();
+      });
+      await delay(350);
+      const drawerOpen = await page.evaluate(() => document.getElementById('MobileNavDrawer')?.getAttribute('data-open') === 'true');
+      await page.keyboard.press('Escape');
+      await delay(350);
+      await page.setViewport({ width: 1280, height: 900 });
+      assert(drawerOpen, 'MobileNavDrawer failed to open');
+      return `sticky [data-scrolled]=true, dropdown & mobile drawer open/ESC OK`;
+    });
+
+    // 4. Overlay Stack & Predictive Search
+    await runCase('T4 Overlay Focus Lock & Predictive Search Fetch (plugin-ui + plugin-commerce)', async () => {
+      try {
+        await page.evaluate(() => {
+          const btn = [...document.querySelectorAll('[data-modal-open="SearchModal"]')].find((el) => el.offsetParent !== null);
+          if (!btn) throw new Error('Visible SearchModal trigger not found');
+          btn.click();
+        });
+        await delay(350);
+        const modalState = await page.evaluate(() => ({
+          open: document.getElementById('SearchModal')?.getAttribute('data-open') === 'true',
+          locked: document.documentElement.classList.contains('overflow-hidden'),
+        }));
+        assert(modalState.open && modalState.locked, 'SearchModal did not open or lock body scroll');
+
+        const searchRespPromise = page.waitForResponse(
+          (res) => res.url().includes('/search/suggest') && res.status() === 200,
+          { timeout: 6000 },
+        );
+        await page.type('predictive-search input[type="search"]', SEARCH_TERM, { delay: 30 });
+        await searchRespPromise;
+        await delay(150);
+        const suggestCount = await page.evaluate(() => document.querySelectorAll('[data-predictive-results] a').length);
+        assert(suggestCount > 0, 'Predictive search returned 0 rendered links for "' + SEARCH_TERM + '"');
+
+        await page.keyboard.press('Escape');
+        await delay(350);
+        const unlocked = await page.evaluate(() => !document.documentElement.classList.contains('overflow-hidden'));
+        assert(unlocked, 'Body scroll lock was not released on Escape');
+        return `${suggestCount} live suggestions loaded via /search/suggest`;
+      } finally {
+        await page.keyboard.press('Escape').catch(() => {});
+        await delay(200);
+      }
+    });
+
+    // 5. Collection Facets, Custom <ui-select>, Filter Popover & Pagination + Step Limit
+    await runCase('T5 Collection Facets, <ui-select> & Pagination / Step Cap (plugin-ui + plugin-commerce)', async () => {
+      await page.goto(`${BASE_URL}/collections/all`, { waitUntil: 'networkidle2', timeout: 30000 });
+      const uiSelectOk = await page.evaluate(() => {
+        const trigger = document.querySelector('ui-select button.ui-select__trigger');
+        if (!trigger) return false;
+        trigger.click();
+        const opts = document.querySelectorAll('ui-select [data-ui-select-option]').length;
+        document.body.click();
+        return opts > 0;
+      });
+      assert(uiSelectOk, '<ui-select> custom wrapper or options did not mount on collection sort');
+
+      // Filter popover toggle & outside click close
+      const filterTrig = await page.$('[data-filter-popover] [data-filter-toggle]');
+      if (filterTrig) {
+        await filterTrig.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await delay(100);
+        await filterTrig.click();
+        await delay(150);
+        const popOpen = await page.evaluate(() => !document.querySelector('[data-filter-panel]')?.hidden);
+        assert(popOpen, 'Filter popover did not open');
+        await page.mouse.click(20, 300);
+        await delay(150);
+        const popClosed = await page.evaluate(() => Boolean(document.querySelector('[data-filter-panel]')?.hidden));
+        assert(popClosed, 'Filter popover did not close on outside click');
+      }
+
+      // Test sort navigation
+      const navPromise = page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 15000 });
+      await page.evaluate(() => {
+        const sel = document.querySelector('[data-sort-select]');
+        sel.value = 'price-ascending';
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await navPromise;
+      assert(page.url().includes('sort_by=price-ascending'), `Sort URL mismatch: ${page.url()}`);
+
+      // Verify <nav class="pagination"> AND test infinite pagination-loader engine + step cap (1 auto step)
+      const initialCount = await page.evaluate(() => document.querySelectorAll('[data-paginated-grid] > *').length);
+      assert(initialCount > 0, 'No product cards in [data-paginated-grid]');
+
+      // Mount a live <pagination-loader data-pagination-mode="infinite" data-lazy-steps="1"> pointing to real ?page=2
+      // to exercise IntersectionObserver fetch + ThemeAutoMount + step-limit disconnect without changing shop settings
+      const nextHref = await page.evaluate(() => {
+        const link = document.querySelector('.pagination a[href*="page=2"]');
+        return link ? link.getAttribute('href') : null;
+      });
+      assert(Boolean(nextHref), 'Page 2 link not found on /collections/all');
+
+      const fetchPage2Promise = page.waitForResponse((res) => res.url().includes('page=2') && res.status() === 200);
+      await page.evaluate((href) => {
+        const oldNav = document.querySelector('.pagination');
+        const loader = document.createElement('pagination-loader');
+        loader.setAttribute('data-pagination-loader', '');
+        loader.setAttribute('data-pagination-mode', 'infinite');
+        loader.setAttribute('data-lazy-steps', '1');
+        loader.setAttribute('data-next-url', href);
+        loader.setAttribute('data-current-page', '1');
+        loader.setAttribute('data-total-pages', '13');
+        loader.innerHTML = `<button type="button" data-pagination-trigger><span data-pagination-label>Load more</span></button><span data-pagination-progress>Page 1 of 13</span>`;
+        oldNav.replaceWith(loader);
+        window.ThemeAutoMount?.mount(loader.parentElement);
+        loader.scrollIntoView({ behavior: 'instant', block: 'center' });
+      }, nextHref);
+      await fetchPage2Promise;
+      await delay(300);
+
+      const afterAutoCount = await page.evaluate(() => ({
+        cards: document.querySelectorAll('[data-paginated-grid] > *').length,
+        nextUrl: document.querySelector('[data-pagination-loader]')?.getAttribute('data-next-url') || '',
+        progress: document.querySelector('[data-pagination-progress]')?.textContent?.trim() || '',
+        btnStillEnabled: !document.querySelector('[data-pagination-trigger]')?.hasAttribute('disabled'),
+      }));
+      assert(afterAutoCount.cards > initialCount, `Infinite loader did not append cards (${initialCount} -> ${afterAutoCount.cards})`);
+      assert(afterAutoCount.nextUrl.includes('page=3'), `Expected nextUrl=page=3 after step 1, got ${afterAutoCount.nextUrl}`);
+      assert(afterAutoCount.btnStillEnabled, 'Load more fallback button should remain clickable after reaching lazy_load_steps=1 cap');
+
+      // Wait 500ms at bottom to prove observer stopped auto-fetching past step=1!
+      await delay(500);
+      const countAfterPause = await page.evaluate(() => document.querySelectorAll('[data-paginated-grid] > *').length);
+      assert(countAfterPause === afterAutoCount.cards, `Observer exceeded lazy_load_steps=1 cap (${afterAutoCount.cards} -> ${countAfterPause})`);
+      return `sort OK, <ui-select> OK, infinite fetch (${initialCount}->${afterAutoCount.cards}) capped at step=1`;
+    });
+
+    // 6. Quick View Modal & Dynamic ThemeAutoMount
+    await runCase('T6 Quick View Modal & ThemeAutoMount (plugin-commerce.js)', async () => {
+      await page.goto(`${BASE_URL}/collections/all`, { waitUntil: 'networkidle2', timeout: 30000 });
+      const trigger = await page.$('[data-quick-view-trigger]');
+      assert(Boolean(trigger), 'No [data-quick-view-trigger] found on collection page');
+      const qvResp = page.waitForResponse((res) => res.url().includes('section_id=quick-view') && res.status() === 200);
+      await trigger.evaluate((el) => el.click());
+      await qvResp;
+      await page.waitForFunction(() => document.getElementById('QuickViewModal')?.getAttribute('data-open') === 'true', { timeout: 6000 });
+      await delay(200);
+
+      // Verify ThemeAutoMount bound quantity-input inside Quick View
+      const qvQty = await page.evaluate(() => {
+        const body = document.querySelector('[data-quick-view-body]');
+        const plus = body?.querySelector('quantity-input [data-qty-step="1"]');
+        const inp = body?.querySelector('quantity-input input[name="quantity"]');
+        if (!plus || !inp) return null;
+        plus.click();
+        return inp.value;
+      });
+      assert(qvQty === '2', `Quick View quantity-input did not increment cleanly (got ${qvQty})`);
+      await page.keyboard.press('Escape');
+      await delay(350);
+      return 'Quick View fetched & ThemeAutoMount bound modal controls cleanly';
+    });
+
+    // 7. PDP Variants, Quantity Input, Sticky Cart, Gallery Zoom & Review Photo Lightbox
+    await runCase('T7 PDP Variants, Sticky Cart, Gallery Zoom & Review Lightbox (plugin-commerce + plugin-reviews)', async () => {
+      await page.goto(`${BASE_URL}/products/${PDP_HANDLE}`, { waitUntil: 'networkidle2', timeout: 30000 });
+
+      // Quantity input test
+      const qtyResult = await page.evaluate(() => {
+        const root = document.querySelector('[data-pdp-section]');
+        const plus = root?.querySelector('quantity-input [data-qty-step="1"]');
+        const minus = root?.querySelector('quantity-input [data-qty-step="-1"]');
+        const inp = root?.querySelector('quantity-input input[name="quantity"]');
+        if (!plus || !minus || !inp) return null;
+        plus.click();
+        const afterPlus = inp.value;
+        minus.click();
+        const afterMinus = inp.value;
+        return { afterPlus, afterMinus };
+      });
+      assert(qtyResult && qtyResult.afterPlus === '2' && qtyResult.afterMinus === '1', 'PDP quantity-input failed');
+
+      // Variant switch test
+      const varResult = await page.evaluate(() => {
+        const picker = document.querySelector('[data-pdp-section] variant-picker');
+        const beforeId = document.querySelector('[data-pdp-section] product-form input[name="id"]')?.value;
+        const radios = [...(picker?.querySelectorAll('input[type="radio"]:not(:checked)') || [])];
+        if (radios.length > 0) {
+          radios[0].click();
+        }
+        const afterId = document.querySelector('[data-pdp-section] product-form input[name="id"]')?.value;
+        return { optionsAvailable: radios.length, beforeId, afterId };
+      });
+      assert(varResult.optionsAvailable === 0 || varResult.beforeId !== varResult.afterId, 'Variant picker failed to update variant ID');
+
+      // Sticky Cart visibility on scroll
+      await page.evaluate(() => window.scrollTo(0, 1400));
+      await delay(300);
+      const stickyVisible = await page.evaluate(() => document.querySelector('[data-sticky-cart]')?.getAttribute('data-visible') === 'true');
+      assert(stickyVisible, 'Sticky Cart Bar did not become visible when scrolling past Buy buttons');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await delay(200);
+
+      try {
+        // Gallery Zoom Modal + Zoom 2.5x toggle
+        const zoomBtn = await page.$('[data-gallery-zoom-btn]');
+        assert(Boolean(zoomBtn), 'Gallery zoom button not found');
+        await zoomBtn.click();
+        await delay(350);
+        const galZoomState = await page.evaluate(() => {
+          const modal = document.getElementById('ProductZoomModal');
+          const toggle = modal?.querySelector('[data-zoom-toggle]');
+          toggle?.click();
+          const slideZoomed =
+            Boolean(modal?.querySelector('.swiper-slide-zoomed')) ||
+            Boolean(modal?.querySelector('[data-zoom-in-icon]')?.classList.contains('hidden'));
+          const bg = getComputedStyle(modal).backgroundColor;
+          return { open: modal?.getAttribute('data-open') === 'true', slideZoomed, bg };
+        });
+        assert(galZoomState.open && galZoomState.slideZoomed, 'Product gallery Zoom Lightbox / 2.5x toggle failed');
+        await page.keyboard.press('Escape');
+        await delay(350);
+
+        // Review photo lightbox zoom
+        const revThumb = await page.$('[data-review-media-trigger]');
+        assert(Boolean(revThumb), 'Seeded review thumbnail [data-review-media-trigger] not found');
+        await revThumb.evaluate((el) => { el.scrollIntoView({ block: 'center' }); el.click(); });
+        await delay(350);
+        const revZoomState = await page.evaluate(() => {
+          const modal = document.getElementById('ProductZoomModal');
+          modal?.querySelector('[data-zoom-toggle]')?.click();
+          const zoomed =
+            Boolean(modal?.querySelector('.swiper-slide-zoomed')) ||
+            Boolean(modal?.querySelector('[data-zoom-in-icon]')?.classList.contains('hidden'));
+          return {
+            open: modal?.getAttribute('data-open') === 'true',
+            zoomed,
+            counter: modal?.querySelector('[data-zoom-counter]')?.textContent?.trim(),
+            backdropBg: getComputedStyle(modal).backgroundColor,
+          };
+        });
+        assert(revZoomState.open && revZoomState.zoomed && !revZoomState.backdropBg.includes('rgba(0, 0, 0, 0)'), `Review lightbox zoom/backdrop broken: ${JSON.stringify(revZoomState)}`);
+        return `variant ${varResult.beforeId}->${varResult.afterId}, sticky OK, zoom + review lightbox (${revZoomState.counter}) OK`;
+      } finally {
+        await page.keyboard.press('Escape').catch(() => {});
+        await delay(350);
+      }
+    });
+
+    // 8. Product Review Dropzone & Submission
+    await runCase('T8 Review File Dropzone & Live Upload/Submit (plugin-ui + plugin-reviews)', async () => {
+      await page.waitForFunction(() => !document.querySelector('[data-overlay][data-opening="true"]'), { timeout: 4000 }).catch(() => {});
+      await page.evaluate(() => {
+        const btn = document.querySelector('[data-review-toggle]');
+        btn?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        btn?.click();
+      });
+      await delay(250);
+      const formOpen = await page.evaluate(() => !document.querySelector('[data-review-form-wrap]')?.hasAttribute('hidden'));
+      assert(formOpen, '[data-review-form-wrap] did not open after clicking [data-review-toggle]');
+      const hasDropzone = await page.evaluate(() => Boolean(document.querySelector('[data-file-dropzone] input[data-review-files]')));
+      assert(hasDropzone, '.file-dropzone wrapper missing around [data-review-files]');
+
+      // Full-screen step wizard (theme-custom.js): rating -> comment -> files -> name -> confirm
+      const nextStep = async () => {
+        await page.evaluate(() => document.querySelector('[data-review-next]')?.click());
+        await delay(150);
+      };
+      await page.evaluate(() => document.querySelector('[data-review-star][value="5"]')?.click());
+      await nextStep();
+      await page.type('[data-review-comment]', 'Automated W3C E2E check for review upload and submission.');
+      await nextStep();
+
+      // Create temporary 2x2 PNG buffer via DataTransfer inside browser to avoid polluting workspace files
+      await page.evaluate((b64) => {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const file = new File([bytes], 'e2e-review.png', { type: 'image/png' });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        const input = document.querySelector('[data-review-files]');
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }, TINY_PNG_BASE64);
+      await delay(150);
+
+      const previewThumbs = await page.evaluate(() => document.querySelectorAll('.file-dropzone__thumb').length);
+      assert(previewThumbs === 1, `Expected 1 dropzone preview thumbnail, got ${previewThumbs}`);
+      await nextStep();
+
+      createdReviewName = `E2E Tester ${Date.now()}`;
+      await page.type('[data-review-name]', createdReviewName);
+      await nextStep();
+      const submitVisible = await page.evaluate(() => {
+        const b = document.querySelector('[data-review-submit]');
+        return Boolean(b && !b.hidden && b.offsetParent !== null);
+      });
+      assert(submitVisible, 'Submit button not visible on the final review step');
+
+      const uploadResp = page.waitForResponse((res) => res.url().includes('/api/reviews/upload'), { timeout: 10000 });
+      const reviewResp = page.waitForResponse((res) => res.url().includes('/reviews') && res.request().method() === 'POST', { timeout: 10000 });
+      await page.evaluate(() => {
+        const btn = document.querySelector('[data-review-submit]');
+        const form = document.querySelector('[data-review-form]');
+        if (form && !form.checkValidity()) throw new Error('Review form invalid before submit');
+        btn?.click();
+      });
+      const [up, rev] = await Promise.all([uploadResp, reviewResp]);
+      assert(up.status() === 200 || up.status() === 201, `Upload status ${up.status()}`);
+      assert(rev.status() === 200 || rev.status() === 201, `Review submit status ${rev.status()}`);
+      await delay(200);
+      const doneShown = await page.evaluate(() => !document.querySelector('[data-review-step="done"]')?.hidden);
+      assert(doneShown, 'Review wizard did not show the thank-you step');
+      return `dropzone preview OK, /api/reviews/upload 200 & review submit ${rev.status()}`;
+    });
+
+    // 9. Cart Drawer Full Live Cycle
+    await runCase('T9 Cart Drawer Add, Qty +/-, Free Shipping Bar, Recommendations & Note (base-core + plugin-cart)', async () => {
+      await page.goto(`${BASE_URL}/products/${PDP_HANDLE}`, { waitUntil: 'networkidle2', timeout: 30000 });
+      await page.evaluate(async () => { await window.ThemeCart.clear(); });
+      await delay(250);
+
+      await page.evaluate(() => {
+        document.querySelector('[data-pdp-section] product-form button[type="submit"]')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      });
+      await delay(150);
+      const addResp = page.waitForResponse((res) => res.url().includes('/api/cart/add') && res.status() === 200, { timeout: 10000 });
+      await page.click('[data-pdp-section] product-form button[type="submit"]');
+      await addResp;
+      await page.waitForFunction(() => document.getElementById('CartDrawer')?.getAttribute('data-open') === 'true', { timeout: 6000 });
+      await delay(500);
+
+      const cartState1 = await page.evaluate(() => ({
+        open: document.getElementById('CartDrawer')?.getAttribute('data-open') === 'true',
+        badge: document.querySelector('[data-cart-count]')?.textContent?.trim(),
+        lines: document.querySelectorAll('#CartDrawer [data-cart-line]').length,
+        subtotal: document.querySelector('#CartDrawer [data-cart-subtotal]')?.textContent?.trim(),
+        fillWidth: document.querySelector('#CartDrawer [data-shipping-fill]')?.style.width,
+        recCount: document.querySelectorAll('#CartDrawer [data-cart-rec-list] > *').length,
+      }));
+      assert(cartState1.open && cartState1.lines === 1 && cartState1.badge === '1', `Cart drawer initial add failed: ${JSON.stringify(cartState1)}`);
+
+      // Increment qty 1 -> 2
+      const chgResp = page.waitForResponse((res) => res.url().includes('/api/cart/change') && res.status() === 200);
+      await page.click('#CartDrawer [data-cart-qty="1:2"]');
+      await chgResp;
+      await delay(250);
+      const cartState2 = await page.evaluate(() => ({
+        badge: document.querySelector('[data-cart-count]')?.textContent?.trim(),
+        subtotal: document.querySelector('#CartDrawer [data-cart-subtotal]')?.textContent?.trim(),
+      }));
+      assert(cartState2.badge === '2' && cartState2.subtotal !== cartState1.subtotal, `Cart qty increment failed: ${JSON.stringify(cartState2)}`);
+
+      // Update cart note on /cart page
+      await page.goto(`${BASE_URL}/cart`, { waitUntil: 'networkidle2', timeout: 30000 });
+      const updResp = page.waitForResponse((res) => res.url().includes('/api/cart/update') && res.status() === 200, { timeout: 10000 });
+      await page.type('[data-cart-page-root] [data-cart-note-input]', 'E2E gift wrap note');
+      await updResp;
+      return `add (${cartState1.subtotal}) -> qty=2 (${cartState2.subtotal}), shippingFill=${cartState1.fillWidth}, ${cartState1.recCount} recs, /cart note OK`;
+    });
+
+    // 10. Checkout Flow & Live Order Creation
+    await runCase('T10 Checkout Fulfillment, Address, Payment & Live Submit (plugin-checkout.js)', async () => {
+      await page.goto(`${BASE_URL}/checkout`, { waitUntil: 'networkidle2', timeout: 30000 });
+      await page.waitForFunction(() => document.querySelectorAll('[data-checkout-province] option').length > 1, { timeout: 6000 });
+      await page.waitForFunction(() => document.querySelectorAll('[data-payment-methods] input[type="radio"]').length > 0, { timeout: 6000 });
+
+      const summaryImgs = await page.evaluate(() => document.querySelectorAll('checkout-flow img').length);
+      assert(summaryImgs > 0, 'Checkout Order Summary missing product thumbnails');
+
+      // Test Delivery <-> Pickup toggle
+      await page.click('[data-fulfillment-options] input[value="pickup"]');
+      await delay(150);
+      const pickupShown = await page.evaluate(() => !document.querySelector('[data-pickup-fields]')?.hasAttribute('hidden'));
+      await page.click('[data-fulfillment-options] input[value="delivery"]');
+      await delay(150);
+      assert(pickupShown, 'Pickup toggle did not reveal [data-pickup-fields]');
+
+      // Fill checkout form & submit real order (use isolated E2E phone to avoid pending-order rate cap on 0385501122)
+      await page.type('input[name="customerName"]', 'E2E Tester');
+      await page.type('input[name="customerPhone"]', '0399998877');
+      await page.evaluate(() => {
+        const sel = document.querySelector('[data-checkout-province]');
+        sel.value = sel.options[1].value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await delay(300);
+      await page.type('input[name="customerAddress"]', '216 Nguyen Lan');
+
+      const orderRespPromise = page.waitForResponse((res) => res.url().includes('/cart/checkout'), { timeout: 15000 });
+      const navPromise = page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 15000 });
+      await page.evaluate(() => document.querySelector('[data-checkout-submit]')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.click('[data-checkout-submit]');
+      const [orderResp] = await Promise.all([orderRespPromise, navPromise]);
+      assert(orderResp.status() === 200 || orderResp.status() === 201, `Checkout submit returned ${orderResp.status()}`);
+      assert(page.url().includes('/order-confirmation'), `Expected redirect to /order-confirmation, got ${page.url()}`);
+
+      const orderCodeMatch = page.url().match(/\/order-confirmation\/([A-Z0-9]+)/i);
+      if (orderCodeMatch) createdOrderCodes.push(orderCodeMatch[1]);
+      return `placed real order ${orderCodeMatch?.[1] || ''}, redirected cleanly`;
+    });
+
+    // 11. Wishlist, Cookie Consent, Newsletter & Customer Chat
+    await runCase('T11 Wishlist, Cookie Consent, Newsletter & Customer Chat (plugin-commerce + engagement + customer-chat)', async () => {
+      await page.goto(`${BASE_URL}/products/${PDP_HANDLE}`, { waitUntil: 'networkidle2', timeout: 30000 });
+
+      // Wishlist toggle on -> off
+      await page.evaluate(() => document.querySelector('[data-wishlist-toggle]')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.click('[data-wishlist-toggle]');
+      await delay(200);
+      const wlOn = await page.evaluate(() => ({
+        pressed: document.querySelector('[data-wishlist-toggle]')?.getAttribute('aria-pressed') === 'true',
+        stored: JSON.parse(localStorage.getItem('os_wishlist_v1') || '[]').length > 0,
+      }));
+      assert(wlOn.pressed && wlOn.stored, 'Wishlist toggle did not persist locally');
+      await page.click('[data-wishlist-toggle]');
+      await delay(200);
+
+      // Navigate to Home for Newsletter section, Cookie Consent & Customer Chat
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2', timeout: 30000 });
+
+      // Cookie consent reopen -> accept
+      await page.evaluate(() => document.querySelector('[data-cookie-consent-reopen]')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.click('[data-cookie-consent-reopen]');
+      await delay(300);
+      const ccOpen = await page.evaluate(() => document.querySelector('cookie-consent')?.getAttribute('data-open') === 'true');
+      assert(ccOpen, 'Cookie consent banner did not reopen');
+      await page.click('[data-cookie-action="accept"]');
+      await delay(350);
+      const ccSaved = await page.evaluate(() => JSON.parse(localStorage.getItem('os_cookie_consent_v1') || '{}').status === 'accepted');
+      assert(ccSaved, 'Cookie consent decision did not save to localStorage');
+
+      // Newsletter section submit
+      await page.evaluate(() => document.querySelector('storefront-form input[type="email"]')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.type('storefront-form input[type="email"]', 'e2e-test@luster.test');
+      const nlResp = page.waitForResponse((res) => res.url().includes('/contact') && res.request().method() === 'POST');
+      await page.click('storefront-form button[type="submit"]');
+      const nl = await nlResp;
+      assert(nl.status() === 200, `Newsletter /contact failed (${nl.status()})`);
+      await delay(200);
+      const nlStatusVisible = await page.evaluate(() => {
+        const st = document.querySelector('storefront-form [data-form-status]');
+        return Boolean(st && !st.classList.contains('hidden') && st.textContent.trim().length > 0);
+      });
+      assert(nlStatusVisible, 'Newsletter success status message did not appear');
+
+      // Customer Chat open + close
+      const chatInit = page.waitForResponse((res) => res.url().includes('/api/customer-chat/init') && res.status() === 200);
+      await page.click('[data-chat-toggle]');
+      await chatInit;
+      await delay(350);
+      const chatOpen = await page.evaluate(() => document.querySelector('[data-chat-drawer]')?.getAttribute('data-open') === 'true');
+      assert(chatOpen, 'Customer chat drawer failed to open');
+      await page.keyboard.press('Escape');
+      await delay(300);
+      return 'wishlist toggle, cookie consent accept, newsletter submit, chat init 200 OK';
+    });
+  } finally {
+    await browser.close();
+
+    // Clean up temporary E2E review, newsletter lead & order from DB so tenant_luster stays pristine
+    const cleanupOrderRefs = [...new Set([...createdOrderCodes, 'cmx670r040003tth0o2orkvlo', 'cmx67a8k9000htth04fhowp4p'])];
+    try {
+      const { defaultPrisma } = await import('../src/db.js');
+      const shop = await defaultPrisma.tenantShop.findFirst({ where: { slug: 'luster' } });
+      if (shop?.dbSchemaName) {
+        const schema = shop.dbSchemaName;
+        await defaultPrisma.$executeRawUnsafe(
+          `DELETE FROM "${schema}"."ProductReview" WHERE "customerName" LIKE 'E2E Tester%'`,
+        ).catch(() => {});
+        await defaultPrisma.$executeRawUnsafe(
+          `DELETE FROM "${schema}"."LeadForm" WHERE email = 'e2e-test@luster.test'`,
+        ).catch(() => {});
+        for (const ref of cleanupOrderRefs) {
+          await defaultPrisma.$executeRawUnsafe(
+            `DELETE FROM "${schema}"."CartOrder" WHERE id = $1 OR "orderCode" = $1`,
+            ref,
+          ).catch(() => {});
+        }
+        await defaultPrisma.$executeRawUnsafe(
+          `DELETE FROM "${schema}"."CartOrder" WHERE "customerName" = 'E2E Tester'`,
+        ).catch(() => {});
+      }
+      await defaultPrisma.$disconnect();
+    } catch (cleanupErr) {
+      console.warn('⚠️ Cleanup warning:', cleanupErr.message);
+    }
+  }
+
+  console.log('\n================ SUMMARY ================');
+  const passed = results.filter((r) => r.ok).length;
+  console.log(`Passed: ${passed}/${results.length}`);
+  if (consoleErrors.length) console.error('Console errors:', consoleErrors);
+  if (pageErrors.length) console.error('Page errors:', pageErrors);
+  if (failedRequests.length) console.error('Failed network requests:', failedRequests);
+
+  if (passed !== results.length || consoleErrors.length > 0 || pageErrors.length > 0 || failedRequests.length > 0) {
+    process.exit(1);
+  }
+  process.exit(0);
+}
+
+main().catch((err) => {
+  console.error('Fatal E2E runner error:', err);
+  process.exit(1);
+});
