@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>
+      {{ page_title | escape }}
+      {%- unless page_title contains shop.name %} - {{ shop.name | escape }}{% endunless -%}
+    </title>
+    {%- if page_description != blank -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+    {%- if canonical_url != blank -%}
+      <link rel="canonical" href="{{ canonical_url | escape }}">
+    {%- endif -%}
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 | escape }}">
+    {%- endif -%}
+
+    {% render 'meta-tags' %}
+    {{ content_for_header }}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    {{ 'tokens.css' | asset_url | stylesheet_tag }}
+    {% render 'theme-variables' %}
+    {{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'motion-presets.css' | asset_url | stylesheet_tag }}
+
+    <script src="{{ 'plugin-preloader.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'base-core.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'plugin-ui.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'plugin-reveal.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'plugin-cart.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'swiper-bundle.min.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'plugin-slider.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'plugin-commerce.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'plugin-reviews.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'plugin-engagement.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'customer-chat.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'plugin-account.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'plugin-checkout.js' | asset_url }}" defer="defer"></script>
+  </head>
+
+  {%- liquid
+    if header_variant != blank
+      assign current_header_variant = header_variant
+    elsif is_focused_layout
+      assign current_header_variant = 'minimal'
+    else
+      assign current_header_variant = 'standard'
+    endif
+
+    if footer_variant != blank
+      assign current_footer_variant = footer_variant
+    elsif is_focused_layout
+      assign current_footer_variant = 'minimal'
+    else
+      assign current_footer_variant = 'standard'
+    endif
+  -%}
+  <body
+    class="color-scheme-1 template-{{ request.page_type | default: 'unknown' | escape }}{% if current_header_variant == 'minimal' or is_focused_layout %} layout--focused{% endif %}{% if current_header_variant == 'transparent' %} header--has-transparent{% endif %}"
+    data-header-variant="{{ current_header_variant | escape }}"
+    data-footer-variant="{{ current_footer_variant | escape }}"
+    data-cart-type="drawer"
+    data-preloader="{{ settings.preloader_style | default: 'top-bar' | escape }}"
+    data-motion-preset="{{ settings.motion_preset | default: 'editorial' | escape }}"
+    data-scroll-reveal="{{ settings.enable_scroll_reveal | default: true | escape }}"
+    data-reveal-style="{{ settings.reveal_style | default: 'fade-up' | escape }}"
+    data-card-hover="{{ settings.card_hover_style | default: 'swap-media' | escape }}"
+    data-banner-hover="{{ settings.banner_hover_style | default: 'zoom' | escape }}"
+    data-button-hover="{{ settings.button_hover_style | default: 'arrow-shift' | escape }}"
+    data-currency-code="{{ currency_info.currency | default: shop.currency | default: 'VND' | escape }}"
+    data-currency-symbol="{{ currency_info.symbol | default: '₫' | escape }}"
+    data-currency-rate="{{ currency_info.rate | default: 1 | escape }}"
+  >
+    {%- assign pre_style = settings.preloader_style | default: 'top-bar' -%}
+    {%- if pre_style != 'none' -%}
+      <page-preloader data-variant="{{ pre_style | escape }}" aria-hidden="true">
+        {%- if pre_style == 'logo-pulse' -%}
+          {%- if settings.logo != blank -%}
+            <img src="{{ settings.logo | image_url: width: 320 | escape }}" alt="{{ shop.name | escape }}" class="preloader__logo" />
+          {%- else -%}
+            <span class="h3 preloader__logo">{{ shop.name | escape }}</span>
+          {%- endif -%}
+        {%- else -%}
+          <div class="preloader__track"><span class="preloader__fill"></span></div>
+        {%- endif -%}
+      </page-preloader>
+    {%- endif -%}
+
+    <a href="#MainContent" class="skip-link button button--sm">
+      Skip to content
+    </a>
+
+    <div
+      id="theme-header-group"
+      class="contents{% if current_header_variant == 'transparent' %} header-wrapper--transparent{% endif %}"
+      data-header-chrome
+    >
+      {%- case current_header_variant -%}
+        {%- when 'none' -%}
+        {%- when 'minimal' -%}
+          {% render 'header-minimal' %}
+        {%- else -%}
+          {% sections 'header-group' %}
+      {%- endcase -%}
+    </div>
+
+    <main id="MainContent" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    <div id="theme-footer-group" data-footer-chrome>
+      {%- case current_footer_variant -%}
+        {%- when 'none' -%}
+        {%- when 'minimal' -%}
+          {% render 'footer-minimal' %}
+        {%- else -%}
+          {% sections 'footer-group' %}
+      {%- endcase -%}
+    </div>
+
+    {%- if current_header_variant != 'minimal' and current_header_variant != 'none' and is_focused_layout != true -%}
+      {% sections 'overlay-group' %}
+    {%- elsif request.page_type == 'product' -%}
+      {% section 'cart-drawer' %}
+    {%- endif -%}
+    {%- assign show_commerce_modals = false -%}
+    {%- if current_header_variant != 'minimal' and is_focused_layout != true -%}
+      {%- assign show_commerce_modals = true -%}
+    {%- elsif request.page_type == 'product' -%}
+      {%- assign show_commerce_modals = true -%}
+    {%- endif -%}
+    {%- if show_commerce_modals -%}
+      {% render 'quick-view-modal' %}
+      {% render 'product-zoom-modal' %}
+    {%- endif -%}
+  </body>
+</html>

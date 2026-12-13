@@ -1,0 +1,299 @@
+/* Digital — Footer (sections/footer)
+   Design DNA: white footer, ink/grey text, blue logo and phone link,
+   hairline top border. Brand (company info) + link columns
+   (Products / Accessories / Support) + optional newsletter on top;
+   copyright, cookie preferences, locale, payment badges and socials
+   in the bottom bar. Scheme colors come from the color-{{ scheme }}
+   wrapper (default scheme-1 = white). */
+
+.footer {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.footer__inner {
+  padding-block: var(--gap-section);
+}
+
+.footer__grid {
+  display: grid;
+  gap: var(--gap-block);
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.footer__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__col--brand,
+  .footer__col--newsletter,
+  .footer__col--custom {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .footer__col--brand {
+    grid-column: span 6;
+  }
+
+  .footer__col--brand-narrow {
+    grid-column: span 3;
+  }
+
+  .footer__col--links {
+    grid-column: span 2;
+  }
+
+  .footer__col--newsletter {
+    grid-column: span 3;
+  }
+
+  .footer__col--custom {
+    grid-column: span 3;
+  }
+}
+
+/* Brand column: blue lowercase logo wordmark + company info */
+.footer__brand-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-tight);
+  text-transform: lowercase;
+  color: var(--color-primary);
+}
+
+.footer__brand-text {
+  max-width: var(--max-w-sm);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.footer__contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+  padding-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.footer__contact-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-micro);
+}
+
+.footer__contact-row .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex-shrink: 0;
+  color: var(--color-foreground-muted);
+}
+
+.footer__phone {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+}
+
+.footer__phone:hover {
+  color: var(--color-primary-hover);
+}
+
+/* Column headings + links */
+.footer__heading {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground);
+}
+
+.footer__text {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.footer__link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.footer__link {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground-secondary);
+}
+
+.footer__link:hover {
+  color: var(--color-primary);
+}
+
+.footer__link--inline {
+  font-size: var(--font-size-xs);
+}
+
+/* Mobile accordions for link columns; static headings on desktop.
+   Chevron rotation comes from base.css details[open] > summary > .icon. */
+.footer__accordion {
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.footer__accordion .accordion__summary {
+  padding-block: var(--space-3-5);
+}
+
+.footer__accordion .footer__link-list {
+  padding-bottom: var(--space-4);
+}
+
+.footer__links-desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .footer__accordion {
+    display: none;
+  }
+
+  .footer__links-desktop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-component);
+  }
+}
+
+/* Newsletter: stacked on mobile (input full width), one row above */
+.footer__newsletter-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.footer__newsletter-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-micro);
+}
+
+@media (min-width: 640px) {
+  .footer__newsletter-row {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .footer__newsletter-input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.footer__form-status {
+  font-size: var(--font-size-xs);
+  color: var(--color-success);
+}
+
+/* Bottom bar: legal left, locale + payments + socials right */
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-top: var(--gap-block);
+  padding-top: var(--gap-block);
+  border-top: var(--border-hairline) solid var(--color-border);
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-component);
+}
+
+.footer__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-component);
+}
+
+.footer__text-button {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+  cursor: pointer;
+}
+
+.footer__text-button:hover {
+  color: var(--color-primary);
+}
+
+.footer__locale {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-micro);
+}
+
+.footer__locale .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-foreground-muted);
+}
+
+.footer__payments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-micro);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer__payment {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer__payment svg {
+  display: block;
+  height: var(--space-6);
+  width: auto;
+}
+
+.footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}

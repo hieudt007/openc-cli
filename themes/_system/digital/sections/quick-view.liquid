@@ -1,0 +1,256 @@
+{{ 'sections/quick-view.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign banner_hover = section.settings.banner_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign product_form_id = 'QuickViewForm-' | append: section.id | append: '-' | append: product.id
+  assign main_media = current_variant.featured_image | default: product.featured_image
+  assign active_price = current_variant.price | default: product.price
+  assign active_compare = current_variant.compare_at_price | default: product.compare_at_price
+  assign active_sku = current_variant.sku | default: product.sku
+  assign stock_avail = current_variant.available
+  if stock_avail == nil
+    assign stock_avail = product.available
+  endif
+-%}
+
+{%- if product != blank -%}
+  <div
+    class="color-{{ scheme }} bg-bg text-fg"
+    data-pdp-section
+    data-reveal="visible"
+    {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+    {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+  >
+    <div class="quick-view__layout">
+      <div class="quick-view__gallery-col">
+        <product-gallery class="stack--micro" data-banner {% if banner_hover != 'inherit' and banner_hover != blank %}data-hover="{{ banner_hover | escape }}"{% endif %}>
+          <div data-gallery-main data-banner-media class="quick-view__media">
+            {%- if main_media != blank -%}
+              <img
+                src="{{ main_media | image_url: width: 960 | escape }}"
+                alt="{{ main_media.alt | default: product.title | escape }}"
+                class="quick-view__img"
+                loading="eager"
+              />
+            {%- else -%}
+              <div class="quick-view__placeholder">
+                {{ 'product-1' | placeholder_svg_tag: 'quick-view__placeholder-svg' }}
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- if product.images.size > 1 -%}
+            <div class="quick-view__thumbs">
+              {%- for image in product.images limit: 5 -%}
+                <button
+                  type="button"
+                  data-gallery-thumb
+                  data-src="{{ image | image_url: width: 960 | escape }}"
+                  aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                  class="quick-view__thumb"
+                >
+                  <img
+                    src="{{ image | image_url: width: 200 | escape }}"
+                    alt="{{ image.alt | default: product.title | escape }}"
+                    class="quick-view__thumb-img"
+                    loading="lazy"
+                  />
+                </button>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </product-gallery>
+      </div>
+
+      <div class="stack--component quick-view__buybox" data-product-root>
+        {%- if section.settings.show_vendor != false and product.vendor != blank -%}
+          <div class="eyebrow">{{ product.vendor | escape }}</div>
+        {%- endif -%}
+
+        <h2 class="h3">{{ product.title | escape }}</h2>
+
+        <div class="cluster quick-view__price-row">
+          <span class="quick-view__price tabular-nums" data-pdp-price>
+            {{ active_price | money | escape }}
+          </span>
+          <span class="price__compare" data-pdp-compare {% unless active_compare > active_price %}hidden{% endunless %}>
+            {{ active_compare | money | escape }}
+          </span>
+          {%- if product.isFlashSale -%}
+            <span class="badge badge--sale"><span class="badge__dot" aria-hidden="true"></span>Flash sale</span>
+            {%- if product.flashSaleEndTime != blank -%}
+              <span class="quick-view__flash-countdown tabular-nums" data-flash-countdown="{{ product.flashSaleEndTime | escape }}"></span>
+            {%- endif -%}
+          {%- elsif active_compare > active_price -%}
+            <span class="badge badge--sale"><span class="badge__dot" aria-hidden="true"></span>Sale</span>
+          {%- endif -%}
+        </div>
+
+        <div class="cluster quick-view__meta-row">
+          <span
+            class="cluster quick-view__stock"
+            data-pdp-stock
+            data-instock-label="In stock"
+            data-soldout-label="Out of stock"
+            {% if stock_avail == false %}data-stock-state="out"{% else %}data-stock-state="in"{% endif %}
+          >
+            <span class="icon">{% icon 'package' %}</span>
+            {%- if stock_avail == false -%}Out of stock{%- else -%}In stock{%- endif -%}
+          </span>
+          {%- if section.settings.show_sku != false and active_sku != blank -%}
+            <span>SKU: <strong class="quick-view__meta-strong" data-pdp-sku>{{ active_sku | escape }}</strong></span>
+          {%- endif -%}
+        </div>
+
+        {%- if section.settings.show_short_description != false and product.excerpt != blank -%}
+          <p class="quick-view__excerpt line-clamp-3">
+            {{ product.excerpt | strip_html | escape }}
+          </p>
+        {%- endif -%}
+
+        {%- unless product.has_only_default_variant -%}
+          <variant-picker class="stack--component">
+            <script type="application/json">{{ product.variants | json }}</script>
+            {%- for option in product.options_with_values -%}
+              <fieldset data-option-group class="quick-view__option">
+                <legend class="field__label">{{ option.name | escape }}</legend>
+                <div class="quick-view__option-grid">
+                  {%- for value in option.values -%}
+                    {%- assign opt_id = 'QVOption-' | append: product.id | append: '-' | append: option.position | append: '-' | append: forloop.index -%}
+                    <label class="choice-card quick-view__option-card" for="{{ opt_id }}">
+                      <input
+                        type="radio"
+                        id="{{ opt_id }}"
+                        name="qv-options[{{ option.name | escape }}]"
+                        value="{{ value | escape }}"
+                        class="sr-only variant-pill-input"
+                        {% if option.selected_value == value or forloop.first %}checked{% endif %}
+                      />
+                      <span class="quick-view__option-value">{{ value | escape }}</span>
+                    </label>
+                  {%- endfor -%}
+                </div>
+              </fieldset>
+            {%- endfor -%}
+          </variant-picker>
+        {%- endunless -%}
+
+        <div class="cluster quick-view__qty-row">
+          <span class="field__label">Quantity</span>
+          <quantity-input>
+            <button type="button" class="icon-button" aria-label="Decrease quantity" data-qty-step="-1">
+              <span class="icon">{% icon 'minus' %}</span>
+            </button>
+            <input
+              type="number"
+              name="quantity"
+              form="{{ product_form_id }}"
+              value="1"
+              min="1"
+              aria-label="Quantity"
+              class="qty-control__input"
+            />
+            <button type="button" class="icon-button" aria-label="Increase quantity" data-qty-step="1">
+              <span class="icon">{% icon 'plus' %}</span>
+            </button>
+          </quantity-input>
+        </div>
+
+        <div class="quick-view__buy-row">
+          <product-form class="quick-view__form" data-quick-view-form>
+            <form id="{{ product_form_id }}">
+              <input type="hidden" name="id" value="{{ current_variant.id | escape }}" />
+              <button
+                type="submit"
+                class="button button--lg button--full"
+                data-add-text="Add to cart"
+                data-soldout-text="Sold out"
+                {% if stock_avail == false %}disabled{% endif %}
+              >
+                {%- if stock_avail == false -%}
+                  Sold out
+                {%- else -%}
+                  Add to cart
+                {%- endif -%}
+              </button>
+            </form>
+          </product-form>
+
+          {%- if section.settings.show_wishlist != false -%}
+            <button
+              type="button"
+              class="icon-button icon-button--outline icon-button--lg quick-view__wishlist"
+              data-wishlist-toggle
+              data-product-id="{{ product.id | escape }}"
+              aria-pressed="false"
+              aria-label="Save to wishlist"
+            >
+              <span class="icon">{% icon 'heart' %}</span>
+            </button>
+          {%- endif -%}
+        </div>
+
+        <div>
+          <a href="{{ product.url | escape }}" class="quick-view__details-link">
+            <span>View full details</span>
+            <span class="icon">{% icon 'arrow-right' %}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+{%- else -%}
+  <div class="empty-state">
+    <p class="text-secondary">Product not found.</p>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Quick view product",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": true },
+    { "type": "checkbox", "id": "show_sku", "label": "Show SKU", "default": true },
+    { "type": "checkbox", "id": "show_short_description", "label": "Show short description", "default": true },
+    { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist button", "default": true },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "banner_hover",
+      "label": "Gallery hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "zoom", "label": "Zoom" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "none"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,42 @@
+{{ 'sections/snippet-footer-minimal.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign resolved_menu = minimal_menu
+  if resolved_menu == blank and footer_minimal_menu != blank
+    assign resolved_menu = linklists[footer_minimal_menu] | default: footer_minimal_menu
+  endif
+  if resolved_menu == blank or resolved_menu.links == blank
+    assign resolved_menu = linklists['footer']
+  endif
+-%}
+<footer
+  class="footer-minimal color-scheme-1"
+  role="contentinfo"
+  data-footer-minimal
+>
+  <div class="container footer-minimal__inner">
+    <div class="footer-minimal__copy">
+      &copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}.
+      <span>All rights reserved.</span>
+    </div>
+
+    <ul class="footer-minimal__links" role="list">
+      {%- if resolved_menu != blank and resolved_menu.links.size > 0 -%}
+        {%- for link in resolved_menu.links -%}
+          <li>
+            <a href="{{ link.url | default: '/' | escape }}" class="footer-minimal__link">{{ link.title | escape }}</a>
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        <li>
+          <a href="{{ routes.root_url | default: '/' | escape }}" class="footer-minimal__link">Home</a>
+        </li>
+        <li>
+          <a href="{{ routes.all_products_collection_url | default: '/collections/all' | escape }}" class="footer-minimal__link">Catalog</a>
+        </li>
+        <li>
+          <a href="{{ routes.search_url | default: '/search' | escape }}" class="footer-minimal__link">Search</a>
+        </li>
+      {%- endif -%}
+    </ul>
+  </div>
+</footer>

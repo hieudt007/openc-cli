@@ -1,0 +1,61 @@
+/* Digital — Newsletter
+   Centered statement on the scheme surface + email row: bordered input
+   (base .field__input) beside the blue uppercase button, both 10px
+   radius per DNA (never pill). Stacked full-width on mobile; the input
+   only flexes in the horizontal row. Only layout lives here — input and
+   button looks come from base.css. */
+
+.newsletter__wrap {
+  max-width: var(--container-narrow-width);
+}
+
+.newsletter__inner {
+  align-items: center;
+  text-align: center;
+}
+
+.newsletter__form-wrap {
+  display: block;
+  width: 100%;
+  max-width: var(--max-w-lg);
+  margin-inline: auto;
+  padding-top: var(--gap-micro);
+}
+
+.newsletter__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.newsletter__input {
+  width: 100%;
+}
+
+.newsletter__submit {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .newsletter__row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .newsletter__input {
+    flex: 1;
+    width: auto;
+    min-width: var(--space-0);
+  }
+
+  .newsletter__submit {
+    width: auto;
+    flex-shrink: 0;
+  }
+}
+
+.newsletter__status {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-success);
+}

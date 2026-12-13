@@ -1,0 +1,96 @@
+{{ 'sections/contact-form.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+-%}
+
+<div
+  class="color-{{ scheme }} contact-form"
+  data-reveal
+  {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div class="container section-pad contact-form__wrap">
+    <div class="section-head">
+      {% if section.settings.heading != blank %}<h2 class="section-title">{{ section.settings.heading | escape }}</h2>{% endif %}
+      {%- if section.settings.subheading != blank -%}
+        <p class="section-subtitle">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <storefront-form class="contact-form__form-wrap">
+      <form action="/contact" method="post" class="stack--block contact-form__form" data-success-msg="Message sent. We will reply shortly.">
+        <input type="hidden" name="form_type" value="contact" />
+
+        <div class="grid-2 contact-form__row">
+          <div class="field">
+            <label for="ContactName-{{ section.id }}" class="field__label">Full name</label>
+            <input id="ContactName-{{ section.id }}" type="text" name="contact[name]" required placeholder="Your name" />
+          </div>
+          <div class="field">
+            <label for="ContactEmail-{{ section.id }}" class="field__label">Email address</label>
+            <input id="ContactEmail-{{ section.id }}" type="email" name="contact[email]" required placeholder="you@example.com" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ContactPhone-{{ section.id }}" class="field__label">Phone number</label>
+          <input id="ContactPhone-{{ section.id }}" type="tel" name="contact[phone]" placeholder="Optional" />
+        </div>
+
+        <div class="field">
+          <label for="ContactBody-{{ section.id }}" class="field__label">Message</label>
+          <textarea id="ContactBody-{{ section.id }}" name="contact[body]" required placeholder="How can we help?"></textarea>
+        </div>
+
+        <div class="contact-form__footer">
+          <p data-form-status class="hidden contact-form__status"></p>
+          <button type="submit" class="button contact-form__submit" {% if btn_hover != 'inherit' and btn_hover != blank %}data-hover="{{ btn_hover | escape }}"{% endif %}>Send message</button>
+        </div>
+      </form>
+    </storefront-form>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "content_block": true,
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Contact us" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Have a question? Send us a message and our team will respond promptly." },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "zoom-out", "label": "Zoom out" },
+        { "value": "clip-up", "label": "Clip curtain up" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "presets": [{ "name": "Contact form" }]
+}
+{% endschema %}

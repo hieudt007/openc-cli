@@ -1,0 +1,90 @@
+/* Digital — Hero banner
+   DNA: full-width tinted carousel band (#EEF2F7 on scheme-1 via --color-surface-hover,
+   which every scheme redefines), copy left / image
+   right in the split layout (snippet-hero-slide.css), dot pagination and
+   pill arrows below the track. Overlay + centered layouts stay available
+   through the layout setting. Shared primitives (.container, .section-pad,
+   .cluster, .icon-button, .ui-slider__pagination, .empty-state) live in
+   base.css; only positioning lives here. */
+
+.hero-banner.hero-banner--split {
+  background-color: var(--color-surface-hover);
+}
+
+.hero-banner__wrap {
+  padding-block: var(--space-10);
+}
+
+@media (min-width: 768px) {
+  .hero-banner__wrap {
+    padding-block: var(--space-14);
+  }
+}
+
+.hero-banner__slider {
+  display: block;
+  position: relative;
+}
+
+.hero-banner__track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  gap: var(--gap-block);
+}
+
+.hero-banner--full-bleed .hero-banner__track {
+  gap: var(--space-0);
+}
+
+.hero-banner__slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.hero-banner__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-top: var(--gap-block);
+}
+
+.hero-banner__pagination {
+  justify-content: flex-start;
+  margin-top: var(--space-0);
+}
+
+.hero-banner__arrows {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: var(--gap-micro);
+  margin-left: auto;
+}
+
+.hero-banner__custom {
+  margin-top: var(--gap-block);
+}
+
+/* Full-bleed overlay hero ignores the container gutters and section padding;
+   its controls float back inside the container width. */
+.hero-banner--full-bleed .hero-banner__wrap {
+  max-width: none;
+  padding-inline: var(--space-0);
+  padding-block: var(--space-0);
+}
+
+.hero-banner--full-bleed .hero-banner__controls {
+  max-width: var(--container-max-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+  padding-block: var(--gap-component);
+}
+
+.hero-banner--full-bleed .hero-banner__custom {
+  max-width: var(--container-max-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
