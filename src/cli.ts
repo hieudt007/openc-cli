@@ -31,6 +31,10 @@ import { findCyclicThemeColors, findDeadSchemeFields, findFrozenSchemeColors, fi
 import { findTailwindLeaks } from "./vendor/themeTailwindGuard.js";
 import { openDemoStore } from "./theme-dev/store.js";
 import { buildCartJson, createCartStore, getMockOrder, handleMockApi, listMockOrders } from "./theme-dev/api.js";
+import { searchUiLibrary } from "./ui-library/search.js";
+import { startUiLibraryServer } from "./ui-library/serve.js";
+import { installBundledSkills } from "./ui-library/init-skills.js";
+import { runRedesignGuards } from "./ui-library/redesign-check.js";
 
 const THEMES_ROOT = path.resolve(process.cwd(), "themes", "_system");
 // Directory of this file (src/) and the vendored web-base helpers next to it.
@@ -57,6 +61,9 @@ Usage:
   openc extract <theme> [--write]
   openc new <slug> [--from <path>]
   openc check <theme>
+  openc ui search <query> [--domains a,b] [--limit 5] [--json]
+  openc ui serve [--port 3101] [--query <q>]
+  openc init-skills [--to <dir>]
   openc --help
 
   <theme> is a slug (theme under ./themes/_system) or a theme directory path.
@@ -78,8 +85,15 @@ Commands:
           the slug inside it. The new theme has no demo/ package yet: create
           one (theme-demo-package skill) before previewing it.
   check   Run every theme validator on a theme directory (Liquid/CSS/JS/
-          multilingual/shared/metadata/contracts + scheme/Tailwind guards)
+          multilingual/shared/metadata/contracts + scheme/Tailwind/redesign guards)
           and exit non-zero on failure. Same gates as "build --check".
+  ui      Offline UI & design-token lookup (bundled Qiaomu + UIUX CSV BM25).
+          "openc ui search <query> --json" returns style prompts, palettes,
+          typography pairings & catalog links; "openc ui serve" launches a local
+          visual explorer.
+  init-skills
+          Copy all bundled skills (theme-redesign, design-taste-frontend,
+          gsap-*, caveman*, ui-review-critic, ...) into <dir>/.agents/skills.
 
 Flags:
   --port <n>       Serve port (default 3100).
@@ -104,6 +118,10 @@ const RENDER_USAGE = `Usage: openc render <theme> --template <name> [--data <dem
 const EXTRACT_USAGE = `Usage: openc extract <theme> [--write]`;
 const NEW_USAGE = `Usage: openc new <slug> [--from <path>]`;
 const CHECK_USAGE = `Usage: openc check <theme>`;
+const UI_USAGE = `Usage:
+  openc ui search <query> [--domains product,style,color,typography,landing,motion] [--limit 5] [--json]
+  openc ui serve [--port 3101] [--query <q>]`;
+const INIT_SKILLS_USAGE = `Usage: openc init-skills [--to <dir>]`;
 
 /* ------------------------------------------------------------------ types */
 
@@ -175,7 +193,7 @@ interface ParsedArgs {
   opts: Map<string, string | true>;
 }
 
-const BOOLEAN_FLAGS = new Set(["check", "help", "write"]);
+const BOOLEAN_FLAGS = new Set(["check", "help", "write", "json"]);
 
 function parseArgs(argv: string[]): ParsedArgs {
   const command = argv[0] && !argv[0].startsWith("--") ? argv[0] : undefined;
@@ -214,6 +232,8 @@ function commandUsage(command: string | undefined): string {
   if (command === "extract") return EXTRACT_USAGE;
   if (command === "new") return NEW_USAGE;
   if (command === "check") return CHECK_USAGE;
+  if (command === "ui") return UI_USAGE;
+  if (command === "init-skills") return INIT_SKILLS_USAGE;
   return USAGE;
 }
 
@@ -829,6 +849,14 @@ async function runThemeChecks(themeDir: string): Promise<boolean> {
     }
   }
   log("[check] Metadata: SKIPPED (validate-metadata.mjs scans web-base src/graphql/metadata/objects, which openc-cli does not ship).");
+  const redesign = runRedesignGuards(themeDir);
+  if (redesign.hardcodedHexInSections.length > 0) {
+    const sample = redesign.hardcodedHexInSections.slice(0, 5).map((h) => `${h.file}:${h.line} (${h.match})`).join(", ");
+    log(`[check] Redesign guard WARN: ${redesign.hardcodedHexInSections.length} hardcoded hex color(s) in assets/sections/*.css (prefer var(--color-*)): ${sample}`);
+  }
+  for (const warn of redesign.gsapWarnings) {
+    log(`[check] Redesign guard WARN: ${warn}`);
+  }
   log("[check] Contracts + guards:");
   const contractsOk = await runContractCheck(themeDir);
   if (contractsOk) passed += 1;
@@ -1566,10 +1594,115 @@ async function cmdCheck(slug: string, _opts: Map<string, string | true>): Promis
   log(`Theme check PASSED for '${slug}'.`);
 }
 
+async function cmdUi(args: string[]): Promise<void> {
+  const sub = args[0];
+  if (!sub || sub === "--help" || sub === "-h") {
+    console.log(UI_USAGE);
+    return;
+  }
+  if (sub === "search") {
+    const terms: string[] = [];
+    let domains: string[] = [];
+    let limit = 5;
+    let asJson = false;
+    for (let i = 1; i < args.length; i += 1) {
+      const tok = args[i];
+      if (tok === "--json") {
+        asJson = true;
+      } else if (tok === "--domains" && args[i + 1]) {
+        domains = args[++i].split(",").map((s) => s.trim()).filter(Boolean);
+      } else if (tok.startsWith("--domains=")) {
+        domains = tok.slice(10).split(",").map((s) => s.trim()).filter(Boolean);
+      } else if (tok === "--limit" && args[i + 1]) {
+        limit = Number(args[++i]) || 5;
+      } else if (tok.startsWith("--limit=")) {
+        limit = Number(tok.slice(8)) || 5;
+      } else if (!tok.startsWith("--")) {
+        terms.push(tok);
+      } else {
+        fail(`Unknown flag '${tok}' for 'ui search'. ${UI_USAGE}`);
+      }
+    }
+    const query = terms.join(" ").trim();
+    if (!query) fail(`Search query required. ${UI_USAGE}`);
+    const result = searchUiLibrary(query, { domains, limit });
+    if (asJson) {
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+    console.log(`=== OpenC UI Lookup: "${result.query}" ===`);
+    if (result.qiaomu.styles.length > 0) {
+      console.log("\n[Visual Styles]");
+      for (const s of result.qiaomu.styles) {
+        console.log(`- ${String(s.name)} (${String(s.slug)}): ${String(s.tagline ?? "")}`);
+      }
+    }
+    if (result.qiaomu.components.length > 0) {
+      console.log("\n[UI Components]");
+      for (const c of result.qiaomu.components) {
+        console.log(`- ${String(c.name)}: ${String(c.tagline ?? "")}`);
+      }
+    }
+    for (const [dom, rows] of Object.entries(result.uiux)) {
+      console.log(`\n[UIUX: ${dom}]`);
+      for (const r of rows) console.log(`- ${JSON.stringify(r)}`);
+    }
+    if (result.qiaomu.catalog.length > 0) {
+      console.log("\n[Catalog References]");
+      for (const item of result.qiaomu.catalog) {
+        console.log(`- ${item.brand} (${item.category}): ${item.previewUrl}`);
+      }
+    }
+    return;
+  }
+  if (sub === "serve") {
+    let port = 3101;
+    let query = "luxury jewelry";
+    for (let i = 1; i < args.length; i += 1) {
+      const tok = args[i];
+      if (tok === "--port" && args[i + 1]) port = Number(args[++i]) || 3101;
+      else if (tok.startsWith("--port=")) port = Number(tok.slice(7)) || 3101;
+      else if (tok === "--query" && args[i + 1]) query = args[++i];
+      else if (tok.startsWith("--query=")) query = tok.slice(8);
+      else fail(`Unknown argument '${tok}' for 'ui serve'. ${UI_USAGE}`);
+    }
+    await startUiLibraryServer(port, query);
+    await new Promise(() => {});
+    return;
+  }
+  fail(`Unknown ui subcommand '${sub}'. ${UI_USAGE}`);
+}
+
+async function cmdInitSkills(args: string[]): Promise<void> {
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(INIT_SKILLS_USAGE);
+    return;
+  }
+  let target = process.cwd();
+  for (let i = 0; i < args.length; i += 1) {
+    const tok = args[i];
+    if (tok === "--to" && args[i + 1]) target = args[++i];
+    else if (tok.startsWith("--to=")) target = tok.slice(5);
+    else if (!tok.startsWith("--")) target = tok;
+    else fail(`Unknown flag '${tok}' for 'init-skills'. ${INIT_SKILLS_USAGE}`);
+  }
+  const res = installBundledSkills(target);
+  log(`Installed ${res.installed.length} skills into ${res.targetDir}: ${res.installed.join(", ")}`);
+}
+
 /* --------------------------------------------------------------------- main */
 
 async function main(): Promise<void> {
-  const { command, slug, opts } = parseArgs(process.argv.slice(2));
+  const rawArgs = process.argv.slice(2);
+  if (rawArgs[0] === "ui") {
+    await cmdUi(rawArgs.slice(1));
+    return;
+  }
+  if (rawArgs[0] === "init-skills") {
+    await cmdInitSkills(rawArgs.slice(1));
+    return;
+  }
+  const { command, slug, opts } = parseArgs(rawArgs);
 
   if (opts.get("help") === true || command === "help") {
     console.log(command === undefined ? USAGE : commandUsage(command));

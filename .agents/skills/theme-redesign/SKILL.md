@@ -70,8 +70,17 @@ Phân nhánh theo loại đầu vào của người dùng và **bắt buộc ghi
 2. Chuẩn hóa thành bản `.cache/design_dna.md` gồm thông số cụ thể để toàn bộ Subagent nhìn chung 1 nguồn chuẩn.
 
 ### Nhánh C — Đầu vào là Mô Tả Phong Cách (Prompt Style)
-1. Kích hoạt tư duy từ 👉 **[theme-design-craft](../theme-design-craft/SKILL.md)** (chống 10 lỗi AI-slop, chọn bảng màu xuất phát từ ngành hàng + Motion Preset `editorial` / `snappy` / `playful`).
-2. Định nghĩa rõ tỷ lệ khung ảnh card, cặp font Google Fonts, bố cục từng section trong `.cache/design_dna.md`.
+1. **Tra cứu thư viện UI offline tích hợp sẵn trong `openc-cli` (KHÔNG đoán mò token/bố cục):**
+   ```bash
+   openc ui search "<ngành hàng hoặc phong cách, vd: luxury jewelry editorial>" --json
+   # Hoặc bật trình duyệt tra cứu trực quan offline tại cổng 3101:
+   openc ui serve --port 3101
+   ```
+   Lệnh trả đồng thời **Visual Styles + UI Components + Catalog References (Qiaomu)** và **bảng màu, cặp font, landing pattern, motion rules (UIUX CSV BM25)**.
+2. Kích hoạt tư duy từ 👉 **[theme-design-craft](../theme-design-craft/SKILL.md)** + 👉 **[design-taste-frontend](../design-taste-frontend/SKILL.md)**:
+   - Nhịp điệu 1 section / 1 màn hình, lề đồng đều, ảnh thật / UI thật, chống chữ sáo rỗng AI-slop, chống card lồng card, tối đa 1 Hero entrance + 1–2 khoảnh khắc đắt giá.
+   - **Ranh giới bắt buộc:** Chỉ lấy tư duy bố cục & copy từ `design-taste-frontend` — **CẤM** dùng Tailwind/React/màu cứng; shader/3D chỉ dùng cho tech/game/software. Mọi giá trị quy đổi 100% thành token trong `tokens.css` & `base.css`.
+3. Định nghĩa rõ tỷ lệ khung ảnh card, cặp font Google Fonts, bố cục từng section trong `.cache/design_dna.md`.
 
 ---
 
@@ -114,7 +123,14 @@ Phân nhánh theo loại đầu vào của người dùng và **bắt buộc ghi
 
 ## Giai Đoạn 3: Chia Subagents Song Song Viết `<section>.liquid` + `assets/sections/<section>.css` Thuần
 
-Để tăng tốc độ mà **không đè file lẫn nhau**, Coordinator đọc `.cache/design_dna.md` + `section-contracts.json`, phân chia rạch ròi theo **4 nhóm không chồng chéo** (mỗi nhóm sở hữu độc quyền cả **file `.liquid`** lẫn **file `assets/sections/<name>.css` tương ứng**), rồi gọi **`invoke_subagent` song song trong cùng 1 lượt**:
+Để tăng tốc độ mà **không đè file lẫn nhau**, Coordinator đọc `.cache/design_dna.md` + `section-contracts.json`, áp dụng nguyên tắc điều phối gọn token từ 👉 **[cavecrew](../cavecrew/SKILL.md)** & **[caveman](../caveman/SKILL.md)** (mỗi Subagent báo cáo ngắn gọn theo bullet kỹ thuật, tránh tràn context), phân chia rạch ròi theo **4 nhóm không chồng chéo** (mỗi nhóm sở hữu độc quyền cả **file `.liquid`** lẫn **file `assets/sections/<name>.css` tương ứng**), rồi gọi **`invoke_subagent` song song trong cùng 1 lượt**.
+
+> [!TIP]
+> **Motion nâng cao với GSAP (`gsap-core`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-performance`):**
+> Nếu `design_dna.md` yêu cầu Hero choreography, scroll-pinning hoặc parallax mượt 60fps:
+> - Đọc thêm 👉 **[gsap-core](../gsap-core/SKILL.md)**, **[gsap-scrolltrigger](../gsap-scrolltrigger/SKILL.md)** và **[gsap-performance](../gsap-performance/SKILL.md)**.
+> - Chỉ animate `transform` / `opacity`, bọc trong `gsap.matchMedia()` để tôn trọng `prefers-reduced-motion` và tách desktop/mobile.
+> - Viết toàn bộ code GSAP trong `assets/theme-custom.js` (hook qua `data-*` và re-init trên sự kiện `shopify:section:load`), **TUYỆT ĐỐI KHÔNG** sửa `assets/base-core.js` hay `assets/plugin-*.js`.
 
 ### Phân công 4 Nhóm Subagent Song Song
 
@@ -179,15 +195,13 @@ Ngay khi tất cả Subagents hoàn tất:
    grep -L "stylesheet_tag" <theme-dir>/sections/*.liquid <theme-dir>/snippets/*.liquid
    ```
    Mỗi section/snippet có file CSS cặp phải có đúng 1 dòng `stylesheet_tag` ở đầu file. Không tạo `assets/sections.css`.
-3. **Tầng 1 — Static, Contract, Pure-CSS & Spacing Gates (Bắt buộc exit `0` toàn bộ):**
+3. **Tầng 1 — Static, Contract, Pure-CSS, Redesign Guards & Caveman Diff Review (Bắt buộc exit `0` toàn bộ):**
    ```bash
+   openc check <theme-dir>
    openc build <theme-dir> --check
-   # Các cổng validate:shared / validateThemeContracts / validateThemeCss /
-   # validateThemeLiquid / validateThemeJs / audit-banned-icons / xray --strict /
-   # đều đã port sang openc-cli scripts/ và chạy qua openc check /
-   # openc build --check; audit:theme-spacing chạy bằng
-   # node scripts/auditThemeSpacing.mjs --theme <theme-dir> --url http://localhost:3100 (xem bước 4).
    ```
+   - `openc check` tự kiểm luôn hex màu cứng trong `assets/sections/*.css` và cảnh báo GSAP thiếu `gsap.matchMedia()` / `shopify:section:load`.
+   - Trước khi chuyển sang chụp Chrome thật, chạy rà soát nhanh theo chuẩn 👉 **[caveman-review](../caveman-review/SKILL.md)** (1 dòng/lỗi: `file:line | lỗi | cách sửa`).
    *(Đồng thời kiểm tra bằng tìm kiếm toàn cục chắc chắn **0** class Tailwind còn sót ở `<{{ ... }}>` hoặc `templates/*.liquid`, **0** biến `--tw-*` trong `assets/sections/*.css`, và **không** có `assets/sections.css` / `stylesheet_tag` của nó trong layout.)*
 4. **Tầng 2 — Chrome E2E Regression Suite trên giao diện mới (`11/11` PASS):**
    ```bash

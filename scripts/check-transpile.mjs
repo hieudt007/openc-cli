@@ -14,7 +14,7 @@ const ts = require("typescript");
 
 // Roots scanned recursively: CLI sources, vendored helpers, and the
 // ported theme scripts (validators, gates, E2E, demo tooling).
-const roots = ["src/cli.ts", "src/theme-dev", "src/vendor", "scripts"];
+const roots = ["src/cli.ts", "src/theme-dev", "src/ui-library", "src/vendor", "scripts"];
 
 function walk(root, out) {
   const st = statSync(root);
