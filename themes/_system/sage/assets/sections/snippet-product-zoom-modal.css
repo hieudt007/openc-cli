@@ -1,0 +1,65 @@
+/* Sage — Product zoom modal snippet (snippet-product-zoom-modal)
+   Design DNA: white pill icon buttons on the dark lightbox backdrop,
+   12px-radius stage, thumbnail strip below. The backdrop, swiper
+   stage and thumb styles live in base.css. */
+
+.snippet-product-zoom-modal__panel {
+  position: relative;
+  z-index: var(--z-10);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4);
+  gap: var(--gap-component);
+}
+
+.snippet-product-zoom-modal__head {
+  position: relative;
+  z-index: var(--z-20);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  color: var(--color-primary-foreground);
+}
+
+.snippet-product-zoom-modal__counter {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary-foreground);
+  opacity: var(--opacity-subtle);
+}
+
+.snippet-product-zoom-modal__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.snippet-product-zoom-modal__nav {
+  position: absolute;
+  top: 50%;
+  z-index: var(--z-20);
+  transform: translateY(-50%);
+}
+
+.snippet-product-zoom-modal__nav--prev {
+  left: var(--space-2);
+}
+
+.snippet-product-zoom-modal__nav--next {
+  right: var(--space-2);
+}
+
+.snippet-product-zoom-modal__thumbs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-micro);
+  overflow-x: auto;
+  padding-block: var(--space-1);
+}

@@ -1,0 +1,133 @@
+/* Digital — Product card (snippet-product-card)
+   Design DNA: white card, 1:1 #F5F5F7 media with 18px radius and contained
+   image, dot badges top-left inside the media, hover quick actions
+   bottom-right, bold 15px title, 13px gray config line, small rating,
+   bold blue tabular price with struck compare price.
+   Shared primitives (.card, .card__media, .card__body, .card__title,
+   .price, .badge, .icon-button) live in base.css; only card-specific
+   layout lives here. */
+
+.card--product {
+  height: 100%;
+}
+
+.card__media-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card__media-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  color: var(--color-foreground-muted);
+}
+
+.card__media-placeholder .icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  opacity: var(--opacity-40);
+}
+
+.card__badges {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-10);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  pointer-events: none;
+}
+
+.card__badges:empty {
+  display: none;
+}
+
+/* Quick view + quick add: icon buttons revealed on hover/focus (desktop).
+   No visible Add to cart button on the card, per the DNA. */
+.card__quick {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: var(--z-10);
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-micro);
+  opacity: var(--opacity-0);
+  transform: translateY(var(--space-1));
+  transition:
+    opacity var(--duration-fast) var(--ease-default),
+    transform var(--duration-fast) var(--ease-default);
+}
+
+@media (min-width: 640px) {
+  .card__quick {
+    display: flex;
+  }
+}
+
+.card--product:hover .card__quick,
+.card--product:focus-within .card__quick {
+  opacity: var(--opacity-100);
+  transform: translateY(0);
+}
+
+.card__quick .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card__quick {
+    transition: none;
+    transform: none;
+  }
+}
+
+.card__subtitle {
+  min-height: calc(var(--font-size-cta) * var(--line-height-snug));
+  font-size: var(--font-size-cta);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground-secondary);
+}
+
+.card__rating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-secondary);
+}
+
+.card__rating-star {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-warning);
+}
+
+.card__rating-star svg {
+  fill: currentColor;
+}
+
+.card__rating-value {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.card__rating-count {
+  color: var(--color-foreground-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.card__price {
+  margin-top: auto;
+  padding-top: var(--gap-micro);
+}

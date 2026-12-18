@@ -1,0 +1,204 @@
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign card_hover = section.settings.card_hover | default: 'inherit'
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+-%}
+
+<div
+  class="color-{{ scheme }} bg-bg text-fg"
+  data-reveal
+  {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  {% if card_hover != 'inherit' and card_hover != blank %}data-card-hover-override="{{ card_hover | escape }}"{% endif %}
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div class="container section-pad stack--block main-search">
+    <div class="stack--component main-search__head">
+      <h1 class="h1">Search</h1>
+      <form action="{{ routes.search_url | escape }}" method="get" class="main-search__form" role="search">
+        <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products..." aria-label="Search products" class="field__input field__input--lg main-search__input" />
+        <button type="submit" class="button main-search__submit">Search</button>
+      </form>
+    </div>
+
+    {%- if search.performed and products.size > 0 -%}
+      {%- assign sf = searchFilters.first -%}
+      {%- assign has_search_price_filter = false -%}
+      {%- if sf.min_value.value != blank or sf.max_value.value != blank -%}
+        {%- assign has_search_price_filter = true -%}
+      {%- endif -%}
+      <collection-facets class="collection-toolbar main-search__toolbar">
+        <div class="cluster main-search__toolbar-group">
+          <div class="filter-popover" data-filter-popover>
+            <button
+              type="button"
+              class="button button--outline button--sm"
+              data-filter-toggle
+              aria-expanded="false"
+              aria-controls="SearchFilterPanel-{{ section.id }}"
+            >
+              <span class="icon">{% icon 'filter' %}</span>
+              <span>Filter and sort</span>
+              {%- if has_search_price_filter -%}
+                <span class="main-search__filter-dot" aria-hidden="true"></span>
+              {%- endif -%}
+            </button>
+            <div id="SearchFilterPanel-{{ section.id }}" class="filter-popover__panel stack--component" hidden data-filter-panel>
+              <div class="main-search__filter-head">
+                <span class="main-search__filter-title">Price range</span>
+              </div>
+              <form class="stack--component" data-price-filter-form>
+                <div class="main-search__price-range">
+                  <div class="field">
+                    <label for="SearchFilterMin-{{ section.id }}" class="field__label">Min price</label>
+                    <input
+                      id="SearchFilterMin-{{ section.id }}"
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                      value="{{ sf.min_value.value | escape }}"
+                      data-price-min
+                      class="field__input--sm tabular-nums"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="SearchFilterMax-{{ section.id }}" class="field__label">Max price</label>
+                    <input
+                      id="SearchFilterMax-{{ section.id }}"
+                      type="number"
+                      min="0"
+                      placeholder="Any"
+                      value="{{ sf.max_value.value | escape }}"
+                      data-price-max
+                      class="field__input--sm tabular-nums"
+                    />
+                  </div>
+                </div>
+                <button type="submit" class="button button--sm button--full">Apply filter</button>
+              </form>
+            </div>
+          </div>
+          {%- if has_search_price_filter -%}
+            <a href="{{ sf.url_to_remove | default: routes.search_url | escape }}?q={{ search.terms | url_encode | escape }}" class="filter-chip">
+              <span class="tabular-nums">
+                {%- if sf.min_value.value != blank and sf.max_value.value != blank -%}
+                  {{ sf.min_value.value | money | escape }} – {{ sf.max_value.value | money | escape }}
+                {%- elsif sf.min_value.value != blank -%}
+                  From {{ sf.min_value.value | money | escape }}
+                {%- else -%}
+                  Up to {{ sf.max_value.value | money | escape }}
+                {%- endif -%}
+              </span>
+              <span class="icon">{% icon 'close' %}</span>
+            </a>
+          {%- endif -%}
+        </div>
+
+        <div class="cluster main-search__toolbar-group main-search__toolbar-group--end">
+          <span class="main-search__count tabular-nums">
+            {{ search.results_count | escape }} results
+          </span>
+          <select aria-label="Sort results" data-sort-select class="main-search__sort-select">
+            <option value="relevance" {% if searchSortBy == 'relevance' %}selected{% endif %}>Relevance</option>
+            <option value="title-ascending" {% if searchSortBy == 'title-ascending' %}selected{% endif %}>Alphabetically, A-Z</option>
+            <option value="title-descending" {% if searchSortBy == 'title-descending' %}selected{% endif %}>Alphabetically, Z-A</option>
+            <option value="price-ascending" {% if searchSortBy == 'price-ascending' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price-descending" {% if searchSortBy == 'price-descending' %}selected{% endif %}>Price: High to Low</option>
+          </select>
+        </div>
+      </collection-facets>
+    {%- endif -%}
+
+    {%- if search.performed -%}
+      {%- paginate search.results by 12 -%}
+        {%- if search.results_count > 0 -%}
+          <div class="grid-4 main-search__grid" data-paginated-grid>
+            {%- for item in search.results -%}
+              {% render 'product-card', product: item, card_hover: card_hover %}
+            {%- endfor -%}
+          </div>
+          {% render 'pagination', paginate: paginate %}
+        {%- endif -%}
+      {%- endpaginate -%}
+
+      {%- if posts.size > 0 or pages.size > 0 -%}
+        <div class="stack--component main-search__extras">
+          <h2 class="h3">Articles &amp; Pages</h2>
+          <div class="grid-2 main-search__extras-grid">
+            {%- for art in posts limit: 6 -%}
+              <a href="{{ art.url | default: '/blog/' | append: art.slug | escape }}" class="main-search__result-card">
+                <span class="badge">Article</span>
+                <span class="main-search__result-title">{{ art.title | escape }}</span>
+              </a>
+            {%- endfor -%}
+            {%- for pg in pages limit: 6 -%}
+              <a href="{{ pg.url | escape }}" class="main-search__result-card">
+                <span class="badge">Page</span>
+                <span class="main-search__result-title">{{ pg.title | escape }}</span>
+              </a>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- if search.results_count == 0 and posts.size == 0 and pages.size == 0 -%}
+        <div class="empty-state">
+          <h2 class="h4">No results found</h2>
+          <p class="text-secondary">Try searching with different keywords or browse all products.</p>
+          <a href="{{ routes.all_products_collection_url | escape }}" class="button button--sm">Browse catalog</a>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "card_hover",
+      "label": "Card hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "zoom", "label": "Zoom" },
+        { "value": "swap-media", "label": "Secondary image swap" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "zoom-out", "label": "Zoom out" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ]
+}
+{% endschema %}

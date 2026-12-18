@@ -1,0 +1,131 @@
+/* Sage — Quick view modal
+   DNA: white modal, 20px radius, gallery + compact buy-box.
+   The live body is rendered by quick-view.liquid; this file only
+   styles the modal frame and loading skeleton.
+   Shared primitives (.modal, .modal__dialog, .overlay-backdrop,
+   .icon-button) live in base.css. */
+
+.quick-view-modal__dialog {
+  position: relative;
+  padding: var(--space-5);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+@media (min-width: 640px) {
+  .quick-view-modal__dialog {
+    padding: var(--space-8);
+  }
+}
+
+.quick-view-modal__close {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--z-10);
+}
+
+.quick-view-modal__icon--sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.quick-view-modal__skeleton {
+  display: grid;
+  gap: var(--gap-block);
+  align-items: start;
+  animation: quick-view-modal-pulse var(--duration-1000) var(--ease-default) infinite alternate;
+}
+
+@media (min-width: 768px) {
+  .quick-view-modal__skeleton {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .quick-view-modal__skeleton-media {
+    grid-column: span 6 / span 6;
+  }
+
+  .quick-view-modal__skeleton-info {
+    grid-column: span 6 / span 6;
+  }
+}
+
+.quick-view-modal__skeleton-media {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+}
+
+.quick-view-modal__skeleton-main {
+  width: 100%;
+  aspect-ratio: var(--aspect-square);
+  border-radius: var(--surface-radius);
+  background-color: var(--color-surface);
+}
+
+.quick-view-modal__skeleton-thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-micro);
+}
+
+.quick-view-modal__skeleton-thumb {
+  aspect-ratio: var(--aspect-square);
+  border-radius: var(--card-radius);
+  background-color: var(--color-surface);
+}
+
+.quick-view-modal__skeleton-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  padding-top: var(--gap-micro);
+}
+
+.quick-view-modal__bar {
+  height: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+}
+
+.quick-view-modal__bar--xs {
+  width: var(--space-20);
+}
+
+.quick-view-modal__bar--lg {
+  height: var(--space-8);
+  width: 80%;
+}
+
+.quick-view-modal__bar--md {
+  height: var(--space-6);
+  width: var(--space-32);
+}
+
+.quick-view-modal__bar--block {
+  height: var(--space-16);
+  width: 100%;
+}
+
+.quick-view-modal__bar--cta {
+  height: var(--space-10);
+  width: 100%;
+  border-radius: var(--radius-full);
+}
+
+@keyframes quick-view-modal-pulse {
+  from {
+    opacity: var(--opacity-100);
+  }
+
+  to {
+    opacity: var(--opacity-70);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-view-modal__skeleton {
+    animation: none;
+  }
+}

@@ -1,0 +1,258 @@
+{{ 'sections/image-with-text.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign image_pos = section.settings.image_position | default: 'left'
+  assign display_style = section.settings.display_style | default: 'split'
+  assign banner_hover = section.settings.banner_hover | default: 'inherit'
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+  assign media_image = section.settings.image
+  if media_image == blank and product != blank
+    if section.id contains '2'
+      assign media_image = product.images[2] | default: product.images[1] | default: product.featured_image
+    else
+      assign media_image = product.images[1] | default: product.featured_image
+    endif
+  endif
+  assign has_app_links = false
+  if section.settings.app_store_link != blank or section.settings.google_play_link != blank
+    assign has_app_links = true
+  endif
+-%}
+
+<div class="color-{{ scheme }} image-with-text image-with-text--{{ display_style | escape }}" data-reveal {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}>
+  {%- if display_style == 'banner' -%}
+    <div class="image-with-text__banner" data-banner {% if banner_hover != 'inherit' and banner_hover != blank %}data-hover="{{ banner_hover | escape }}"{% endif %}>
+      <div class="image-with-text__banner-media" data-banner-media>
+        {%- if media_image != blank -%}
+          <img
+            src="{{ media_image | image_url: width: 1920 | escape }}"
+            alt="{{ media_image.alt | default: section.settings.heading | escape }}"
+            class="image-with-text__banner-img"
+            loading="lazy"
+          />
+        {%- else -%}
+          <div class="image-with-text__placeholder">
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'image-with-text__placeholder-svg' }}
+          </div>
+        {%- endif -%}
+        <div class="image-with-text__scrim"></div>
+      </div>
+      <div class="container image-with-text__banner-content">
+        <div class="image-with-text__copy image-with-text__copy--on-image stack--component">
+          {%- if section.settings.eyebrow != blank -%}
+            <span class="badge badge--primary">{{ section.settings.eyebrow | escape }}</span>
+          {%- endif -%}
+
+          {% if section.settings.heading != blank %}<h2 class="section-title image-with-text__title--on-image">{{ section.settings.heading | escape }}</h2>{% endif %}
+
+          {%- if section.settings.rating_text != blank -%}
+            <p class="image-with-text__rating">
+              <span class="image-with-text__stars">
+                {%- for i in (1..5) -%}
+                  <span class="icon">{% icon 'star' %}</span>
+                {%- endfor -%}
+              </span>
+              <span>{{ section.settings.rating_text | escape }}</span>
+            </p>
+          {%- endif -%}
+
+          {%- if section.settings.text != blank -%}
+            <div class="rte image-with-text__text image-with-text__text--on-image">
+              {{ section.settings.text }}
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.button_label != blank or has_app_links -%}
+            <div class="cluster image-with-text__actions">
+              {%- if section.settings.button_label != blank -%}
+                <a
+                  href="{{ section.settings.button_link | default: routes.all_products_collection_url | escape }}"
+                  class="button button--lg"
+                  {% if btn_hover != 'inherit' and btn_hover != blank %}data-hover="{{ btn_hover | escape }}"{% endif %}
+                >
+                  <span>{{ section.settings.button_label | escape }}</span>
+                  <span class="icon">{% icon 'arrow-right' %}</span>
+                </a>
+              {%- endif -%}
+              {%- if section.settings.app_store_link != blank -%}
+                <a href="{{ section.settings.app_store_link | escape }}" class="button button--secondary button--lg">Download on the App Store</a>
+              {%- endif -%}
+              {%- if section.settings.google_play_link != blank -%}
+                <a href="{{ section.settings.google_play_link | escape }}" class="button button--secondary button--lg">Get it on Google Play</a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'custom_liquid' -%}
+              <div class="image-with-text__custom" {{ block.shopify_attributes }}>
+                {{ block.settings.custom_liquid }}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  {%- else -%}
+    <div class="container section-pad">
+      <div class="grid-2 image-with-text__layout{% if image_pos == 'right' %} image-with-text__layout--image-right{% endif %}" data-banner {% if banner_hover != 'inherit' and banner_hover != blank %}data-hover="{{ banner_hover | escape }}"{% endif %}>
+        <div class="image-with-text__media" data-banner-media>
+          {%- if media_image != blank -%}
+            <img
+              src="{{ media_image | image_url: width: 1200 | escape }}"
+              alt="{{ media_image.alt | default: section.settings.heading | escape }}"
+              class="image-with-text__img"
+              loading="lazy"
+            />
+          {%- else -%}
+            <div class="image-with-text__placeholder">
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'image-with-text__placeholder-svg' }}
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div class="image-with-text__copy stack--component">
+          {%- if section.settings.eyebrow != blank -%}
+            <span class="eyebrow">{{ section.settings.eyebrow | escape }}</span>
+          {%- endif -%}
+
+          {% if section.settings.heading != blank %}<h2 class="section-title">{{ section.settings.heading | escape }}</h2>{% endif %}
+
+          {%- if section.settings.rating_text != blank -%}
+            <p class="image-with-text__rating">
+              <span class="image-with-text__stars">
+                {%- for i in (1..5) -%}
+                  <span class="icon">{% icon 'star' %}</span>
+                {%- endfor -%}
+              </span>
+              <span>{{ section.settings.rating_text | escape }}</span>
+            </p>
+          {%- endif -%}
+
+          {%- if section.settings.text != blank -%}
+            <div class="rte image-with-text__text">
+              {{ section.settings.text }}
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.button_label != blank or has_app_links -%}
+            <div class="cluster image-with-text__actions">
+              {%- if section.settings.button_label != blank -%}
+                <a
+                  href="{{ section.settings.button_link | default: routes.all_products_collection_url | escape }}"
+                  class="button"
+                  {% if btn_hover != 'inherit' and btn_hover != blank %}data-hover="{{ btn_hover | escape }}"{% endif %}
+                >
+                  <span>{{ section.settings.button_label | escape }}</span>
+                  <span class="icon">{% icon 'arrow-right' %}</span>
+                </a>
+              {%- endif -%}
+              {%- if section.settings.app_store_link != blank -%}
+                <a href="{{ section.settings.app_store_link | escape }}" class="button button--outline">Download on the App Store</a>
+              {%- endif -%}
+              {%- if section.settings.google_play_link != blank -%}
+                <a href="{{ section.settings.google_play_link | escape }}" class="button button--outline">Get it on Google Play</a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'custom_liquid' -%}
+              <div class="image-with-text__custom" {{ block.shopify_attributes }}>
+                {{ block.settings.custom_liquid }}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Image with text",
+  "content_block": true,
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Desktop image placement",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Badge", "default": "Craftsmanship" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Built around clarity and utility" },
+    { "type": "richtext", "id": "text", "label": "Content", "default": "<p>Every detail is considered — from tactile materials to effortless everyday use.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Learn more" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    {
+      "type": "select",
+      "id": "display_style",
+      "label": "Display style",
+      "options": [
+        { "value": "split", "label": "Split editorial (image + text)" },
+        { "value": "banner", "label": "Full-bleed banner with overlay text" }
+      ],
+      "default": "split"
+    },
+    { "type": "text", "id": "rating_text", "label": "Rating line (optional, e.g. app rating)" },
+    { "type": "url", "id": "app_store_link", "label": "App Store link (optional)" },
+    { "type": "url", "id": "google_play_link", "label": "Google Play link (optional)" },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "banner_hover",
+      "label": "Image hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "zoom", "label": "Smooth zoom" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "zoom-out", "label": "Zoom out" },
+        { "value": "clip-up", "label": "Clip curtain up" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [{ "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }]
+    }
+  ],
+  "presets": [{ "name": "Image with text" }]
+}
+{% endschema %}

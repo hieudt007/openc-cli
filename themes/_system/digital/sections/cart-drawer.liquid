@@ -1,0 +1,259 @@
+{{ 'sections/cart-drawer.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+  assign drawer_heading = section.settings.heading | default: 'Your cart'
+  assign cart_type_val = section.settings.cart_type | default: 'drawer'
+
+  assign show_shipping_bar = true
+  if section.settings.show_shipping_bar == false
+    assign show_shipping_bar = false
+  endif
+  assign shop_currency = currency_info.currency | default: shop.currency | default: 'VND' | upcase
+  assign raw_fs_threshold = section.settings.free_shipping_threshold
+  if raw_fs_threshold != blank
+    assign fs_threshold = raw_fs_threshold | plus: 0
+  elsif shop_currency == 'VND'
+    assign fs_threshold = 500000
+  else
+    assign fs_threshold = 150
+  endif
+
+  assign show_recommendations = true
+  if section.settings.show_recommendations == false
+    assign show_recommendations = false
+  endif
+  assign rec_heading = section.settings.recommendations_heading | default: 'Complete your order'
+
+  assign empty_heading = section.settings.empty_heading | default: 'Your cart is empty'
+  assign empty_text = section.settings.empty_text | default: 'Explore our collection and add essentials to get started.'
+  assign empty_btn = section.settings.empty_button_label | default: 'Browse catalog'
+
+  assign show_checkout_note = true
+  if section.settings.show_checkout_note == false
+    assign show_checkout_note = false
+  endif
+  assign checkout_note = section.settings.checkout_note | default: 'Taxes and shipping calculated at checkout.'
+
+  assign checkout_btn = section.settings.checkout_button_label | default: 'Checkout'
+  assign show_view_cart = true
+  if section.settings.show_view_cart_button == false
+    assign show_view_cart = false
+  endif
+  assign view_cart_btn = section.settings.view_cart_button_label | default: 'View cart'
+-%}
+
+<div id="CartDrawer" class="drawer cart-drawer" data-overlay="drawer" data-cart-type="{{ cart_type_val | escape }}" role="dialog" aria-modal="true" aria-label="{{ drawer_heading | escape }}" aria-hidden="true">
+  <div class="overlay-backdrop" data-close-overlay></div>
+  <div class="drawer__panel color-{{ scheme }} cart-drawer__panel" data-overlay-panel>
+    <div
+      class="cart-drawer__body"
+      data-reveal="visible"
+      {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+      {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+    >
+      <div class="cart-drawer__head">
+        <h2 class="h4">{{ drawer_heading | escape }}</h2>
+        <button type="button" class="icon-button" aria-label="Close" data-close-overlay>
+          <span class="icon">{% icon 'close' %}</span>
+        </button>
+      </div>
+
+      {%- if show_shipping_bar and fs_threshold > 0 -%}
+        <div
+          class="cart-drawer__shipping {% if cart.item_count == 0 %}hidden{% endif %}"
+          data-cart-shipping-bar
+          data-threshold="{{ fs_threshold | escape }}"
+        >
+          <div class="cart-drawer__shipping-msg" data-shipping-msg>
+            {%- assign fs_remaining = fs_threshold | minus: cart.total_price -%}
+            {%- if fs_remaining <= 0 -%}
+              You unlocked free shipping!
+            {%- else -%}
+              Add {{ fs_remaining | money | escape }} more for free shipping
+            {%- endif -%}
+          </div>
+          <div class="cart-drawer__track">
+            {%- assign fs_pct = cart.total_price | times: 100 | divided_by: fs_threshold -%}
+            {%- if fs_pct > 100 -%}{%- assign fs_pct = 100 -%}{%- endif -%}
+            <div class="cart-drawer__fill" data-shipping-fill data-pct="{{ fs_pct | escape }}"></div>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="cart-drawer__items">
+        <template data-cart-icons>
+          <span data-cart-icon="remove">Remove</span>
+          <span data-cart-icon="minus" class="icon cart-drawer__icon--sm">{% icon 'minus' %}</span>
+          <span data-cart-icon="plus" class="icon cart-drawer__icon--sm">{% icon 'plus' %}</span>
+          <span data-cart-icon="image" class="icon cart-drawer__icon--md">{% icon 'image' %}</span>
+        </template>
+        <div data-cart-items>
+          {%- for item in cart.items -%}
+            <div class="cart-line" data-cart-line="{{ forloop.index }}">
+              <a href="{{ item.url | escape }}" class="cart-line__media">
+                {%- if item.image != blank -%}
+                  <img src="{{ item.image | image_url: width: 200 | escape }}" alt="{{ item.product.title | escape }}" class="cart-line__img" loading="lazy" />
+                {%- else -%}
+                  <div class="cart-line__img cart-drawer__media-placeholder">
+                    <span class="icon cart-drawer__icon--md">{% icon 'image' %}</span>
+                  </div>
+                {%- endif -%}
+              </a>
+              <div class="cart-line__body">
+                <div class="cart-line__top">
+                  <div class="cart-drawer__line-info">
+                    <a href="{{ item.url | escape }}" class="cart-line__title">{{ item.product.title | escape }}</a>
+                    {%- if item.is_gift -%}
+                      <span class="badge badge--primary">Gift</span>
+                    {%- else -%}
+                      {%- unless item.variant.title == 'Default Title' or item.variant.title == blank -%}
+                        <div class="cart-line__variant">{{ item.variant.title | escape }}</div>
+                      {%- endunless -%}
+                    {%- endif -%}
+                  </div>
+                  {%- unless item.is_gift -%}
+                    <button type="button" class="cart-remove" data-cart-remove="{{ forloop.index }}">Remove</button>
+                  {%- endunless -%}
+                </div>
+                <div class="cart-line__bottom">
+                  {%- if item.is_gift -%}
+                    <span class="cart-drawer__gift-qty tabular-nums">Qty: {{ item.quantity | escape }}</span>
+                  {%- else -%}
+                    <div class="cart-qty">
+                      <button type="button" class="icon-button" aria-label="Decrease quantity" data-cart-qty="{{ forloop.index }}:{{ item.quantity | minus: 1 | escape }}">
+                        <span class="icon cart-drawer__icon--sm">{% icon 'minus' %}</span>
+                      </button>
+                      <span class="cart-qty__val">{{ item.quantity | escape }}</span>
+                      <button type="button" class="icon-button" aria-label="Increase quantity" data-cart-qty="{{ forloop.index }}:{{ item.quantity | plus: 1 | escape }}">
+                        <span class="icon cart-drawer__icon--sm">{% icon 'plus' %}</span>
+                      </button>
+                    </div>
+                  {%- endif -%}
+                  <span class="price">{{ item.line_price | money | escape }}</span>
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="empty-state cart-drawer__empty {% if cart.item_count > 0 %}hidden{% endif %}" data-cart-empty>
+          <span class="icon cart-drawer__empty-icon">{% icon 'shopping-cart' %}</span>
+          <h3 class="h4">{{ empty_heading | escape }}</h3>
+          {%- if empty_text != blank -%}
+            <p class="cart-drawer__empty-text">{{ empty_text | escape }}</p>
+          {%- endif -%}
+          <a href="{{ routes.all_products_collection_url | escape }}" class="button">{{ empty_btn | escape }}</a>
+        </div>
+
+        {%- if show_recommendations -%}
+          <div class="cart-drawer__rec hidden" data-cart-recommendations>
+            <div class="cart-drawer__rec-title">{{ rec_heading | escape }}</div>
+            <div class="cart-drawer__rec-list" data-cart-rec-list></div>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="cart-drawer__footer {% if cart.item_count == 0 %}hidden{% endif %}" data-cart-footer>
+        <div class="cart-drawer__totals">
+          <div
+            class="cart-drawer__row cart-drawer__row--discount {% unless cart.total_discount > 0 %}hidden{% endunless %}"
+            data-cart-drawer-discount-row
+          >
+            <span>
+              Discount
+              <span class="cart-drawer__coupon {% if cart.coupon_code == blank %}hidden{% endif %}" data-cart-drawer-coupon>
+                ({{ cart.coupon_code | escape }})
+              </span>
+            </span>
+            <span data-cart-drawer-discount>-{{ cart.total_discount | money | escape }}</span>
+          </div>
+          <div class="cart-drawer__row">
+            <span class="cart-drawer__row-label">Subtotal</span>
+            <span class="h4 tabular-nums cart-drawer__subtotal-value" data-cart-subtotal>{{ cart.total_price | money | escape }}</span>
+          </div>
+          {%- if show_checkout_note and checkout_note != blank -%}
+            <p class="cart-drawer__note">{{ checkout_note | escape }}</p>
+          {%- endif -%}
+        </div>
+        <div class="cart-drawer__actions">
+          <a href="{{ routes.checkout_url | default: '/checkout' | escape }}" class="button button--full">{{ checkout_btn | escape }}</a>
+          {%- if show_view_cart -%}
+            <a href="{{ routes.cart_url | escape }}" class="button button--secondary button--full">{{ view_cart_btn | escape }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "tag": "aside",
+  "enabled_on": {
+    "groups": ["custom.overlay"]
+  },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    {
+      "type": "select",
+      "id": "cart_type",
+      "label": "Cart behavior",
+      "options": [
+        { "value": "drawer", "label": "Slide-out drawer" },
+        { "value": "page", "label": "Dedicated cart page" }
+      ],
+      "default": "drawer"
+    },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your cart" },
+    { "type": "header", "content": "Free shipping bar" },
+    { "type": "checkbox", "id": "show_shipping_bar", "label": "Show free shipping bar", "default": true },
+    { "type": "number", "id": "free_shipping_threshold", "label": "Free shipping threshold", "info": "Set 0 to hide, or leave empty for automatic currency default." },
+    { "type": "header", "content": "Recommendations" },
+    { "type": "checkbox", "id": "show_recommendations", "label": "Show cart recommendations", "default": true },
+    { "type": "text", "id": "recommendations_heading", "label": "Recommendations heading", "default": "Complete your order" },
+    { "type": "header", "content": "Empty cart" },
+    { "type": "text", "id": "empty_heading", "label": "Empty heading", "default": "Your cart is empty" },
+    { "type": "textarea", "id": "empty_text", "label": "Empty description", "default": "Explore our collection and add essentials to get started." },
+    { "type": "text", "id": "empty_button_label", "label": "Empty button label", "default": "Browse catalog" },
+    { "type": "header", "content": "Footer & Actions" },
+    { "type": "checkbox", "id": "show_checkout_note", "label": "Show checkout summary note", "default": true },
+    { "type": "text", "id": "checkout_note", "label": "Checkout summary note", "default": "Taxes and shipping calculated at checkout." },
+    { "type": "text", "id": "checkout_button_label", "label": "Checkout button label", "default": "Checkout" },
+    { "type": "checkbox", "id": "show_view_cart_button", "label": "Show View cart button", "default": true },
+    { "type": "text", "id": "view_cart_button_label", "label": "View cart button label", "default": "View cart" },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart drawer"
+    }
+  ]
+}
+{% endschema %}

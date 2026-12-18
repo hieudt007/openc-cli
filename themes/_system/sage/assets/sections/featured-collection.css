@@ -1,0 +1,91 @@
+/* Sage — Featured collection
+   DNA: "Fresh picks" is a horizontal carousel (ui-slider); "Fresh fruits &
+   veggies" is the same section in grid mode (3–4 cols desktop, 2 mobile
+   via base .grid-* primitives). Product cards come from snippet
+   product-card — never restyled here. */
+
+.featured-collection__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-bottom: var(--gap-block);
+}
+
+.featured-collection__head .section-head {
+  margin-bottom: var(--space-0);
+}
+
+.featured-collection__slider {
+  display: block;
+}
+
+.featured-collection__track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  gap: var(--gap-block);
+  padding-bottom: var(--space-2);
+}
+
+.featured-collection__slide {
+  flex: 0 0 72%;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .featured-collection__slide {
+    flex-basis: 44%;
+  }
+
+  .featured-collection__slide--cols-2 {
+    flex-basis: 47%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .featured-collection__slide--cols-2 {
+    flex-basis: 48%;
+  }
+
+  .featured-collection__slide--cols-3 {
+    flex-basis: 31.5%;
+  }
+
+  .featured-collection__slide--cols-4 {
+    flex-basis: 23%;
+  }
+}
+
+.featured-collection__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-top: var(--gap-block);
+}
+
+.featured-collection__pagination {
+  margin-top: var(--space-0);
+}
+
+.featured-collection__arrows {
+  gap: var(--gap-micro);
+}
+
+.featured-collection__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  color: var(--color-foreground-muted);
+}
+
+.featured-collection__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--opacity-half);
+}

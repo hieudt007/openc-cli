@@ -1,0 +1,51 @@
+/* Digital — Minimal footer (snippets/footer-minimal)
+   Slim white bar for focused layouts: hairline top border, muted legal
+   text, secondary links that turn blue on hover. Colors come from the
+   color-scheme-1 wrapper. */
+
+.footer-minimal {
+  background-color: var(--color-background);
+  border-top: var(--border-hairline) solid var(--color-border);
+  padding-block: var(--space-6);
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-secondary);
+}
+
+.footer-minimal__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .footer-minimal__inner {
+    flex-direction: row;
+    text-align: left;
+  }
+}
+
+.footer-minimal__copy {
+  color: var(--color-foreground-muted);
+}
+
+.footer-minimal__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-block);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-minimal__link {
+  color: var(--color-foreground-secondary);
+}
+
+.footer-minimal__link:hover {
+  color: var(--color-primary);
+}

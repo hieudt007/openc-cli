@@ -1,0 +1,154 @@
+/* Sage — Quick view (quick-view)
+   Design DNA: compact PDP — square gallery left, buy-box right on
+   desktop, stacked in the modal on mobile; dark pill "Add to cart",
+   round quantity stepper. */
+
+.quick-view__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+}
+
+.quick-view__gallery-col {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .quick-view__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--gap-block);
+    align-items: start;
+  }
+}
+
+.quick-view__media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--surface-radius);
+  background-color: var(--color-surface);
+  aspect-ratio: var(--aspect-square);
+}
+
+.quick-view__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quick-view__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-8);
+  color: var(--color-foreground-muted);
+}
+
+.quick-view__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--opacity-half);
+}
+
+.quick-view__thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--gap-micro);
+}
+
+.quick-view__thumb {
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  border: var(--border-emphasis) solid transparent;
+  background-color: var(--color-surface);
+  aspect-ratio: var(--aspect-square);
+  padding: 0;
+  cursor: pointer;
+}
+
+.quick-view__thumb[aria-current="true"] {
+  border-color: var(--color-primary);
+}
+
+.quick-view__thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quick-view__price-row {
+  align-items: baseline;
+}
+
+.quick-view__price {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.quick-view__flash-countdown {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+.quick-view__meta-row {
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.quick-view__stock {
+  font-weight: var(--font-weight-medium);
+}
+
+.quick-view__meta-strong {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground-secondary);
+}
+
+.quick-view__excerpt {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.quick-view__option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.quick-view__option > legend {
+  margin-bottom: var(--space-2);
+}
+
+.quick-view__buy-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-micro);
+  padding-top: var(--space-1);
+}
+
+.quick-view__form {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
+}
+
+.quick-view__wishlist {
+  flex-shrink: 0;
+}
+
+.quick-view__details-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-micro);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground-secondary);
+}

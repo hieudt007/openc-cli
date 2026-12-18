@@ -1,0 +1,247 @@
+{{ 'sections/main-cart.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign card_hover = section.settings.card_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+  assign shop_currency = currency_info.currency | default: shop.currency | default: 'VND' | upcase
+  assign raw_fs_threshold = section.settings.free_shipping_threshold
+  if raw_fs_threshold != blank
+    assign fs_threshold = raw_fs_threshold | plus: 0
+  elsif shop_currency == 'VND'
+    assign fs_threshold = 500000
+  else
+    assign fs_threshold = 150
+  endif
+-%}
+
+<div
+  class="color-{{ scheme }} main-cart"
+  data-cart-page-root
+  data-reveal
+  {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  {% if card_hover != 'inherit' and card_hover != blank %}data-card-hover-override="{{ card_hover | escape }}"{% endif %}
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div class="container section-pad main-cart__wrap">
+    <div class="main-cart__head">
+      <h1 class="h1">Your cart</h1>
+      <div class="cluster main-cart__head-actions">
+        {%- if cart.item_count > 0 -%}
+          <button type="button" class="button button--ghost button--sm" data-cart-clear>Clear cart</button>
+        {%- endif -%}
+        <a href="{{ routes.all_products_collection_url | escape }}" class="button button--outline button--sm">Continue shopping</a>
+      </div>
+    </div>
+
+    {%- if cart.item_count > 0 -%}
+      {%- if fs_threshold > 0 -%}
+        <div
+          class="main-cart__shipping"
+          data-cart-shipping-bar
+          data-threshold="{{ fs_threshold | escape }}"
+        >
+          <div class="main-cart__shipping-msg" data-shipping-msg>
+            {%- assign fs_remaining = fs_threshold | minus: cart.total_price -%}
+            {%- if fs_remaining <= 0 -%}
+              You unlocked free shipping!
+            {%- else -%}
+              Add {{ fs_remaining | money | escape }} more for free shipping
+            {%- endif -%}
+          </div>
+          <div class="main-cart__track">
+            {%- assign fs_pct = cart.total_price | times: 100 | divided_by: fs_threshold -%}
+            {%- if fs_pct > 100 -%}{%- assign fs_pct = 100 -%}{%- endif -%}
+            <div class="main-cart__fill" data-shipping-fill data-pct="{{ fs_pct | escape }}"></div>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="main-cart__layout">
+        <div class="main-cart__lines">
+          {%- for item in cart.items -%}
+            <div class="main-cart__line" data-cart-line="{{ forloop.index }}">
+              <a href="{{ item.url | escape }}" class="cart-line__media main-cart__media">
+                {%- if item.image != blank -%}
+                  <img src="{{ item.image | image_url: width: 240 | escape }}" alt="{{ item.product.title | escape }}" class="cart-line__img" loading="lazy" />
+                {%- else -%}
+                  <div class="cart-line__img main-cart__media-placeholder">
+                    <span class="icon main-cart__icon--md">{% icon 'image' %}</span>
+                  </div>
+                {%- endif -%}
+              </a>
+
+              <div class="main-cart__line-body">
+                <div class="main-cart__line-top">
+                  <div class="main-cart__line-info">
+                    <a href="{{ item.url | escape }}" class="main-cart__line-title">{{ item.product.title | escape }}</a>
+                    {%- if item.is_gift -%}
+                      <div><span class="badge badge--primary">Gift</span></div>
+                    {%- else -%}
+                      {%- unless item.variant.title == 'Default Title' or item.variant.title == blank -%}
+                        <div class="main-cart__variant">{{ item.variant.title | escape }}</div>
+                      {%- endunless -%}
+                    {%- endif -%}
+                  </div>
+                  {%- unless item.is_gift -%}
+                    <button type="button" class="cart-remove" data-cart-remove="{{ forloop.index }}">Remove</button>
+                  {%- endunless -%}
+                </div>
+
+                <div class="main-cart__line-bottom">
+                  {%- if item.is_gift -%}
+                    <span class="main-cart__gift-qty tabular-nums">Qty: {{ item.quantity | escape }}</span>
+                  {%- else -%}
+                    <div class="cart-qty">
+                      <button type="button" class="icon-button" aria-label="Decrease quantity" data-cart-qty="{{ forloop.index | escape }}:{{ item.quantity | minus: 1 | escape }}">
+                        <span class="icon main-cart__icon--sm">{% icon 'minus' %}</span>
+                      </button>
+                      <span class="cart-qty__val">{{ item.quantity | escape }}</span>
+                      <button type="button" class="icon-button" aria-label="Increase quantity" data-cart-qty="{{ forloop.index | escape }}:{{ item.quantity | plus: 1 | escape }}">
+                        <span class="icon main-cart__icon--sm">{% icon 'plus' %}</span>
+                      </button>
+                    </div>
+                  {%- endif -%}
+                  <div class="main-cart__line-price">
+                    {%- if item.original_line_price > item.line_price -%}
+                      <span class="price__compare">{{ item.original_line_price | money | escape }}</span>
+                    {%- endif -%}
+                    <span class="price">{{ item.line_price | money | escape }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <aside class="main-cart__summary">
+          <h2 class="h4">Order summary</h2>
+
+          <div class="field">
+            <label for="CartNote" class="field__label">Order note</label>
+            <textarea
+              id="CartNote"
+              rows="2"
+              placeholder="Delivery instructions or gift note"
+              data-cart-note-input
+            >{{ cart.note | escape }}</textarea>
+          </div>
+
+          <form class="main-cart__coupon" data-cart-coupon-form>
+            <label for="CartCoupon" class="field__label">Discount code</label>
+            <div class="main-cart__coupon-row">
+              <input
+                id="CartCoupon"
+                type="text"
+                name="discount"
+                value="{{ cart.coupon_code | escape }}"
+                placeholder="Enter code"
+                data-cart-coupon-input
+              />
+              <button type="submit" class="button button--secondary">Apply</button>
+            </div>
+            <div class="main-cart__coupon-status {% if cart.coupon_code == blank %}hidden{% else %}main-cart__coupon-status--applied{% endif %}" data-cart-coupon-status>
+              {%- if cart.coupon_code != blank -%}
+                <span>Applied code: <strong>{{ cart.coupon_code | escape }}</strong></span>
+                <button type="button" class="button button--ghost button--sm" data-cart-coupon-clear>Remove</button>
+              {%- endif -%}
+            </div>
+          </form>
+
+          <div class="divider"></div>
+
+          <div class="main-cart__totals">
+            {%- if cart.total_discount > 0 -%}
+              <div class="main-cart__row">
+                <span>Subtotal</span>
+                <span>{{ cart.items_subtotal_price | money | escape }}</span>
+              </div>
+              <div class="main-cart__row main-cart__row--discount">
+                <span>Discount</span>
+                <span>-{{ cart.total_discount | money | escape }}</span>
+              </div>
+            {%- endif -%}
+            <div class="main-cart__row">
+              <span class="main-cart__row-label">Total</span>
+              <span class="h4">{{ cart.total_price | money | escape }}</span>
+            </div>
+          </div>
+
+          <p class="main-cart__legal">
+            {{ section.settings.cart_legal_note | default: 'Taxes and shipping calculated at checkout.' | escape }}
+          </p>
+          <a href="{{ routes.checkout_url | default: '/checkout' | escape }}" class="button button--lg button--full">Checkout</a>
+        </aside>
+      </div>
+
+      {%- if cart.cross_sells != blank and cart.cross_sells.size > 0 -%}
+        <div class="main-cart__cross">
+          <h2 class="h3">Frequently bought together</h2>
+          <div class="grid-4">
+            {%- for item in cart.cross_sells limit: 4 -%}
+              {% render 'product-card', product: item, card_hover: section.settings.card_hover %}
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <div class="empty-state">
+        <span class="icon main-cart__empty-icon">{% icon 'shopping-cart' %}</span>
+        <h2 class="h3">Your cart is empty</h2>
+        <p class="main-cart__empty-text">Explore our collection and add essentials to get started.</p>
+        <a href="{{ routes.all_products_collection_url | escape }}" class="button">Browse catalog</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "number", "id": "free_shipping_threshold", "label": "Free shipping threshold", "info": "Set 0 to hide, or leave empty for automatic currency default." },
+    { "type": "text", "id": "cart_legal_note", "label": "Checkout summary note", "default": "Taxes and shipping calculated at checkout." },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "card_hover",
+      "label": "Card hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "zoom", "label": "Zoom" },
+        { "value": "swap-media", "label": "Secondary image swap" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ]
+}
+{% endschema %}

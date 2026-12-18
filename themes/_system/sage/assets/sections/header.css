@@ -1,0 +1,223 @@
+/* Sage — Header (sections/header)
+   Design DNA: white single-row header, NOT sticky by default
+   (data-sticky-header="none"; base.css only applies its sticky rules to
+   other values). Desktop: logo left, nav center, icons right.
+   Mobile: hamburger left, logo center, icons right.
+   Scheme colors come from the color-{{ scheme }} wrapper. */
+
+.header {
+  position: relative;
+  border-bottom: var(--border-hairline) solid transparent;
+}
+
+.header--separator {
+  border-bottom-color: var(--color-border);
+}
+
+/* Logo */
+.header__logo {
+  margin: 0;
+  line-height: var(--line-height-none);
+}
+
+.header__logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-micro);
+  flex-shrink: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground);
+}
+
+.header__logo-img {
+  height: var(--space-8);
+  width: auto;
+  max-width: var(--logo-width);
+  object-fit: contain;
+  transform-origin: center;
+  transition: transform var(--duration-fast) var(--ease-default);
+}
+
+.header__logo-text {
+  display: inline-block;
+  transform-origin: center;
+  transition: transform var(--duration-fast) var(--ease-default);
+}
+
+/* Shared bar pieces */
+.header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-micro);
+  flex-shrink: 0;
+}
+
+.header__left-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-micro);
+  flex-shrink: 0;
+}
+
+.header__cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.header__cart-count {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-4);
+  height: var(--space-4);
+  padding-inline: var(--space-1);
+  border: var(--border-emphasis) solid var(--color-background);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-none);
+  pointer-events: none;
+}
+
+/* Mobile bar: hamburger left, logo center, icons right */
+.header__bar--mobile {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--gap-component);
+  min-height: var(--header-height);
+}
+
+.header__bar--mobile-logo-left {
+  grid-template-columns: 1fr 1fr;
+}
+
+.header__logo-slot--center {
+  justify-self: center;
+}
+
+.header__logo-slot--mobile {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--gap-micro);
+}
+
+/* Desktop bar: logo left, nav center, icons right */
+.header__bar--desktop {
+  display: none;
+}
+
+.header__bar--stacked {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.header__row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--gap-block);
+  width: 100%;
+  min-height: var(--header-height);
+}
+
+.header__row-start {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-micro);
+  justify-self: start;
+}
+
+.header__row-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+}
+
+.header__row-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+}
+
+.header__left {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-micro);
+  flex-shrink: 0;
+}
+
+.header__nav {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+}
+
+.header__nav-row {
+  display: flex;
+  align-items: center;
+  padding-bottom: var(--space-2-5);
+}
+
+.header__nav-row--center {
+  justify-content: center;
+}
+
+/* Responsive control visibility (replaces md:hidden / hidden md:inline-flex) */
+.header__control--mobile-only {
+  display: inline-flex;
+  align-items: center;
+}
+
+.header__control--desktop-only {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .header__bar--mobile {
+    display: none;
+  }
+
+  .header__bar--desktop {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-block);
+    min-height: var(--header-height);
+  }
+
+  .header__menu-button--mobile-only {
+    display: none;
+  }
+
+  .header__control--mobile-only {
+    display: none;
+  }
+
+  .header__control--desktop-only {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Transparent header over the hero: keep ink text/icons on the light hero. */
+#theme-header-group.header-wrapper--transparent header.os-section [data-header-root]:not([data-scrolled]) {
+  background-color: transparent;
+}
+
+#theme-header-group.header-wrapper--transparent header.os-section [data-header-root]:not([data-scrolled]) .header__logo-link,
+#theme-header-group.header-wrapper--transparent header.os-section [data-header-root]:not([data-scrolled]) .header__actions .icon-button {
+  color: var(--color-foreground);
+}

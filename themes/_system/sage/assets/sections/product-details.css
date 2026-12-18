@@ -1,0 +1,119 @@
+/* Sage — Product content & specs (product-details)
+   Design DNA: hairline dividers, editorial text, spec rows split
+   label/value, leaf-free neutral accordions. Tab triggers and
+   accordion styles live in base.css. */
+
+.product-details {
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.product-details__wrap--narrow {
+  max-width: var(--container-narrow-width);
+}
+
+.product-details__tablist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-micro);
+  padding-bottom: var(--gap-component);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+}
+
+.product-details__text {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.product-details__text > :not(:last-child) {
+  margin-block-end: var(--gap-component);
+}
+
+@media (min-width: 768px) {
+  .product-details__text {
+    font-size: var(--font-size-base);
+  }
+}
+
+.product-details__spec-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  max-width: var(--max-w-2xl);
+}
+
+.product-details__spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  padding-block: var(--space-2-5);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+}
+
+.product-details__spec-row:last-child {
+  border-bottom: 0;
+}
+
+.product-details__spec-label {
+  color: var(--color-foreground-muted);
+}
+
+.product-details__spec-value {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+  text-align: right;
+  margin: 0;
+}
+
+.product-details__faq {
+  max-width: var(--max-w-3xl);
+}
+
+.product-details__side-heading {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.product-details__tags-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.product-details__faq-question {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.product-details__faq-answer {
+  color: var(--color-foreground-secondary);
+  margin-top: var(--space-1);
+}
+
+.product-details__rule-block {
+  padding-top: var(--gap-block);
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.product-details__split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+}
+
+@media (min-width: 1024px) {
+  .product-details__split {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  .product-details__split-side {
+    position: sticky;
+    top: var(--space-24);
+  }
+}

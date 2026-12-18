@@ -1,0 +1,77 @@
+/* Sage — Collection list ("Shop by category")
+   DNA: round category images (border-radius 50%), category name below
+   the image, centered. */
+
+.collection-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-bottom: var(--gap-block);
+}
+
+.collection-list__head .section-head {
+  margin-bottom: var(--space-0);
+}
+
+.collection-list__card {
+  align-items: center;
+  text-align: center;
+}
+
+.collection-list__media {
+  width: 100%;
+  aspect-ratio: var(--aspect-square);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+}
+
+.collection-list__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-default);
+}
+
+.collection-list__card:hover .collection-list__media img {
+  transform: scale(var(--hover-img-scale));
+}
+
+.collection-list__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  color: var(--color-foreground-muted);
+}
+
+.collection-list__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--opacity-half);
+}
+
+.collection-list__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-micro);
+  padding-top: var(--space-3);
+}
+
+.collection-list__title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.collection-list__meta {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}

@@ -1,0 +1,333 @@
+{{ 'sections/header.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign menu_scheme = section.settings.menu_color_scheme | default: scheme | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+
+  assign nav_menu = section.settings.menu
+  if nav_menu == blank or nav_menu.links == blank
+    assign nav_menu = linklists[section.settings.menu] | default: linklists['main-menu'] | default: linklists.main_menu
+  endif
+
+  assign sticky_mode = section.settings.sticky_header_type | default: 'none'
+  if section.settings.enable_sticky == false
+    assign sticky_mode = 'none'
+  endif
+
+  assign logo_pos = section.settings.logo_position | default: 'middle-left'
+  assign mobile_logo_pos = section.settings.mobile_logo_position | default: 'center'
+  assign menu_type = section.settings.menu_type_desktop | default: 'dropdown'
+  assign show_separator = section.settings.show_line_separator
+  assign logo_img = section.settings.logo | default: settings.logo
+  assign logo_w = section.settings.logo_width | default: settings.logo_width | default: 120
+
+  assign is_h1 = false
+  if request.page_type == 'index' and section.settings.enable_homepage_h1 != false
+    assign is_h1 = true
+  endif
+
+  assign logo_alt = section.settings.heading_seo_text
+  if logo_alt == blank
+    if logo_img.alt != blank
+      assign logo_alt = logo_img.alt
+    elsif shop.description != blank
+      assign logo_alt = shop.name | append: ' - ' | append: shop.description
+    else
+      assign logo_alt = shop.name
+    endif
+  endif
+-%}
+
+{%- capture header_logo -%}
+  {%- if is_h1 -%}<h1 class="header-logo-h1 header__logo">{%- else -%}<div class="header__logo">{%- endif -%}
+    <a
+      href="{{ routes.root_url | default: '/' | escape }}"
+      class="header__logo-link"
+      aria-label="{{ logo_alt | escape }}"
+    >
+      {%- if logo_img != blank -%}
+        <img
+          src="{{ logo_img | image_url: width: 360 | escape }}"
+          alt="{{ logo_alt | escape }}"
+          width="{{ logo_w | escape }}"
+          data-header-logo
+          class="header__logo-img"
+          loading="eager"
+        />
+      {%- else -%}
+        <span data-header-logo class="header__logo-text">{{ shop.name | escape }}</span>
+      {%- endif -%}
+    </a>
+  {%- if is_h1 -%}</h1>{%- else -%}</div>{%- endif -%}
+{%- endcapture -%}
+
+{%- capture header_actions -%}
+  <div class="header__actions">
+    {%- assign desktop_search_on_left = false -%}
+    {%- if logo_pos == 'top-center' or menu_type == 'drawer' -%}
+      {%- assign desktop_search_on_left = true -%}
+    {%- endif -%}
+    {%- if section.settings.enable_search != false and desktop_search_on_left == false -%}
+      <span class="header__control--desktop-only">
+        {%- if section.settings.enable_predictive_search != false -%}
+          <button type="button" class="icon-button" aria-label="Search" data-modal-open="SearchModal">
+            <span class="icon">{% icon 'search' %}</span>
+          </button>
+        {%- else -%}
+          <a href="{{ routes.search_url | escape }}" class="icon-button" aria-label="Search">
+            <span class="icon">{% icon 'search' %}</span>
+          </a>
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+
+    {%- if section.settings.enable_account != false -%}
+      <a href="{{ routes.account_url | escape }}" class="icon-button" aria-label="Account">
+        <span class="icon">{% icon 'user' %}</span>
+      </a>
+    {%- endif -%}
+
+    {%- if section.settings.enable_cart != false -%}
+      <div class="header__cart">
+        <a href="{{ routes.cart_url | escape }}" class="icon-button" aria-label="Cart" data-drawer-open="CartDrawer">
+          <span class="icon">{% icon 'shopping-cart' %}</span>
+        </a>
+        {%- if section.settings.show_cart_count != false -%}
+          <span
+            data-cart-count
+            class="header__cart-count {% if cart.item_count == 0 %}hidden{% endif %}"
+          >
+            {{ cart.item_count | escape }}
+          </span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+{%- endcapture -%}
+
+{%- capture left_controls -%}
+  <div class="header__left-controls">
+    <button
+      type="button"
+      class="icon-button {% unless menu_type == 'drawer' %}header__menu-button--mobile-only{% endunless %}"
+      aria-label="Menu"
+      data-drawer-open="MobileNavDrawer"
+    >
+      <span class="icon">{% icon 'menu' %}</span>
+    </button>
+    {%- if section.settings.enable_search != false -%}
+      {%- assign show_left_search_desktop = false -%}
+      {%- if logo_pos == 'top-center' or menu_type == 'drawer' -%}
+        {%- assign show_left_search_desktop = true -%}
+      {%- endif -%}
+      <span class="{% if show_left_search_desktop %}header__control--desktop-only{% else %}header__control--mobile-only{% endif %}">
+        {%- if section.settings.enable_predictive_search != false -%}
+          <button type="button" class="icon-button" aria-label="Search" data-modal-open="SearchModal">
+            <span class="icon">{% icon 'search' %}</span>
+          </button>
+        {%- else -%}
+          <a href="{{ routes.search_url | escape }}" class="icon-button" aria-label="Search">
+            <span class="icon">{% icon 'search' %}</span>
+          </a>
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+    {%- if mobile_logo_pos == 'left' -%}
+      <span class="header__logo-slot--mobile">{{ header_logo }}</span>
+    {%- endif -%}
+  </div>
+{%- endcapture -%}
+
+<div
+  class="header color-{{ scheme }}{% if show_separator != false %} header--separator{% endif %}"
+  data-header-root
+  data-sticky-header="{{ sticky_mode | escape }}"
+  data-logo-position="{{ logo_pos | escape }}"
+  data-menu-type="{{ menu_type | escape }}"
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div
+    class="container"
+    data-reveal="visible"
+    {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  >
+    {%- comment -%} Mobile header bar: hamburger left, logo center, icons right {%- endcomment -%}
+    <div class="header__bar header__bar--mobile{% if mobile_logo_pos == 'left' %} header__bar--mobile-logo-left{% endif %}">
+      {{ left_controls }}
+      {%- if mobile_logo_pos != 'left' -%}
+        <div class="header__logo-slot header__logo-slot--center">{{ header_logo }}</div>
+      {%- endif -%}
+      {{ header_actions }}
+    </div>
+
+    {%- comment -%} Desktop header bar: logo left, nav center, icons right {%- endcomment -%}
+    <div class="header__bar header__bar--desktop">
+      {%- if logo_pos == 'top-left' or logo_pos == 'top-center' -%}
+        <div class="header__bar--stacked">
+          <div class="header__row">
+            <div class="header__row-start">
+              {%- if menu_type == 'drawer' -%}
+                {{ left_controls }}
+              {%- elsif logo_pos == 'top-left' -%}
+                {{ header_logo }}
+              {%- elsif logo_pos == 'top-center' and section.settings.enable_search != false -%}
+                {{ left_controls }}
+              {%- endif -%}
+            </div>
+            <div class="header__row-center">
+              {%- if logo_pos == 'top-center' -%}
+                {{ header_logo }}
+              {%- endif -%}
+            </div>
+            <div class="header__row-end">
+              {{ header_actions }}
+            </div>
+          </div>
+          {%- if menu_type != 'drawer' and nav_menu.links.size > 0 -%}
+            <div class="header__nav-row{% if logo_pos == 'top-center' %} header__nav-row--center{% endif %}">
+              {% render 'header-nav', menu: nav_menu, menu_type: menu_type, menu_scheme: menu_scheme, logo_pos: logo_pos %}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- elsif logo_pos == 'middle-center' -%}
+        <div class="header__row">
+          <div class="header__row-start">
+            {%- if menu_type == 'drawer' -%}
+              {{ left_controls }}
+            {%- else -%}
+              {% render 'header-nav', menu: nav_menu, menu_type: menu_type, menu_scheme: menu_scheme, logo_pos: logo_pos %}
+            {%- endif -%}
+          </div>
+          <div class="header__row-center">
+            {{ header_logo }}
+          </div>
+          <div class="header__row-end">
+            {{ header_actions }}
+          </div>
+        </div>
+      {%- else -%}
+        <div class="header__left">
+          {%- if menu_type == 'drawer' -%}
+            <button type="button" class="icon-button" aria-label="Menu" data-drawer-open="MobileNavDrawer">
+              <span class="icon">{% icon 'menu' %}</span>
+            </button>
+          {%- endif -%}
+          {{ header_logo }}
+        </div>
+        {%- if menu_type != 'drawer' -%}
+          <div class="header__nav">
+            {% render 'header-nav', menu: nav_menu, menu_type: menu_type, menu_scheme: menu_scheme, logo_pos: logo_pos %}
+          </div>
+        {%- endif -%}
+        {{ header_actions }}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% render 'header-drawer', menu: nav_menu, menu_scheme: menu_scheme, enable_account: section.settings.enable_account %}
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "header",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "color_scheme", "id": "menu_color_scheme", "label": "Dropdown & drawer color scheme", "default": "scheme-1" },
+    { "type": "image_picker", "id": "logo", "label": "Logo image" },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 60,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "label": "Logo width",
+      "default": 120
+    },
+    {
+      "type": "select",
+      "id": "logo_position",
+      "label": "Desktop logo position",
+      "options": [
+        { "value": "middle-left", "label": "Middle left" },
+        { "value": "middle-center", "label": "Middle center" },
+        { "value": "top-left", "label": "Top left" },
+        { "value": "top-center", "label": "Top center" }
+      ],
+      "default": "middle-left"
+    },
+    {
+      "type": "select",
+      "id": "mobile_logo_position",
+      "label": "Mobile logo position",
+      "options": [
+        { "value": "center", "label": "Center" },
+        { "value": "left", "label": "Left" }
+      ],
+      "default": "center"
+    },
+    { "type": "link_list", "id": "menu", "label": "Navigation menu", "default": "main-menu" },
+    {
+      "type": "select",
+      "id": "menu_type_desktop",
+      "label": "Desktop menu type",
+      "options": [
+        { "value": "dropdown", "label": "Dropdown" },
+        { "value": "mega", "label": "Mega menu" },
+        { "value": "drawer", "label": "Drawer" }
+      ],
+      "default": "dropdown"
+    },
+    { "type": "checkbox", "id": "show_line_separator", "label": "Show bottom border", "default": true },
+    { "type": "checkbox", "id": "enable_sticky", "label": "Sticky header on scroll", "default": false },
+    {
+      "type": "select",
+      "id": "sticky_header_type",
+      "label": "Sticky header behavior",
+      "options": [
+        { "value": "always", "label": "Always" },
+        { "value": "on-scroll-up", "label": "On scroll up" },
+        { "value": "reduce-logo-size", "label": "Always, reduce logo size" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "none"
+    },
+    { "type": "checkbox", "id": "enable_search", "label": "Show search icon", "default": true },
+    { "type": "checkbox", "id": "enable_predictive_search", "label": "Enable spotlight search", "default": true },
+    { "type": "checkbox", "id": "enable_account", "label": "Show account icon", "default": true },
+    { "type": "checkbox", "id": "enable_cart", "label": "Show cart icon", "default": true },
+    { "type": "checkbox", "id": "show_cart_count", "label": "Show cart item count badge", "default": true },
+    { "type": "header", "content": "SEO Settings" },
+    { "type": "checkbox", "id": "enable_homepage_h1", "label": "Wrap homepage logo in H1", "default": true },
+    { "type": "text", "id": "heading_seo_text", "label": "Custom SEO logo text" },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ]
+}
+{% endschema %}

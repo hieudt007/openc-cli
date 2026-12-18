@@ -1,0 +1,182 @@
+/* Digital — Cart drawer
+   DNA: white panel, hairline dividers, #F5F5F7 shipping strip with
+   blue free-shipping fill, blue subtotal, 10px uppercase checkout.
+   Shared primitives (.drawer, .cart-line, .cart-qty, .cart-remove,
+   .empty-state, .button, .badge) live in base.css; drawer stagger
+   animation also lives in base.css. */
+
+.cart-drawer__panel {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.cart-drawer__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.cart-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+}
+
+.cart-drawer__shipping {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.cart-drawer__shipping-msg {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.cart-drawer__track {
+  width: 100%;
+  height: var(--space-1-5);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-active);
+}
+
+.cart-drawer__fill {
+  width: var(--space-0);
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  transition: width var(--duration-base) var(--ease-default);
+}
+
+.cart-drawer__items {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-inline: var(--space-5);
+}
+
+.cart-drawer__icon--sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.cart-drawer__icon--md {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.cart-drawer__media-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-foreground-muted);
+}
+
+.cart-drawer__line-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-micro);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cart-drawer__gift-qty {
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.cart-drawer__empty {
+  margin-top: var(--space-8);
+}
+
+.cart-drawer__empty-icon {
+  color: var(--color-foreground-muted);
+}
+
+.cart-drawer__empty-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.cart-drawer__rec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+  padding-block: var(--space-4);
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.cart-drawer__rec-title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-foreground-muted);
+}
+
+.cart-drawer__rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.cart-drawer__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  padding: var(--space-5);
+  border-top: var(--border-hairline) solid var(--color-border);
+  background-color: var(--color-background);
+}
+
+.cart-drawer__subtotal-value {
+  color: var(--color-primary);
+}
+
+.cart-drawer__totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.cart-drawer__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+}
+
+.cart-drawer__row--discount {
+  font-size: var(--font-size-xs);
+  color: var(--color-success);
+}
+
+.cart-drawer__coupon {
+  font-weight: var(--font-weight-medium);
+}
+
+.cart-drawer__row-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.cart-drawer__note {
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.cart-drawer__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}

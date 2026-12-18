@@ -108,6 +108,8 @@ export interface DemoStore {
   listPages(): unknown[];
   getPageBySlug(slug: string): unknown | null;
   getMenu(handle: string): unknown | null;
+  /** All menu handles in the demo (production exposes every menu as a linklist). */
+  listMenuHandles(): string[];
   listReviews(productSlug: string): unknown[];
   /** Insert a submitted review (status "pending", like production) and return its view. */
   addReview(productSlug: string, data: { customerName: string; rating: number; comment?: string | null; attachmentUrls?: string[] }): unknown;
@@ -587,7 +589,10 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
 
   const reviewRowToView = (r: Record<string, unknown>): Record<string, unknown> => ({
     id: String(r.id), product_slug: String(r.product_slug),
-    customer_name: r.customer_name ?? null, rating: Number(r.rating ?? 5),
+    customer_name: r.customer_name ?? null,
+    // camelCase alias: themes read `rev.customerName` (like `attachmentUrls`
+    // below); the snake_case field stays for APIs.
+    customerName: r.customer_name ?? null, rating: Number(r.rating ?? 5),
     comment: r.comment ?? null, comment_en: r.comment_en ?? null,
     title: r.title ?? null, status: String(r.status),
     attachmentUrls: parseJson<string[]>(typeof r.attachments === "string" ? r.attachments : null, []),
@@ -604,6 +609,18 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     const collections = (
       db.prepare(`SELECT collection_slug FROM product_collections WHERE product_slug = ? ORDER BY rowid`).all(slug) as Array<Record<string, unknown>>
     ).map((r) => String(r.collection_slug));
+    // Shopify `product.collections` is an array of collection OBJECTS, not
+    // slugs: themes read `product.collections.first.url/.title` for the PDP
+    // breadcrumb and the category badges. Light objects on purpose (no
+    // nested `products` — collectionRowToView already embeds products, and
+    // nesting them here would recurse). Related-products reads
+    // `recommendations.products` first, so its fallback does not need
+    // products on these objects either.
+    const collectionViews = collections.map((s) => {
+      const cRow = db.prepare(`SELECT name FROM collections WHERE slug = ?`).get(s) as { name?: unknown } | undefined;
+      const title = String(cRow?.name ?? s);
+      return { id: s, slug: s, handle: s, title, name: title, url: `/collections/${s}` };
+    });
     const images = parseJson<string[]>(String(row.image_urls ?? "[]"), []);
     const variantViews = variants.map((v) => {
       const attrs = parseJson<Record<string, string>>(String(v.attributes ?? "{}"), {});
@@ -619,6 +636,8 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     });
     const reviewCount = Number(row.review_count ?? 0);
     const avgRating = Number(row.avg_rating ?? 0);
+    const flat = parseJson<Record<string, unknown>>(String(row.flat ?? "{}"), {});
+    const tags = Array.isArray(flat.tags) ? (flat.tags as unknown[]).map(String) : [];
     const approvedReviews = (
       db.prepare(`SELECT * FROM product_reviews WHERE product_slug = ? AND status = 'approved' ORDER BY rowid`).all(slug) as Array<Record<string, unknown>>
     ).map(reviewRowToView);
@@ -632,14 +651,21 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     const metafields = { ...seededMf, reviews: reviewsNs };
     return {
       id: slug, slug, handle: slug, title: String(row.name), name: String(row.name), name_en: row.name_en ?? null,
-      sku: row.sku ?? null, price, sale_price: salePrice, effective_price: effective,
+      sku: row.sku ?? null,
+      // Shopify semantics: `price` is the CURRENT price (the sale price when
+      // on sale), `compare_at_price` the regular price. The view previously
+      // exposed the regular price as `price`, so sale products rendered at
+      // full price with no sale badge (compare_at_price == price). Variants
+      // already did this correctly (`price: vSale ?? vPrice`); the product
+      // level now matches. `sale_price` keeps the raw sale value.
+      price: effective, sale_price: salePrice, effective_price: effective,
       compare_at_price: salePrice != null ? price : null, stock: row.stock ?? null,
       excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
       description: row.description ?? null, description_en: row.description_en ?? null,
       images, image_urls: images, featured_image: images[0] ?? null,
       status: row.status, layout: row.layout ?? null, has_variants: Number(row.has_variants) === 1,
-      variants: variantViews, collections, content_blocks: parseJson(String(row.content_blocks ?? "null"), null),
-      flat: parseJson(String(row.flat ?? "{}"), {}),
+      variants: variantViews, collections: collectionViews, content_blocks: parseJson(String(row.content_blocks ?? "null"), null),
+      flat, tags,
       review_count: reviewCount, avg_rating: avgRating,
       // camelCase aliases the theme templates actually read (avgRating,
       // reviewCount, reviews) — the snake_case fields above stay for APIs.
@@ -800,6 +826,10 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
         handle: String(row.handle), slug: String(row.handle), name: String(row.name),
         links: roots,
       };
+    },
+
+    listMenuHandles() {
+      return (db.prepare(`SELECT handle FROM menus ORDER BY rowid`).all() as Array<{ handle: string }>).map((r) => String(r.handle));
     },
 
     listReviews(productSlug) {

@@ -201,6 +201,34 @@ không phải vì CLI xử lý giống production, mà vì CLI có **đủ bề 
   `attachmentUrls` nếu có. Demo gốc của muse không có review nào kèm
   ảnh, nên muốn thấy thumbnail phải thêm `attachmentUrls` vào demo
   (xem mục E2E bên dưới).
+- **Theme overrides (`demo/content/theme-overrides.json`).** File này map
+  `templates/<name>.json` → đường dẫn dotted
+  (`sections.hero.blocks.slide-1.settings.image`) → giá trị
+  (`@media/<file>`, handle collection/product…); CLI áp lên template JSON
+  trước khi render, nên ảnh hero/tile/category lấy từ demo media thay vì
+  để trống. Trước đây file chỉ được nạp vào store mà không ai áp — hero
+  của muse cũng từng rỗng vì vậy.
+- **Product view đúng shape Shopify.** `product.price` là giá HIỆN TẠI
+  (giá sale khi có sale, như variant đã làm), `compare_at_price` là giá
+  gốc; `product.collections` là mảng object nhẹ `{ id, slug, handle,
+  title, name, url }` (không có `products` lồng nhau) để breadcrumb PDP
+  và badge category đọc được `.url`/`.title`; `product.tags` lấy từ
+  `flat.tags` (badge NEW); review có thêm alias `customerName` bên cạnh
+  `customer_name`.
+- **Blog picker giữ nguyên handle.** `hydratePickers` KHÔNG resolve
+  setting kiểu `blog` thành object nữa: production giữ handle string và
+  theme tra `blogs[section.settings.blog]` — resolve thành object làm
+  lookup trả blank, featured-blog/related-posts rơi về 3 card placeholder.
+  Các picker `collection`/`product`/`page`/`link_list` vẫn được resolve
+  vì theme dùng chúng như object trước (có fallback lookup).
+- **Mọi menu đều là linklist.** `linklists` chứa TẤT CẢ menu trong demo
+  (qua `store.listMenuHandles()`), không chỉ `main-menu`/`footer` — footer
+  dùng menu `footer-menu` cũng resolve được.
+- **`?section_id=<type>` trả đúng section.** Route trang honour query
+  này: render section theo TYPE bằng schema defaults, dùng context của
+  trang (nên `product` có sẵn trên PDP), KHÔNG kèm layout. Quick-view
+  modal fetch `/products/<slug>?section_id=quick-view` — trước đây CLI
+  trả cả trang đầy đủ nên modal chứa nguyên header + announcement.
 - **Metafield.** Sản phẩm, collection và bài viết có drop `metafields`
   đọc từ bảng `metafields` (seed từ trường `metafields` tùy chọn trong
   demo JSON, dạng `{ namespace: { key: value } }`); `shop.metafields`

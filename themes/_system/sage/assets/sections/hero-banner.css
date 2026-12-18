@@ -1,0 +1,56 @@
+/* Sage — Hero banner (hero-banner)
+   DNA: split editorial hero by default (sage text block + 4-image collage
+   lives in snippet-hero-slide.css); overlay + centered layouts supported.
+   Slider chrome sits below the slider so no button styling is needed
+   over imagery. Shared primitives (.container, .section-pad, .cluster,
+   .icon-button, .ui-slider__pagination, .empty-state) live in base.css. */
+
+.hero-banner__slider {
+  display: block;
+  position: relative;
+}
+
+.hero-banner__track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  gap: var(--gap-block);
+}
+
+.hero-banner--full-bleed .hero-banner__track {
+  gap: var(--space-0);
+}
+
+.hero-banner__slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.hero-banner__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-top: var(--gap-block);
+}
+
+.hero-banner__pagination {
+  margin-top: var(--space-0);
+}
+
+.hero-banner__arrows {
+  gap: var(--gap-micro);
+}
+
+.hero-banner__custom {
+  margin-top: var(--gap-block);
+}
+
+/* Full-bleed overlay hero ignores the container gutters and section padding. */
+.hero-banner--full-bleed .hero-banner__wrap {
+  max-width: none;
+  padding-inline: var(--space-0);
+  padding-block: var(--space-0);
+}

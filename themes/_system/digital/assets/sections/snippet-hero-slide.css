@@ -1,0 +1,231 @@
+/* Digital — Hero slide snippet
+   DNA: split is the default — kicker + bold tight-tracked H1 + grey sub +
+   blue uppercase CTA on the left, one contained product image on a white
+   rounded panel on the right. Overlay keeps a dark scrim with light text;
+   centered stacks copy over a wide image. Buttons/badges/eyebrow come from
+   base.css; only slide layout and type scale live here. */
+
+.hero-slide__title {
+  margin: 0;
+  font-family: var(--font-heading-family);
+  font-size: var(--font-size-hero);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground);
+}
+
+.hero-slide__text {
+  margin: 0;
+  max-width: var(--max-w-xl);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.hero-slide__actions {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  gap: var(--gap-component);
+  padding-top: var(--gap-micro);
+}
+
+@media (min-width: 640px) {
+  .hero-slide__actions {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+  }
+}
+
+.hero-slide__actions--center {
+  justify-content: center;
+}
+
+.hero-slide__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-slide__img--contained {
+  padding: var(--space-6);
+  object-fit: contain;
+}
+
+@media (min-width: 768px) {
+  .hero-slide__img--contained {
+    padding: var(--space-10);
+  }
+}
+
+.hero-slide__img--mobile {
+  display: block;
+}
+
+.hero-slide__img--desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hero-slide__img--mobile {
+    display: none;
+  }
+
+  .hero-slide__img--desktop {
+    display: block;
+  }
+}
+
+.hero-slide__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-10);
+  color: var(--color-foreground-muted);
+}
+
+.hero-slide__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--opacity-half);
+}
+
+/* --- Split (DNA default): text left, image right --- */
+.hero-slide--split {
+  display: grid;
+  gap: var(--gap-block);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .hero-slide--split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-14);
+  }
+}
+
+.hero-slide--split .hero-slide__copy {
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.hero-slide__media--split {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-background);
+  aspect-ratio: var(--aspect-landscape);
+}
+
+/* --- Overlay --- */
+.hero-slide--overlay {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(var(--space-16) * 6);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+}
+
+@media (min-width: 768px) {
+  .hero-slide--overlay {
+    min-height: calc(var(--space-16) * 7);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-slide--overlay {
+    min-height: calc(var(--space-16) * 8.5);
+  }
+}
+
+.hero-banner--full-bleed .hero-slide--overlay {
+  border-radius: var(--radius-none);
+}
+
+.hero-slide--overlay .hero-slide__media {
+  position: absolute;
+  inset: var(--space-0);
+}
+
+.hero-slide__scrim {
+  position: absolute;
+  inset: var(--space-0);
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-backdrop), transparent);
+}
+
+.hero-slide--scrim-light .hero-slide__scrim {
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-backdrop) 60%, transparent), transparent);
+}
+
+.hero-slide--scrim-dark .hero-slide__scrim {
+  background: linear-gradient(to top, var(--lightbox-backdrop), color-mix(in srgb, var(--color-backdrop) 55%, transparent), transparent);
+}
+
+.hero-slide__content {
+  position: relative;
+  z-index: var(--z-10);
+  width: 100%;
+  padding-block: var(--space-14);
+}
+
+@media (min-width: 1024px) {
+  .hero-slide__content {
+    padding-block: var(--space-20);
+  }
+}
+
+.hero-slide--overlay .hero-slide__title {
+  color: var(--color-on-media);
+}
+
+.hero-slide__text--on-image {
+  color: var(--color-on-media);
+  opacity: var(--opacity-subtle);
+}
+
+.hero-slide__copy--bottom-left {
+  align-items: flex-start;
+  text-align: left;
+  max-width: var(--max-w-2xl);
+}
+
+.hero-slide__copy--center {
+  align-items: center;
+  text-align: center;
+  margin-inline: auto;
+  max-width: var(--max-w-2xl);
+}
+
+/* --- Centered showcase --- */
+.hero-slide--centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-block);
+  text-align: center;
+}
+
+.hero-slide--centered .hero-slide__copy {
+  align-items: center;
+  max-width: var(--container-narrow-width);
+}
+
+.hero-slide__media--below {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+}
+
+.hero-slide__img--wide {
+  aspect-ratio: var(--aspect-video);
+  height: auto;
+}

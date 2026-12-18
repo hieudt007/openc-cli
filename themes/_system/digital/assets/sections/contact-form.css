@@ -1,0 +1,45 @@
+/* Digital — Contact form
+   Narrow form: name/email side by side on desktop (base .grid-2),
+   phone + message stacked, status left / blue uppercase submit right.
+   Field and button looks come from base.css; only layout lives here. */
+
+.contact-form__wrap {
+  max-width: var(--container-narrow-width);
+}
+
+.contact-form__form-wrap {
+  display: block;
+}
+
+.contact-form__row {
+  gap: var(--gap-block);
+}
+
+.contact-form__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+}
+
+.contact-form__submit {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .contact-form__footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .contact-form__submit {
+    width: auto;
+    margin-left: auto;
+  }
+}
+
+.contact-form__status {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-success);
+}

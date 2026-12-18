@@ -1,0 +1,105 @@
+/* Sage — Announcement bar (sections/announcement-bar)
+   Design DNA: near-black bar, white small uppercase text, rotating promo
+   messages (pure CSS, no JS). Scheme colors come from the color-{{ scheme }}
+   wrapper; only layout, type and the rotation live here. */
+
+.announcement-bar__inner {
+  display: grid;
+  justify-items: center;
+  padding-block: var(--space-2);
+  text-align: center;
+}
+
+.announcement-bar__msg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-micro);
+  grid-area: 1 / 1;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-caps);
+  line-height: var(--line-height-snug);
+  text-transform: uppercase;
+}
+
+.announcement-bar__msg .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+a.announcement-bar__msg:hover {
+  opacity: var(--opacity-75);
+}
+
+/* Rotating messages: one 4s slot per message, stacked in the same grid cell. */
+.announcement-bar[data-count="2"] .announcement-bar__msg {
+  animation: announcement-bar-rotator-2 calc(var(--duration-1000) * 8) var(--ease-default) infinite both;
+}
+
+.announcement-bar[data-count="2"] .announcement-bar__msg--2 {
+  animation-delay: calc(var(--duration-1000) * 4);
+}
+
+.announcement-bar[data-count="3"] .announcement-bar__msg {
+  animation: announcement-bar-rotator-3 calc(var(--duration-1000) * 12) var(--ease-default) infinite both;
+}
+
+.announcement-bar[data-count="3"] .announcement-bar__msg--2 {
+  animation-delay: calc(var(--duration-1000) * 4);
+}
+
+.announcement-bar[data-count="3"] .announcement-bar__msg--3 {
+  animation-delay: calc(var(--duration-1000) * 8);
+}
+
+.announcement-bar[data-count="4"] .announcement-bar__msg {
+  animation: announcement-bar-rotator-4 calc(var(--duration-1000) * 16) var(--ease-default) infinite both;
+}
+
+.announcement-bar[data-count="4"] .announcement-bar__msg--2 {
+  animation-delay: calc(var(--duration-1000) * 4);
+}
+
+.announcement-bar[data-count="4"] .announcement-bar__msg--3 {
+  animation-delay: calc(var(--duration-1000) * 8);
+}
+
+.announcement-bar[data-count="4"] .announcement-bar__msg--4 {
+  animation-delay: calc(var(--duration-1000) * 12);
+}
+
+@keyframes announcement-bar-rotator-2 {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  45% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes announcement-bar-rotator-3 {
+  0% { opacity: 0; }
+  7% { opacity: 1; }
+  28% { opacity: 1; }
+  33% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes announcement-bar-rotator-4 {
+  0% { opacity: 0; }
+  5% { opacity: 1; }
+  20% { opacity: 1; }
+  25% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-bar__msg {
+    animation: none;
+  }
+
+  .announcement-bar__msg--2,
+  .announcement-bar__msg--3,
+  .announcement-bar__msg--4 {
+    display: none;
+  }
+}

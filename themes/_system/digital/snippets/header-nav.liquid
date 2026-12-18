@@ -1,0 +1,157 @@
+{{ 'sections/snippet-header-nav.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign nav_menu = menu
+  assign mode = menu_type | default: 'dropdown'
+  assign panel_scheme = menu_scheme | default: 'scheme-1'
+  assign align_start = false
+  if logo_pos == 'middle-center' or logo_pos == 'top-left'
+    assign align_start = true
+  endif
+-%}
+
+{%- if nav_menu.links.size > 0 -%}
+  <nav
+    class="header-nav{% if align_start %} header-nav--start{% endif %}"
+    aria-label="Primary navigation"
+    data-header-nav
+  >
+    {%- for link in nav_menu.links -%}
+      {%- if link.links != blank -%}
+        <div
+          class="header-nav__item{% if mode == 'mega' %} header-nav__item--mega{% endif %}"
+          data-header-menu
+          data-menu-mode="{{ mode | escape }}"
+        >
+          <a
+            href="{{ link.url | escape }}"
+            class="header-nav__link{% if link.active or link.child_active %} header-nav__link--active{% endif %}"
+            data-header-menu-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            <span>{{ link.title | escape }}</span>
+            <span class="icon" data-header-chevron>{% icon 'chevron-down' %}</span>
+          </a>
+
+          {%- if mode == 'mega' -%}
+            <div
+              class="header-nav__panel header-nav__panel--mega color-{{ panel_scheme }}"
+              data-header-menu-panel
+              hidden
+            >
+              <div class="container">
+                {%- if link.levels > 1 -%}
+                  <div class="header-nav__mega-grid">
+                    {%- for childlink in link.links -%}
+                      <div class="header-nav__mega-group">
+                        <a
+                          href="{{ childlink.url | escape }}"
+                          class="header-nav__panel-link header-nav__panel-link--heading{% if childlink.current %} header-nav__panel-link--active{% endif %}"
+                        >
+                          {{ childlink.title | escape }}
+                        </a>
+                        {%- if childlink.links != blank -%}
+                          <ul class="header-nav__mega-list" role="list">
+                            {%- for grandchildlink in childlink.links -%}
+                              <li>
+                                <a
+                                  href="{{ grandchildlink.url | escape }}"
+                                  class="header-nav__panel-link{% if grandchildlink.current %} header-nav__panel-link--active{% endif %}"
+                                >
+                                  {{ grandchildlink.title | escape }}
+                                </a>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </div>
+                    {%- endfor -%}
+                  </div>
+                {%- else -%}
+                  <div class="header-nav__mega-grid">
+                    {%- for childlink in link.links -%}
+                      <a
+                        href="{{ childlink.url | escape }}"
+                        class="header-nav__panel-link{% if childlink.current %} header-nav__panel-link--active{% endif %}"
+                      >
+                        {{ childlink.title | escape }}
+                      </a>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- else -%}
+            <div
+              class="header-nav__panel color-{{ panel_scheme }}"
+              data-header-menu-panel
+              hidden
+            >
+              <ul class="header-nav__list" role="list">
+                {%- for childlink in link.links -%}
+                  <li>
+                    {%- if childlink.links == blank -%}
+                      <a
+                        href="{{ childlink.url | escape }}"
+                        class="header-nav__panel-link{% if childlink.current %} header-nav__panel-link--active{% endif %}"
+                      >
+                        {{ childlink.title | escape }}
+                      </a>
+                    {%- else -%}
+                      <div class="header-nav__sub" data-header-submenu>
+                        <button
+                          type="button"
+                          class="header-nav__sub-trigger"
+                          data-header-submenu-trigger
+                          aria-expanded="false"
+                        >
+                          <span>{{ childlink.title | escape }}</span>
+                          <span class="icon">{% icon 'chevron-right' %}</span>
+                        </button>
+                        <div
+                          class="header-nav__panel header-nav__sub-panel color-{{ panel_scheme }}"
+                          data-header-submenu-panel
+                          hidden
+                        >
+                          <ul class="header-nav__list" role="list">
+                            {%- if childlink.url != blank and childlink.url != '#' -%}
+                              <li>
+                                <a
+                                  href="{{ childlink.url | escape }}"
+                                  class="header-nav__panel-link header-nav__panel-link--heading"
+                                >
+                                  {{ childlink.title | escape }}
+                                </a>
+                              </li>
+                            {%- endif -%}
+                            {%- for grandchildlink in childlink.links -%}
+                              <li>
+                                <a
+                                  href="{{ grandchildlink.url | escape }}"
+                                  class="header-nav__panel-link{% if grandchildlink.current %} header-nav__panel-link--active{% endif %}"
+                                >
+                                  {{ grandchildlink.title | escape }}
+                                </a>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        </div>
+                      </div>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        </div>
+      {%- else -%}
+        <a
+          href="{{ link.url | escape }}"
+          class="header-nav__link{% if link.active %} header-nav__link--active{% endif %}"
+        >
+          {{ link.title | escape }}
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </nav>
+{%- endif -%}

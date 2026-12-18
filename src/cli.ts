@@ -443,9 +443,14 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
     products: productList, products_count: productList.length, url: "/collections/all",
   };
 
-  // Menus: best effort — a missing menu is an empty linklist, never a crash.
+  // Menus: every demo menu is a linklist (like production), not just the
+  // two well-known handles — a theme may link any menu (e.g. the footer
+  // "Information" column uses `footer-menu`). A missing menu is an empty
+  // linklist, never a crash.
   const linklists: Record<string, unknown> = {};
-  for (const handle of ["main-menu", "footer"]) {
+  const menuHandles = new Set<string>(["main-menu", "footer"]);
+  for (const h of await safe(() => store.listMenuHandles(), [] as string[])) menuHandles.add(String(h));
+  for (const handle of menuHandles) {
     try {
       const menu = await store.getMenu(handle);
       if (menu) linklists[handle] = menu;
@@ -1162,6 +1167,20 @@ async function handlePageRoute(
   };
   const base = await buildBaseContext(devCtx, pagePath);
   const ctx = await contextForTemplate(devCtx, base, templateName, extra);
+
+  // Shopify Section Rendering API: `?section_id=<type>` returns just that
+  // section's HTML, without the layout — the quick-view modal fetches
+  // `/products/<slug>?section_id=quick-view` and injects the response into
+  // the modal body, so a full page here renders the whole storefront
+  // inside the modal. Render by section TYPE with schema defaults, using
+  // the page context (so `product` is set on PDP quick views).
+  const sectionId = query.get("section_id");
+  if (sectionId) {
+    const html = await renderStandaloneSection(env.getEngine(), env.themeDir, sectionId, ctx);
+    sendHtml(res, 200, String(html));
+    return;
+  }
+
   const html = await renderThemePage(env.getEngine(), env.themeDir, templateName, ctx);
   sendHtml(res, 200, String(html));
 }

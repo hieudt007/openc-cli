@@ -1,0 +1,169 @@
+/* Digital — Mobile nav drawer (snippets/header-drawer)
+   Shell (.drawer / .drawer__panel / .overlay-backdrop) comes from
+   base.css; only the drawer's own head, nav list, accordions and locale
+   row live here. Chevron rotation comes from base.css:
+   details[open] > summary > .icon. Rows use the 10px control radius. */
+
+.header-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  flex-shrink: 0;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+}
+
+.header-drawer__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+  text-transform: lowercase;
+  color: var(--color-primary);
+}
+
+.header-drawer__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 auto;
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+.header-drawer__group {
+  border-radius: var(--control-radius);
+}
+
+.header-drawer__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-micro);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--control-radius);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground);
+  list-style: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-default);
+}
+
+.header-drawer__summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-drawer__summary:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.header-drawer__summary > .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--color-foreground-muted);
+  transition: transform var(--duration-fast) var(--ease-default);
+}
+
+.header-drawer__summary--sub {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground-secondary);
+}
+
+.header-drawer__summary--sub > .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.header-drawer__sub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-left: var(--space-3);
+  padding-left: var(--space-4);
+  padding-bottom: var(--space-2);
+  border-left: var(--border-hairline) solid var(--color-border);
+}
+
+.header-drawer__link {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-micro);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--control-radius);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground);
+  transition:
+    background-color var(--duration-fast) var(--ease-default),
+    color var(--duration-fast) var(--ease-default);
+}
+
+.header-drawer__link:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-foreground);
+}
+
+.header-drawer__link--active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.header-drawer__sub .header-drawer__link {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-foreground-secondary);
+}
+
+.header-drawer__sub .header-drawer__link:hover {
+  color: var(--color-foreground);
+}
+
+.header-drawer__link--view-all {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.header-drawer__link--account {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground-secondary);
+}
+
+.header-drawer__link--account:hover {
+  color: var(--color-foreground);
+}
+
+.header-drawer__link--account .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.header-drawer__locale {
+  padding: var(--space-2) var(--space-4);
+}
+
+.header-drawer__locale-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-micro);
+}
+
+.header-drawer__locale-row > .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex-shrink: 0;
+  color: var(--color-foreground-muted);
+}

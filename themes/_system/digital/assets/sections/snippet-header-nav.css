@@ -1,0 +1,190 @@
+/* Digital — Desktop header nav (snippets/header-nav)
+   Category links with a quiet surface hover and a 10px control radius
+   (never pill). Dropdown / mega panels are white with a hairline border;
+   opening is driven by plugin-commerce.js on data-header-menu.
+   Panel colors come from the color-{{ panel_scheme }} wrapper. */
+
+.header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.header-nav--start {
+  justify-content: flex-start;
+}
+
+.header-nav__item {
+  position: relative;
+}
+
+.header-nav__item--mega {
+  position: static;
+}
+
+.header-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--control-radius);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  white-space: nowrap;
+  color: var(--color-foreground-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-default),
+    color var(--duration-fast) var(--ease-default);
+}
+
+.header-nav__link:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-foreground);
+}
+
+.header-nav__link--active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.header-nav__link .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  transition: transform var(--duration-fast) var(--ease-default);
+}
+
+/* Dropdown panel */
+.header-nav__panel {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: var(--z-dropdown);
+  min-width: var(--max-w-xs);
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--card-radius);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-popup);
+}
+
+.header-nav__panel--mega {
+  left: 0;
+  right: 0;
+  min-width: 0;
+  margin-top: 0;
+  padding-block: var(--space-8);
+  padding-inline: 0;
+  border: 0;
+  border-bottom: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-none);
+  box-shadow: var(--shadow-md);
+}
+
+.header-nav__list,
+.header-nav__mega-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.header-nav__mega-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.header-nav__mega-grid {
+  display: grid;
+  gap: var(--gap-block);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.header-nav__mega-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+@media (min-width: 768px) {
+  .header-nav__mega-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.header-nav__panel-link {
+  display: block;
+  padding: var(--space-2) var(--space-3-5);
+  border-radius: var(--control-radius);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-default),
+    color var(--duration-fast) var(--ease-default);
+}
+
+.header-nav__panel-link:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-foreground);
+}
+
+.header-nav__panel-link--active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.header-nav__panel-link--heading {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+/* Second-level submenu (flies out to the right of its parent panel) */
+.header-nav__sub {
+  position: relative;
+}
+
+.header-nav__sub-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-block);
+  width: 100%;
+  padding: var(--space-2) var(--space-3-5);
+  border: 0;
+  border-radius: var(--control-radius);
+  background-color: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-default),
+    color var(--duration-fast) var(--ease-default);
+}
+
+.header-nav__sub-trigger:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-foreground);
+}
+
+.header-nav__sub-trigger .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-foreground-muted);
+}
+
+.header-nav__sub-panel {
+  left: 100%;
+  top: 0;
+  margin-top: 0;
+  margin-left: var(--space-1);
+}

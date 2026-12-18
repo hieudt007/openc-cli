@@ -1,0 +1,68 @@
+/* Sage — Collection product grid (main-collection)
+   Design DNA: breadcrumb Home / Category, H1 section title, pill
+   "Filter and sort" left, "Compare" toggle right, 2-col mobile /
+   4-col desktop product grid via .grid-4. Shared toolbar, popover,
+   chip and pagination styles live in base.css. */
+
+.main-collection__crumb-current {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.main-collection__description {
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.main-collection__description > :not(:last-child) {
+  margin-block-end: var(--gap-component);
+}
+
+.main-collection__toolbar-group--end {
+  margin-left: auto;
+}
+
+.main-collection__filter-dot {
+  width: var(--space-1-5);
+  height: var(--space-1-5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+}
+
+.main-collection__filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-micro);
+}
+
+.main-collection__filter-title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-foreground-muted);
+}
+
+.main-collection__filter-reset {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+}
+
+.main-collection__price-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-micro);
+}
+
+.main-collection__count {
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.main-collection__sort-select {
+  width: auto;
+  font-size: var(--font-size-xs);
+}

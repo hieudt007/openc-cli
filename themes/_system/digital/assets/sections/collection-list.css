@@ -1,0 +1,127 @@
+/* Digital — Collection list ("Shop by category")
+   DNA: large-radius square tiles on #F5F5F7 (--color-surface) with a
+   contained category image and the label under the tile; the row scrolls
+   horizontally on mobile (3 tiles in view) and becomes the configured
+   grid on desktop. Head uses .section-head--row from base.css. */
+
+.collection-list__view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.collection-list__view-all:hover {
+  color: var(--color-primary-hover);
+}
+
+.collection-list__view-all .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+/* Mobile: horizontal scroll row instead of the base grid. */
+.collection-list__grid {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  gap: var(--gap-component);
+  padding-bottom: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .collection-list__grid {
+    display: grid;
+    overflow-x: visible;
+    gap: var(--gap-block);
+    padding-bottom: var(--space-0);
+  }
+}
+
+.collection-list__card {
+  flex: 0 0 calc((100% - var(--gap-component) * 2) / 3);
+  scroll-snap-align: start;
+  min-width: 0;
+  align-items: center;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .collection-list__card {
+    flex: none;
+  }
+}
+
+.collection-list__media {
+  width: 100%;
+  aspect-ratio: var(--aspect-square);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  transition: background-color var(--duration-fast) var(--ease-default);
+}
+
+.collection-list__card:hover .collection-list__media {
+  background-color: var(--color-surface-hover);
+}
+
+.collection-list__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: var(--card-media-inset);
+  object-fit: contain;
+  transition: transform var(--duration-slow) var(--ease-default);
+}
+
+.collection-list__card:hover .collection-list__media img {
+  transform: scale(var(--hover-img-scale));
+}
+
+.collection-list__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  color: var(--color-foreground-muted);
+}
+
+.collection-list__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--opacity-half);
+}
+
+.collection-list__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding-top: var(--gap-component);
+}
+
+.collection-list__title {
+  font-size: var(--font-size-card-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground);
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.collection-list__card:hover .collection-list__title {
+  color: var(--color-primary);
+}
+
+.collection-list__meta {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-secondary);
+  font-variant-numeric: tabular-nums;
+}

@@ -86,13 +86,17 @@ async function main() {
   // - Google Fonts (fonts.googleapis.com / fonts.gstatic.com) is blocked by
   //   the sandbox network tunnel (ERR_TUNNEL_CONNECTION_FAILED); the theme
   //   falls back to system fonts, so this is not a theme failure.
+  // - The R2 system-font CDN (cdn.leadbase.vn, used by the CLI's @font-face
+  //   injection for catalog fonts such as Outfit) is blocked by the same
+  //   tunnel — same noise class, verified 2026-12-10 with a probe that
+  //   showed ONLY outfit-400/600.woff2 failing on the sage homepage.
   // - /favicon.ico 404s when no favicon is configured (the dev server now
   //   answers it, this is belt-and-braces).
   // Any other console error still fails the case it happens in.
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
       const failedUrl = msg.location()?.url ?? '';
-      if (/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//.test(failedUrl)) return;
+      if (/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.leadbase\.vn)\//.test(failedUrl)) return;
       if (failedUrl.endsWith('/favicon.ico')) return;
       consoleErrors.push(`[${page.url()}] ${msg.text()}`);
     }
