@@ -1,0 +1,156 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-cat" data-products-per-page="{{ section.settings.products_per_page }}">
+  <nav class="pg-crumbs" aria-label="Breadcrumb">
+    <a href="{{ routes.root_url }}">Home</a><span>/</span>
+    <a href="{{ routes.all_products_collection_url }}">Shoes</a><span>/</span>
+    <span aria-current="page">{{ collection.title | escape }}</span>
+  </nav>
+  <div class="pg-cat__titlerow">
+    <h1 class="pg-cat__title">{{ section.settings.heading | default: collection.title | escape }}{% if collection.products_count %} ({{ collection.products_count }}){% endif %}</h1>
+    <div class="pg-cat__tools">
+      <button class="pg-tool" type="button" data-filter-toggle aria-controls="StrideFilters" aria-expanded="true">
+        <span class="pg-tool__hide">Hide Filters</span><span class="pg-tool__show">Show Filters</span>
+        {% render 'stride-icon', name: 'sliders', class: 'pg-icon pg-icon--20' %}
+      </button>
+      <label class="pg-sort"><span>Sort By</span>
+        <ui-select>
+          <select data-sort-select aria-label="Sort by">
+            <option value="featured">Featured</option>
+            <option value="best-selling">Best Selling</option>
+            <option value="price-ascending">Price: Low to High</option>
+            <option value="price-descending">Price: High to Low</option>
+            <option value="title-ascending">Alphabetically: A-Z</option>
+            <option value="title-descending">Alphabetically: Z-A</option>
+            <option value="created-descending">Newest</option>
+          </select>
+        </ui-select>
+      </label>
+    </div>
+  </div>
+  <nav class="pg-cat__mobilecats" aria-label="Categories">
+    {% for c in collections %}<a href="{{ c.url }}">{{ c.title | escape }}</a>{% endfor %}
+  </nav>
+  <div class="pg-cat__pills">
+    <button class="pg-pill" type="button" data-filter-toggle aria-controls="StrideFilters" aria-expanded="false">{% render 'stride-icon', name: 'sliders', class: 'pg-icon pg-icon--18' %} Filters</button>
+    <a class="pg-pill" href="{{ routes.all_products_collection_url }}">Pickup</a>
+    <a class="pg-pill" href="?sort_by=price-ascending">Price: Low to High</a>
+    <a class="pg-pill" href="?sort_by=best-selling">Best Selling</a>
+    <a class="pg-pill" href="?sort_by=created-descending">Newest</a>
+  </div>
+  <div class="pg-cat__body">
+    <div data-filter-popover class="pg-pop">
+      <aside class="pg-filters" id="StrideFilters" data-filter-panel hidden aria-label="Filters">
+        <div class="pg-filters__pickup"><span>Pick Up Today</span>
+          <button class="pg-switch" type="button" role="switch" aria-checked="false" aria-label="Pick Up Today"></button>
+        </div>
+        <nav class="pg-filters__cats" aria-label="Categories">
+          {% for c in collections %}
+            <a href="{{ c.url }}"{% if c.handle == collection.handle %} class="is-on" aria-current="page"{% endif %}>{{ c.title | escape }}</a>
+          {% endfor %}
+        </nav>
+        <details class="pg-acc" open>
+          <summary>Gender {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
+          <div class="pg-acc__panel">
+            <label class="pg-check"><input type="checkbox" checked> Men</label>
+            <label class="pg-check"><input type="checkbox"> Women</label>
+            <label class="pg-check"><input type="checkbox"> Unisex</label>
+          </div>
+        </details>
+        <details class="pg-acc" open>
+          <summary>Sale &amp; Offers {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
+          <div class="pg-acc__panel">
+            <label class="pg-check"><input type="checkbox"> Sale</label>
+            <label class="pg-check"><input type="checkbox"> Member Offers</label>
+          </div>
+        </details>
+        <details class="pg-acc">
+          <summary>Colour {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
+          <div class="pg-acc__panel pg-swatches">
+            <a class="pg-swatch" href="?colour=black"><i class="pg-swatch__dot pg-swatch__dot--black"></i>Black</a>
+            <a class="pg-swatch" href="?colour=white"><i class="pg-swatch__dot pg-swatch__dot--white"></i>White</a>
+            <a class="pg-swatch" href="?colour=grey"><i class="pg-swatch__dot pg-swatch__dot--grey"></i>Grey</a>
+            <a class="pg-swatch" href="?colour=purple"><i class="pg-swatch__dot pg-swatch__dot--purple"></i>Purple</a>
+            <a class="pg-swatch" href="?colour=pink"><i class="pg-swatch__dot pg-swatch__dot--pink"></i>Pink</a>
+            <a class="pg-swatch" href="?colour=blue"><i class="pg-swatch__dot pg-swatch__dot--blue"></i>Blue</a>
+            <a class="pg-swatch" href="?colour=green"><i class="pg-swatch__dot pg-swatch__dot--green"></i>Green</a>
+            <a class="pg-swatch" href="?colour=brown"><i class="pg-swatch__dot pg-swatch__dot--brown"></i>Brown</a>
+          </div>
+        </details>
+        <details class="pg-acc">
+          <summary>Size {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
+          <div class="pg-acc__panel pg-sizegrid">
+            {% assign sizes = 'US 7,US 7.5,US 8,US 8.5,US 9,US 9.5,US 10,US 10.5,US 11,US 12' | split: ',' %}
+            {% for s in sizes %}<a href="?size={{ s | url_encode }}">{{ s }}</a>{% endfor %}
+          </div>
+        </details>
+        <details class="pg-acc" open>
+          <summary>Price {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
+          <div class="pg-acc__panel">
+            <form data-price-filter-form class="pg-priceform">
+              <label>Min <input type="number" name="price_min" min="0" data-price-min inputmode="numeric"></label>
+              <label>Max <input type="number" name="price_max" min="0" data-price-max inputmode="numeric"></label>
+              <button class="pg-btn pg-btn--black" type="submit">Apply</button>
+            </form>
+          </div>
+        </details>
+      </aside>
+    </div>
+    <div class="pg-cat__main">
+      {% if collection.excerpt != blank %}<p class="pg-cat__lead">{{ collection.excerpt | escape }}</p>{% endif %}
+      {% if collection.products.size > 0 %}
+        <div class="pg-grid" data-paginated-grid>
+          {% for product in collection.products %}
+            {% render 'stride-card', product: product %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="pg-empty">
+          <p>{{ section.settings.empty_text | escape }}</p>
+          <a class="pg-btn pg-btn--black" href="{{ routes.all_products_collection_url }}">All products</a>
+        </div>
+      {% endif %}
+      {% if paginate.pages > 1 %}
+        <pagination-loader>
+          <nav class="pagination pg-pagination" aria-label="Pagination">
+            {% if paginate.previous %}<a href="{{ paginate.previous.url }}">Previous</a>{% endif %}
+            {% for part in paginate.parts %}
+              {% if part.is_link %}<a href="{{ part.url }}">{{ part.title }}</a>{% else %}<span aria-current="page">{{ part.title }}</span>{% endif %}
+            {% endfor %}
+            {% if paginate.next %}<a href="{{ paginate.next.url }}" data-next-page>Next</a>{% endif %}
+          </nav>
+        </pagination-loader>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride catalogue",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": ""
+    },
+    {
+      "type": "number",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "default": 12
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty text",
+      "default": "Nothing here yet. Try another category."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride catalogue"
+    }
+  ]
+}
+{% endschema %}

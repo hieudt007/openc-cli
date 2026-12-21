@@ -1,0 +1,157 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-pdp" data-pdp-section data-product-root data-product-id="{{ product.id }}" data-variant-id="{{ product.variants.first.id }}">
+  <div class="pg-pdp__mobilehead">
+    <h1>{{ product.title | escape }}</h1>
+    {% if product.excerpt != blank %}<p class="pg-pdp__sub">{{ product.excerpt | escape }}</p>{% endif %}
+    <p class="pg-pdp__price" data-pdp-price>{{ product.price | money }}</p>
+  </div>
+  <div class="pg-pdp__gallery" data-gallery>
+    {% if product.review_count > 0 %}
+      <p class="pg-pdp__rated"><span aria-hidden="true">&#9733;</span> Highly Rated</p>
+    {% endif %}
+    {% assign main_image = product.featured_image.url | default: product.featured_image %}
+    {% if main_image != blank %}
+      <img class="pg-pdp__main" data-gallery-main src="{{ main_image }}" alt="{{ product.title | escape }}" loading="eager">
+    {% endif %}
+    <p class="pg-pdp__counter" data-gallery-counter>{% if product.images.size > 0 %}1 / {{ product.images.size }}{% endif %}</p>
+    <div class="pg-pdp__gnav">
+      <button type="button" data-gallery-zoom-btn aria-label="{{ section.settings.zoom_label | escape }}">{% render 'stride-icon', name: 'search', class: 'pg-icon pg-icon--22' %}</button>
+    </div>
+    {% if product.images.size > 1 %}
+      <div class="pg-pdp__thumbs">
+        {% for image in product.images %}
+          {% assign thumb_src = image.url | default: image %}
+          <button type="button" data-gallery-thumb data-src="{{ thumb_src }}" aria-label="View image {{ forloop.index }}"{% if forloop.first %} class="is-active"{% endif %}>
+            <img src="{{ image | image_url: width: 160 }}" alt="" loading="lazy">
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="pg-pdp__info">
+    <nav class="pg-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span>/</span>
+      {% if product.collections.size > 0 %}<a href="{{ product.collections.first.url }}">{{ product.collections.first.title | escape }}</a><span>/</span>{% endif %}
+      <span aria-current="page">{{ product.title | escape }}</span>
+    </nav>
+    <div class="pg-pdp__head">
+      <h1>{{ product.title | escape }}</h1>
+      {% if product.excerpt != blank %}<p class="pg-pdp__sub">{{ product.excerpt | escape }}</p>{% endif %}
+      <p class="pg-pdp__price"><span data-pdp-price>{{ product.price | money }}</span>
+        <s data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s></p>
+      {% if product.review_count > 0 %}<p class="pg-pdp__rating">&#9733; {{ product.avg_rating | round: 1 }} ({{ product.review_count }} reviews)</p>{% endif %}
+    </div>
+    {% if product.images.size > 1 %}
+      <div class="pg-pdp__colours" data-gallery>
+        {% for image in product.images limit: 4 %}
+          {% assign thumb_src = image.url | default: image %}
+          <button type="button" data-gallery-thumb data-src="{{ thumb_src }}" aria-label="Colourway {{ forloop.index }}"{% if forloop.first %} class="is-active"{% endif %}>
+            <img src="{{ image | image_url: width: 160 }}" alt="" loading="lazy">
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <product-form>
+      <form method="post" action="/cart/add" data-product-form>
+        <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+        {% if product.variants.size > 0 %}
+          <variant-picker>
+            <fieldset class="pg-sizes" data-size-picker>
+              <legend class="pg-sizes__head"><span>Select Size</span><a href="/pages/size-guide">Size guide</a></legend>
+              <p class="pg-sizes__fit">Fits true to size. Order your usual size.</p>
+              <div class="pg-sizes__grid">
+                {% for variant in product.variants %}
+                  <label class="pg-size{% unless variant.available %} is-out{% endunless %}">
+                    <input type="radio" name="stride-variant" value="{{ variant.id }}"
+                      data-variant-id="{{ variant.id }}"
+                      data-variant-price="{{ variant.price }}"
+                      data-variant-compare="{{ variant.compare_at_price }}"
+                      data-variant-available="{{ variant.available }}"
+                      data-variant-sku="{{ variant.sku }}"
+                      data-variant-stock="{{ variant.stock }}"
+                      {% if forloop.first %}checked{% endif %}{% unless variant.available %} disabled{% endunless %}>
+                    <span>{{ variant.title | escape }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              <p class="pg-sizes__error" data-size-error role="alert" hidden>Please select a size</p>
+            </fieldset>
+          </variant-picker>
+        {% endif %}
+        <div class="pg-pdp__qtyrow">
+          <span>Quantity</span>
+          <quantity-input class="pg-qty">
+            <button type="button" data-qty-step="-1" aria-label="Decrease quantity">-</button>
+            <input type="number" name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantity">
+            <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
+          </quantity-input>
+          <span class="pg-pdp__stock" data-pdp-stock>{% if product.variants.first.available %}In stock{% else %}Sold out{% endif %}</span>
+        </div>
+        <div class="pg-pdp__cta">
+          <button class="pg-btn pg-btn--black pg-btn--60" type="submit" data-add-to-cart>{{ section.settings.add_label | escape }}</button>
+          <button class="pg-btn pg-btn--outline pg-btn--60" type="button" data-wishlist-toggle="{{ product.id }}" data-product-handle="{{ product.handle }}" aria-pressed="false">Favourite {% render 'stride-icon', name: 'heart', class: 'pg-icon pg-icon--20' %}</button>
+          <button class="pg-pdp__buy" type="button" data-buy-now>{{ section.settings.buy_label | escape }}</button>
+        </div>
+      </form>
+    </product-form>
+    <p class="pg-pdp__sku">Style: <span data-pdp-sku>{{ product.variants.first.sku }}</span></p>
+    <div class="pg-pdp__accs">
+      <details class="pg-bigacc" open>
+        <summary>Product details <span class="pg-bigacc__icon" aria-hidden="true">+</span></summary>
+        <div class="pg-bigacc__panel">{{ product.description }}</div>
+      </details>
+      <details class="pg-bigacc">
+        <summary>Free delivery and returns <span class="pg-bigacc__icon" aria-hidden="true">+</span></summary>
+        <div class="pg-bigacc__panel"><p>{{ section.settings.shipping_text | escape }}</p></div>
+      </details>
+      <details class="pg-bigacc">
+        <summary>Reviews{% if product.review_count > 0 %} ({{ product.review_count }}){% endif %} <span class="pg-bigacc__icon" aria-hidden="true">+</span></summary>
+        <div class="pg-bigacc__panel">
+          {% if product.review_count > 0 %}<p class="pg-stars" aria-label="{{ product.avg_rating | round: 1 }} out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+          <p>{{ product.avg_rating | round: 1 }} average from {{ product.review_count }} reviews. Read them below.</p>
+          {% else %}<p>Be the first to share your thoughts on this item.</p>{% endif %}
+        </div>
+      </details>
+    </div>
+  </div>
+  <div class="pg-stickyadd" data-buy-bar data-sticky-cart data-visible="false">
+    <button type="button" data-sticky-add>{{ section.settings.add_label | escape }}</button>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride product",
+  "settings": [
+    {
+      "type": "text",
+      "id": "zoom_label",
+      "label": "Zoom label",
+      "default": "Zoom"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Add label",
+      "default": "Add to Bag"
+    },
+    {
+      "type": "text",
+      "id": "buy_label",
+      "label": "Buy label",
+      "default": "Buy now"
+    },
+    {
+      "type": "textarea",
+      "id": "shipping_text",
+      "label": "Shipping text",
+      "default": "Free standard delivery on orders over 2,000,000 VND. Not the right fit? Return unworn shoes within 30 days for a full refund."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride product"
+    }
+  ]
+}
+{% endschema %}

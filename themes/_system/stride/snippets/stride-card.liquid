@@ -1,0 +1,35 @@
+<article class="pg-card" data-product-card>
+  <div class="pg-card__media">
+    <a class="pg-card__img" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+      {% if product.featured_image %}
+        <img src="{{ product.featured_image | image_url: width: 900 }}" alt="{{ product.featured_image.alt | default: product.title | escape }}" loading="{% if eager %}eager{% else %}lazy{% endif %}">
+      {% endif %}
+    </a>
+    <button class="pg-card__quick" type="button" data-quick-view-trigger data-quick-view-url="/products/{{ product.handle }}?section_id=quick-view" data-product-handle="{{ product.handle }}">Quick view</button>
+    {% assign first_variant = product.variants.first %}
+    {% if first_variant %}
+      <button class="pg-card__add" type="button" data-quick-add data-variant-id="{{ first_variant.id }}" aria-label="Quick add {{ product.title | escape }}">+</button>
+    {% endif %}
+  </div>
+  {% if product.images.size > 1 %}
+    <div class="pg-card__thumbs">
+      {% for image in product.images limit: 4 %}
+        <a href="{{ product.url }}" aria-label="{{ product.title | escape }}"><img src="{{ image | image_url: width: 120 }}" alt="" loading="{% if eager %}eager{% else %}lazy{% endif %}"></a>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <div class="pg-card__info">
+    {% if product.compare_at_price > product.price %}
+      <p class="pg-card__badge">Sale</p>
+    {% elsif product.tags contains 'new' %}
+      <p class="pg-card__badge pg-card__badge--new">Just In</p>
+    {% endif %}
+    <h3 class="pg-card__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+    {% if product.excerpt != blank %}<p class="pg-card__sub">{{ product.excerpt | escape }}</p>{% endif %}
+    {% if product.review_count > 0 %}
+      <p class="pg-card__rating">&#9733; {{ product.avg_rating | round: 1 }} ({{ product.review_count }})</p>
+    {% endif %}
+    {% render 'stride-price', product: product %}
+    {% if product.compare_at_price > product.price %}<p class="pg-card__offer">Extra savings applied in bag</p>{% endif %}
+  </div>
+</article>

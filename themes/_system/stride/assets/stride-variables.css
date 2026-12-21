@@ -1,0 +1,180 @@
+/* Stride design tokens.
+   Reference structure: Nike VN storefront (utility bar, white nav,
+   full-bleed hero carousel, featured tiles, classics rail, sport grid,
+   member banner, light multi-column footer) rebuilt without any brand
+   marks. Measured values come from ~/workspace/nike-html-trial, the HTML
+   trial already compared against the live reference.
+   Every value in stride.css must come from a token here. */
+:root {
+  /* colour: white canvas, #f5f5f5 grey surfaces, #111 ink */
+  --color-canvas: #ffffff;
+  --color-surface: #f5f5f5;
+  --color-surface-hover: #e5e5e5;
+  --color-ink: #111111;
+  --color-ink-hover: #3a3a3a;
+  --color-muted: #707072;
+  --color-faint: #9e9ea0;
+  --color-line: #e5e5e5;
+  --color-line-strong: #cacacb;
+  --color-accent: #111111;
+  --color-on-accent: #ffffff;
+  --color-dark: #111111;
+  --color-on-dark: #ffffff;
+  --color-on-image: #ffffff;
+  --color-scrim: rgba(17, 17, 17, 0.45);
+  --color-hero-shade: rgba(20, 8, 0, 0.52);
+  --color-hero-clear: rgba(20, 8, 0, 0);
+  --color-dot-idle: rgba(255, 255, 255, 0.45);
+  --color-pause-ring: rgba(255, 255, 255, 0.9);
+  --color-tile-shade: rgba(17, 17, 17, 0.38);
+  --color-tile-clear: rgba(17, 17, 17, 0);
+  --gradient-hero: linear-gradient(135deg, #4b2a6e 0%, #7a4a9e 46%, #2a1a3e 100%);
+  --gradient-tile-a: linear-gradient(150deg, #2e2e2e 0%, #565656 100%);
+  --gradient-tile-b: linear-gradient(150deg, #6e3a2a 0%, #a85f3d 100%);
+  --gradient-tile-c: linear-gradient(150deg, #23404e 0%, #3d6a80 100%);
+  --gradient-tile-d: linear-gradient(150deg, #3c4a2a 0%, #63754a 100%);
+  --gradient-shade-up: linear-gradient(to top, var(--color-hero-shade), var(--color-hero-clear) 44%);
+  --gradient-shade-tile: linear-gradient(to top, var(--color-tile-shade), var(--color-tile-clear) 52%);
+
+  /* type: condensed display headline, Helvetica/Inter body */
+  --font-display: "Noto Sans Condensed", "Oswald", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, "Noto Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+  --font-size-utility: 0.75rem;
+  --font-size-small: 0.8125rem;
+  --font-size-footer: 0.875rem;
+  --font-size-body: 1rem;
+  --font-size-lead: 1.0625rem;
+  --font-size-nav: 1rem;
+  --font-size-section: 1.5rem;
+  --font-size-section-mobile: 1.3125rem;
+  --font-size-accordion: 1.25rem;
+  --font-size-logo: 1.875rem;
+  --font-size-logo-mobile: 1.6875rem;
+  --font-size-hero: clamp(3rem, 5vw, 4.5rem);
+  --font-size-hero-mobile: clamp(2.375rem, 10.5vw, 2.75rem);
+  --font-size-display: clamp(2.75rem, 6vw, 5rem);
+  --font-size-tile: clamp(1.5rem, 2.4vw, 2rem);
+  --font-size-banner: clamp(1.875rem, 3.6vw, 3rem);
+  --font-size-title: clamp(1.75rem, 3.4vw, 2.75rem);
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-display: 800;
+  --line-height-display: 0.95;
+  --line-height-tight: 1.05;
+  --line-height-body: 1.5;
+  --line-height-small: 1.45;
+  --tracking-display: -0.01em;
+  --tracking-title: -0.01em;
+  --tracking-note: 0.09em;
+
+  /* spacing: 48px desktop gutter, 20px mobile (media query below) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-section: clamp(3rem, 8vw, 7rem);
+  --space-section-bottom: 5.25rem;
+  --space-section-bottom-mobile: 4rem;
+  --space-promo-top: 5.25rem;
+  --space-promo-bottom: 4rem;
+  --space-grid-row: 3rem;
+  --space-grid-row-mobile: 2.25rem;
+  --gutter: 3rem;
+
+  --radius-panel: 0.25rem;
+  --radius-pill: 999px;
+  --radius-none: 0;
+  --border-width: 1px;
+  --border-strong: 2px;
+  --border-pause: 1.6px;
+
+  /* frame geometry */
+  --size-utility: 2.25rem;
+  --header-height: 3.75rem;
+  --size-search-height: 2.5rem;
+  --size-search-width: 11.25rem;
+  --size-icon: 1.5rem;
+  --size-icon-small: 1.125rem;
+  --size-icon-btn: 2.5rem;
+  --size-icon-btn-mobile: 2.25rem;
+  --size-badge: 1.125rem;
+  --font-size-badge: 0.625rem;
+  --size-hero: clamp(35rem, 49vw, 44.125rem); /* 706px at 1440 (benchmark ratio 0.49) */
+  --size-hero-mobile: 163vw; /* 636px at 390 (benchmark 635) */
+  --size-delivery: 3.5625rem; /* 57px benchmark promo strip */
+  --line-height-delivery: 1.25;
+  --size-hero-mobile-min: 32.5rem;
+  --size-hero-mobile-max: 40rem;
+  --size-hero-copy-bottom: 4rem;
+  --size-hero-copy-bottom-mobile: 4.75rem;
+  --size-hero-copy-max: 51.25rem;
+  --size-dot: 0.4375rem;
+  --size-dot-gap: 0.5625rem;
+  --size-pause: 2.5rem;
+  --size-pause-right: 2rem;
+  --size-pause-bottom: 0.875rem;
+  --size-dots-bottom: 1.375rem;
+  --size-dots-bottom-mobile: 1.875rem;
+  --size-arrow-btn: 2.75rem;
+  --size-accordion-row: 5.25rem;
+  --size-accordion-pad: 1.875rem;
+  --size-plus: 1.25rem;
+  --size-plus-bar: 1.5px;
+  --size-content: 90rem;
+  --size-reading: 35rem;
+  --size-footer-cols: 75rem;
+  --size-footer-col: 10rem;
+  --size-footer-col-mobile: 8.75rem;
+  --drawer-width: min(26.25rem, 94vw);
+  --size-modal: min(44rem, 94vw);
+  --size-full: 100%;
+  --size-half: 50%;
+  --size-zero: 0;
+  --size-slide-classic: calc((100% - 1.5rem) / 3);
+  --size-slide-full: 100%;
+  --size-input-height: 3.5rem;
+
+  --aspect-card: 4 / 5;
+  --aspect-tile: 5 / 4;
+  --aspect-tile-mobile: 4 / 3;
+  --aspect-sport: 4 / 5;
+  --aspect-article: 4 / 3;
+  --aspect-square: 1 / 1;
+
+  --opacity-hidden: 0;
+  --opacity-full: 1;
+  --opacity-faded: 0.55;
+  --transition-fast: 160ms ease;
+  --transition-base: 300ms ease;
+  --transition-hero: 800ms ease;
+  --transition-drawer: 380ms cubic-bezier(0.32, 0.72, 0.24, 1);
+  --scale-card-hover: 1.03;
+  --scale-none: 1;
+  --translate-half: -50%;
+  --translate-drawer: 105%;
+  --translate-search: -105%;
+  --translate-skip: -110%;
+  --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.16);
+  --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.18);
+  --shadow-none: none;
+  --z-hero-copy: 2;
+  --z-sticky: 40;
+  --z-menu-panel: 39;
+  --z-modal: 60;
+  --z-cookie: 70;
+}
+
+@media (max-width: 47.5rem) {
+  :root {
+    --gutter: 1.25rem;
+  }
+}

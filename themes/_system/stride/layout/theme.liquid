@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page_title | default: shop.name }} — {{ shop.name }}</title>
+    <meta name="description" content="{{ page_description | default: shop.description | escape }}">
+    {% if settings.favicon != blank %}
+      <link rel="icon" href="{{ settings.favicon | image_url: width: 64 }}">
+    {% endif %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Condensed:wght@700;800&family=Oswald:wght@600;700&display=swap">
+    <link rel="stylesheet" href="{{ 'stride-variables.css' | asset_url }}">
+    <link rel="stylesheet" href="{{ 'stride.css' | asset_url }}">
+    <link rel="stylesheet" href="{{ 'stride-pages.css' | asset_url }}">
+    {{ content_for_header }}
+  </head>
+  <body class="stride-body" data-template="{{ template }}">
+    <a class="stride-skip" href="#MainContent">{{ 'stride.skip_to_content' | t }}</a>
+    {% sections 'header-group' %}
+    <main class="stride-main" id="MainContent">
+      {{ content_for_layout }}
+    </main>
+    {% sections 'footer-group' %}
+    {% sections 'overlay-group' %}
+    <script src="{{ 'stride.js' | asset_url }}" defer></script>
+  </body>
+</html>

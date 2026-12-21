@@ -1,0 +1,74 @@
+{% comment %}
+  Stride closing — black member banner cloned from the Nike VN frame
+  (small tracked notes either side of a condensed headline), followed
+  by the centred newsletter signup with a pill email field.
+{% endcomment %}
+<div class="stride-closing">
+  {% if section.settings.member_heading != blank %}
+    <div class="stride-member">
+      <span class="stride-member__note">{{ section.settings.member_note | escape }}</span>
+      <h2 class="stride-member__title">{{ section.settings.member_heading | escape }}</h2>
+      <span class="stride-member__note">{{ section.settings.member_code | escape }}</span>
+    </div>
+  {% endif %}
+  <div class="stride-closing__inner">
+    <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+    {% if section.settings.text != blank %}<p class="stride-closing__text">{{ section.settings.text | escape }}</p>{% endif %}
+    <storefront-form>
+      <form class="stride-closing__form" method="post" action="/contact" data-newsletter-form>
+        <input class="stride-input" type="email" name="contact[email]" placeholder="{{ 'stride.email_placeholder' | t }}" aria-label="{{ 'stride.email_placeholder' | t }}" required>
+        <button class="stride-btn" type="submit">{{ section.settings.button_label | escape }}</button>
+      </form>
+      <p data-form-status aria-live="polite"></p>
+    </storefront-form>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride closing",
+  "settings": [
+    {
+      "type": "text",
+      "id": "member_note",
+      "label": "Member banner left note",
+      "default": "Member Days"
+    },
+    {
+      "type": "text",
+      "id": "member_heading",
+      "label": "Member banner heading",
+      "default": "Member Days Early Access"
+    },
+    {
+      "type": "text",
+      "id": "member_code",
+      "label": "Member banner right note",
+      "default": "Extra 20% Off · Code STRIDE20"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Stay in the loop"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "New drops, member offers and training stories. No spam."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Subscribe"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride closing"
+    }
+  ]
+}
+{% endschema %}

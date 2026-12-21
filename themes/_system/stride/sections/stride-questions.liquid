@@ -1,0 +1,63 @@
+{% comment %}
+  Stride questions — FAQ accordion cloned from the Nike frame: hairline
+  rows, 84px minimum height, 20px/500 summary text, 30px vertical
+  padding and a 20px plus mark that collapses when the row opens.
+  Native details/summary, no JS needed.
+{% endcomment %}
+<div class="stride-questions">
+  <div class="stride-section-head">
+    <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+  </div>
+  <div class="stride-accordion">
+    {% for block in section.blocks %}
+      <details class="stride-accordion__item" {{ block.shopify_attributes }}>
+        <summary class="stride-accordion__summary">
+          <span>{{ block.settings.heading | escape }}</span>
+          <span class="stride-accordion__plus" aria-hidden="true"></span>
+        </summary>
+        <div class="stride-accordion__body">
+          <p>{{ block.settings.text | escape }}</p>
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride questions",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Frequently Asked Questions"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Question",
+          "default": ""
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Answer",
+          "default": ""
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride questions"
+    }
+  ]
+}
+{% endschema %}

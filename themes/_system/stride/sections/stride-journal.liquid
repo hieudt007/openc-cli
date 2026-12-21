@@ -1,0 +1,39 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-page">
+  <h1 class="pg-page__title">{{ section.settings.heading | default: blog.title | default: 'Journal' | escape }}</h1>
+  <div class="pg-journal">
+    {% assign journal_articles = articles %}
+    {% if blog and blog.articles.size > 0 %}{% assign journal_articles = blog.articles %}{% endif %}
+    {% assign journal_handle = blog.handle | default: 'news' %}
+    {% for article in journal_articles %}
+      <article class="pg-journal__card">
+        <a class="pg-journal__media" href="/blogs/{{ journal_handle }}/{{ article.handle }}">
+          {% if article.cover_image != blank %}<img src="{{ article.cover_image }}" alt="{{ article.title | escape }}" loading="lazy">{% endif %}
+        </a>
+        <p class="pg-journal__meta">Journal</p>
+        <h2><a href="/blogs/{{ journal_handle }}/{{ article.handle }}">{{ article.title | escape }}</a></h2>
+        <p>{{ article.excerpt | escape }}</p>
+        <a class="pg-journal__more" href="/blogs/{{ journal_handle }}/{{ article.handle }}">Read more</a>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride journal",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": ""
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride journal"
+    }
+  ]
+}
+{% endschema %}

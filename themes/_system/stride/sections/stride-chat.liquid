@@ -1,0 +1,43 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<button class="pg-chattoggle" type="button" data-chat-toggle aria-label="Chat">Chat</button>
+<aside class="stride-overlay pg-overlay" data-chat-drawer hidden>
+  <div class="stride-overlay__backdrop pg-backdrop" data-close-overlay></div>
+  <div class="stride-overlay__panel pg-drawer pg-drawer--chat" role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
+    <div class="pg-drawer__head">
+      <h2>{{ section.settings.heading | escape }}</h2>
+      <button class="pg-iconbtn" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
+    </div>
+    <div class="pg-chat__messages" data-chat-messages>
+      <div class="chat-bubble chat-bubble--assistant" data-chat-message>{{ section.settings.greeting | escape }}</div>
+    </div>
+    <form class="pg-chat__form" data-chat-form>
+      <input data-chat-input type="text" name="message" placeholder="Message" autocomplete="off" aria-label="Message">
+      <button class="pg-btn pg-btn--black" type="submit">Send</button>
+    </form>
+  </div>
+</aside>
+
+{% schema %}
+{
+  "name": "Stride chat",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Chat with us"
+    },
+    {
+      "type": "text",
+      "id": "greeting",
+      "label": "Greeting",
+      "default": "Hello, how can we help? Ask about sizing, stock or shipping."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride chat"
+    }
+  ]
+}
+{% endschema %}

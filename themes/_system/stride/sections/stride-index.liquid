@@ -1,0 +1,94 @@
+{% comment %}
+  Stride index — image tiles cloned from the Nike VN frame. Two blocks
+  render the Featured pair (wide tiles, caption bottom-left, white Shop
+  pill); three or four blocks render the Shop by Sport grid (portrait
+  tiles). Column count is decided in code from the block count, never
+  from a presentation setting. Tiles without an image fall back to a
+  colour placeholder.
+{% endcomment %}
+<div class="stride-index">
+  <div class="stride-section-head">
+    <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+  </div>
+  <div class="stride-tiles stride-tiles--{{ section.blocks.size }}">
+    {% for block in section.blocks %}
+      {% assign tile_handle = block.settings.collection.handle | default: block.settings.collection %}
+      {% assign tile_collection = collections[tile_handle] %}
+      {% assign tile_url = tile_collection.url | default: '/collections/all' %}
+      <article class="stride-tile" {{ block.shopify_attributes }}>
+        <a class="stride-tile__media" href="{{ tile_url }}" aria-label="{{ block.settings.heading | escape }}">
+          {% if block.settings.image != blank %}
+            <img src="{{ block.settings.image }}" alt="{{ block.settings.heading | escape }}" loading="eager">
+          {% elsif tile_collection.featured_image != blank %}
+            <img src="{{ tile_collection.featured_image | image_url: width: 1200 }}" alt="{{ block.settings.heading | escape }}" loading="eager">
+          {% else %}
+            <span class="stride-tile__placeholder" aria-hidden="true"></span>
+          {% endif %}
+        </a>
+        <div class="stride-tile__shade" aria-hidden="true"></div>
+        <div class="stride-tile__copy">
+          {% if block.settings.eyebrow != blank %}<p class="stride-tile__eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
+          <h3 class="stride-tile__title{% if section.blocks.size > 2 %} stride-tile__title--label{% endif %}">{{ block.settings.heading | escape }}</h3>
+          {% if block.settings.button_label != blank %}
+            <a class="stride-btn stride-btn--light" href="{{ tile_url }}">{{ block.settings.button_label | escape }}</a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride index",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category tile",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Category"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Shop"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride index"
+    }
+  ]
+}
+{% endschema %}

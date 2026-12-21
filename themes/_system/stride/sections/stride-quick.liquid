@@ -1,0 +1,28 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<aside id="QuickViewModal" class="stride-overlay pg-overlay" data-overlay hidden>
+  <div class="stride-overlay__backdrop pg-backdrop" data-overlay-backdrop data-close-overlay></div>
+  <div class="stride-overlay__panel pg-modal pg-modal--quick" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
+    <button class="pg-iconbtn pg-modal__close" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
+    <h2 class="pg-visuallyhidden">{{ section.settings.heading | escape }}</h2>
+    <div data-quick-view-body></div>
+  </div>
+</aside>
+
+{% schema %}
+{
+  "name": "Stride quick",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Quick view"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride quick"
+    }
+  ]
+}
+{% endschema %}

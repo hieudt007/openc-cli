@@ -1,0 +1,48 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<aside id="MobileNavDrawer" class="stride-overlay pg-overlay" data-overlay hidden>
+  <div class="stride-overlay__backdrop pg-backdrop" data-overlay-backdrop data-close-overlay></div>
+  <div class="stride-overlay__panel pg-drawer pg-drawer--nav" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
+    <div class="pg-drawer__head">
+      <h2>{{ section.settings.heading | escape }}</h2>
+      <button class="pg-iconbtn" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
+    </div>
+    {% assign main_menu = linklists[settings.menu | default: 'main-menu'] %}
+    <nav class="pg-navlist" aria-label="Mobile">
+      {% for link in main_menu.links %}
+        {% if link.links.size > 0 %}
+          <details class="pg-navlist__group">
+            <summary>{{ link.title | escape }} {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--20' %}</summary>
+            <a href="{{ link.url }}">Shop all {{ link.title | escape }}</a>
+            {% for child in link.links %}<a href="{{ child.url }}">{{ child.title | escape }}</a>{% endfor %}
+          </details>
+        {% else %}
+          <a class="pg-navlist__link" href="{{ link.url }}">{{ link.title | escape }} {% render 'stride-icon', name: 'arrow-right', class: 'pg-icon pg-icon--20' %}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+    <div class="pg-navfoot">
+      <a href="/account">{% render 'stride-icon', name: 'user', class: 'pg-icon pg-icon--20' %} Sign In</a>
+      <a href="/cart">{% render 'stride-icon', name: 'bag', class: 'pg-icon pg-icon--20' %} Bag (<span data-cart-count>0</span>)</a>
+      <p>Join Stride Membership for free delivery, member drops and easy returns.</p>
+    </div>
+  </div>
+</aside>
+
+{% schema %}
+{
+  "name": "Stride nav",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Menu"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride nav"
+    }
+  ]
+}
+{% endschema %}

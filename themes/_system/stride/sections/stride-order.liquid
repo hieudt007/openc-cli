@@ -1,0 +1,39 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-page pg-page--narrow pg-order">
+  <p class="pg-order__check" aria-hidden="true">{% render 'stride-icon', name: 'check', class: 'pg-icon pg-icon--22' %}</p>
+  <h1 class="pg-page__title">{{ section.settings.heading | escape }}</h1>
+  <p class="pg-page__lead">Thank you. We will email your confirmation and tracking as soon as your order ships.</p>
+  {% if order %}
+    <p class="pg-order__code">Order {{ order.order_code }}</p>
+    <div class="pg-order__lines">
+      {% for item in order.items %}
+        <article class="checkout-line">
+          <span class="checkout-line__title">{{ item.product_title | escape }}</span>
+          <span class="checkout-line__qty">&times; {{ item.quantity }}</span>
+          <span class="checkout-line__price">{{ item.price | money }}</span>
+        </article>
+      {% endfor %}
+    </div>
+    <p class="pg-summary__row pg-summary__row--total"><span>Total</span><span>{{ order.total_price | money }}</span></p>
+  {% endif %}
+  <a class="pg-btn pg-btn--black" href="/collections/all">Keep shopping</a>
+</div>
+
+{% schema %}
+{
+  "name": "Stride order",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Order confirmed"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride order"
+    }
+  ]
+}
+{% endschema %}

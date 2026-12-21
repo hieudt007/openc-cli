@@ -1,0 +1,91 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-voices" data-reviews data-product-handle="{{ product.handle }}">
+  <div class="pg-voices__head">
+    <h2>{{ section.settings.heading | escape }}{% if product.review_count > 0 %} ({{ product.review_count }}){% endif %}</h2>
+    {% if product.review_count > 0 %}<p class="pg-stars" aria-label="{{ product.avg_rating | round: 1 }} out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733; <span>{{ product.avg_rating | round: 1 }}</span></p>{% endif %}
+    <button class="pg-btn pg-btn--outline" type="button" data-review-toggle>Write a review</button>
+  </div>
+  <div class="pg-voices__list" data-review-list>
+    {% for review in product.reviews %}
+      <article class="pg-review">
+        <p class="pg-stars" aria-label="{{ review.rating }} out of 5 stars">{% for i in (1..5) %}{% if i <= review.rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}</p>
+        <p class="pg-review__comment">{{ review.comment | escape }}</p>
+        <p class="pg-review__meta">{{ review.customer_name | default: review.customerName | escape }}</p>
+        {% if review.attachmentUrls.size > 0 %}
+          <div class="pg-review__media">
+            {% for url in review.attachmentUrls %}
+              <button type="button" data-review-media-trigger data-src="{{ url }}" aria-label="View review photo">
+                <img src="{{ url }}" alt="" loading="lazy">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+  <div class="pg-voices__formwrap" data-review-form-wrap hidden>
+    <form data-review-form data-product-handle="{{ product.handle }}">
+      <div data-review-step="rating">
+        <h3>Your rating</h3>
+        <div class="pg-starpick">
+          {% for i in (1..5) %}
+            <button type="button" data-review-star="{{ i }}" value="{{ i }}" aria-label="{{ i }} stars" aria-pressed="false">&#9733;</button>
+          {% endfor %}
+        </div>
+        <input type="hidden" name="rating" data-review-rating value="5">
+        <button class="pg-btn pg-btn--black" type="button" data-review-next>Continue</button>
+      </div>
+      <div data-review-step="comment" hidden>
+        <h3>Your review</h3>
+        <textarea class="pg-input" name="comment" data-review-comment placeholder="How do they fit? How do they feel on the move?" rows="4"></textarea>
+        <div class="pg-stepnav">
+          <button class="pg-btn pg-btn--outline" type="button" data-review-back>Back</button>
+          <button class="pg-btn pg-btn--black" type="button" data-review-next>Continue</button>
+        </div>
+      </div>
+      <div data-review-step="files" hidden>
+        <h3>Add photos</h3>
+        <div class="pg-dropzone" data-file-dropzone>
+          <p>Photos or video (up to 5 files)</p>
+          <input type="file" name="files" data-review-files multiple accept="image/*">
+        </div>
+        <div class="pg-stepnav">
+          <button class="pg-btn pg-btn--outline" type="button" data-review-back>Back</button>
+          <button class="pg-btn pg-btn--black" type="button" data-review-next>Continue</button>
+        </div>
+      </div>
+      <div data-review-step="name" hidden>
+        <h3>Your name</h3>
+        <input class="pg-input" type="text" name="customerName" data-review-name placeholder="Your name" autocomplete="name">
+        <div class="pg-stepnav">
+          <button class="pg-btn pg-btn--outline" type="button" data-review-back>Back</button>
+          <button class="pg-btn pg-btn--black" type="submit" data-review-submit>Submit review</button>
+        </div>
+      </div>
+      <div data-review-step="done" hidden>
+        <h3>Thank you!</h3>
+        <p data-review-status aria-live="polite">Thanks for sharing your review.</p>
+      </div>
+      <p data-form-status aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride voices",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Reviews"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride voices"
+    }
+  ]
+}
+{% endschema %}

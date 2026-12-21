@@ -1,0 +1,65 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-qv" data-product-root data-product-id="{{ product.id }}" data-variant-id="{{ product.variants.first.id }}">
+  <div class="pg-qv__media">
+    {% if product.featured_image %}<img src="{{ product.featured_image | image_url: width: 900 }}" alt="{{ product.title | escape }}">{% endif %}
+  </div>
+  <div class="pg-qv__info">
+    <h2>{{ product.title | escape }}</h2>
+    {% if product.excerpt != blank %}<p class="pg-pdp__sub">{{ product.excerpt | escape }}</p>{% endif %}
+    <p class="pg-pdp__price"><span data-pdp-price>{{ product.price | money }}</span>
+      <s data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s></p>
+    <product-form>
+      <form method="post" action="/cart/add" data-product-form>
+        <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+        {% if product.variants.size > 0 %}
+          <variant-picker>
+            <fieldset class="pg-sizes" data-size-picker>
+              <legend class="pg-sizes__head"><span>Select Size</span></legend>
+              <div class="pg-sizes__grid">
+                {% for variant in product.variants %}
+                  <label class="pg-size{% unless variant.available %} is-out{% endunless %}">
+                    <input type="radio" name="quick-variant" value="{{ variant.id }}"
+                      data-variant-id="{{ variant.id }}"
+                      data-variant-price="{{ variant.price }}"
+                      data-variant-compare="{{ variant.compare_at_price }}"
+                      data-variant-available="{{ variant.available }}"
+                      data-variant-sku="{{ variant.sku }}"
+                      data-variant-stock="{{ variant.stock }}"
+                      {% if forloop.first %}checked{% endif %}{% unless variant.available %} disabled{% endunless %}>
+                    <span>{{ variant.title | escape }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              <p class="pg-sizes__error" data-size-error role="alert" hidden>Please select a size</p>
+            </fieldset>
+          </variant-picker>
+        {% endif %}
+        <div class="pg-pdp__qtyrow">
+          <span>Quantity</span>
+          <quantity-input class="pg-qty">
+            <button type="button" data-qty-step="-1" aria-label="Decrease quantity">-</button>
+            <input type="number" name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantity">
+            <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
+          </quantity-input>
+        </div>
+        <div class="pg-pdp__cta">
+          <button class="pg-btn pg-btn--black pg-btn--60" type="submit" data-add-to-cart>Add to Bag</button>
+          <button class="pg-pdp__buy" type="button" data-buy-now>Buy now</button>
+        </div>
+      </form>
+    </product-form>
+    <a class="pg-qv__full" href="{{ product.url }}">View full details</a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride quick view",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Stride quick view"
+    }
+  ]
+}
+{% endschema %}

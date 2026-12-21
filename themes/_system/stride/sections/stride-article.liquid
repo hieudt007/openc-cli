@@ -1,0 +1,24 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<article class="pg-article">
+  <nav class="pg-crumbs" aria-label="Breadcrumb">
+    <a href="{{ routes.root_url }}">Home</a><span>/</span><a href="/blogs/news">Journal</a><span>/</span>
+    <span aria-current="page">{{ article.title | escape }}</span>
+  </nav>
+  <h1>{{ article.title | escape }}</h1>
+  {% if article.excerpt != blank %}<p class="pg-article__lead">{{ article.excerpt | escape }}</p>{% endif %}
+  {% if article.cover_image != blank %}<img class="pg-article__cover" src="{{ article.cover_image }}" alt="{{ article.title | escape }}" loading="eager">{% endif %}
+  <div class="pg-article__body">{{ article.body }}</div>
+  <a class="pg-btn pg-btn--outline" href="/blogs/news">Back to Journal</a>
+</article>
+
+{% schema %}
+{
+  "name": "Stride article",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Stride article"
+    }
+  ]
+}
+{% endschema %}

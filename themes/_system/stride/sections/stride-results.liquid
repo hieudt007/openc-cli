@@ -1,0 +1,60 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-cat pg-cat--results">
+  <div class="pg-cat__titlerow">
+    <h1 class="pg-cat__title">
+      {% if search.performed and search.terms != blank %}Results for {{ search.terms | escape }}{% else %}{{ section.settings.heading | escape }}{% endif %}
+      {% if search.performed %} ({{ search.results_count }}){% endif %}
+    </h1>
+    <label class="pg-sort"><span>Sort By</span>
+      <ui-select>
+        <select data-sort-select aria-label="Sort by">
+          <option value="featured">Featured</option>
+          <option value="price-ascending">Price: Low to High</option>
+          <option value="price-descending">Price: High to Low</option>
+          <option value="title-ascending">Alphabetically: A-Z</option>
+        </select>
+      </ui-select>
+    </label>
+  </div>
+  <form class="pg-results__form" method="get" action="{{ routes.search_url }}" role="search">
+    <label class="pg-searchfield">{% render 'stride-icon', name: 'search', class: 'pg-icon pg-icon--22' %}
+      <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products" aria-label="Search products">
+    </label>
+    <button class="pg-btn pg-btn--black" type="submit">Search</button>
+  </form>
+  {% if search.performed and search.results.size > 0 %}
+    <div class="pg-grid pg-grid--full" data-paginated-grid>
+      {% for product in search.results %}{% render 'stride-card', product: product %}{% endfor %}
+    </div>
+  {% elsif search.performed %}
+    <div class="pg-empty">
+      <p>{{ section.settings.empty_text | escape }}</p>
+      <a class="pg-btn pg-btn--black" href="{{ routes.all_products_collection_url }}">All products</a>
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Stride results",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Search the store"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty text",
+      "default": "No matches. Try a different search term."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride results"
+    }
+  ]
+}
+{% endschema %}

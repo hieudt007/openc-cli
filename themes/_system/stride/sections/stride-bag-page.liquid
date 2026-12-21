@@ -1,0 +1,69 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-bagpage" data-cart-page-root>
+  <div class="pg-bagpage__main">
+    <h1>{{ section.settings.heading | escape }}</h1>
+    <p class="pg-bagpage__count"><span data-cart-count>{{ cart.item_count }}</span> items</p>
+    <div class="pg-empty" data-cart-empty{% if cart.item_count > 0 %} hidden{% endif %}>
+      <p>{{ section.settings.empty_text | escape }}</p>
+      <a class="pg-btn pg-btn--black" href="/collections/all">Browse products</a>
+    </div>
+    <div data-cart-lines>
+      {% for item in cart.items %}
+        <article class="cart-line" data-cart-line data-line-key="{{ item.key }}">
+          <div class="cart-line__body">
+            <a class="cart-line__title" href="{{ item.url }}">{{ item.product_title | escape }}</a>
+            <span class="cart-line__variant">{{ item.variant_title | escape }}</span>
+            <span class="cart-line__price">{{ item.price | money }}</span>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    <label class="pg-field"><span>Order note</span>
+      <textarea class="pg-input" data-cart-note-input rows="3" placeholder="Add order notes"></textarea>
+    </label>
+  </div>
+  <aside class="pg-summary">
+    <h2>Summary</h2>
+    <form data-coupon-form class="pg-coupon">
+      <input class="pg-input" type="text" name="coupon" data-coupon-code placeholder="Discount code" aria-label="Discount code">
+      <button class="pg-btn pg-btn--outline" type="submit">Apply</button>
+      <p data-coupon-status aria-live="polite"></p>
+    </form>
+    <p class="pg-summary__row"><span>Subtotal</span><span data-cart-subtotal>{{ cart.total_price | money }}</span></p>
+    <p class="pg-summary__row"><span>Estimated shipping</span><span>Free</span></p>
+    <p class="pg-summary__row pg-summary__row--total"><span>Total</span><span data-cart-total>{{ cart.total_price | money }}</span></p>
+    <a class="pg-btn pg-btn--black pg-btn--60 pg-btn--block" href="/checkout">{{ section.settings.checkout_label | escape }}</a>
+    <a class="pg-summary__continue" href="/collections/all">Continue shopping</a>
+  </aside>
+</div>
+
+{% schema %}
+{
+  "name": "Stride bag page",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Bag"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty text",
+      "default": "Your bag is empty. Once you add something, it will show up here."
+    },
+    {
+      "type": "text",
+      "id": "checkout_label",
+      "label": "Checkout label",
+      "default": "Checkout"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride bag page"
+    }
+  ]
+}
+{% endschema %}

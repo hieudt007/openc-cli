@@ -1,0 +1,82 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-checkout">
+  <h1>{{ section.settings.heading | escape }}</h1>
+  <checkout-flow>
+    <form class="pg-checkout__grid" data-checkout-form method="post" action="/checkout">
+      <div class="pg-checkout__main">
+        <fieldset class="pg-fieldset">
+          <legend>Contact</legend>
+          <label class="pg-field"><span>Full name</span>
+            <input class="pg-input" type="text" name="customerName" data-checkout-name autocomplete="name" required></label>
+          <label class="pg-field"><span>Phone</span>
+            <input class="pg-input" type="tel" name="customerPhone" data-checkout-phone autocomplete="tel" required></label>
+          <label class="pg-field"><span>Email</span>
+            <input class="pg-input" type="email" name="customerEmail" data-checkout-email autocomplete="email" required></label>
+        </fieldset>
+        <fieldset class="pg-fieldset">
+          <legend>Delivery method</legend>
+          <div class="pg-options" data-fulfillment-options>
+            <label class="pg-option"><input type="radio" name="fulfillmentMethod" value="delivery" data-fulfillment-method checked><span>Home delivery</span></label>
+            <label class="pg-option"><input type="radio" name="fulfillmentMethod" value="pickup" data-fulfillment-method><span>Store pickup</span></label>
+          </div>
+          <div data-delivery-fields>
+            <label class="pg-field"><span>Address</span>
+              <input class="pg-input" type="text" name="customerAddress" data-checkout-address autocomplete="street-address"></label>
+            <label class="pg-field"><span>Province / City</span>
+              <select class="pg-input" name="province" data-checkout-province>
+                <option value="">Select province / city</option>
+              </select></label>
+          </div>
+          <div data-pickup-fields hidden>
+            <label class="pg-field"><span>Pickup store</span>
+              <select class="pg-input" name="storeId" data-pickup-store>
+                <option value="">Select store</option>
+              </select></label>
+          </div>
+        </fieldset>
+        <fieldset class="pg-fieldset">
+          <legend>Payment</legend>
+          <div class="pg-options" data-payment-methods>
+            <label class="pg-option"><input type="radio" name="paymentMethod" value="cod" checked><span>Cash on delivery (COD)</span></label>
+            <label class="pg-option"><input type="radio" name="paymentMethod" value="card"><span>Card</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <aside class="pg-summary">
+        <h2>Order Summary</h2>
+        <div data-checkout-lines></div>
+        <p class="pg-summary__row"><span>Subtotal</span><span data-checkout-subtotal></span></p>
+        <p class="pg-summary__row"><span>Shipping</span><span data-checkout-shipping></span></p>
+        <p class="pg-summary__row pg-summary__row--total"><span>Total</span><span data-checkout-total></span></p>
+        <p class="pg-checkout__error" data-checkout-error data-checkout-status aria-live="polite"></p>
+        <button class="pg-btn pg-btn--black pg-btn--60 pg-btn--block" type="submit" data-checkout-submit>{{ section.settings.submit_label | escape }}</button>
+        <a class="pg-summary__continue" href="/cart">Return to Bag</a>
+      </aside>
+    </form>
+  </checkout-flow>
+</div>
+
+{% schema %}
+{
+  "name": "Stride checkout",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Checkout"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit label",
+      "default": "Place order"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride checkout"
+    }
+  ]
+}
+{% endschema %}

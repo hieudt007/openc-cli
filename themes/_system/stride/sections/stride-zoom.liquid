@@ -1,0 +1,35 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<aside id="ProductZoomModal" class="stride-overlay pg-overlay pg-zoom" data-overlay data-zoom-modal hidden>
+  <div class="stride-overlay__backdrop pg-backdrop pg-backdrop--dark" data-overlay-backdrop data-close-overlay></div>
+  <div class="stride-overlay__panel pg-zoom__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
+    <h2 class="pg-visuallyhidden">{{ section.settings.heading | escape }}</h2>
+    <img class="pg-zoom__img" data-zoom-image data-zoom-img src="" alt="">
+    <p class="pg-zoom__counter" data-zoom-counter></p>
+    <div class="pg-zoom__tools">
+      <button class="pg-iconbtn pg-iconbtn--light" type="button" data-zoom-toggle aria-label="Toggle zoom">
+        <span data-zoom-in-icon>{% render 'stride-icon', name: 'plus', class: 'pg-icon pg-icon--22' %}</span>
+        <span data-zoom-out-icon hidden>{% render 'stride-icon', name: 'minus', class: 'pg-icon pg-icon--22' %}</span>
+      </button>
+      <button class="pg-iconbtn pg-iconbtn--light" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
+    </div>
+  </div>
+</aside>
+
+{% schema %}
+{
+  "name": "Stride zoom",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Zoom"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride zoom"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,62 @@
+{% comment %}
+  Stride lineup — classics carousel cloned from the Nike VN frame:
+  section title left, grey circular arrows right, vertical 4/5 product
+  cards on a transform slider (stride.js ui-slider, 3 per view).
+{% endcomment %}
+<div class="stride-lineup">
+  {% assign lineup_handle = section.settings.collection.handle | default: section.settings.collection %}
+  {% assign lineup = collections[lineup_handle] %}
+  {% if lineup == nil or lineup.products.size == 0 %}{% assign lineup = collections['all'] %}{% endif %}
+  <ui-slider class="stride-lineup__slider" data-slider data-per-view="3">
+    <div class="stride-section-head">
+      <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+      <div class="stride-rail-btns">
+        <button type="button" data-slider-prev aria-label="{{ 'stride.previous' | t }}">
+          {% icon 'nav-arrow-left' %}
+        </button>
+        <button type="button" data-slider-next aria-label="{{ 'stride.next' | t }}">
+          {% icon 'nav-arrow-right' %}
+        </button>
+      </div>
+    </div>
+    <div class="stride-lineup__viewport" data-slider-viewport>
+      <div class="stride-lineup__track" data-slider-track>
+        {% for product in lineup.products limit: section.settings.product_count %}
+          <div class="stride-lineup__slide" data-slider-slide>
+            {% render 'stride-card', product: product %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </ui-slider>
+</div>
+
+{% schema %}
+{
+  "name": "Stride lineup",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by Classics"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "number",
+      "id": "product_count",
+      "label": "Product count",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride lineup"
+    }
+  ]
+}
+{% endschema %}

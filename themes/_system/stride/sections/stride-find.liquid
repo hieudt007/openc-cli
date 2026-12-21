@@ -1,0 +1,50 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<aside id="SearchModal" class="stride-overlay pg-overlay" data-overlay hidden>
+  <div class="stride-overlay__backdrop pg-backdrop" data-overlay-backdrop data-close-overlay></div>
+  <div class="stride-overlay__panel pg-searchsheet" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
+    <div class="pg-searchsheet__inner">
+      <predictive-search>
+        <form class="pg-searchbar" method="get" action="{{ routes.search_url }}" role="search">
+          <label class="pg-searchfield">
+            {% render 'stride-icon', name: 'search', class: 'pg-icon pg-icon--22' %}
+            <input type="search" name="q" placeholder="Search" autocomplete="off" aria-label="Search products">
+          </label>
+          <button class="pg-searchcancel" type="button" data-close-overlay>Cancel</button>
+        </form>
+        <div class="pg-searchbody">
+          <div class="pg-popular">
+            <h3>Popular Search Terms</h3>
+            <a href="{{ routes.search_url }}?q=running">running shoes</a>
+            <a href="{{ routes.search_url }}?q=trail">trail</a>
+            <a href="{{ routes.search_url }}?q=court">court</a>
+            <a href="{{ routes.search_url }}?q=lifestyle">lifestyle</a>
+            <a href="{{ routes.search_url }}?q=walking">walking</a>
+          </div>
+          <div class="pg-suggest">
+            <h3>{{ section.settings.heading | escape }}</h3>
+            <div data-predictive-results hidden></div>
+          </div>
+        </div>
+      </predictive-search>
+    </div>
+  </div>
+</aside>
+
+{% schema %}
+{
+  "name": "Stride find",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Suggestions"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride find"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,100 @@
+{% comment %}
+  Stride colophon — light grey multi-column footer cloned from the Nike
+  VN frame. Columns come from the footer menu (top-level links with
+  children become columns); a content fallback renders when the menu is
+  flat or empty. Cookie consent card is fixed bottom-left.
+{% endcomment %}
+<footer class="stride-colophon">
+  {% assign footer_menu = linklists[settings.footer_menu | default: 'footer-menu'] %}
+  {% assign has_columns = false %}
+  {% for link in footer_menu.links %}
+    {% if link.links.size > 0 %}{% assign has_columns = true %}{% endif %}
+  {% endfor %}
+  <div class="stride-colophon__cols">
+    <div class="stride-colophon__col">
+      <h2>{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<p class="stride-colophon__text">{{ section.settings.text | escape }}</p>{% endif %}
+      <div class="stride-colophon__social">
+        {% if settings.instagram_url != blank %}<a href="{{ settings.instagram_url }}">{{ 'stride.instagram' | t }}</a>{% endif %}
+        {% if settings.youtube_url != blank %}<a href="{{ settings.youtube_url }}">{{ 'stride.youtube' | t }}</a>{% endif %}
+        {% if settings.tiktok_url != blank %}<a href="{{ settings.tiktok_url }}">{{ 'stride.tiktok' | t }}</a>{% endif %}
+      </div>
+    </div>
+    {% if has_columns %}
+      {% for link in footer_menu.links %}
+        <nav class="stride-colophon__col" aria-label="{{ link.title | escape }}">
+          <h3><a href="{{ link.url }}">{{ link.title | escape }}</a></h3>
+          {% for child in link.links %}<a href="{{ child.url }}">{{ child.title | escape }}</a>{% endfor %}
+        </nav>
+      {% endfor %}
+    {% else %}
+      <nav class="stride-colophon__col" aria-label="Featured">
+        <h3>Featured</h3>
+        <a href="/collections/all">Running Shoes</a>
+        <a href="/collections/all">Basketball Shoes</a>
+        <a href="/collections/all">Training Shoes</a>
+        <a href="/collections/all">Sale</a>
+      </nav>
+      <nav class="stride-colophon__col" aria-label="Shoes">
+        <h3>Shoes</h3>
+        <a href="/collections/all">Men</a>
+        <a href="/collections/all">Women</a>
+        <a href="/collections/all">Kids</a>
+        <a href="/collections/all">New Arrivals</a>
+      </nav>
+      <nav class="stride-colophon__col" aria-label="Support">
+        <h3>Support</h3>
+        <a href="/account">Orders</a>
+        <a href="/pages/contact">Delivery</a>
+        <a href="/pages/contact">Returns</a>
+        <a href="/pages/contact">Contact</a>
+      </nav>
+      <nav class="stride-colophon__col" aria-label="Company">
+        <h3>Company</h3>
+        <a href="/pages/about-us">About Stride</a>
+        <a href="/pages/about-us">Stores</a>
+        <a href="/blogs/news">Journal</a>
+        <a href="/pages/about-us">Careers</a>
+      </nav>
+    {% endif %}
+  </div>
+  <div class="stride-colophon__bottom">
+    <span>&copy; {{ 'now' | date: '%Y' }} {{ settings.logo_text | default: shop.name }}. {{ 'stride.rights_reserved' | t }}</span>
+    {% if settings.contact_email != blank %}<a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>{% endif %}
+    {% if settings.contact_phone != blank %}<span>{{ settings.contact_phone }}</span>{% endif %}
+    {% if settings.contact_address != blank %}<span>{{ settings.contact_address | escape }}</span>{% endif %}
+    <button type="button" data-cookie-consent-reopen>{{ 'stride.cookie_settings' | t }}</button>
+  </div>
+  <cookie-consent class="stride-cookie" data-cookie-consent hidden>
+    <p>{{ 'stride.cookie_text' | t }}</p>
+    <div class="stride-cookie__actions">
+      <button class="stride-btn" type="button" data-cookie-action="accept">{{ 'stride.accept' | t }}</button>
+      <button class="stride-btn stride-btn--ghost" type="button" data-cookie-action="reject">{{ 'stride.reject' | t }}</button>
+    </div>
+  </cookie-consent>
+</footer>
+
+{% schema %}
+{
+  "name": "Stride colophon",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Stride"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Shoes and apparel built for every road, court and trail."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride colophon"
+    }
+  ]
+}
+{% endschema %}

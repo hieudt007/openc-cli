@@ -1,0 +1,45 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-auth">
+  <p class="pg-auth__logo">STRIDE</p>
+  <h1>{{ section.settings.heading | escape }}</h1>
+  {% if section.settings.intro_text != blank %}<p class="pg-auth__lead">{{ section.settings.intro_text | escape }}</p>{% endif %}
+  <form data-signin-form>
+    <label class="pg-field"><span>Email or phone</span>
+      <input class="pg-input" type="text" name="identifier" autocomplete="username" placeholder="you@example.com" required>
+    </label>
+    <button class="pg-btn pg-btn--black pg-btn--56 pg-btn--block" type="submit">{{ section.settings.submit_label | escape }}</button>
+    <p data-signin-status aria-live="polite"></p>
+  </form>
+  <p class="pg-auth__alt">New here? <a href="/account">Create an account</a></p>
+</div>
+
+{% schema %}
+{
+  "name": "Stride signin",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome back"
+    },
+    {
+      "type": "textarea",
+      "id": "intro_text",
+      "label": "Intro text",
+      "default": "Enter your email or phone and we will send a one-time code. No password needed."
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit label",
+      "default": "Continue"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride signin"
+    }
+  ]
+}
+{% endschema %}

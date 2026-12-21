@@ -1,0 +1,58 @@
+{% comment %}
+  Stride notes — journal / member stories row cloned from the Nike VN
+  frame: section title, three article cards with landscape media.
+{% endcomment %}
+<div class="stride-notes">
+  <div class="stride-section-head">
+    <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+  </div>
+  {% assign notes_blog = blogs[section.settings.blog] %}
+  <div class="stride-grid">
+    {% for article in notes_blog.articles limit: section.settings.article_count %}
+      <article class="stride-note">
+        <a class="stride-note__media" href="/blogs/{{ section.settings.blog }}/{{ article.handle }}" aria-label="{{ article.title | escape }}">
+          {% if article.cover_image != blank %}
+            <img src="{{ article.cover_image }}" alt="{{ article.title | escape }}" loading="eager">
+          {% elsif article.image != blank %}
+            <img src="{{ article.image | image_url: width: 900 }}" alt="{{ article.title | escape }}" loading="eager">
+          {% else %}
+            <span class="stride-note__placeholder" aria-hidden="true"></span>
+          {% endif %}
+        </a>
+        <h3 class="stride-note__title"><a href="/blogs/{{ section.settings.blog }}/{{ article.handle }}">{{ article.title | escape }}</a></h3>
+        {% if article.excerpt != blank %}<p class="stride-note__excerpt">{{ article.excerpt | escape }}</p>{% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride notes",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Member Stories"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog",
+      "default": "news"
+    },
+    {
+      "type": "number",
+      "id": "article_count",
+      "label": "Article count",
+      "default": 3
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride notes"
+    }
+  ]
+}
+{% endschema %}

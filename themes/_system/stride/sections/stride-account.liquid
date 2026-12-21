@@ -1,0 +1,50 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-page pg-page--narrow">
+  <h1 class="pg-page__title">{{ section.settings.heading | escape }}</h1>
+  {% if customer %}
+    <p class="pg-account__who">{{ customer.name | escape }}<br><span>{{ customer.email | escape }}</span></p>
+    <h2 class="pg-account__h">Order History</h2>
+    {% if customer.orders.size > 0 %}
+      <div class="pg-account__orders">
+        {% for customer_order in customer.orders %}
+          <article class="pg-account__order">
+            <a href="{{ customer_order.url | default: '/account' }}">Order {{ customer_order.order_code | default: customer_order.id }}</a>
+            <span>{{ customer_order.total_price | money }}</span>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>You have not placed any orders yet.</p>
+      <a class="pg-btn pg-btn--black" href="/collections/all">Browse products</a>
+    {% endif %}
+    <button class="pg-btn pg-btn--outline" type="button" data-logout>{{ section.settings.logout_label | escape }}</button>
+  {% else %}
+    <p class="pg-page__lead">Sign in to see your orders, favourites and member offers.</p>
+    <a class="pg-btn pg-btn--black pg-btn--56" href="/account/login">Sign in</a>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Stride account",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your account"
+    },
+    {
+      "type": "text",
+      "id": "logout_label",
+      "label": "Logout label",
+      "default": "Sign out"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride account"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,48 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+<div class="pg-specs">
+  <h2>{{ section.settings.heading | escape }}</h2>
+  <dl>
+    {% for block in section.blocks %}
+      <div {{ block.shopify_attributes }}><dt>{{ block.settings.label | escape }}</dt><dd>{{ block.settings.value | escape }}</dd></div>
+    {% endfor %}
+  </dl>
+</div>
+
+{% schema %}
+{
+  "name": "Stride specs",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Specifications"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride specs"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "spec",
+      "name": "Specification",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Value",
+          "default": ""
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

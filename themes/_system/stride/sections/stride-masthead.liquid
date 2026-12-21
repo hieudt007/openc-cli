@@ -1,0 +1,128 @@
+{% comment %}
+  Stride masthead — three stacked strips cloned from the Nike VN frame:
+  grey utility bar (36px, desktop), white sticky nav (60px) with centred
+  menu and search pill, grey centred delivery strip below the nav.
+  Icons are Iconoir (MIT) files in assets/icons, rendered with the icon
+  tag (the Liquid validator bans inline SVG); see .cache/icon-license-note.md.
+{% endcomment %}
+<div class="stride-utility">
+  <span class="stride-utility__brand">{{ settings.logo_text | default: shop.name }} {{ 'stride.club' | t }}</span>
+  <nav class="stride-utility__links" aria-label="{{ 'stride.help' | t }}">
+    <a href="/pages/about-us">{{ 'stride.find_a_store' | t }}</a>
+    <a href="/pages/contact">{{ 'stride.help' | t }}</a>
+    <a href="/account/login">{{ 'stride.join_us' | t }}</a>
+    <a href="/account/login">{{ 'stride.sign_in' | t }}</a>
+  </nav>
+</div>
+
+<header class="stride-masthead" data-header-root data-sticky-header="always">
+  <div class="stride-masthead__inner">
+    <a class="stride-masthead__logo" href="/">{{ settings.logo_text | default: shop.name }}</a>
+    {% assign menu_handle = section.settings.menu | default: settings.menu | default: 'main-menu' %}
+    {% assign main_menu = linklists[menu_handle] %}
+    {% if main_menu.links == nil or main_menu.links.size == 0 %}{% assign main_menu = linklists['main-menu'] %}{% endif %}
+    <nav class="stride-masthead__nav" aria-label="{{ 'stride.main_navigation' | t }}">
+      {% if main_menu.links.size > 0 %}
+        {% for link in main_menu.links %}
+          {% if link.links.size > 0 %}
+            <div class="stride-masthead__item" data-header-menu>
+              <button class="stride-masthead__trigger" type="button" data-header-menu-trigger aria-expanded="false" aria-haspopup="true">{{ link.title | escape }}</button>
+              <div class="stride-masthead__panel" data-header-menu-panel hidden>
+                <div class="stride-masthead__panel-links">
+                  <a href="{{ link.url }}">{{ link.title | escape }}</a>
+                  {% for child in link.links %}<a href="{{ child.url }}">{{ child.title | escape }}</a>{% endfor %}
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <a class="stride-masthead__link" href="{{ link.url }}">{{ link.title | escape }}</a>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <a class="stride-masthead__link" href="/collections/all">Sale</a>
+        <a class="stride-masthead__link" href="/collections/all">New</a>
+        <a class="stride-masthead__link" href="/collections/all">Men</a>
+        <a class="stride-masthead__link" href="/collections/all">Women</a>
+        <a class="stride-masthead__link" href="/collections/all">Kids</a>
+        <a class="stride-masthead__link" href="/collections/all">Collections</a>
+      {% endif %}
+    </nav>
+    <div class="stride-masthead__actions">
+      <button class="stride-search-pill" type="button" data-modal-open="SearchModal" aria-label="{{ 'stride.search' | t }}">
+        {% icon 'search' %}
+        <span>{{ 'stride.search' | t }}</span>
+      </button>
+      <button class="stride-icon-btn stride-only-mobile" type="button" data-modal-open="SearchModal" aria-label="{{ 'stride.search' | t }}">
+        {% icon 'search' %}
+      </button>
+      <a class="stride-icon-btn stride-only-mobile" href="/account" aria-label="{{ 'stride.account' | t }}">
+        {% icon 'user' %}
+      </a>
+      <a class="stride-icon-btn stride-only-desktop" href="/account" aria-label="{{ 'stride.favourites' | t }}">
+        {% icon 'heart' %}
+      </a>
+      <button class="stride-icon-btn" type="button" data-drawer-open="CartDrawer" aria-label="{{ 'stride.bag' | t }}">
+        {% icon 'shopping-bag' %}
+        <span class="stride-cart-count" data-cart-count>0</span>
+      </button>
+      <button class="stride-icon-btn stride-only-mobile" type="button" data-drawer-open="MobileNavDrawer" aria-label="{{ 'stride.menu' | t }}">
+        {% icon 'menu' %}
+      </button>
+    </div>
+  </div>
+</header>
+
+{% if section.settings.promo_text != blank %}
+  <div class="stride-delivery">
+    <p>{{ section.settings.promo_text | escape }}</p>
+    {% if section.settings.cta_label != blank or section.settings.promo_link != blank %}
+      <p class="stride-delivery__links">
+        {% if section.settings.cta_label != blank %}<a href="{{ section.settings.cta_link | default: '/account/login' }}">{{ section.settings.cta_label | escape }}</a>{% endif %}
+        {% if section.settings.promo_link != blank %}<a href="{{ section.settings.promo_link }}">View Details</a>{% endif %}
+      </p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Stride masthead",
+  "settings": [
+    {
+      "type": "text",
+      "id": "promo_text",
+      "label": "Delivery strip text",
+      "default": "Free Standard Delivery & 30-Day Free Returns"
+    },
+    {
+      "type": "url",
+      "id": "promo_link",
+      "label": "Delivery strip details link",
+      "default": "/pages/contact"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Delivery strip CTA label",
+      "default": "Join Now"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Delivery strip CTA link",
+      "default": "/account/login"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride masthead"
+    }
+  ]
+}
+{% endschema %}
