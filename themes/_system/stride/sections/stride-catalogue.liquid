@@ -1,4 +1,11 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  Stride catalogue — collection frame cloned from Nike VN: sidebar 260,
+  filter accordions in DNA order Gender/Price/Sale/Size/Colour.
+  Gender/Sale checkboxes carry data-filter-checkbox + group/value;
+  plugin-commerce syncs them to ?filter.p.tag= (Shopify-style) and
+  hides non-matching cards via data-gender/data-on-sale on the card.
+{% endcomment %}
 <collection-facets class="pg-cat" data-filter-popover data-products-per-page="{{ section.settings.products_per_page }}">
   <nav class="pg-crumbs" aria-label="Breadcrumb">
     <a href="{{ routes.root_url }}">Home</a><span>/</span>
@@ -30,7 +37,6 @@
   </nav>
   <div class="pg-cat__pills">
     <label class="pg-pill" for="StrideFilterToggle" aria-controls="StrideFilters">{% render 'stride-icon', name: 'sliders', class: 'pg-icon pg-icon--18' %} Filters</label>
-    <a class="pg-pill" href="{{ routes.all_products_collection_url }}">Pickup</a>
     <a class="pg-pill" href="?sort_by=price-ascending">Price: Low to High</a>
     <a class="pg-pill" href="?sort_by=best-selling">Best Selling</a>
     <a class="pg-pill" href="?sort_by=created-descending">Newest</a>
@@ -38,9 +44,6 @@
   <div class="pg-cat__body">
     <div class="pg-pop">
       <aside class="pg-filters" id="StrideFilters" data-filter-panel hidden aria-label="Filters">
-        <div class="pg-filters__pickup"><span>Pick Up Today</span>
-          <button class="pg-switch" type="button" role="switch" aria-checked="false" aria-label="Pick Up Today"></button>
-        </div>
         <nav class="pg-filters__cats" aria-label="Categories">
           {% for c in collections %}
             <a href="{{ c.url }}"{% if c.handle == collection.handle %} class="is-on" aria-current="page"{% endif %}>{{ c.title | escape }}</a>
@@ -49,16 +52,32 @@
         <details class="pg-acc" open>
           <summary>Gender {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
           <div class="pg-acc__panel">
-            <label class="pg-check"><input type="checkbox" checked> Men</label>
-            <label class="pg-check"><input type="checkbox"> Women</label>
-            <label class="pg-check"><input type="checkbox"> Unisex</label>
+            <label class="pg-check"><input type="checkbox" data-filter-checkbox data-filter-group="gender" value="men"> Men</label>
+            <label class="pg-check"><input type="checkbox" data-filter-checkbox data-filter-group="gender" value="women"> Women</label>
+            <label class="pg-check"><input type="checkbox" data-filter-checkbox data-filter-group="gender" value="unisex"> Unisex</label>
+          </div>
+        </details>
+        <details class="pg-acc" open>
+          <summary>Price {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
+          <div class="pg-acc__panel">
+            <form data-price-filter-form class="pg-priceform">
+              <label>Min <input type="number" name="price_min" min="0" data-price-min inputmode="numeric"></label>
+              <label>Max <input type="number" name="price_max" min="0" data-price-max inputmode="numeric"></label>
+              <button class="pg-btn pg-btn--black" type="submit">Apply</button>
+            </form>
           </div>
         </details>
         <details class="pg-acc" open>
           <summary>Sale &amp; Offers {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
           <div class="pg-acc__panel">
-            <label class="pg-check"><input type="checkbox"> Sale</label>
-            <label class="pg-check"><input type="checkbox"> Member Offers</label>
+            <label class="pg-check"><input type="checkbox" data-filter-checkbox data-filter-group="sale" value="sale"> Sale</label>
+          </div>
+        </details>
+        <details class="pg-acc">
+          <summary>Size {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
+          <div class="pg-acc__panel pg-sizegrid">
+            {% assign sizes = 'US 7,US 7.5,US 8,US 8.5,US 9,US 9.5,US 10,US 10.5,US 11,US 12' | split: ',' %}
+            {% for s in sizes %}<a href="?size={{ s | url_encode }}">{{ s }}</a>{% endfor %}
           </div>
         </details>
         <details class="pg-acc">
@@ -72,23 +91,6 @@
             <a class="pg-swatch" href="?colour=blue"><i class="pg-swatch__dot pg-swatch__dot--blue"></i>Blue</a>
             <a class="pg-swatch" href="?colour=green"><i class="pg-swatch__dot pg-swatch__dot--green"></i>Green</a>
             <a class="pg-swatch" href="?colour=brown"><i class="pg-swatch__dot pg-swatch__dot--brown"></i>Brown</a>
-          </div>
-        </details>
-        <details class="pg-acc">
-          <summary>Size {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
-          <div class="pg-acc__panel pg-sizegrid">
-            {% assign sizes = 'US 7,US 7.5,US 8,US 8.5,US 9,US 9.5,US 10,US 10.5,US 11,US 12' | split: ',' %}
-            {% for s in sizes %}<a href="?size={{ s | url_encode }}">{{ s }}</a>{% endfor %}
-          </div>
-        </details>
-        <details class="pg-acc" open>
-          <summary>Price {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--18' %}</summary>
-          <div class="pg-acc__panel">
-            <form data-price-filter-form class="pg-priceform">
-              <label>Min <input type="number" name="price_min" min="0" data-price-min inputmode="numeric"></label>
-              <label>Max <input type="number" name="price_max" min="0" data-price-max inputmode="numeric"></label>
-              <button class="pg-btn pg-btn--black" type="submit">Apply</button>
-            </form>
           </div>
         </details>
       </aside>

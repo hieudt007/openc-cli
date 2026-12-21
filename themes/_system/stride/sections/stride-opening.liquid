@@ -5,7 +5,7 @@
   content blocks; with no blocks the section settings render one slide.
   A slide without an image falls back to a colour placeholder.
   Autoplay runs through plugin-slider/Swiper (pause on hover); the pause
-  button is decorative until plugin-slider grows a pause hook.
+  button toggles autoplay through data-slider-pause in plugin-slider.
 {% endcomment %}
 <div class="stride-opening" data-reveal>
   <ui-slider class="stride-hero" data-slider data-slider-engine="swiper" data-slider-per-view="1" data-slider-autoplay="6000" data-slider-loop="true">
@@ -56,7 +56,7 @@
     </div>
     {% if section.blocks.size > 1 %}
       <div class="stride-hero__dots" data-slider-pagination></div>
-      <button class="stride-hero__pause" type="button" aria-label="{{ 'stride.pause_slideshow' | t }}">
+      <button class="stride-hero__pause" type="button" data-slider-pause aria-pressed="false" aria-label="{{ 'stride.pause_slideshow' | t }}">
         {% icon 'pause' %}
       </button>
     {% endif %}

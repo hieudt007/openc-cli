@@ -1,7 +1,8 @@
 {% comment %}
   Stride questions — FAQ accordion cloned from the Nike frame: hairline
   rows, 84px minimum height, 20px/500 summary text, 30px vertical
-  padding and a 20px plus mark that collapses when the row opens.
+  padding and a chevron at the right that flips when the row opens
+  (Nike VN accordion mark, DNA benchmarks pdp.accordion).
   Native details/summary, no JS needed.
 {% endcomment %}
 <div class="stride-questions" data-reveal>
@@ -13,7 +14,7 @@
       <details class="stride-accordion__item" {{ block.shopify_attributes }}>
         <summary class="stride-accordion__summary">
           <span>{{ block.settings.heading | escape }}</span>
-          <span class="stride-accordion__plus" aria-hidden="true"></span>
+          <span class="stride-accordion__chev" aria-hidden="true">{% icon 'chevron-down' %}</span>
         </summary>
         <div class="stride-accordion__body">
           <p>{{ block.settings.text | escape }}</p>

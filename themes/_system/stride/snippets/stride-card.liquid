@@ -1,4 +1,8 @@
-<article class="pg-card" data-product-card>
+{% assign card_gender = '' %}
+{% if product.tags contains 'women' or product.excerpt contains 'Women' %}{% assign card_gender = 'women' %}
+{% elsif product.tags contains 'unisex' or product.excerpt contains 'Unisex' %}{% assign card_gender = 'unisex' %}
+{% elsif product.tags contains 'men' or product.excerpt contains 'Men' %}{% assign card_gender = 'men' %}{% endif %}
+<article class="pg-card" data-product-card data-gender="{{ card_gender }}" data-on-sale="{% if product.compare_at_price > product.price or product.tags contains 'sale' %}true{% else %}false{% endif %}">
   <div class="pg-card__media">
     <a class="pg-card__img" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
       {% if product.featured_image %}

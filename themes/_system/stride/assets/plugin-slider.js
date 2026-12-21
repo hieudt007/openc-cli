@@ -67,6 +67,15 @@
       slider._swiperInstance.destroy(true, true);
     }
     slider._swiperInstance = new window.Swiper(viewport, config);
+    const pauseBtn = slider.querySelector('[data-slider-pause]');
+    if (pauseBtn && slider._swiperInstance.autoplay) {
+      pauseBtn.addEventListener('click', () => {
+        const sw = slider._swiperInstance;
+        const paused = pauseBtn.getAttribute('aria-pressed') === 'true';
+        if (paused) { sw.autoplay.start(); pauseBtn.setAttribute('aria-pressed', 'false'); pauseBtn.setAttribute('data-paused', 'false'); }
+        else { sw.autoplay.stop(); pauseBtn.setAttribute('aria-pressed', 'true'); pauseBtn.setAttribute('data-paused', 'true'); }
+      });
+    }
   }
 
   function initSliders(root) {

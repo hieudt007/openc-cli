@@ -1,78 +1,118 @@
-{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-<div class="pg-checkout">
-  <h1>{{ section.settings.heading | escape }}</h1>
+{{ 'stride-commerce.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  Stride checkout — Nike checkout frame (Refero screen
+  9069ed35-59a9-45f1-bd8e-bbeca7fb0955, flow 2041): minimal chrome,
+  "Checkout" centred, left column steps Delivery Options -> Payment
+  -> Order Review (bold step headings, Edit link, hairline dividers),
+  Ship / Pick Up rectangular toggle boxes, rectangular inputs
+  (radius 8), black Continue pill; right "In Your Bag" on white with
+  50px thumbnails and divider totals. No grey sticky summary card.
+  Steps are one form (platform contract), Edit links scroll back to
+  the step; Continue submits the order.
+
+  Contract (plugin-checkout, do not rename): <checkout-flow> wraps
+  [data-checkout-items] JSON + form[data-checkout-form]; inputs
+  customerName / customerPhone / customerAddress (+ customerEmail),
+  [data-checkout-province], fulfillment radios
+  name=fulfillmentMethod value=delivery|pickup inside
+  [data-fulfillment-options], [data-delivery-fields] /
+  [data-pickup-fields], [data-payment-methods] radios (host innerHTML
+  is replaced by the plugin with .choice-card labels), summary
+  thumbnails <img> inside checkout-flow, [data-checkout-submit].
+  Coupon + totals hooks kept. Settings are content only.
+{% endcomment %}
+<div class="stride-checkout">
+  <h1 class="stride-checkout__title">{{ section.settings.heading | escape }}</h1>
   <checkout-flow>
     <script type="application/json" data-checkout-items>[{% for item in cart.items %}{"productId": {{ item.product_id | default: item.id | json }}, "variantId": {{ item.variant_id | json }}, "quantity": {{ item.quantity | default: 1 }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
-    <form class="pg-checkout__grid" data-checkout-form method="post" action="/checkout">
-      <div class="pg-checkout__main">
-        <fieldset class="pg-fieldset">
-          <legend>Contact</legend>
-          <label class="pg-field"><span>Full name</span>
-            <input class="pg-input" type="text" name="customerName" data-checkout-name autocomplete="name" required></label>
-          <label class="pg-field"><span>Phone</span>
-            <input class="pg-input" type="tel" name="customerPhone" data-checkout-phone autocomplete="tel" required></label>
-          <label class="pg-field"><span>Email</span>
-            <input class="pg-input" type="email" name="customerEmail" data-checkout-email autocomplete="email"></label>
-        </fieldset>
-        <fieldset class="pg-fieldset">
-          <legend>Delivery method</legend>
-          <div class="pg-options" data-fulfillment-options>
-            <label class="pg-option"><input type="radio" name="fulfillmentMethod" value="delivery" data-fulfillment-method checked><span>Home delivery</span></label>
-            <label class="pg-option"><input type="radio" name="fulfillmentMethod" value="pickup" data-fulfillment-method><span>Store pickup</span></label>
+    <form class="stride-checkout__grid" data-checkout-form method="post" action="/checkout">
+      <div class="stride-checkout__main">
+        <section class="stride-checkout__step" id="StrideCheckoutDelivery">
+          <div class="stride-checkout__step-head">
+            <h2>{{ 'stride.delivery_options' | t }}</h2>
+            <a href="#StrideCheckoutDelivery">{{ 'stride.edit' | t }}</a>
+          </div>
+          <div class="stride-checkout__toggle" data-fulfillment-options role="radiogroup" aria-label="{{ 'stride.delivery_options' | t }}">
+            <label class="stride-checkout__toggle-option"><input type="radio" name="fulfillmentMethod" value="delivery" data-fulfillment-method checked><span>{{ 'stride.ship' | t }}</span></label>
+            <label class="stride-checkout__toggle-option"><input type="radio" name="fulfillmentMethod" value="pickup" data-fulfillment-method><span>{{ 'stride.pick_up' | t }}</span></label>
+          </div>
+          <div class="stride-checkout__fields">
+            <label class="stride-checkout__field"><span>{{ 'stride.full_name' | t }}</span>
+              <input type="text" name="customerName" data-checkout-name autocomplete="name" required></label>
+            <label class="stride-checkout__field"><span>{{ 'stride.phone' | t }}</span>
+              <input type="tel" name="customerPhone" data-checkout-phone autocomplete="tel" required></label>
+            <label class="stride-checkout__field stride-checkout__field--wide"><span>{{ 'stride.email' | t }}</span>
+              <input type="email" name="customerEmail" data-checkout-email autocomplete="email"></label>
           </div>
           <div data-delivery-fields>
-            <label class="pg-field pg-field--address"><span>Address</span>
-              <input class="pg-input" type="text" name="customerAddress" data-checkout-address autocomplete="street-address" aria-expanded="false">
-              <button class="pg-addr-clear hidden" type="button" data-address-clear aria-label="Clear address">Clear</button><span class="pg-addr-suggestions hidden" data-address-suggestions role="listbox" aria-label="Address suggestions"></span></label>
-            <label class="pg-field"><span>Province / City</span>
-              <select class="pg-input" name="customerProvince" data-checkout-province>
-                <option value="">Select province / city</option>
-              </select></label>
+            <div class="stride-checkout__fields">
+              <label class="stride-checkout__field stride-checkout__field--wide stride-checkout__field--address"><span>{{ 'stride.address' | t }}</span>
+                <input type="text" name="customerAddress" data-checkout-address autocomplete="street-address" aria-expanded="false">
+                <button class="stride-checkout__addr-clear hidden" type="button" data-address-clear aria-label="{{ 'stride.clear_address' | t }}">{{ 'stride.clear_address' | t }}</button>
+                <span class="stride-checkout__addr-suggestions hidden" data-address-suggestions role="listbox" aria-label="{{ 'stride.address' | t }}"></span></label>
+              <label class="stride-checkout__field stride-checkout__field--wide"><span>{{ 'stride.province_city' | t }}</span>
+                <select name="customerProvince" data-checkout-province>
+                  <option value="">{{ 'stride.select_province' | t }}</option>
+                </select></label>
+            </div>
           </div>
           <div data-pickup-fields hidden>
-            <label class="pg-field"><span>Pickup store</span>
-              <select class="pg-input" name="storeId" data-pickup-store data-checkout-store>
-                <option value="">Select store</option>
+            <label class="stride-checkout__field"><span>{{ 'stride.pickup_store' | t }}</span>
+              <select name="storeId" data-checkout-store>
+                <option value="">{{ 'stride.select_store' | t }}</option>
               </select></label>
           </div>
-        </fieldset>
-        <fieldset class="pg-fieldset">
-          <legend>Payment</legend>
-          <div class="pg-options" data-payment-methods>
-            <label class="pg-option"><input type="radio" name="paymentMethod" value="cod" checked><span>Cash on delivery (COD)</span></label>
-            <label class="pg-option"><input type="radio" name="paymentMethod" value="card"><span>Card</span></label>
+        </section>
+        <section class="stride-checkout__step" id="StrideCheckoutPayment">
+          <div class="stride-checkout__step-head">
+            <h2>{{ 'stride.payment' | t }}</h2>
+            <a href="#StrideCheckoutPayment">{{ 'stride.edit' | t }}</a>
           </div>
-        </fieldset>
+          <div class="stride-checkout__payments" data-payment-methods>
+            <label class="stride-checkout__payment"><input type="radio" name="paymentMethod" value="cod" checked><span>{{ 'stride.cash_on_delivery' | t }}</span></label>
+            <label class="stride-checkout__payment"><input type="radio" name="paymentMethod" value="card"><span>{{ 'stride.card' | t }}</span></label>
+          </div>
+        </section>
+        <section class="stride-checkout__step" id="StrideCheckoutReview">
+          <div class="stride-checkout__step-head">
+            <h2>{{ 'stride.order_review' | t }}</h2>
+            <a href="#StrideCheckoutDelivery">{{ 'stride.edit' | t }}</a>
+          </div>
+          <p class="stride-checkout__review-note">{{ section.settings.review_text | escape }}</p>
+          <p class="stride-checkout__error" data-checkout-error aria-live="polite"></p>
+          <button class="stride-checkout__continue" type="submit" data-checkout-submit>{{ section.settings.submit_label | escape }}</button>
+        </section>
       </div>
-      <aside class="pg-summary">
-        <h2>Order Summary</h2>
-        <div data-checkout-lines data-checkout-summary-items>
+      <aside class="stride-checkout__bag">
+        <div class="stride-checkout__bag-head">
+          <h2>{{ 'stride.in_your_bag' | t }}</h2>
+          <a href="/cart">{{ 'stride.edit' | t }}</a>
+        </div>
+        <div class="stride-checkout__lines" data-checkout-lines>
           {% for item in cart.items %}
-            <div class="pg-summary__line">
-              {% assign line_image = item.image.url | default: item.image %}
-              {% if line_image != blank %}<img class="pg-summary__thumb" src="{{ line_image }}" alt="{{ item.product_title | escape }}" loading="lazy">{% endif %}
-              <span class="pg-summary__lineinfo">
-                <span>{{ item.product_title | escape }}</span>
-                {% if item.variant_title != blank %}<span class="pg-summary__variant">{{ item.variant_title | escape }}</span>{% endif %}
-                <span class="pg-summary__variant">Qty: {{ item.quantity }}</span>
+            {% assign line_image = item.image.url | default: item.image %}
+            <div class="stride-checkout-line">
+              {% if line_image != blank %}<img class="stride-checkout-line__thumb" src="{{ line_image }}" alt="{{ item.product_title | escape }}" loading="lazy">{% endif %}
+              <span class="stride-checkout-line__info">
+                <span class="stride-checkout-line__title">{{ item.product_title | escape }}</span>
+                {% if item.variant_title != blank %}<span class="stride-checkout-line__variant">{{ item.variant_title | escape }}</span>{% endif %}
+                <span class="stride-checkout-line__variant">{{ 'stride.quantity' | t }}: {{ item.quantity }}</span>
               </span>
-              <span>{{ item.line_price | money }}</span>
+              <span class="stride-checkout-line__price">{{ item.line_price | money }}</span>
             </div>
           {% endfor %}
         </div>
-        <div class="pg-coupon">
-          <input class="pg-input" type="text" name="coupon" data-checkout-coupon-input placeholder="Discount code" aria-label="Discount code" value="{{ cart.coupon_code | escape }}">
-          <button class="pg-btn pg-btn--outline" type="button" data-checkout-coupon-apply>Apply</button>
+        <div class="stride-checkout__coupon">
+          <input type="text" name="coupon" data-checkout-coupon-input placeholder="{{ 'stride.discount_code' | t }}" aria-label="{{ 'stride.discount_code' | t }}" value="{{ cart.coupon_code | escape }}">
+          <button type="button" data-checkout-coupon-apply>{{ 'stride.apply' | t }}</button>
           <p data-checkout-coupon-status aria-live="polite"></p>
-          <div class="pg-coupon__list" data-checkout-coupon-list hidden></div>
+          <div class="stride-checkout__coupon-list" data-checkout-coupon-list hidden></div>
         </div>
-        <p class="pg-summary__row"><span>Subtotal</span><span data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price | default: cart.total_price | default: 0 }}">{{ cart.total_price | money }}</span></p>
-        <p class="pg-summary__row hidden" data-checkout-discount-row><span>Discount</span><span data-checkout-discount data-raw-discount="{{ cart.total_discount | default: 0 }}"></span></p>
-        <p class="pg-summary__row"><span>Shipping</span><span data-checkout-shipping></span></p>
-        <p class="pg-summary__row pg-summary__row--total"><span>Total</span><span data-checkout-total></span></p>
-        <p class="pg-checkout__error" data-checkout-error data-checkout-status aria-live="polite"></p>
-        <button class="pg-btn pg-btn--black pg-btn--60 pg-btn--block" type="submit" data-checkout-submit>{{ section.settings.submit_label | escape }}</button>
-        <a class="pg-summary__continue" href="/cart">Return to Bag</a>
+        <p class="stride-checkout__row"><span>{{ 'stride.subtotal' | t }}</span><span data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price | default: cart.total_price | default: 0 }}">{{ cart.total_price | money }}</span></p>
+        <p class="stride-checkout__row hidden" data-checkout-discount-row><span>{{ 'stride.discount' | t }}</span><span data-checkout-discount data-raw-discount="{{ cart.total_discount | default: 0 }}"></span></p>
+        <p class="stride-checkout__row"><span>{{ 'stride.shipping' | t }}</span><span data-checkout-shipping></span></p>
+        <p class="stride-checkout__row stride-checkout__row--total"><span>{{ 'stride.total' | t }}</span><span data-checkout-total></span></p>
+        <a class="stride-checkout__return" href="/cart">{{ 'stride.return_to_bag' | t }}</a>
       </aside>
     </form>
   </checkout-flow>
@@ -89,10 +129,16 @@
       "default": "Checkout"
     },
     {
+      "type": "textarea",
+      "id": "review_text",
+      "label": "Order review text",
+      "default": "Check your delivery and payment details, then continue to place your order."
+    },
+    {
       "type": "text",
       "id": "submit_label",
       "label": "Submit label",
-      "default": "Place order"
+      "default": "Continue"
     }
   ],
   "presets": [

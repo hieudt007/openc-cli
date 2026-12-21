@@ -370,7 +370,7 @@
         void renderCartPage(fresh);
       }).catch(() => {});
     }
-    if (openDrawer) {
+    if (openDrawer && document.body?.dataset.cartType !== 'page') {
       window.ThemeOverlay?.open('CartDrawer');
     }
   });

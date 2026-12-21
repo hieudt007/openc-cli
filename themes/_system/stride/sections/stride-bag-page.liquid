@@ -1,43 +1,120 @@
-{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-<div class="pg-bagpage" data-cart-page-root>
-  <div class="pg-bagpage__main">
-    <h1>{{ section.settings.heading | escape }}</h1>
-    <p class="pg-bagpage__count"><span data-cart-count>{{ cart.item_count }}</span> items</p>
-    <div class="pg-empty" data-cart-empty{% if cart.item_count > 0 %} hidden{% endif %}>
-      <p>{{ section.settings.empty_text | escape }}</p>
-      <a class="pg-btn pg-btn--black" href="/collections/all">Browse products</a>
+{{ 'stride-commerce.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  Stride bag page — Nike VN cart frame (reference
+  ~/workspace/shots/stride-ref-cart-desktop.png / -mobile.png; filled
+  bag Refero screen 4b0d5aab-6449-48cf-89c8-804c404f0e4a).
+  Desktop: Bag column ~60% left, Summary ~330px right on white (no
+  card, no sticky grey panel), headings 26/500, pill checkout buttons
+  60px (Guest + Member), "You Might Also Like" rail below.
+  Mobile: Bag centred with item count, Summary stacked below, single
+  "Go to Checkout" pill. Filled line: 90px square thumb, bold name,
+  grey size/colour line, price right, bare icon controls
+  (trash / - qty + / heart, no boxes).
+
+  Contract (plugin-cart, do not rename): body[data-cart-type="page"]
+  in layout; [data-cart-page-root] wraps lines + summary + note and
+  is re-rendered wholesale from the section render on cart:updated,
+  so everything dynamic stays inside it (the rail stays outside).
+  Hooks: [data-cart-line], [data-cart-qty="line:qty"],
+  [data-cart-remove="line"], [data-cart-note-input],
+  [data-cart-subtotal], [data-cart-count], coupon form hooks
+  [data-cart-coupon-form/-input/-status]. Settings are content only.
+{% endcomment %}
+<div class="stride-bag" data-cart-page-root>
+  <div class="stride-bag__grid">
+    <div class="stride-bag__main">
+      <h1 class="stride-bag__title">{{ section.settings.heading | escape }}</h1>
+      <p class="stride-bag__count{% if cart.item_count == 0 %} stride-bag__count--empty{% endif %}"><span data-cart-count>{% if cart.item_count > 0 %}{{ cart.item_count }}{% else %}0{% endif %}</span> {{ 'stride.items' | t }} | {% if cart.item_count > 0 %}{{ cart.total_price | money }}{% else %}&mdash;{% endif %}</p>
+      {% if cart.item_count == 0 %}
+        <div class="stride-bag__empty" data-cart-empty>
+          <p>{{ section.settings.empty_text | escape }}</p>
+          <a class="stride-bag__browse" href="/collections/all">{{ 'stride.browse_products' | t }}</a>
+        </div>
+      {% else %}
+        <div class="stride-bag__lines" data-cart-lines>
+          {% for item in cart.items %}
+            {% assign line_image = item.image.url | default: item.image %}
+            <article class="stride-bag-line" data-cart-line data-line-key="{{ item.key }}">
+              <a class="stride-bag-line__media" href="{{ item.url }}" aria-label="{{ item.product_title | escape }}">
+                {% if line_image != blank %}<img src="{{ line_image }}" alt="{{ item.product_title | escape }}" loading="lazy">{% endif %}
+              </a>
+              <div class="stride-bag-line__body">
+                <div class="stride-bag-line__top">
+                  <a class="stride-bag-line__title" href="{{ item.url }}">{{ item.product_title | escape }}</a>
+                  <span class="stride-bag-line__price">{{ item.line_price | money }}</span>
+                </div>
+                {% if item.variant_title != blank %}<p class="stride-bag-line__variant">{{ item.variant_title | escape }}</p>{% endif %}
+                <div class="stride-bag-line__controls">
+                  <button class="stride-bag-line__icon" type="button" data-cart-remove="{{ forloop.index }}" aria-label="{{ 'stride.remove_item' | t }}">{% render 'stride-icon', name: 'trash', class: 'stride-bag-line__svg' %}</button>
+                  <span class="stride-bag-line__qty">
+                    <button class="stride-bag-line__icon" type="button" data-cart-qty="{{ forloop.index }}:{{ item.quantity | minus: 1 }}" aria-label="{{ 'stride.decrease_quantity' | t }}">{% render 'stride-icon', name: 'minus', class: 'stride-bag-line__svg' %}</button>
+                    <span class="stride-bag-line__qty-num">{{ item.quantity }}</span>
+                    <button class="stride-bag-line__icon" type="button" data-cart-qty="{{ forloop.index }}:{{ item.quantity | plus: 1 }}" aria-label="{{ 'stride.increase_quantity' | t }}">{% render 'stride-icon', name: 'plus', class: 'stride-bag-line__svg' %}</button>
+                  </span>
+                  <button class="stride-bag-line__icon" type="button" data-wishlist-toggle data-product-id="{{ item.product_id | default: item.id }}" aria-pressed="false" aria-label="{{ 'stride.favourite' | t }}">{% render 'stride-icon', name: 'heart', class: 'stride-bag-line__svg' %}</button>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <label class="stride-bag__note"{% if cart.item_count == 0 %} hidden{% endif %}>
+        <span>{{ 'stride.order_note' | t }}</span>
+        <textarea data-cart-note-input rows="2" placeholder="{{ 'stride.order_note_placeholder' | t }}">{{ cart.note | escape }}</textarea>
+      </label>
     </div>
-    <div data-cart-lines>
-      {% for item in cart.items %}
-        <article class="cart-line" data-cart-line data-line-key="{{ item.key }}">
-          <div class="cart-line__body">
-            <a class="cart-line__title" href="{{ item.url }}">{{ item.product_title | escape }}</a>
-            <span class="cart-line__variant">{{ item.variant_title | escape }}</span>
-            <span class="cart-line__price">{{ item.price | money }}</span>
-            <span class="pg-qty"><button type="button" data-cart-qty="{{ forloop.index }}:{{ item.quantity | minus: 1 }}" aria-label="Decrease quantity">-</button><span>{{ item.quantity }}</span><button type="button" data-cart-qty="{{ forloop.index }}:{{ item.quantity | plus: 1 }}" aria-label="Increase quantity">+</button></span>
-            <button type="button" data-cart-remove="{{ forloop.index }}">Remove</button>
-          </div>
-        </article>
+    <aside class="stride-bag__summary">
+      <h2 class="stride-bag__summary-title">{{ 'stride.summary' | t }}</h2>
+      {% if cart.item_count > 0 %}
+        <form class="stride-bag__coupon" data-cart-coupon-form>
+          <input type="text" name="coupon" data-cart-coupon-input placeholder="{{ 'stride.discount_code' | t }}" aria-label="{{ 'stride.discount_code' | t }}" value="{{ cart.coupon_code | escape }}">
+          <button type="submit">{{ 'stride.apply' | t }}</button>
+          <p data-cart-coupon-status aria-live="polite"></p>
+        </form>
+      {% endif %}
+      <p class="stride-bag__row"><span>{{ 'stride.subtotal' | t }}</span><span data-cart-subtotal>{% if cart.item_count > 0 %}{{ cart.total_price | money }}{% else %}&mdash;{% endif %}</span></p>
+      <p class="stride-bag__row"><span>{{ 'stride.estimated_delivery' | t }}</span><span>{% if cart.item_count > 0 %}{{ 'stride.free' | t }}{% else %}&mdash;{% endif %}</span></p>
+      <p class="stride-bag__row stride-bag__row--total"><span>{{ 'stride.total' | t }}</span><span data-cart-total>{% if cart.item_count > 0 %}{{ cart.total_price | money }}{% else %}&mdash;{% endif %}</span></p>
+      {% if cart.item_count > 0 %}
+        <a class="stride-bag__checkout stride-bag__checkout--guest" href="/checkout">{{ 'stride.checkout_guest' | t }}</a>
+        <a class="stride-bag__checkout stride-bag__checkout--member" href="/account/login?return_url=/checkout">{{ 'stride.checkout_member' | t }}</a>
+        <a class="stride-bag__checkout stride-bag__checkout--mobile" href="/checkout">{{ 'stride.checkout_go' | t }}</a>
+      {% else %}
+        <span class="stride-bag__checkout stride-bag__checkout--guest is-disabled" aria-disabled="true">{{ 'stride.checkout_guest' | t }}</span>
+        <span class="stride-bag__checkout stride-bag__checkout--member is-disabled" aria-disabled="true">{{ 'stride.checkout_member' | t }}</span>
+        <span class="stride-bag__checkout stride-bag__checkout--mobile is-disabled" aria-disabled="true">{{ 'stride.checkout_go' | t }}</span>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% assign also_like = collections['all'] %}
+{% if also_like.products.size > 0 %}
+  <section class="stride-bag__also">
+    <div class="stride-bag__also-head">
+      <h2>{{ section.settings.also_like_heading | escape }}</h2>
+      <div class="stride-bag__also-btns">
+        <button type="button" data-bag-rail-prev aria-label="{{ 'stride.previous' | t }}">{% render 'stride-icon', name: 'arrow-left', class: 'stride-bag-line__svg' %}</button>
+        <button type="button" data-bag-rail-next aria-label="{{ 'stride.next' | t }}">{% render 'stride-icon', name: 'arrow-right', class: 'stride-bag-line__svg' %}</button>
+      </div>
+    </div>
+    <div class="stride-bag__rail" data-bag-rail>
+      {% for product in also_like.products limit: 8 %}
+        <div class="stride-bag__rail-item">{% render 'stride-card', product: product %}</div>
       {% endfor %}
     </div>
-    <label class="pg-field"><span>Order note</span>
-      <textarea class="pg-input" data-cart-note-input rows="3" placeholder="Add order notes"></textarea>
-    </label>
-  </div>
-  <aside class="pg-summary">
-    <h2>Summary</h2>
-    <form data-cart-coupon-form data-coupon-form class="pg-coupon">
-      <input class="pg-input" type="text" name="coupon" data-cart-coupon-input data-coupon-code placeholder="Discount code" aria-label="Discount code">
-      <button class="pg-btn pg-btn--outline" type="submit">Apply</button>
-      <p data-cart-coupon-status data-coupon-status aria-live="polite"></p>
-    </form>
-    <p class="pg-summary__row"><span>Subtotal</span><span data-cart-subtotal>{{ cart.total_price | money }}</span></p>
-    <p class="pg-summary__row"><span>Estimated shipping</span><span>Free</span></p>
-    <p class="pg-summary__row pg-summary__row--total"><span>Total</span><span data-cart-total>{{ cart.total_price | money }}</span></p>
-    <a class="pg-btn pg-btn--black pg-btn--60 pg-btn--block" href="/checkout">{{ section.settings.checkout_label | escape }}</a>
-    <a class="pg-summary__continue" href="/collections/all">Continue shopping</a>
-  </aside>
-</div>
+  </section>
+{% endif %}
+<script>
+  (function () {
+    var rail = document.querySelector('[data-bag-rail]');
+    if (!rail) return;
+    var step = function () { return Math.max(rail.clientWidth * 0.8, 280); };
+    var prev = document.querySelector('[data-bag-rail-prev]');
+    var next = document.querySelector('[data-bag-rail-next]');
+    if (prev) prev.addEventListener('click', function () { rail.scrollBy({ left: -step(), behavior: 'smooth' }); });
+    if (next) next.addEventListener('click', function () { rail.scrollBy({ left: step(), behavior: 'smooth' }); });
+  })();
+</script>
 
 {% schema %}
 {
@@ -53,13 +130,13 @@
       "type": "text",
       "id": "empty_text",
       "label": "Empty text",
-      "default": "Your bag is empty. Once you add something, it will show up here."
+      "default": "There are no items in your bag."
     },
     {
       "type": "text",
-      "id": "checkout_label",
-      "label": "Checkout label",
-      "default": "Checkout"
+      "id": "also_like_heading",
+      "label": "Also like heading",
+      "default": "You Might Also Like"
     }
   ],
   "presets": [

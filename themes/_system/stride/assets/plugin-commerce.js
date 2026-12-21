@@ -548,6 +548,40 @@
           window.location.href = url.toString();
         });
       }
+      // Stride patch (2026-12-21, minimal): Gender/Sale filter checkboxes
+      // were dead (no handler, no URL state). Sync them to the Shopify-style
+      // ?filter.p.tag= param (comma-joined values), restore checked state
+      // from the URL on load, and hide non-matching cards client-side via
+      // data-gender/data-on-sale so preview filtering is real even where
+      // the server does not apply tag filters. On a server that already
+      // filters by tag this is a no-op re-check of the same set.
+      const filterBoxes = [...el.querySelectorAll('[data-filter-checkbox]')];
+      if (filterBoxes.length) {
+        const params = new URL(window.location.href).searchParams;
+        const active = new Set((params.get('filter.p.tag') || '').split(',').filter(Boolean));
+        const applyCards = () => {
+          const genders = filterBoxes.filter((b) => b.checked && b.dataset.filterGroup === 'gender').map((b) => b.value);
+          const saleOnly = filterBoxes.some((b) => b.checked && b.dataset.filterGroup === 'sale');
+          el.querySelectorAll('[data-product-card]').forEach((card) => {
+            const genderOk = !genders.length || genders.includes(card.dataset.gender || '');
+            const saleOk = !saleOnly || card.dataset.onSale === 'true';
+            card.hidden = !(genderOk && saleOk);
+          });
+        };
+        filterBoxes.forEach((box) => {
+          box.checked = active.has(box.value);
+          box.addEventListener('change', () => {
+            const url = new URL(window.location.href);
+            const values = filterBoxes.filter((b) => b.checked).map((b) => b.value);
+            if (values.length) url.searchParams.set('filter.p.tag', values.join(','));
+            else url.searchParams.delete('filter.p.tag');
+            url.searchParams.delete('page');
+            window.history.replaceState(null, '', url.toString());
+            applyCards();
+          });
+        });
+        applyCards();
+      }
       const priceForm = el.querySelector('[data-price-filter-form]');
       if (priceForm) {
         priceForm.addEventListener('submit', (e) => {

@@ -102,15 +102,15 @@
     <p class="pg-pdp__sku">Style: <span data-pdp-sku>{{ product.variants.first.sku }}</span></p>
     <div class="pg-pdp__accs">
       <details class="pg-bigacc" open>
-        <summary>Product details <span class="pg-bigacc__icon" aria-hidden="true">+</span></summary>
+        <summary>Product details <span class="pg-bigacc__icon" aria-hidden="true">{% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--20' %}</span></summary>
         <div class="pg-bigacc__panel">{{ product.description }}</div>
       </details>
       <details class="pg-bigacc">
-        <summary>Free delivery and returns <span class="pg-bigacc__icon" aria-hidden="true">+</span></summary>
+        <summary>Free delivery and returns <span class="pg-bigacc__icon" aria-hidden="true">{% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--20' %}</span></summary>
         <div class="pg-bigacc__panel"><p>{{ section.settings.shipping_text | escape }}</p></div>
       </details>
       <details class="pg-bigacc">
-        <summary>Reviews{% if product.review_count > 0 %} ({{ product.review_count }}){% endif %} <span class="pg-bigacc__icon" aria-hidden="true">+</span></summary>
+        <summary>Reviews{% if product.review_count > 0 %} ({{ product.review_count }}){% endif %} <span class="pg-bigacc__icon" aria-hidden="true">{% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--20' %}</span></summary>
         <div class="pg-bigacc__panel">
           {% if product.review_count > 0 %}<p class="pg-stars" aria-label="{{ product.avg_rating | round: 1 }} out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
           <p>{{ product.avg_rating | round: 1 }} average from {{ product.review_count }} reviews. Read them below.</p>

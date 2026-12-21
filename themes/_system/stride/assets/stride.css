@@ -161,15 +161,14 @@ html { interpolate-size: allow-keywords; }
 }
 .stride-masthead__item[data-open="true"] .stride-masthead__trigger { border-bottom-color: var(--color-ink); }
 .stride-masthead__panel-links {
-  columns: var(--mega-columns); column-gap: var(--mega-column-gap);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--size-footer-col), 1fr));
+  gap: var(--space-6) var(--mega-column-gap);
   max-width: var(--size-footer-cols); margin-inline: auto;
 }
-.stride-masthead__panel-links a {
-  display: block; break-inside: avoid; padding-block: var(--space-1);
-  font-size: var(--font-size-body); font-weight: var(--font-weight-medium);
-}
-.stride-masthead__panel-links a:first-child { font-weight: var(--font-weight-bold); margin-bottom: var(--space-3); }
-.stride-masthead__panel-links a:hover { color: var(--color-muted); }
+.stride-masthead__panel-col a { display: block; padding-block: var(--space-1); font-size: var(--font-size-body); }
+.stride-masthead__panel-head { font-weight: var(--font-weight-medium); color: var(--color-ink); margin-bottom: var(--space-3); }
+.stride-masthead__panel-sub { font-weight: var(--font-weight-regular); color: var(--color-muted); }
+.stride-masthead__panel-col a:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: var(--space-1); }
 .stride-masthead[data-scrolled] { box-shadow: var(--shadow-card); }
 .stride-masthead__actions { display: flex; align-items: center; gap: var(--space-4); margin-left: auto; flex: none; }
 .stride-body button.stride-search-pill {
@@ -310,50 +309,70 @@ html { interpolate-size: allow-keywords; }
   line-height: var(--line-height-tight); cursor: pointer; list-style: none;
 }
 .stride-accordion__summary::-webkit-details-marker { display: none; }
-.stride-accordion__plus { position: relative; width: var(--size-plus); height: var(--size-plus); flex: none; }
-.stride-accordion__plus::before, .stride-accordion__plus::after {
-  content: ""; position: absolute; background: var(--color-ink);
-  left: var(--size-half); top: var(--size-half);
-}
-.stride-accordion__plus::before { width: var(--size-plus); height: var(--size-plus-bar); transform: translate(var(--translate-half), var(--translate-half)); }
-.stride-accordion__plus::after { width: var(--size-plus-bar); height: var(--size-plus); transform: translate(var(--translate-half), var(--translate-half)); transition: transform var(--transition-fast); }
-.stride-accordion__item[open] .stride-accordion__plus::after { transform: translate(var(--translate-half), var(--translate-half)) rotate(90deg); opacity: var(--opacity-hidden); }
+.stride-accordion__chev { display: inline-grid; place-items: center; flex: none; transition: transform var(--transition-fast); }
+.stride-accordion__chev svg { width: var(--size-plus); height: var(--size-plus); }
+.stride-accordion__item[open] .stride-accordion__chev { transform: rotate(180deg); }
 .stride-accordion__body { padding: var(--size-zero) var(--space-16) var(--size-accordion-pad) var(--size-zero); color: var(--color-muted); max-width: var(--size-reading); }
 
-/* ---------- member banner + newsletter (closing) ---------- */
-.stride-closing { padding: var(--size-zero) var(--size-zero) var(--space-section-bottom); }
+/* ---------- member banner (closing, end of home) ---------- */
+.stride-closing { padding: var(--size-zero); }
 .stride-member {
   background: var(--color-dark); color: var(--color-on-dark);
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-6);
-  padding: var(--size-accordion-pad) var(--gutter); margin-bottom: var(--space-section-bottom);
+  padding: var(--size-accordion-pad) var(--gutter);
 }
 .stride-member__note { font-size: var(--font-size-utility); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-note); white-space: nowrap; }
 .stride-member__title { font-family: var(--font-display); font-weight: var(--font-weight-display); text-transform: uppercase; font-size: var(--font-size-banner); line-height: var(--line-height-tight); text-align: center; }
-.stride-closing__inner { text-align: center; padding: var(--size-zero) var(--gutter); }
-.stride-closing__text { color: var(--color-muted); margin: var(--space-3) auto var(--space-6); max-width: var(--size-reading); text-align: center; }
-.stride-closing__form { display: flex; gap: var(--space-2); justify-content: center; flex-wrap: wrap; }
-.stride-closing__form .stride-input { width: auto; flex: 0 1 var(--size-reading); height: var(--size-input-height); padding-inline: var(--space-6); }
-.stride-closing__form .stride-btn { height: var(--size-input-height); }
-.stride-closing [data-form-status] { margin-top: var(--space-3); font-size: var(--font-size-footer); color: var(--color-muted); min-height: var(--space-5); }
 
-/* ---------- footer (light, multi-column) ---------- */
-.stride-colophon { border-top: var(--border-width) solid var(--color-line); background: var(--color-surface); padding: var(--space-16) var(--gutter) var(--space-10); }
-.stride-colophon__cols { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); max-width: var(--size-footer-cols); }
-.stride-colophon__col { flex: 1 1 var(--size-footer-col); }
-.stride-colophon__col h3, .stride-colophon__col h2 { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-4); }
-.stride-colophon__col a { display: block; color: var(--color-muted); font-size: var(--font-size-footer); margin-bottom: var(--space-3); }
-.stride-colophon__col a:hover { color: var(--color-ink); }
-.stride-colophon__text { color: var(--color-muted); font-size: var(--font-size-footer); max-width: var(--size-reading); margin-bottom: var(--space-4); }
-.stride-colophon__social { display: flex; gap: var(--space-3); }
-.stride-colophon__social a { display: inline-block; margin: var(--size-zero); font-weight: var(--font-weight-semibold); color: var(--color-ink); }
+/* ---------- footer newsletter signup (platform block, white/black) ---------- */
+.stride-colophon__signup {
+  display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-6) var(--space-12);
+  padding-bottom: var(--space-10); margin-bottom: var(--space-10);
+  border-bottom: var(--border-width) solid var(--color-line);
+}
+.stride-colophon__signup-copy h2 { font-size: var(--font-size-section); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-title); margin-bottom: var(--space-2); }
+.stride-colophon__signup-copy p { color: var(--color-muted); font-size: var(--font-size-footer); max-width: var(--size-reading); }
+.stride-colophon__signup-form { display: flex; flex-wrap: wrap; gap: var(--space-2); max-width: var(--size-signup-field); flex: 1 1 var(--size-signup-field); }
+.stride-colophon__signup-form input[type="email"] {
+  flex: 1 1 var(--size-half); min-width: var(--size-zero); height: var(--size-input-height);
+  padding-inline: var(--space-4); border: var(--border-width) solid var(--color-line-strong);
+  border-radius: var(--radius-input); background: var(--color-canvas); color: var(--color-ink);
+  font: inherit; font-size: var(--font-size-body);
+}
+.stride-colophon__signup-form input[type="email"]:focus { outline: none; border-color: var(--color-ink); }
+.stride-colophon__signup-form button[type="submit"] {
+  height: var(--size-input-height); padding-inline: var(--space-8);
+  border: var(--size-zero); border-radius: var(--radius-pill);
+  background: var(--color-ink); color: var(--color-on-accent);
+  font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); cursor: pointer;
+}
+.stride-colophon__signup-form button[type="submit"]:hover { background: var(--color-ink-hover); }
+.stride-colophon__signup-status { width: var(--size-full); margin: var(--size-zero); font-size: var(--font-size-footer); color: var(--color-muted); }
+.stride-colophon__signup-status:empty { display: none; }
+.stride-colophon__signup-privacy { width: var(--size-full); margin: var(--size-zero); font-size: var(--font-size-privacy); line-height: var(--line-height-body); color: var(--color-muted); }
+
+/* ---------- footer (Nike VN: 3 link columns + Vietnam right) ---------- */
+.stride-colophon { border-top: var(--border-width) solid var(--color-line); background: var(--color-canvas); padding: var(--space-16) var(--gutter) var(--space-10); }
+.stride-colophon__brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-bottom: var(--space-12); }
+.stride-colophon__brand h2 { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
+.stride-colophon__text { color: var(--color-muted); font-size: var(--font-size-footer); max-width: var(--size-reading); }
+.stride-colophon__social { display: flex; gap: var(--space-4); margin-left: auto; }
+.stride-colophon__social a { font-size: var(--font-size-footer); font-weight: var(--font-weight-semibold); color: var(--color-ink); }
+.stride-colophon__cols { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: var(--space-8) var(--space-6); align-items: start; }
+.stride-colophon__toggle { position: absolute; opacity: var(--opacity-hidden); pointer-events: none; }
+.stride-colophon__col h3 { font-size: var(--font-size-footer); font-weight: var(--font-weight-medium); color: var(--color-ink); margin-bottom: var(--space-6); }
+.stride-colophon__col h3 label { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.stride-colophon__chev { display: none; width: var(--size-icon-small); height: var(--size-icon-small); flex: none; transition: transform var(--transition-fast); }
+.stride-colophon__links a { display: block; color: var(--color-muted); font-size: var(--font-size-footer); font-weight: var(--font-weight-medium); line-height: var(--line-height-tight); margin-bottom: var(--space-4); }
+.stride-colophon__links a:hover { color: var(--color-ink); }
+.stride-colophon__location { color: var(--color-muted); font-size: var(--font-size-footer); font-weight: var(--font-weight-medium); text-align: right; }
 .stride-colophon__bottom {
   display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); align-items: center;
   margin-top: var(--space-10); padding-top: var(--space-6);
-  border-top: var(--border-width) solid var(--color-line);
-  color: var(--color-muted); font-size: var(--font-size-utility);
+  color: var(--color-muted); font-size: var(--font-size-footer);
 }
 .stride-colophon__bottom a:hover, .stride-colophon__bottom button:hover { color: var(--color-ink); }
-.stride-colophon__bottom button { color: var(--color-muted); font-size: var(--font-size-utility); }
+.stride-colophon__bottom button { color: var(--color-muted); font-size: var(--font-size-footer); }
 
 /* cookie consent card */
 cookie-consent.stride-cookie, .stride-cookie {
@@ -412,7 +431,8 @@ cookie-consent.stride-cookie, .stride-cookie {
 }
 .stride-overlay.is-open .stride-overlay__panel--modal,
 .stride-overlay[data-open="true"] .stride-overlay__panel--modal { transform: translateX(var(--translate-half)); }
-#MobileNavDrawer .stride-overlay__panel { right: auto; left: var(--size-zero); transform: translateX(calc(var(--translate-drawer) * -1)); }
+/* Nike VN mobile menu slides in from the right. */
+#MobileNavDrawer .stride-overlay__panel { right: var(--size-zero); left: auto; transform: translateX(var(--translate-drawer)); }
 #MobileNavDrawer.is-open .stride-overlay__panel,
 #MobileNavDrawer[data-open="true"] .stride-overlay__panel { transform: none; }
 #SearchModal .stride-overlay__panel {
@@ -538,12 +558,50 @@ page-preloader[data-state="done"] { opacity: var(--opacity-hidden); visibility: 
   .stride-tiles--4, .stride-tiles--3 { grid-template-columns: repeat(2, 1fr); }
   .stride-tile__media { aspect-ratio: var(--aspect-tile-mobile); }
   .stride-tile__copy { left: var(--space-5); bottom: var(--space-5); right: var(--space-5); }
-  .stride-member { flex-direction: column; gap: var(--space-2); text-align: center; margin-bottom: var(--space-section-bottom-mobile); }
-  .stride-colophon__col { flex-basis: var(--size-footer-col-mobile); }
+  .stride-member { flex-direction: column; gap: var(--space-2); text-align: center; }
+  .stride-colophon { padding-top: var(--space-10); }
+  .stride-colophon__brand { margin-bottom: var(--space-8); }
+  .stride-colophon__social { margin-left: var(--size-zero); }
+  .stride-colophon__cols { grid-template-columns: 1fr; gap: var(--size-zero); }
+  .stride-colophon__col { border-top: var(--border-width) solid var(--color-line); }
+  .stride-colophon__col h3 { font-size: var(--font-size-body); margin-bottom: var(--size-zero); }
+  .stride-colophon__col h3 label { padding-block: var(--space-5); cursor: pointer; }
+  .stride-colophon__chev { display: block; }
+  .stride-colophon__toggle:checked ~ h3 .stride-colophon__chev { transform: rotate(180deg); }
+  .stride-colophon__links { display: none; padding-bottom: var(--space-4); }
+  .stride-colophon__toggle:checked ~ .stride-colophon__links { display: block; }
+  .stride-colophon__location { border-top: var(--border-width) solid var(--color-line); text-align: left; padding-block: var(--space-5); }
+  .stride-colophon__bottom { flex-direction: column; align-items: flex-start; margin-top: var(--space-4); }
   .stride-grid { gap: var(--space-grid-row-mobile) var(--space-3); }
   .stride-accordion__body { padding-right: var(--size-zero); }
-  .stride-closing__form .stride-input { flex-basis: var(--size-full); }
 }
 @media (prefers-reduced-motion: reduce) {
   .stride-body * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Nike VN compare fixes 2026-12-21 ---------- */
+/* Sticky: section wrapper (.os-section) is only as tall as the header,
+   so sticky inside it never sticks. display:contents makes the masthead
+   sticky against the page; utility + delivery strips scroll away. */
+.os-section:has(> .stride-utility) { display: contents; }
+.stride-masthead { position: sticky; top: 0; z-index: var(--z-sticky); }
+/* Hero dots: Swiper renders .swiper-pagination-bullet spans, not buttons. */
+.stride-hero__dots .swiper-pagination-bullet {
+  width: var(--size-dot); height: var(--size-dot); margin: 0; border-radius: var(--radius-pill);
+  background: var(--color-dot-idle); opacity: 1; cursor: pointer;
+}
+.stride-hero__dots .swiper-pagination-bullet-active { background: var(--color-on-image); }
+.stride-hero__pause[data-paused="true"] { background: var(--color-dot-idle); }
+.stride-hero__pause[data-paused="true"] .stride-icon { transform: rotate(90deg); }
+/* Popup close must not overlap title */
+.pg-modal--popup { padding-right: calc(var(--space-6) * 2); }
+.pg-popup__title { padding-right: var(--space-6); }
+@media (max-width: 749px) {
+  .stride-hero__dots { bottom: var(--space-5); }
+  .stride-body button.stride-hero__pause { bottom: var(--space-3); right: var(--space-4); }
+}
+/* Hero copy centred on desktop per Nike VN DNA; left on mobile */
+@media (min-width: 750px) {
+  .stride-hero__copy { text-align: center; margin-inline: auto; }
+  .stride-hero__copy .stride-btn { margin-inline: auto; }
 }

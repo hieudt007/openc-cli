@@ -1,27 +1,44 @@
-{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+{{ 'stride-commerce.css' | asset_url | stylesheet_tag }}
 {% comment %}
-  Newsletter popup for plugin-engagement <newsletter-popup>: auto-opens
-  the [data-newsletter-modal] overlay after data-delay unless dismissed
-  within data-cooldown-days; submit goes through plugin-commerce
-  storefront-form and closes via the lead:submitted bus event.
+  Stride newsletter popup — email-first signup card (Refero screen
+  6977b1ba-46a2-415d-945b-badfe9bf7ea9): white card 420px, rounded,
+  shadow, one column, grey circular X top-right, rectangular email
+  field, black pill submit, 12px grey privacy line. Nike VN itself
+  has no newsletter popup; this exists for the platform/E2E contract
+  and is recorded as a DNA deviation in .cache/compare-progress.md.
+
+  Contract (plugin-engagement + plugin-commerce, do not rename):
+  <newsletter-popup data-delay data-cooldown-days> auto-opens
+  [data-newsletter-modal] (id required) unless dismissed/subscribed;
+  [data-newsletter-dismiss] / [data-close-overlay] close + save
+  cooldown; footer trigger [data-newsletter-popup-open] opens it.
+  Form: storefront-form > form[action="/contact"] with
+  [data-success-msg] ON THE FORM, hidden form_type=customer,
+  contact[tags] containing "popup" (lead:submitted auto-close),
+  input contact[email], [data-form-status] inside the form.
+  Settings are content only.
 {% endcomment %}
-<newsletter-popup data-delay="5000" data-cooldown-days="7">
-  <aside id="NewsletterPopupModal" class="stride-overlay pg-overlay" data-overlay data-newsletter-modal hidden aria-hidden="true">
-    <div class="stride-overlay__backdrop pg-backdrop" data-overlay-backdrop data-close-overlay data-newsletter-dismiss></div>
-    <div class="stride-overlay__panel pg-modal pg-modal--popup" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
-      <button class="pg-iconbtn pg-modal__close" type="button" data-close-overlay data-newsletter-dismiss aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
-      <h2 class="pg-popup__title">{{ section.settings.heading | escape }}</h2>
-      {% if section.settings.text != blank %}<p class="pg-popup__text">{{ section.settings.text | escape }}</p>{% endif %}
-      <storefront-form data-success-message="{{ 'Thank you! Check your inbox for your welcome offer.' | t }}">
-        <form class="pg-popup__form" method="post" action="/contact" data-newsletter-form>
+<newsletter-popup data-delay="15000" data-cooldown-days="7">
+  <aside id="NewsletterPopupModal" class="stride-overlay stride-popup" data-overlay data-newsletter-modal hidden aria-hidden="true">
+    <div class="stride-overlay__backdrop" data-overlay-backdrop data-close-overlay data-newsletter-dismiss></div>
+    <div class="stride-overlay__panel stride-popup__card" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
+      <button class="stride-popup__close" type="button" data-close-overlay data-newsletter-dismiss aria-label="{{ 'stride.close' | t }}">{% render 'stride-icon', name: 'x', class: 'stride-popup__close-svg' %}</button>
+      <h2 class="stride-popup__title">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<p class="stride-popup__text">{{ section.settings.text | escape }}</p>{% endif %}
+      <storefront-form>
+        <form class="stride-popup__form" method="post" action="/contact" data-newsletter-form data-success-msg="{{ 'stride.newsletter_success' | t }}">
           <input type="hidden" name="form_type" value="customer">
           <input type="hidden" name="contact[tags]" value="newsletter,popup">
-          <input class="pg-input" type="email" name="contact[email]" placeholder="Enter your email" aria-label="Email address" autocomplete="email" required>
-          <p data-form-status aria-live="polite"></p>
-          <button class="pg-btn pg-btn--black pg-btn--56 pg-btn--block" type="submit">{{ section.settings.button_label | escape }}</button>
+          <label class="stride-popup__field">
+            <span>{{ 'stride.email' | t }}</span>
+            <input type="email" name="contact[email]" placeholder="{{ 'stride.email_placeholder' | t }}" autocomplete="email" required>
+          </label>
+          <p class="stride-popup__status" data-form-status aria-live="polite"></p>
+          <button class="stride-popup__submit" type="submit">{{ section.settings.button_label | escape }}</button>
+          <p class="stride-popup__privacy">{{ 'stride.newsletter_privacy' | t }}</p>
         </form>
       </storefront-form>
-      <button class="pg-popup__dismiss" type="button" data-close-overlay data-newsletter-dismiss>{{ section.settings.dismiss_label | escape }}</button>
+      <button class="stride-popup__dismiss" type="button" data-close-overlay data-newsletter-dismiss>{{ section.settings.dismiss_label | escape }}</button>
     </div>
   </aside>
 </newsletter-popup>

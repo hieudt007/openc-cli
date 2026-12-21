@@ -6,19 +6,32 @@
       <h2>{{ section.settings.heading | escape }}</h2>
       <button class="pg-iconbtn" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
     </div>
-    {% assign main_menu = linklists[settings.menu | default: 'main-menu'] %}
+    {% assign menu_handle = section.settings.menu | default: settings.menu | default: 'main-menu' %}
+    {% assign main_menu = linklists[menu_handle] %}
+    {% if main_menu.links == nil or main_menu.links.size == 0 %}{% assign main_menu = linklists['main-menu'] %}{% endif %}
     <nav class="pg-navlist" aria-label="Mobile">
+      {% if main_menu.links.size > 0 %}
       {% for link in main_menu.links %}
         {% if link.links.size > 0 %}
           <details class="pg-navlist__group">
             <summary>{{ link.title | escape }} {% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--20' %}</summary>
             <a href="{{ link.url }}">Shop all {{ link.title | escape }}</a>
-            {% for child in link.links %}<a href="{{ child.url }}">{{ child.title | escape }}</a>{% endfor %}
+            {% for child in link.links %}
+              <a href="{{ child.url }}">{{ child.title | escape }}</a>
+              {% for grandchild in child.links %}<a class="pg-navlist__sub" href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a>{% endfor %}
+            {% endfor %}
           </details>
         {% else %}
           <a class="pg-navlist__link" href="{{ link.url }}">{{ link.title | escape }} {% render 'stride-icon', name: 'arrow-right', class: 'pg-icon pg-icon--20' %}</a>
         {% endif %}
       {% endfor %}
+      {% else %}
+        <a class="pg-navlist__link" href="/collections/all">New Arrivals {% render 'stride-icon', name: 'arrow-right', class: 'pg-icon pg-icon--20' %}</a>
+        <a class="pg-navlist__link" href="/collections/running">Men {% render 'stride-icon', name: 'arrow-right', class: 'pg-icon pg-icon--20' %}</a>
+        <a class="pg-navlist__link" href="/collections/lifestyle">Women {% render 'stride-icon', name: 'arrow-right', class: 'pg-icon pg-icon--20' %}</a>
+        <a class="pg-navlist__link" href="/collections">Collections {% render 'stride-icon', name: 'arrow-right', class: 'pg-icon pg-icon--20' %}</a>
+        <a class="pg-navlist__link" href="/blogs/news">Journal {% render 'stride-icon', name: 'arrow-right', class: 'pg-icon pg-icon--20' %}</a>
+      {% endif %}
     </nav>
     <div class="pg-navfoot">
       <a href="/account">{% render 'stride-icon', name: 'user', class: 'pg-icon pg-icon--20' %} Sign In</a>
@@ -37,6 +50,12 @@
       "id": "heading",
       "label": "Heading",
       "default": "Menu"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
     }
   ],
   "presets": [

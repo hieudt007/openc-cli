@@ -4,6 +4,9 @@
   menu and search pill, grey centred delivery strip below the nav.
   Icons are Iconoir (MIT) files in assets/icons, rendered with the icon
   tag (the Liquid validator bans inline SVG); see .cache/icon-license-note.md.
+  Mega menu: trigger is a real link (plugin-commerce opens the panel on
+  hover / first click, navigates on click while open); panel columns are
+  child links as headings with grandchild links under them.
 {% endcomment %}
 <div class="stride-utility">
   <span class="stride-utility__brand">{{ settings.logo_text | default: shop.name }} {{ 'stride.club' | t }}</span>
@@ -26,11 +29,15 @@
         {% for link in main_menu.links %}
           {% if link.links.size > 0 %}
             <div class="stride-masthead__item" data-header-menu>
-              <button class="stride-masthead__trigger" type="button" data-header-menu-trigger aria-expanded="false" aria-haspopup="true">{{ link.title | escape }}</button>
+              <a class="stride-masthead__trigger" href="{{ link.url }}" data-header-menu-trigger aria-expanded="false" aria-haspopup="true">{{ link.title | escape }}</a>
               <div class="stride-masthead__panel" data-header-menu-panel>
                 <div class="stride-masthead__panel-links">
-                  <a href="{{ link.url }}">{{ link.title | escape }}</a>
-                  {% for child in link.links %}<a href="{{ child.url }}">{{ child.title | escape }}</a>{% endfor %}
+                  {% for child in link.links %}
+                    <div class="stride-masthead__panel-col">
+                      <a class="stride-masthead__panel-head" href="{{ child.url }}">{{ child.title | escape }}</a>
+                      {% for grandchild in child.links %}<a class="stride-masthead__panel-sub" href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a>{% endfor %}
+                    </div>
+                  {% endfor %}
                 </div>
               </div>
             </div>
