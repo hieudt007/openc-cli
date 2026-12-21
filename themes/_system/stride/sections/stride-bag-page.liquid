@@ -14,6 +14,8 @@
             <a class="cart-line__title" href="{{ item.url }}">{{ item.product_title | escape }}</a>
             <span class="cart-line__variant">{{ item.variant_title | escape }}</span>
             <span class="cart-line__price">{{ item.price | money }}</span>
+            <span class="pg-qty"><button type="button" data-cart-qty="{{ forloop.index }}:{{ item.quantity | minus: 1 }}" aria-label="Decrease quantity">-</button><span>{{ item.quantity }}</span><button type="button" data-cart-qty="{{ forloop.index }}:{{ item.quantity | plus: 1 }}" aria-label="Increase quantity">+</button></span>
+            <button type="button" data-cart-remove="{{ forloop.index }}">Remove</button>
           </div>
         </article>
       {% endfor %}
@@ -24,10 +26,10 @@
   </div>
   <aside class="pg-summary">
     <h2>Summary</h2>
-    <form data-coupon-form class="pg-coupon">
-      <input class="pg-input" type="text" name="coupon" data-coupon-code placeholder="Discount code" aria-label="Discount code">
+    <form data-cart-coupon-form data-coupon-form class="pg-coupon">
+      <input class="pg-input" type="text" name="coupon" data-cart-coupon-input data-coupon-code placeholder="Discount code" aria-label="Discount code">
       <button class="pg-btn pg-btn--outline" type="submit">Apply</button>
-      <p data-coupon-status aria-live="polite"></p>
+      <p data-cart-coupon-status data-coupon-status aria-live="polite"></p>
     </form>
     <p class="pg-summary__row"><span>Subtotal</span><span data-cart-subtotal>{{ cart.total_price | money }}</span></p>
     <p class="pg-summary__row"><span>Estimated shipping</span><span>Free</span></p>

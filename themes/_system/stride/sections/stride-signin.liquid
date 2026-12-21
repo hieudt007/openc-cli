@@ -3,13 +3,23 @@
   <p class="pg-auth__logo">STRIDE</p>
   <h1>{{ section.settings.heading | escape }}</h1>
   {% if section.settings.intro_text != blank %}<p class="pg-auth__lead">{{ section.settings.intro_text | escape }}</p>{% endif %}
-  <form data-signin-form>
+  <customer-login>
+  <form data-signin-form data-otp-request-form>
     <label class="pg-field"><span>Email or phone</span>
       <input class="pg-input" type="text" name="identifier" autocomplete="username" placeholder="you@example.com" required>
     </label>
     <button class="pg-btn pg-btn--black pg-btn--56 pg-btn--block" type="submit">{{ section.settings.submit_label | escape }}</button>
-    <p data-signin-status aria-live="polite"></p>
   </form>
+  <form data-otp-verify-form class="hidden">
+    <input type="hidden" name="identifier" value="">
+    <label class="pg-field"><span>One-time code</span>
+      <input class="pg-input" type="text" name="code" autocomplete="one-time-code" inputmode="numeric" placeholder="123456" required>
+    </label>
+    <button class="pg-btn pg-btn--black pg-btn--56 pg-btn--block" type="submit">Verify code</button>
+    <button class="pg-auth__back" type="button" data-otp-back>Use a different email or phone</button>
+  </form>
+  <p data-signin-status data-auth-status aria-live="polite"></p>
+  </customer-login>
   <p class="pg-auth__alt">New here? <a href="/account">Create an account</a></p>
 </div>
 

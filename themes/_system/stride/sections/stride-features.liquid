@@ -1,0 +1,92 @@
+{% comment %}
+  Stride features — PDP "Features That Perform" chapter: alternating
+  image and copy rows from content blocks. A block without an image
+  falls back to the product gallery image at the same position.
+  Alternation is decided in CSS, never from a presentation setting.
+{% endcomment %}
+<div class="stride-chapter stride-features" data-reveal>
+  <div class="stride-section-head">
+    <div>
+      <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<p class="stride-chapter__text">{{ section.settings.text | escape }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="stride-features__list">
+    {% for block in section.blocks %}
+      {% assign feature_index = forloop.index0 %}
+      {% assign feature_image = product.images[feature_index] %}
+      <article class="stride-feature" {{ block.shopify_attributes }}>
+        <div class="stride-feature__media">
+          {% if block.settings.image != blank %}
+            <img src="{{ block.settings.image }}" alt="{{ block.settings.heading | escape }}" loading="lazy">
+          {% elsif feature_image != blank %}
+            <img src="{{ feature_image | image_url: width: 1200 }}" alt="{{ block.settings.heading | escape }}" loading="lazy">
+          {% elsif product.featured_image != blank %}
+            <img src="{{ product.featured_image | image_url: width: 1200 }}" alt="{{ block.settings.heading | escape }}" loading="lazy">
+          {% else %}
+            <span class="stride-feature__placeholder" aria-hidden="true"></span>
+          {% endif %}
+        </div>
+        <div class="stride-feature__copy">
+          <h3 class="stride-feature__title">{{ block.settings.heading | escape }}</h3>
+          {% if block.settings.text != blank %}<p class="stride-feature__text">{{ block.settings.text | escape }}</p>{% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride features",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Features That Perform"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Built for the miles, the cuts and the all-day wear."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Responsive cushioning"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Soft landings and quick toe-offs, step after step."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride features",
+      "blocks": [
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" }
+      ]
+    }
+  ]
+}
+{% endschema %}

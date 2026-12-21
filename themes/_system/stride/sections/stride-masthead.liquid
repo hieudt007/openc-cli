@@ -27,7 +27,7 @@
           {% if link.links.size > 0 %}
             <div class="stride-masthead__item" data-header-menu>
               <button class="stride-masthead__trigger" type="button" data-header-menu-trigger aria-expanded="false" aria-haspopup="true">{{ link.title | escape }}</button>
-              <div class="stride-masthead__panel" data-header-menu-panel hidden>
+              <div class="stride-masthead__panel" data-header-menu-panel>
                 <div class="stride-masthead__panel-links">
                   <a href="{{ link.url }}">{{ link.title | escape }}</a>
                   {% for child in link.links %}<a href="{{ child.url }}">{{ child.title | escape }}</a>{% endfor %}
@@ -61,10 +61,10 @@
       <a class="stride-icon-btn stride-only-desktop" href="/account" aria-label="{{ 'stride.favourites' | t }}">
         {% icon 'heart' %}
       </a>
-      <button class="stride-icon-btn" type="button" data-drawer-open="CartDrawer" aria-label="{{ 'stride.bag' | t }}">
+      <a class="stride-icon-btn" href="/cart" aria-label="{{ 'stride.bag' | t }}">
         {% icon 'shopping-bag' %}
         <span class="stride-cart-count" data-cart-count>0</span>
-      </button>
+      </a>
       <button class="stride-icon-btn stride-only-mobile" type="button" data-drawer-open="MobileNavDrawer" aria-label="{{ 'stride.menu' | t }}">
         {% icon 'menu' %}
       </button>

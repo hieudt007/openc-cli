@@ -1,0 +1,92 @@
+{% comment %}
+  Stride stories — closing stories carousel in the Nike VN chapter
+  order: article cards from the picked blog on the ui-slider plugin
+  hooks, arrows top-right, dots below. Content settings only.
+{% endcomment %}
+<div class="stride-chapter stride-stories" data-reveal>
+  {% assign stories_blog = blogs[section.settings.blog] %}
+  <ui-slider class="stride-rail stride-rail--stories" data-slider data-slider-engine="swiper" data-slider-per-view="3" data-slider-gap="12">
+    <div class="stride-section-head">
+      <div>
+        <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+        {% if section.settings.text != blank %}<p class="stride-chapter__text">{{ section.settings.text | escape }}</p>{% endif %}
+      </div>
+      <div class="stride-rail-btns">
+        <button type="button" data-slider-prev aria-label="{{ 'stride.previous' | t }}">
+          {% icon 'nav-arrow-left' %}
+        </button>
+        <button type="button" data-slider-next aria-label="{{ 'stride.next' | t }}">
+          {% icon 'nav-arrow-right' %}
+        </button>
+      </div>
+    </div>
+    <div class="stride-rail__viewport" data-slider-viewport>
+      <div class="stride-rail__track" data-slider-track>
+        {% for article in stories_blog.articles limit: section.settings.article_count %}
+          <div class="stride-rail__slide" data-slider-slide>
+            <article class="stride-story-card">
+              <a class="stride-story-card__media" href="/blogs/{{ section.settings.blog }}/{{ article.handle }}" aria-label="{{ article.title | escape }}">
+                {% if article.cover_image != blank %}
+                  <img src="{{ article.cover_image }}" alt="{{ article.title | escape }}" loading="lazy">
+                {% elsif article.image != blank %}
+                  <img src="{{ article.image | image_url: width: 900 }}" alt="{{ article.title | escape }}" loading="lazy">
+                {% else %}
+                  <span class="stride-story-card__placeholder" aria-hidden="true"></span>
+                {% endif %}
+              </a>
+              <h3 class="stride-story-card__title"><a href="/blogs/{{ section.settings.blog }}/{{ article.handle }}">{{ article.title | escape }}</a></h3>
+              {% if article.excerpt != blank %}<p class="stride-story-card__excerpt">{{ article.excerpt | escape }}</p>{% endif %}
+              {% if section.settings.button_label != blank %}
+                <a class="stride-story-card__link" href="/blogs/{{ section.settings.blog }}/{{ article.handle }}">{{ section.settings.button_label | escape }}</a>
+              {% endif %}
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="stride-rail__dots" data-slider-pagination></div>
+  </ui-slider>
+</div>
+
+{% schema %}
+{
+  "name": "Stride stories",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Stories"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Training notes, shoe guides and member stories."
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog",
+      "default": "news"
+    },
+    {
+      "type": "number",
+      "id": "article_count",
+      "label": "Article count",
+      "default": 5
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Read label",
+      "default": "Read the story"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride stories"
+    }
+  ]
+}
+{% endschema %}

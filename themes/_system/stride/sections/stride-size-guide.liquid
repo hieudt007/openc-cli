@@ -1,0 +1,124 @@
+{% comment %}
+  Stride size guide — PDP trigger row plus modal overlay. The trigger
+  sits in this section right after the product section so it is always
+  on the PDP; the modal follows the shared overlay contract
+  (data-overlay / backdrop / panel / close) with id SizeGuideModal,
+  opened through data-modal-open. Size rows are content blocks.
+{% endcomment %}
+<div class="stride-chapter stride-size-guide" data-reveal>
+  <div class="stride-size-guide__row">
+    <div>
+      <h2 class="stride-size-guide__title">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<p class="stride-chapter__text">{{ section.settings.text | escape }}</p>{% endif %}
+    </div>
+    <button class="stride-btn stride-btn--ghost" type="button" data-modal-open="SizeGuideModal">{{ section.settings.button_label | escape }}</button>
+  </div>
+  <aside id="SizeGuideModal" class="stride-overlay stride-size-guide__overlay" data-overlay hidden>
+    <div class="stride-overlay__backdrop" data-overlay-backdrop data-close-overlay></div>
+    <div class="stride-overlay__panel stride-overlay__panel--modal stride-size-guide__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
+      <div class="stride-size-guide__head">
+        <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+        <button type="button" data-close-overlay aria-label="{{ 'stride.close' | t }}">{% icon 'x' %}</button>
+      </div>
+      {% if section.settings.text != blank %}<p class="stride-chapter__text">{{ section.settings.text | escape }}</p>{% endif %}
+      <div class="stride-size-guide__table-wrap">
+        <table class="stride-size-guide__table">
+          <thead>
+            <tr>
+              <th scope="col">VN</th>
+              <th scope="col">US</th>
+              <th scope="col">EU</th>
+              <th scope="col">Foot (cm)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for block in section.blocks %}
+              <tr {{ block.shopify_attributes }}>
+                <td>{{ block.settings.vn | escape }}</td>
+                <td>{{ block.settings.us | escape }}</td>
+                <td>{{ block.settings.eu | escape }}</td>
+                <td>{{ block.settings.cm | escape }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if section.settings.note != blank %}<p class="stride-size-guide__note">{{ section.settings.note | escape }}</p>{% endif %}
+    </div>
+  </aside>
+</div>
+
+{% schema %}
+{
+  "name": "Stride size guide",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Size Guide"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Measure your foot in centimetres and match it to the table. Between sizes, go half a size up for running shoes."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Find your size"
+    },
+    {
+      "type": "textarea",
+      "id": "note",
+      "label": "Note",
+      "default": "Sizes are a guide. Fit varies by model, so try them late in the day when your feet are at their largest."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Size row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "vn",
+          "label": "VN",
+          "default": "42"
+        },
+        {
+          "type": "text",
+          "id": "us",
+          "label": "US",
+          "default": "8.5"
+        },
+        {
+          "type": "text",
+          "id": "eu",
+          "label": "EU",
+          "default": "42"
+        },
+        {
+          "type": "text",
+          "id": "cm",
+          "label": "Foot (cm)",
+          "default": "26.0"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride size guide",
+      "blocks": [
+        { "type": "row" },
+        { "type": "row" },
+        { "type": "row" },
+        { "type": "row" }
+      ]
+    }
+  ]
+}
+{% endschema %}

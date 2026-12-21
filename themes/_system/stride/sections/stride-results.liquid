@@ -6,14 +6,12 @@
       {% if search.performed %} ({{ search.results_count }}){% endif %}
     </h1>
     <label class="pg-sort"><span>Sort By</span>
-      <ui-select>
         <select data-sort-select aria-label="Sort by">
           <option value="featured">Featured</option>
           <option value="price-ascending">Price: Low to High</option>
           <option value="price-descending">Price: High to Low</option>
           <option value="title-ascending">Alphabetically: A-Z</option>
         </select>
-      </ui-select>
     </label>
   </div>
   <form class="pg-results__form" method="get" action="{{ routes.search_url }}" role="search">

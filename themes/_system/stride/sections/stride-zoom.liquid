@@ -1,14 +1,29 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-<aside id="ProductZoomModal" class="stride-overlay pg-overlay pg-zoom" data-overlay data-zoom-modal hidden>
+{% comment %}
+  Zoom lightbox for plugin-commerce openZoomLightboxWithImages: it bails
+  unless [data-zoom-swiper] and [data-zoom-wrapper] exist, then fills the
+  wrapper with .swiper-slide > .swiper-zoom-container > img and drives
+  counter/thumbs/prev/next/zoom-toggle itself.
+{% endcomment %}
+<aside id="ProductZoomModal" class="stride-overlay pg-overlay pg-zoom" data-overlay data-zoom-modal hidden aria-hidden="true">
   <div class="stride-overlay__backdrop pg-backdrop pg-backdrop--dark" data-overlay-backdrop data-close-overlay></div>
   <div class="stride-overlay__panel pg-zoom__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
     <h2 class="pg-visuallyhidden">{{ section.settings.heading | escape }}</h2>
-    <img class="pg-zoom__img" data-zoom-image data-zoom-img src="" alt="">
+    <div class="pg-zoom__stage">
+      <button class="pg-iconbtn pg-iconbtn--light pg-zoom__nav pg-zoom__nav--prev" type="button" data-zoom-prev aria-label="Previous image">{% render 'stride-icon', name: 'arrow-left', class: 'pg-icon pg-icon--22' %}</button>
+      <div class="swiper pg-zoom__swiper" data-zoom-swiper>
+        <div class="swiper-wrapper" data-zoom-wrapper>
+          <div class="swiper-slide"><div class="swiper-zoom-container"><img class="pg-zoom__img" data-zoom-image data-zoom-img src="" alt=""></div></div>
+        </div>
+      </div>
+      <button class="pg-iconbtn pg-iconbtn--light pg-zoom__nav pg-zoom__nav--next" type="button" data-zoom-next aria-label="Next image">{% render 'stride-icon', name: 'arrow-right', class: 'pg-icon pg-icon--22' %}</button>
+    </div>
+    <div class="pg-zoom__thumbs" data-zoom-thumbs hidden></div>
     <p class="pg-zoom__counter" data-zoom-counter></p>
     <div class="pg-zoom__tools">
       <button class="pg-iconbtn pg-iconbtn--light" type="button" data-zoom-toggle aria-label="Toggle zoom">
         <span data-zoom-in-icon>{% render 'stride-icon', name: 'plus', class: 'pg-icon pg-icon--22' %}</span>
-        <span data-zoom-out-icon hidden>{% render 'stride-icon', name: 'minus', class: 'pg-icon pg-icon--22' %}</span>
+        <span data-zoom-out-icon class="hidden">{% render 'stride-icon', name: 'minus', class: 'pg-icon pg-icon--22' %}</span>
       </button>
       <button class="pg-iconbtn pg-iconbtn--light" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
     </div>

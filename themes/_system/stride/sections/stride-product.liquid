@@ -1,27 +1,31 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-<div class="pg-pdp" data-pdp-section data-product-root data-product-id="{{ product.id }}" data-variant-id="{{ product.variants.first.id }}">
+<div class="pg-pdp" data-reveal data-pdp-section data-product-root data-product-id="{{ product.id }}" data-variant-id="{{ product.variants.first.id }}">
   <div class="pg-pdp__mobilehead">
     <h1>{{ product.title | escape }}</h1>
     {% if product.excerpt != blank %}<p class="pg-pdp__sub">{{ product.excerpt | escape }}</p>{% endif %}
     <p class="pg-pdp__price" data-pdp-price>{{ product.price | money }}</p>
   </div>
-  <div class="pg-pdp__gallery" data-gallery>
+  <product-gallery class="pg-gallery-contents" data-zoom-mode="lightbox">
+  <div class="pg-pdp__gallery">
     {% if product.review_count > 0 %}
       <p class="pg-pdp__rated"><span aria-hidden="true">&#9733;</span> Highly Rated</p>
     {% endif %}
     {% assign main_image = product.featured_image.url | default: product.featured_image %}
-    {% if main_image != blank %}
-      <img class="pg-pdp__main" data-gallery-main src="{{ main_image }}" alt="{{ product.title | escape }}" loading="eager">
-    {% endif %}
-    <p class="pg-pdp__counter" data-gallery-counter>{% if product.images.size > 0 %}1 / {{ product.images.size }}{% endif %}</p>
-    <div class="pg-pdp__gnav">
-      <button type="button" data-gallery-zoom-btn aria-label="{{ section.settings.zoom_label | escape }}">{% render 'stride-icon', name: 'search', class: 'pg-icon pg-icon--22' %}</button>
+    <div data-gallery-main>
+      {% if main_image != blank %}
+        <img class="pg-pdp__main" src="{{ main_image }}" data-zoom-src="{{ main_image }}" alt="{{ product.title | escape }}" loading="eager">
+      {% endif %}
+      <div class="pg-pdp__gnav">
+        <button type="button" data-gallery-zoom-btn aria-label="{{ section.settings.zoom_label | escape }}">{% render 'stride-icon', name: 'search', class: 'pg-icon pg-icon--22' %}</button>
+      </div>
     </div>
+    <script type="application/json" data-gallery-images>[{% for image in product.images %}{% assign img_src = image.url | default: image %}{"src": {{ img_src | json }}, "thumb": {{ img_src | json }}, "alt": {{ product.title | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+    <p class="pg-pdp__counter" data-gallery-counter>{% if product.images.size > 0 %}1 / {{ product.images.size }}{% endif %}</p>
     {% if product.images.size > 1 %}
       <div class="pg-pdp__thumbs">
         {% for image in product.images %}
           {% assign thumb_src = image.url | default: image %}
-          <button type="button" data-gallery-thumb data-src="{{ thumb_src }}" aria-label="View image {{ forloop.index }}"{% if forloop.first %} class="is-active"{% endif %}>
+          <button type="button" data-gallery-thumb data-src="{{ thumb_src }}" data-zoom-src="{{ thumb_src }}" aria-label="View image {{ forloop.index }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"{% if forloop.first %} class="is-active"{% endif %}>
             <img src="{{ image | image_url: width: 160 }}" alt="" loading="lazy">
           </button>
         {% endfor %}
@@ -42,10 +46,10 @@
       {% if product.review_count > 0 %}<p class="pg-pdp__rating">&#9733; {{ product.avg_rating | round: 1 }} ({{ product.review_count }} reviews)</p>{% endif %}
     </div>
     {% if product.images.size > 1 %}
-      <div class="pg-pdp__colours" data-gallery>
+      <div class="pg-pdp__colours">
         {% for image in product.images limit: 4 %}
           {% assign thumb_src = image.url | default: image %}
-          <button type="button" data-gallery-thumb data-src="{{ thumb_src }}" aria-label="Colourway {{ forloop.index }}"{% if forloop.first %} class="is-active"{% endif %}>
+          <button type="button" data-gallery-thumb data-src="{{ thumb_src }}" data-zoom-src="{{ thumb_src }}" aria-label="Colourway {{ forloop.index }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"{% if forloop.first %} class="is-active"{% endif %}>
             <img src="{{ image | image_url: width: 160 }}" alt="" loading="lazy">
           </button>
         {% endfor %}
@@ -56,13 +60,14 @@
         <input type="hidden" name="id" value="{{ product.variants.first.id }}">
         {% if product.variants.size > 0 %}
           <variant-picker>
-            <fieldset class="pg-sizes" data-size-picker>
+            <script type="application/json">{{ product.variants | json }}</script>
+            <fieldset class="pg-sizes" data-size-picker data-option-group>
               <legend class="pg-sizes__head"><span>Select Size</span><a href="/pages/size-guide">Size guide</a></legend>
               <p class="pg-sizes__fit">Fits true to size. Order your usual size.</p>
               <div class="pg-sizes__grid">
                 {% for variant in product.variants %}
                   <label class="pg-size{% unless variant.available %} is-out{% endunless %}">
-                    <input type="radio" name="stride-variant" value="{{ variant.id }}"
+                    <input type="radio" name="stride-variant" value="{{ variant.title | escape }}"
                       data-variant-id="{{ variant.id }}"
                       data-variant-price="{{ variant.price }}"
                       data-variant-compare="{{ variant.compare_at_price }}"
@@ -87,10 +92,10 @@
           </quantity-input>
           <span class="pg-pdp__stock" data-pdp-stock>{% if product.variants.first.available %}In stock{% else %}Sold out{% endif %}</span>
         </div>
-        <div class="pg-pdp__cta">
+        <div class="pg-pdp__cta" data-sticky-cart data-always-visible="true" data-checkout-url="/checkout">
           <button class="pg-btn pg-btn--black pg-btn--60" type="submit" data-add-to-cart>{{ section.settings.add_label | escape }}</button>
-          <button class="pg-btn pg-btn--outline pg-btn--60" type="button" data-wishlist-toggle="{{ product.id }}" data-product-handle="{{ product.handle }}" aria-pressed="false">Favourite {% render 'stride-icon', name: 'heart', class: 'pg-icon pg-icon--20' %}</button>
-          <button class="pg-pdp__buy" type="button" data-buy-now>{{ section.settings.buy_label | escape }}</button>
+          <button class="pg-btn pg-btn--outline pg-btn--60" type="button" data-wishlist-toggle data-product-id="{{ product.id }}" data-product-handle="{{ product.handle }}" aria-pressed="false">Favourite {% render 'stride-icon', name: 'heart', class: 'pg-icon pg-icon--20' %}</button>
+          <button class="pg-pdp__buy" type="button" data-buy-now data-sticky-buy-now data-buy-text="{{ section.settings.buy_label | escape }}" data-soldout-text="Sold out"><span data-sticky-buy-label>{{ section.settings.buy_label | escape }}</span></button>
         </div>
       </form>
     </product-form>
@@ -114,8 +119,9 @@
       </details>
     </div>
   </div>
+  </product-gallery>
   <div class="pg-stickyadd" data-buy-bar data-sticky-cart data-visible="false">
-    <button type="button" data-sticky-add>{{ section.settings.add_label | escape }}</button>
+    <button type="button" data-sticky-add data-add-text="{{ section.settings.add_label | escape }}" data-soldout-text="Sold out"><span data-sticky-add-label>{{ section.settings.add_label | escape }}</span></button>
   </div>
 </div>
 

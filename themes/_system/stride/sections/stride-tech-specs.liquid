@@ -1,0 +1,79 @@
+{% comment %}
+  Stride tech specs — PDP grey accordion chapter in the Nike VN order:
+  full-width 84px rows on a grey surface, native details/summary so it
+  works without JS. Rows are content blocks only.
+{% endcomment %}
+<div class="stride-chapter stride-tech-specs" data-reveal>
+  <div class="stride-tech-specs__inner">
+    <div class="stride-section-head">
+      <div>
+        <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+        {% if section.settings.text != blank %}<p class="stride-chapter__text">{{ section.settings.text | escape }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="stride-tech-specs__list">
+      {% for block in section.blocks %}
+        <details class="stride-tech-spec" {{ block.shopify_attributes }}>
+          <summary class="stride-tech-spec__summary">
+            <span>{{ block.settings.heading | escape }}</span>
+            <span class="stride-tech-spec__icon" aria-hidden="true">{% icon 'chevron-down' %}</span>
+          </summary>
+          <div class="stride-tech-spec__body">
+            <p>{{ block.settings.text | escape }}</p>
+          </div>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride tech specs",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Tech Specs"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "The details behind the ride."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "spec",
+      "name": "Specification",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Cushioning"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Responsive foam midsole for soft landings and quick toe-offs."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride tech specs",
+      "blocks": [
+        { "type": "spec" },
+        { "type": "spec" },
+        { "type": "spec" },
+        { "type": "spec" }
+      ]
+    }
+  ]
+}
+{% endschema %}

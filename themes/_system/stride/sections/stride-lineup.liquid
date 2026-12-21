@@ -1,13 +1,13 @@
 {% comment %}
   Stride lineup — classics carousel cloned from the Nike VN frame:
   section title left, grey circular arrows right, vertical 4/5 product
-  cards on a transform slider (stride.js ui-slider, 3 per view).
+  cards on a Swiper slider (plugin-slider, 3 per view).
 {% endcomment %}
-<div class="stride-lineup">
+<div class="stride-lineup" data-reveal>
   {% assign lineup_handle = section.settings.collection.handle | default: section.settings.collection %}
   {% assign lineup = collections[lineup_handle] %}
   {% if lineup == nil or lineup.products.size == 0 %}{% assign lineup = collections['all'] %}{% endif %}
-  <ui-slider class="stride-lineup__slider" data-slider data-per-view="3">
+  <ui-slider class="stride-lineup__slider" data-slider data-slider-engine="swiper" data-slider-per-view="3" data-slider-gap="12">
     <div class="stride-section-head">
       <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
       <div class="stride-rail-btns">

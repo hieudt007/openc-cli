@@ -22,6 +22,11 @@ body.stride-body {
 .stride-body :where(button) { font: inherit; color: inherit; background: none; border: var(--size-zero); cursor: pointer; padding: var(--size-zero); }
 .stride-body :where(h1, h2, h3, h4, p) { margin: var(--size-zero); }
 .hidden { display: none !important; }
+.sr-only, .visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+html { interpolate-size: allow-keywords; }
 .overflow-hidden { overflow: hidden; }
 .stride-skip {
   position: absolute; left: var(--gutter); top: var(--size-zero); z-index: var(--z-cookie);
@@ -144,11 +149,28 @@ body.stride-body {
   top: var(--size-full); z-index: var(--z-menu-panel);
   background: var(--color-canvas); border-bottom: var(--border-width) solid var(--color-line);
   padding: var(--space-10) var(--gutter) var(--space-12);
+  opacity: var(--opacity-hidden); visibility: hidden; pointer-events: none;
+  transform: translateY(calc(var(--space-2) * -1));
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out), visibility var(--duration-base);
 }
-.stride-masthead__panel[hidden] { display: none; }
-.stride-masthead__panel-links { display: flex; flex-direction: column; gap: var(--space-3); max-width: var(--size-reading); margin-inline: auto; }
-.stride-masthead__panel-links a { font-size: var(--font-size-lead); font-weight: var(--font-weight-medium); }
+/* plugin-commerce toggles [hidden] on the panel; visibility above owns
+   show/hide so the transition survives in both directions. */
+.stride-masthead__panel[hidden] { display: block; }
+.stride-masthead__item[data-open="true"] .stride-masthead__panel {
+  opacity: var(--opacity-full); visibility: visible; pointer-events: auto; transform: none;
+}
+.stride-masthead__item[data-open="true"] .stride-masthead__trigger { border-bottom-color: var(--color-ink); }
+.stride-masthead__panel-links {
+  columns: var(--mega-columns); column-gap: var(--mega-column-gap);
+  max-width: var(--size-footer-cols); margin-inline: auto;
+}
+.stride-masthead__panel-links a {
+  display: block; break-inside: avoid; padding-block: var(--space-1);
+  font-size: var(--font-size-body); font-weight: var(--font-weight-medium);
+}
+.stride-masthead__panel-links a:first-child { font-weight: var(--font-weight-bold); margin-bottom: var(--space-3); }
 .stride-masthead__panel-links a:hover { color: var(--color-muted); }
+.stride-masthead[data-scrolled] { box-shadow: var(--shadow-card); }
 .stride-masthead__actions { display: flex; align-items: center; gap: var(--space-4); margin-left: auto; flex: none; }
 .stride-body button.stride-search-pill {
   display: flex; align-items: center; gap: var(--space-2);
@@ -340,25 +362,46 @@ cookie-consent.stride-cookie, .stride-cookie {
   background: var(--color-canvas); color: var(--color-ink);
   border: var(--border-width) solid var(--color-line); border-radius: var(--radius-panel);
   box-shadow: var(--shadow-card); padding: var(--space-6);
-  display: none;
+  display: block; opacity: var(--opacity-hidden); visibility: hidden;
+  transform: translateY(var(--translate-cookie));
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out), visibility var(--duration-base);
 }
-.stride-cookie.is-open, .stride-cookie[data-open="true"] { display: block; }
+.stride-cookie.is-open, .stride-cookie[data-open="true"] {
+  opacity: var(--opacity-full); visibility: visible; transform: none;
+}
 .stride-cookie[hidden] { display: none; }
+.stride-cookie__prefs { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-4); font-size: var(--font-size-footer); }
+.stride-cookie__prefs[hidden] { display: none; }
+.stride-cookie__prefs label { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.stride-cookie__prefs input { accent-color: var(--color-ink); }
 .stride-cookie p { font-size: var(--font-size-footer); color: var(--color-muted); margin-bottom: var(--space-4); }
 .stride-cookie__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 
-/* ---------- overlay frame (bag / search / nav / quick / zoom / chat) ---------- */
-.stride-overlay { position: fixed; inset: var(--size-zero); z-index: var(--z-modal); display: none; }
-.stride-overlay.is-open, .stride-overlay[data-open="true"] { display: block; }
-.stride-overlay[hidden] { display: none; }
-.stride-overlay__backdrop { position: absolute; inset: var(--size-zero); background: var(--color-scrim); }
+/* ---------- overlay frame (search / nav / quick / zoom / chat / popup) ----------
+   plugin-ui setOverlayOpen only toggles data-opening -> data-open and
+   leaves [hidden] in place, so [data-opening] must win over [hidden]
+   for the enter transition and the 280ms exit window. */
+.stride-overlay {
+  position: fixed; inset: var(--size-zero); z-index: var(--z-modal);
+  display: none; visibility: hidden; pointer-events: none;
+}
+.stride-overlay.is-open,
+.stride-overlay[data-opening="true"],
+.stride-overlay[data-open="true"] { display: block; visibility: visible; }
+.stride-overlay[data-open="true"] { pointer-events: auto; }
+.stride-overlay__backdrop {
+  position: absolute; inset: var(--size-zero); background: var(--color-scrim);
+  opacity: var(--opacity-hidden); transition: var(--transition-overlay);
+}
+.stride-overlay[data-open="true"] .stride-overlay__backdrop { opacity: var(--opacity-full); }
 .stride-overlay__panel {
   position: absolute; top: var(--size-zero); right: var(--size-zero); height: var(--size-full);
   width: var(--drawer-width); overflow-y: auto;
   background: var(--color-canvas); padding: var(--space-6);
   box-shadow: var(--shadow-drawer);
   transform: translateX(var(--translate-drawer));
-  transition: transform var(--transition-drawer);
+  transition: var(--transition-panel);
+  will-change: transform;
 }
 .stride-overlay.is-open .stride-overlay__panel,
 .stride-overlay[data-open="true"] .stride-overlay__panel { transform: none; }
@@ -392,7 +435,81 @@ cookie-consent.stride-cookie, .stride-cookie {
   border-radius: var(--radius-pill); padding: var(--space-3) var(--space-6);
   font-weight: var(--font-weight-semibold); box-shadow: var(--shadow-card);
 }
-[data-reveal] { opacity: var(--opacity-full); }
+/* ---------- scroll reveal (plugin-reveal pending -> visible) ---------- */
+body[data-scroll-reveal="true"] [data-reveal] {
+  transition: opacity var(--duration-reveal) var(--ease-out), transform var(--duration-reveal) var(--ease-out);
+}
+body[data-scroll-reveal="true"] [data-reveal="pending"] {
+  opacity: var(--opacity-hidden); transform: translateY(var(--reveal-offset));
+}
+body[data-scroll-reveal="true"] [data-reveal="visible"] {
+  opacity: var(--opacity-full); transform: none;
+}
+
+/* ---------- toast host (base-core ThemeToast, Tailwind classes inert) ---------- */
+#ThemeToastHost {
+  position: fixed; right: var(--space-6); bottom: var(--space-6); z-index: var(--z-toast);
+  display: flex; flex-direction: column; gap: var(--space-2);
+  width: min(var(--size-toast-width), calc(100vw - 3rem)); pointer-events: none;
+}
+#ThemeToastHost > div {
+  pointer-events: auto; background: var(--color-ink); color: var(--color-on-dark);
+  border: var(--border-width) solid var(--color-ink); border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-card); padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-footer); font-weight: var(--font-weight-medium);
+  animation: stride-toast-in var(--duration-base) var(--ease-out);
+}
+#ThemeToastHost > div.text-danger { background: var(--color-canvas); color: var(--color-danger); border-color: var(--color-danger); }
+@keyframes stride-toast-in {
+  from { opacity: var(--opacity-hidden); transform: translateY(var(--space-3)); }
+  to { opacity: var(--opacity-full); transform: none; }
+}
+
+/* ---------- page preloader (plugin-preloader top-bar) ---------- */
+page-preloader {
+  position: fixed; inset: var(--size-zero) var(--size-zero) auto; z-index: var(--z-preloader);
+  height: var(--size-preloader-bar); pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-out), visibility var(--duration-base);
+}
+page-preloader .preloader__track { height: var(--size-full); background: transparent; }
+page-preloader .preloader__fill {
+  display: block; height: var(--size-full); width: var(--size-half);
+  background: var(--color-ink); transform-origin: left;
+  animation: stride-preloader var(--duration-reveal) var(--ease-out) forwards;
+}
+page-preloader[data-state="completing"] .preloader__fill,
+page-preloader[data-state="done"] .preloader__fill { width: var(--size-full); }
+page-preloader[data-state="done"] { opacity: var(--opacity-hidden); visibility: hidden; }
+@keyframes stride-preloader {
+  from { transform: scaleX(var(--opacity-hidden)); }
+  to { transform: scaleX(var(--scale-none)); }
+}
+
+/* ---------- accordion height animation (native details) ---------- */
+@supports selector(::details-content) {
+  .stride-accordion__item::details-content,
+  .pg-acc::details-content,
+  .pg-bigacc::details-content,
+  .pg-navlist__group::details-content {
+    height: var(--size-zero); overflow: hidden;
+    transition: height var(--duration-base) var(--ease-out), content-visibility var(--duration-base) allow-discrete;
+  }
+  .stride-accordion__item[open]::details-content,
+  .pg-acc[open]::details-content,
+  .pg-bigacc[open]::details-content,
+  .pg-navlist__group[open]::details-content { height: auto; }
+}
+@supports not selector(::details-content) {
+  .stride-accordion__item[open] .stride-accordion__body,
+  .pg-acc[open] .pg-acc__panel,
+  .pg-bigacc[open] .pg-bigacc__panel {
+    animation: stride-accordion-in var(--duration-base) var(--ease-out);
+  }
+}
+@keyframes stride-accordion-in {
+  from { opacity: var(--opacity-hidden); transform: translateY(calc(var(--space-2) * -1)); }
+  to { opacity: var(--opacity-full); transform: none; }
+}
 
 /* ---------- responsive ---------- */
 @media (max-width: 64rem) {

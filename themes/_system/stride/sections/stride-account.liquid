@@ -17,7 +17,12 @@
       <p>You have not placed any orders yet.</p>
       <a class="pg-btn pg-btn--black" href="/collections/all">Browse products</a>
     {% endif %}
-    <button class="pg-btn pg-btn--outline" type="button" data-logout>{{ section.settings.logout_label | escape }}</button>
+    <h2 class="pg-account__h">Favourites</h2>
+    <div data-account-wishlist>
+      <div class="pg-account__wishlist" data-account-wishlist-items hidden></div>
+      <p data-account-wishlist-empty hidden>No favourites yet. Tap the heart on a product to save it here.</p>
+    </div>
+    <button class="pg-btn pg-btn--outline" type="button" data-logout data-customer-logout>{{ section.settings.logout_label | escape }}</button>
   {% else %}
     <p class="pg-page__lead">Sign in to see your orders, favourites and member offers.</p>
     <a class="pg-btn pg-btn--black pg-btn--56" href="/account/login">Sign in</a>

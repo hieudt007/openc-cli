@@ -1,21 +1,45 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-<button class="pg-chattoggle" type="button" data-chat-toggle aria-label="Chat">Chat</button>
-<aside class="stride-overlay pg-overlay" data-chat-drawer hidden>
-  <div class="stride-overlay__backdrop pg-backdrop" data-close-overlay></div>
-  <div class="stride-overlay__panel pg-drawer pg-drawer--chat" role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
-    <div class="pg-drawer__head">
-      <h2>{{ section.settings.heading | escape }}</h2>
-      <button class="pg-iconbtn" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
+{% comment %}
+  Customer chat for assets/customer-chat.js: the <customer-chat> element
+  owns toggle/drawer/scroll/messages/footer/submit hooks and lazy-loads
+  marked from data-marked-url. Drawer opens via ThemeOverlay, so it needs
+  an id plus data-overlay/data-overlay-panel like every other overlay.
+{% endcomment %}
+<customer-chat data-marked-url="{{ 'marked.min.js' | asset_url }}" data-require-contact="none">
+  <button class="pg-chattoggle" type="button" data-chat-toggle aria-label="Chat" aria-expanded="false" aria-controls="CustomerChatDrawer">Chat</button>
+  <aside id="CustomerChatDrawer" class="stride-overlay pg-overlay" data-overlay data-chat-drawer hidden aria-hidden="true">
+    <div class="stride-overlay__backdrop pg-backdrop" data-overlay-backdrop data-close-overlay></div>
+    <div class="stride-overlay__panel pg-drawer pg-drawer--chat" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
+      <div class="pg-drawer__head">
+        <h2>{{ section.settings.heading | escape }}</h2>
+        <button class="pg-iconbtn" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
+      </div>
+      <div class="pg-chat__scroll" data-chat-scroll>
+        <div class="pg-chat__hero" data-chat-hero>
+          <div class="chat-bubble chat-bubble--assistant" data-chat-message>{{ section.settings.greeting | escape }}</div>
+          <div class="pg-chat__quick">
+            <button type="button" data-chat-quick-btn>Best-selling products right now</button>
+            <button type="button" data-chat-quick-btn>Shipping time and return policy</button>
+            <button type="button" data-chat-quick-btn>Help me choose the right size</button>
+          </div>
+        </div>
+        <div class="pg-chat__messages" data-chat-messages hidden></div>
+      </div>
+      <div class="pg-chat__footer" data-chat-footer>
+        <form class="pg-chat__form" data-chat-form>
+          <input type="file" accept="image/*" class="sr-only" data-chat-file>
+          <div class="pg-chat__preview" data-chat-preview hidden>
+            <img src="" alt="Preview" data-chat-preview-img>
+            <button type="button" aria-label="Remove image" data-chat-preview-remove>{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--18' %}</button>
+          </div>
+          <button class="pg-iconbtn" type="button" data-chat-attach aria-label="Attach image">{% render 'stride-icon', name: 'plus', class: 'pg-icon pg-icon--20' %}</button>
+          <textarea data-chat-input rows="1" name="message" placeholder="Message" autocomplete="off" aria-label="Message"></textarea>
+          <button class="pg-btn pg-btn--black" type="submit" data-chat-submit disabled>Send</button>
+        </form>
+      </div>
     </div>
-    <div class="pg-chat__messages" data-chat-messages>
-      <div class="chat-bubble chat-bubble--assistant" data-chat-message>{{ section.settings.greeting | escape }}</div>
-    </div>
-    <form class="pg-chat__form" data-chat-form>
-      <input data-chat-input type="text" name="message" placeholder="Message" autocomplete="off" aria-label="Message">
-      <button class="pg-btn pg-btn--black" type="submit">Send</button>
-    </form>
-  </div>
-</aside>
+  </aside>
+</customer-chat>
 
 {% schema %}
 {

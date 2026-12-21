@@ -4,11 +4,11 @@
   centred dots and a circular pause button bottom-right. Slides are
   content blocks; with no blocks the section settings render one slide.
   A slide without an image falls back to a colour placeholder.
-  Pause works through stride.js: focusing the button inside the slider
-  stops autoplay (focusin handler); the slider resumes on blur/leave.
+  Autoplay runs through plugin-slider/Swiper (pause on hover); the pause
+  button is decorative until plugin-slider grows a pause hook.
 {% endcomment %}
-<div class="stride-opening">
-  <ui-slider class="stride-hero" data-slider data-per-view="1" data-autoplay="6000">
+<div class="stride-opening" data-reveal>
+  <ui-slider class="stride-hero" data-slider data-slider-engine="swiper" data-slider-per-view="1" data-slider-autoplay="6000" data-slider-loop="true">
     <div class="stride-hero__viewport" data-slider-viewport>
       <div class="stride-hero__track" data-slider-track>
         {% if section.blocks.size > 0 %}

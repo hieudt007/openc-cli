@@ -8,17 +8,18 @@
     {% if product.excerpt != blank %}<p class="pg-pdp__sub">{{ product.excerpt | escape }}</p>{% endif %}
     <p class="pg-pdp__price"><span data-pdp-price>{{ product.price | money }}</span>
       <s data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s></p>
-    <product-form>
+    <product-form data-quick-view-form>
       <form method="post" action="/cart/add" data-product-form>
         <input type="hidden" name="id" value="{{ product.variants.first.id }}">
         {% if product.variants.size > 0 %}
           <variant-picker>
-            <fieldset class="pg-sizes" data-size-picker>
+            <script type="application/json">{{ product.variants | json }}</script>
+            <fieldset class="pg-sizes" data-size-picker data-option-group>
               <legend class="pg-sizes__head"><span>Select Size</span></legend>
               <div class="pg-sizes__grid">
                 {% for variant in product.variants %}
                   <label class="pg-size{% unless variant.available %} is-out{% endunless %}">
-                    <input type="radio" name="quick-variant" value="{{ variant.id }}"
+                    <input type="radio" name="quick-variant" value="{{ variant.title | escape }}"
                       data-variant-id="{{ variant.id }}"
                       data-variant-price="{{ variant.price }}"
                       data-variant-compare="{{ variant.compare_at_price }}"
@@ -42,9 +43,9 @@
             <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
           </quantity-input>
         </div>
-        <div class="pg-pdp__cta">
+        <div class="pg-pdp__cta" data-sticky-cart data-always-visible="true" data-checkout-url="/checkout">
           <button class="pg-btn pg-btn--black pg-btn--60" type="submit" data-add-to-cart>Add to Bag</button>
-          <button class="pg-pdp__buy" type="button" data-buy-now>Buy now</button>
+          <button class="pg-pdp__buy" type="button" data-buy-now data-sticky-buy-now data-buy-text="Buy now" data-soldout-text="Sold out"><span data-sticky-buy-label>Buy now</span></button>
         </div>
       </form>
     </product-form>

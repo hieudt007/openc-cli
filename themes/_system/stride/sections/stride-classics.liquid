@@ -1,0 +1,99 @@
+{% comment %}
+  Stride classics — spotlight classics icon/tile grid in the Nike VN
+  chapter order: eight columns by two rows on desktop, small square
+  product tiles with the silhouette name under each. Tiles are content
+  blocks; a picked product supplies the image and link when the block
+  image/link are left blank.
+{% endcomment %}
+<div class="stride-chapter stride-classics" data-reveal>
+  <div class="stride-section-head">
+    <div>
+      <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<p class="stride-chapter__text">{{ section.settings.text | escape }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="stride-classics__grid">
+    {% for block in section.blocks %}
+      {% assign tile_product = block.settings.product %}
+      {% if tile_product.handle == blank %}{% assign tile_product = all_products[block.settings.product] %}{% endif %}
+      {% assign tile_url = block.settings.link | default: tile_product.url | default: '/collections/all' %}
+      {% assign tile_name = block.settings.heading | default: tile_product.title %}
+      <article class="stride-classic" {{ block.shopify_attributes }}>
+        <a class="stride-classic__media" href="{{ tile_url }}" aria-label="{{ tile_name | escape }}">
+          {% if block.settings.image != blank %}
+            <img src="{{ block.settings.image }}" alt="{{ tile_name | escape }}" loading="lazy">
+          {% elsif tile_product.featured_image != blank %}
+            <img src="{{ tile_product.featured_image | image_url: width: 600 }}" alt="{{ tile_name | escape }}" loading="lazy">
+          {% else %}
+            <span class="stride-classic__placeholder" aria-hidden="true"></span>
+          {% endif %}
+        </a>
+        <h3 class="stride-classic__name"><a href="{{ tile_url }}">{{ tile_name | escape }}</a></h3>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Stride classics",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Spotlight Classics"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Icons that never leave the rotation."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "classic",
+      "name": "Classic tile",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Name",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride classics",
+      "blocks": [
+        { "type": "classic" },
+        { "type": "classic" },
+        { "type": "classic" },
+        { "type": "classic" },
+        { "type": "classic" },
+        { "type": "classic" },
+        { "type": "classic" },
+        { "type": "classic" }
+      ]
+    }
+  ]
+}
+{% endschema %}

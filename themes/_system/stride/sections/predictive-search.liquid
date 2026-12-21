@@ -1,0 +1,38 @@
+{% comment %}
+  Predictive search results fragment: plugin-commerce fetches
+  /search/suggest?q=...&section_id=predictive-search and injects this
+  HTML into [data-predictive-results] in stride-find.
+{% endcomment %}
+{% assign products_list = predictive_search.resources.products %}
+{% if predictive_search.performed and products_list.size > 0 %}
+  {% for product in products_list limit: 8 %}
+    <a class="predictive-search__item" href="{{ product.url }}">
+      {% if product.featured_image != blank %}
+        <img class="predictive-search__img" src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" loading="lazy">
+      {% endif %}
+      <span class="predictive-search__title">{{ product.title | escape }}</span>
+      <span class="predictive-search__price">{{ product.price | money }}</span>
+    </a>
+  {% endfor %}
+{% elsif predictive_search.performed %}
+  <p class="pg-suggest__empty">{{ section.settings.empty_text | escape }}</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Predictive search",
+  "settings": [
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty state text",
+      "default": "No matching products found."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Predictive search"
+    }
+  ]
+}
+{% endschema %}

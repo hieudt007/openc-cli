@@ -2,6 +2,7 @@
 <div class="pg-checkout">
   <h1>{{ section.settings.heading | escape }}</h1>
   <checkout-flow>
+    <script type="application/json" data-checkout-items>[{% for item in cart.items %}{"productId": {{ item.product_id | default: item.id | json }}, "variantId": {{ item.variant_id | json }}, "quantity": {{ item.quantity | default: 1 }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
     <form class="pg-checkout__grid" data-checkout-form method="post" action="/checkout">
       <div class="pg-checkout__main">
         <fieldset class="pg-fieldset">
@@ -11,7 +12,7 @@
           <label class="pg-field"><span>Phone</span>
             <input class="pg-input" type="tel" name="customerPhone" data-checkout-phone autocomplete="tel" required></label>
           <label class="pg-field"><span>Email</span>
-            <input class="pg-input" type="email" name="customerEmail" data-checkout-email autocomplete="email" required></label>
+            <input class="pg-input" type="email" name="customerEmail" data-checkout-email autocomplete="email"></label>
         </fieldset>
         <fieldset class="pg-fieldset">
           <legend>Delivery method</legend>
@@ -20,16 +21,17 @@
             <label class="pg-option"><input type="radio" name="fulfillmentMethod" value="pickup" data-fulfillment-method><span>Store pickup</span></label>
           </div>
           <div data-delivery-fields>
-            <label class="pg-field"><span>Address</span>
-              <input class="pg-input" type="text" name="customerAddress" data-checkout-address autocomplete="street-address"></label>
+            <label class="pg-field pg-field--address"><span>Address</span>
+              <input class="pg-input" type="text" name="customerAddress" data-checkout-address autocomplete="street-address" aria-expanded="false">
+              <button class="pg-addr-clear hidden" type="button" data-address-clear aria-label="Clear address">Clear</button><span class="pg-addr-suggestions hidden" data-address-suggestions role="listbox" aria-label="Address suggestions"></span></label>
             <label class="pg-field"><span>Province / City</span>
-              <select class="pg-input" name="province" data-checkout-province>
+              <select class="pg-input" name="customerProvince" data-checkout-province>
                 <option value="">Select province / city</option>
               </select></label>
           </div>
           <div data-pickup-fields hidden>
             <label class="pg-field"><span>Pickup store</span>
-              <select class="pg-input" name="storeId" data-pickup-store>
+              <select class="pg-input" name="storeId" data-pickup-store data-checkout-store>
                 <option value="">Select store</option>
               </select></label>
           </div>
@@ -44,8 +46,28 @@
       </div>
       <aside class="pg-summary">
         <h2>Order Summary</h2>
-        <div data-checkout-lines></div>
-        <p class="pg-summary__row"><span>Subtotal</span><span data-checkout-subtotal></span></p>
+        <div data-checkout-lines data-checkout-summary-items>
+          {% for item in cart.items %}
+            <div class="pg-summary__line">
+              {% assign line_image = item.image.url | default: item.image %}
+              {% if line_image != blank %}<img class="pg-summary__thumb" src="{{ line_image }}" alt="{{ item.product_title | escape }}" loading="lazy">{% endif %}
+              <span class="pg-summary__lineinfo">
+                <span>{{ item.product_title | escape }}</span>
+                {% if item.variant_title != blank %}<span class="pg-summary__variant">{{ item.variant_title | escape }}</span>{% endif %}
+                <span class="pg-summary__variant">Qty: {{ item.quantity }}</span>
+              </span>
+              <span>{{ item.line_price | money }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="pg-coupon">
+          <input class="pg-input" type="text" name="coupon" data-checkout-coupon-input placeholder="Discount code" aria-label="Discount code" value="{{ cart.coupon_code | escape }}">
+          <button class="pg-btn pg-btn--outline" type="button" data-checkout-coupon-apply>Apply</button>
+          <p data-checkout-coupon-status aria-live="polite"></p>
+          <div class="pg-coupon__list" data-checkout-coupon-list hidden></div>
+        </div>
+        <p class="pg-summary__row"><span>Subtotal</span><span data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price | default: cart.total_price | default: 0 }}">{{ cart.total_price | money }}</span></p>
+        <p class="pg-summary__row hidden" data-checkout-discount-row><span>Discount</span><span data-checkout-discount data-raw-discount="{{ cart.total_discount | default: 0 }}"></span></p>
         <p class="pg-summary__row"><span>Shipping</span><span data-checkout-shipping></span></p>
         <p class="pg-summary__row pg-summary__row--total"><span>Total</span><span data-checkout-total></span></p>
         <p class="pg-checkout__error" data-checkout-error data-checkout-status aria-live="polite"></p>

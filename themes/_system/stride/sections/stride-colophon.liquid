@@ -63,13 +63,20 @@
     {% if settings.contact_email != blank %}<a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>{% endif %}
     {% if settings.contact_phone != blank %}<span>{{ settings.contact_phone }}</span>{% endif %}
     {% if settings.contact_address != blank %}<span>{{ settings.contact_address | escape }}</span>{% endif %}
+    <button type="button" data-newsletter-popup-open>Join the list</button>
     <button type="button" data-cookie-consent-reopen>{{ 'stride.cookie_settings' | t }}</button>
   </div>
   <cookie-consent class="stride-cookie" data-cookie-consent hidden>
     <p>{{ 'stride.cookie_text' | t }}</p>
+    <div class="stride-cookie__prefs" data-cookie-prefs hidden>
+      <label data-cookie-analytics><input type="checkbox" checked> Analytics</label>
+      <label data-cookie-marketing><input type="checkbox" checked> Marketing</label>
+      <button class="stride-btn stride-btn--ghost" type="button" data-cookie-action="save-prefs">Save preferences</button>
+    </div>
     <div class="stride-cookie__actions">
       <button class="stride-btn" type="button" data-cookie-action="accept">{{ 'stride.accept' | t }}</button>
-      <button class="stride-btn stride-btn--ghost" type="button" data-cookie-action="reject">{{ 'stride.reject' | t }}</button>
+      <button class="stride-btn stride-btn--ghost" type="button" data-cookie-action="decline">{{ 'stride.reject' | t }}</button>
+      <button class="stride-btn stride-btn--ghost" type="button" data-cookie-action="toggle-prefs">Customize</button>
     </div>
   </cookie-consent>
 </footer>

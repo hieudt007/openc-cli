@@ -1,5 +1,5 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-<div class="pg-cat" data-products-per-page="{{ section.settings.products_per_page }}">
+<collection-facets class="pg-cat" data-filter-popover data-products-per-page="{{ section.settings.products_per_page }}">
   <nav class="pg-crumbs" aria-label="Breadcrumb">
     <a href="{{ routes.root_url }}">Home</a><span>/</span>
     <a href="{{ routes.all_products_collection_url }}">Shoes</a><span>/</span>
@@ -8,13 +8,12 @@
   <div class="pg-cat__titlerow">
     <h1 class="pg-cat__title">{{ section.settings.heading | default: collection.title | escape }}{% if collection.products_count %} ({{ collection.products_count }}){% endif %}</h1>
     <div class="pg-cat__tools">
-      <button class="pg-tool" type="button" data-filter-toggle aria-controls="StrideFilters" aria-expanded="true">
+      <button class="pg-tool" id="StrideFilterToggle" type="button" data-filter-toggle aria-controls="StrideFilters" aria-expanded="true">
         <span class="pg-tool__hide">Hide Filters</span><span class="pg-tool__show">Show Filters</span>
         {% render 'stride-icon', name: 'sliders', class: 'pg-icon pg-icon--20' %}
       </button>
       <label class="pg-sort"><span>Sort By</span>
-        <ui-select>
-          <select data-sort-select aria-label="Sort by">
+        <select data-sort-select aria-label="Sort by">
             <option value="featured">Featured</option>
             <option value="best-selling">Best Selling</option>
             <option value="price-ascending">Price: Low to High</option>
@@ -23,7 +22,6 @@
             <option value="title-descending">Alphabetically: Z-A</option>
             <option value="created-descending">Newest</option>
           </select>
-        </ui-select>
       </label>
     </div>
   </div>
@@ -31,14 +29,14 @@
     {% for c in collections %}<a href="{{ c.url }}">{{ c.title | escape }}</a>{% endfor %}
   </nav>
   <div class="pg-cat__pills">
-    <button class="pg-pill" type="button" data-filter-toggle aria-controls="StrideFilters" aria-expanded="false">{% render 'stride-icon', name: 'sliders', class: 'pg-icon pg-icon--18' %} Filters</button>
+    <label class="pg-pill" for="StrideFilterToggle" aria-controls="StrideFilters">{% render 'stride-icon', name: 'sliders', class: 'pg-icon pg-icon--18' %} Filters</label>
     <a class="pg-pill" href="{{ routes.all_products_collection_url }}">Pickup</a>
     <a class="pg-pill" href="?sort_by=price-ascending">Price: Low to High</a>
     <a class="pg-pill" href="?sort_by=best-selling">Best Selling</a>
     <a class="pg-pill" href="?sort_by=created-descending">Newest</a>
   </div>
   <div class="pg-cat__body">
-    <div data-filter-popover class="pg-pop">
+    <div class="pg-pop">
       <aside class="pg-filters" id="StrideFilters" data-filter-panel hidden aria-label="Filters">
         <div class="pg-filters__pickup"><span>Pick Up Today</span>
           <button class="pg-switch" type="button" role="switch" aria-checked="false" aria-label="Pick Up Today"></button>
@@ -110,7 +108,7 @@
         </div>
       {% endif %}
       {% if paginate.pages > 1 %}
-        <pagination-loader>
+        <pagination-loader data-pagination-loader data-pagination-mode="numbered">
           <nav class="pagination pg-pagination" aria-label="Pagination">
             {% if paginate.previous %}<a href="{{ paginate.previous.url }}">Previous</a>{% endif %}
             {% for part in paginate.parts %}
@@ -122,7 +120,7 @@
       {% endif %}
     </div>
   </div>
-</div>
+</collection-facets>
 
 {% schema %}
 {

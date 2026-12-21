@@ -3,7 +3,7 @@
   (small tracked notes either side of a condensed headline), followed
   by the centred newsletter signup with a pill email field.
 {% endcomment %}
-<div class="stride-closing">
+<div class="stride-closing" data-reveal>
   {% if section.settings.member_heading != blank %}
     <div class="stride-member">
       <span class="stride-member__note">{{ section.settings.member_note | escape }}</span>
@@ -18,8 +18,8 @@
       <form class="stride-closing__form" method="post" action="/contact" data-newsletter-form>
         <input class="stride-input" type="email" name="contact[email]" placeholder="{{ 'stride.email_placeholder' | t }}" aria-label="{{ 'stride.email_placeholder' | t }}" required>
         <button class="stride-btn" type="submit">{{ section.settings.button_label | escape }}</button>
+        <p data-form-status aria-live="polite"></p>
       </form>
-      <p data-form-status aria-live="polite"></p>
     </storefront-form>
   </div>
 </div>

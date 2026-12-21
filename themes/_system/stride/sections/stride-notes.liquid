@@ -2,14 +2,14 @@
   Stride notes — journal / member stories row cloned from the Nike VN
   frame: section title, three article cards with landscape media.
 {% endcomment %}
-<div class="stride-notes">
+<div class="stride-notes" data-reveal>
   <div class="stride-section-head">
     <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
   </div>
   {% assign notes_blog = blogs[section.settings.blog] %}
-  <div class="stride-grid">
+  <div class="stride-grid" data-reveal-group data-stagger="80">
     {% for article in notes_blog.articles limit: section.settings.article_count %}
-      <article class="stride-note">
+      <article class="stride-note" data-reveal>
         <a class="stride-note__media" href="/blogs/{{ section.settings.blog }}/{{ article.handle }}" aria-label="{{ article.title | escape }}">
           {% if article.cover_image != blank %}
             <img src="{{ article.cover_image }}" alt="{{ article.title | escape }}" loading="eager">

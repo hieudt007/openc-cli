@@ -8,7 +8,7 @@
     <button class="pg-card__quick" type="button" data-quick-view-trigger data-quick-view-url="/products/{{ product.handle }}?section_id=quick-view" data-product-handle="{{ product.handle }}">Quick view</button>
     {% assign first_variant = product.variants.first %}
     {% if first_variant %}
-      <button class="pg-card__add" type="button" data-quick-add data-variant-id="{{ first_variant.id }}" aria-label="Quick add {{ product.title | escape }}">+</button>
+      <button class="pg-card__add" type="button" data-quick-add="{{ first_variant.id }}" data-variant-id="{{ first_variant.id }}" aria-label="Quick add {{ product.title | escape }}">+</button>
     {% endif %}
   </div>
   {% if product.images.size > 1 %}

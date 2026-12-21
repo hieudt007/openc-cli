@@ -6,16 +6,16 @@
   from a presentation setting. Tiles without an image fall back to a
   colour placeholder.
 {% endcomment %}
-<div class="stride-index">
+<div class="stride-index" data-reveal>
   <div class="stride-section-head">
     <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
   </div>
-  <div class="stride-tiles stride-tiles--{{ section.blocks.size }}">
+  <div class="stride-tiles stride-tiles--{{ section.blocks.size }}" data-reveal-group data-stagger="80">
     {% for block in section.blocks %}
       {% assign tile_handle = block.settings.collection.handle | default: block.settings.collection %}
       {% assign tile_collection = collections[tile_handle] %}
       {% assign tile_url = tile_collection.url | default: '/collections/all' %}
-      <article class="stride-tile" {{ block.shopify_attributes }}>
+      <article class="stride-tile" data-reveal {{ block.shopify_attributes }}>
         <a class="stride-tile__media" href="{{ tile_url }}" aria-label="{{ block.settings.heading | escape }}">
           {% if block.settings.image != blank %}
             <img src="{{ block.settings.image }}" alt="{{ block.settings.heading | escape }}" loading="eager">
