@@ -1,0 +1,337 @@
+/* Halo — Quick view (quick-view), compact Apple PDP
+   Gray 18px gallery with contained media, unboxed buy column,
+   28px/600 name, ink price, variant cards (12px, blue 2px when
+   chosen), blue pill CTA, blue details link. No sand buy-box,
+   no pill toggle track, no stock chip. */
+
+.quick-view__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+}
+
+.quick-view__gallery-col {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .quick-view__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-10);
+    align-items: start;
+  }
+}
+
+.quick-view__media {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--radius-md) + var(--space-0-5));
+  background-color: var(--color-surface);
+  aspect-ratio: var(--aspect-square);
+}
+
+.quick-view__img {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-8);
+  object-fit: contain;
+}
+
+.quick-view__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-8);
+  color: var(--color-foreground-muted);
+}
+
+.quick-view__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--opacity-half);
+}
+
+.quick-view__thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+}
+
+.quick-view__thumb {
+  overflow: hidden;
+  border-radius: calc(var(--radius-sm) + var(--space-1));
+  border: var(--border-hairline) solid transparent;
+  background-color: var(--color-surface);
+  aspect-ratio: var(--aspect-square);
+  padding: var(--space-0);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-default), box-shadow var(--duration-fast) var(--ease-default);
+}
+
+.quick-view__thumb:hover {
+  border-color: var(--color-border-strong);
+}
+
+.quick-view__thumb[aria-current="true"] {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-primary);
+}
+
+.quick-view__thumb:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.quick-view__thumb-img {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-1-5);
+  object-fit: contain;
+}
+
+/* Buy column: unboxed. */
+.quick-view__buybox {
+  padding: var(--space-0);
+  background-color: transparent;
+}
+
+.quick-view .eyebrow,
+.quick-view__eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  color: var(--color-earth);
+}
+
+.quick-view__title {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.14;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  text-wrap: balance;
+}
+
+.quick-view__price-row {
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.quick-view__price {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-view__price-row .badge__dot {
+  display: none;
+}
+
+.quick-view__flash-countdown {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-earth);
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-view__meta-row {
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.quick-view__stock {
+  gap: var(--space-1-5);
+  padding: var(--space-0);
+  border-radius: var(--radius-none);
+  background-color: transparent;
+  color: var(--color-foreground);
+}
+
+.quick-view__stock[data-stock-state="out"] {
+  background-color: transparent;
+  color: var(--color-danger);
+}
+
+.quick-view__stock .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.quick-view__meta-strong {
+  font-weight: var(--font-weight-normal);
+  color: var(--color-foreground-secondary);
+}
+
+.quick-view__excerpt {
+  font-size: var(--font-size-base);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+/* Variants: configurator cards, same as the PDP. */
+.quick-view__option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border: var(--space-0);
+  padding: var(--space-0);
+  margin: var(--space-0);
+}
+
+.quick-view__option > legend {
+  margin-bottom: var(--space-3);
+  font-size: calc(var(--font-size-base) + 0.0625rem);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+}
+
+.quick-view__option-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-0);
+  background-color: transparent;
+}
+
+.quick-view__option-pill {
+  display: flex;
+  flex: 1 1 calc(50% - var(--space-3));
+  min-width: var(--max-w-xs);
+}
+
+.quick-view__option-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--space-14);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: calc(var(--radius-sm) + var(--space-1));
+  background-color: var(--color-background);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-normal);
+  text-align: center;
+  color: var(--color-foreground);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-default), box-shadow var(--duration-fast) var(--ease-default);
+}
+
+.quick-view__option-label:hover {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-background);
+}
+
+.quick-view .variant-pill-input:checked + .quick-view__option-label {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-primary);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.quick-view .variant-pill-input:disabled + .quick-view__option-label {
+  border-color: var(--color-border);
+  color: var(--color-foreground-muted);
+  cursor: not-allowed;
+}
+
+.quick-view .variant-pill-input:focus-visible + .quick-view__option-label {
+  box-shadow: var(--focus-ring);
+}
+
+.quick-view__qty-row {
+  gap: var(--gap-block);
+}
+
+.quick-view__qty-row .field__label {
+  font-size: calc(var(--font-size-base) + 0.0625rem);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+}
+
+.quick-view__buy-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-micro);
+  padding-top: var(--space-1);
+}
+
+.quick-view__form {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
+}
+
+.quick-view__form .button--full {
+  min-height: var(--space-14);
+  border-radius: var(--radius-full);
+  font-size: calc(var(--font-size-base) + 0.0625rem);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-normal);
+}
+
+.quick-view__form .button--full:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+.quick-view__wishlist {
+  flex-shrink: 0;
+}
+
+.quick-view__details-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-touch-lg);
+  font-size: var(--font-size-base);
+  color: var(--color-primary);
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.quick-view__details-link:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.quick-view__details-link .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+/* Empty state: type only. */
+.quick-view__empty {
+  align-items: flex-start;
+  padding: var(--space-10) var(--space-0);
+  border: var(--space-0);
+  border-radius: var(--radius-none);
+  background-color: transparent;
+  text-align: left;
+}
+
+.quick-view__empty-icon {
+  display: inline-flex;
+  color: var(--color-foreground-muted);
+}
+
+.quick-view__empty-icon .icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-view__thumb,
+  .quick-view__option-label {
+    transition: none;
+  }
+}

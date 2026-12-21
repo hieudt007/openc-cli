@@ -1,0 +1,189 @@
+/* Terra — Customer order
+   DNA: earth eyebrow + Fraunces heading, status badge pills with dots
+   (library badge-chip-pill.html), line items on a sand-cream card bo tron
+   with sand hairlines and quantity chips, sage totals panel, leaf-radius
+   details aside. No preview route in openc-cli.
+   Shared primitives (.container, .section-pad, .surface, .badge, .price,
+   .divider, .button) live in base.css. */
+
+.main-customer-order {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.main-customer-order__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-bottom: var(--gap-block);
+}
+
+.main-customer-order__eyebrow {
+  display: block;
+  margin-bottom: var(--gap-micro);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-earth);
+}
+
+.main-customer-order__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.main-customer-order__date {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-muted);
+}
+
+.main-customer-order__back-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.main-customer-order__layout {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .main-customer-order__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.main-customer-order__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  min-width: 0;
+}
+
+.main-customer-order__lines {
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--card-radius);
+  background-color: var(--color-surface);
+}
+
+.main-customer-order__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  padding-block: var(--gap-component);
+  font-size: var(--font-size-sm);
+}
+
+.main-customer-order__line + .main-customer-order__line {
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.main-customer-order__line-title {
+  font-family: var(--font-heading-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.main-customer-order__line-qty {
+  display: inline-flex;
+  margin-top: var(--space-1);
+  padding: var(--space-0-5) var(--space-2-5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bubble);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-foreground-secondary);
+}
+
+.main-customer-order__totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+  padding: var(--space-5);
+  border-radius: var(--card-radius);
+  background-color: var(--color-bubble);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.main-customer-order__total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  color: var(--color-foreground-secondary);
+}
+
+.main-customer-order__total-row--discount {
+  color: var(--color-success);
+  font-weight: var(--font-weight-bold);
+}
+
+.main-customer-order__total-row--grand {
+  padding-top: var(--space-1);
+  color: var(--color-foreground);
+}
+
+.main-customer-order__grand-label {
+  font-family: var(--font-heading-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.main-customer-order__grand-value {
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.main-customer-order__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  padding: var(--space-6);
+  border-radius: var(--radius-leaf);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-sm);
+  min-width: 0;
+}
+
+.main-customer-order__detail-label {
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-earth);
+}
+
+.main-customer-order__detail-value {
+  margin-top: var(--space-0-5);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-foreground);
+}
+
+.main-customer-order__detail-value--upper {
+  text-transform: uppercase;
+}
+
+.main-customer-order__address {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.main-customer-order__address-line {
+  color: var(--color-foreground-secondary);
+  overflow-wrap: anywhere;
+}

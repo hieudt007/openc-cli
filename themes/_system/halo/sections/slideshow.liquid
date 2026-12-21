@@ -1,0 +1,181 @@
+{{ 'sections/slideshow.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+  assign banner_hover = section.settings.banner_hover | default: 'inherit'
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign slider_engine = section.settings.slider_engine | default: 'swiper'
+  assign autoplay_ms = 0
+  if section.settings.enable_autoplay
+    assign autoplay_ms = section.settings.autoplay_speed | default: 5 | times: 1000
+  endif
+  assign loop_enabled = true
+  if section.settings.loop == false
+    assign loop_enabled = false
+  endif
+-%}
+
+<div class="color-{{ scheme }} slideshow" data-reveal {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}>
+  <div class="container section-pad">
+    {%- if section.blocks.size > 0 -%}
+      <ui-slider
+        class="slideshow__slider"
+        data-slider-engine="{{ slider_engine | escape }}"
+        data-slider-per-view="1"
+        data-slider-gap="24"
+        data-slider-loop="{{ loop_enabled }}"
+        data-slider-autoplay="{{ autoplay_ms | escape }}"
+      >
+        <div data-slider-track class="slideshow__track">
+          {%- for block in section.blocks -%}
+            <div class="slideshow__slide" data-banner {% if banner_hover != 'inherit' and banner_hover != blank %}data-hover="{{ banner_hover | escape }}"{% endif %} {{ block.shopify_attributes }}>
+              <div class="slideshow__media" data-banner-media>
+                {%- if block.settings.image != blank -%}
+                  <img
+                    src="{{ block.settings.image | image_url: width: 1600 | escape }}"
+                    alt="{{ block.settings.image.alt | default: block.settings.heading | escape }}"
+                    class="slideshow__img"
+                    loading="lazy"
+                  />
+                {%- else -%}
+                  <div class="slideshow__placeholder">
+                    {{ 'lifestyle-1' | placeholder_svg_tag: 'slideshow__placeholder-svg' }}
+                  </div>
+                {%- endif -%}
+              </div>
+              <div class="slideshow__content">
+                <div class="slideshow__copy stack--component" data-banner-content>
+                  {%- if block.settings.eyebrow != blank -%}
+                    <span class="slideshow__eyebrow">{{ block.settings.eyebrow | escape }}</span>
+                  {%- endif -%}
+                  {%- if block.settings.heading != blank -%}
+                    <h2 class="slideshow__title">{{ block.settings.heading | escape }}</h2>
+                  {%- endif -%}
+                  {%- if block.settings.subtitle != blank -%}
+                    <p class="slideshow__subtitle">{{ block.settings.subtitle | escape }}</p>
+                  {%- endif -%}
+                  {%- if block.settings.button_label != blank -%}
+                    <div>
+                      <a
+                        href="{{ block.settings.button_link | default: routes.all_products_collection_url | escape }}"
+                        class="button button--lg"
+                        {% if btn_hover != 'inherit' and btn_hover != blank %}data-hover="{{ btn_hover | escape }}"{% endif %}
+                      >
+                        {{ block.settings.button_label | escape }}
+                      </a>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- if section.blocks.size > 1 -%}
+          <div class="slideshow__controls">
+            {%- if section.settings.show_dots != false -%}
+              <div class="ui-slider__pagination slideshow__pagination" data-slider-pagination></div>
+            {%- endif -%}
+            <div class="cluster slideshow__arrows">
+              <button type="button" class="icon-button icon-button--overlay icon-button--pill" aria-label="Previous slide" data-slider-prev>
+                <span class="icon">{% icon 'chevron-left' %}</span>
+              </button>
+              <button type="button" class="icon-button icon-button--overlay icon-button--pill" aria-label="Next slide" data-slider-next>
+                <span class="icon">{% icon 'chevron-right' %}</span>
+              </button>
+            </div>
+          </div>
+        {%- endif -%}
+      </ui-slider>
+    {%- else -%}
+      <div class="empty-state">
+        <h2 class="section-title">Add slides to this slideshow</h2>
+        <p class="section-subtitle">Use the theme editor to add a slide with an image, heading, and link.</p>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Slideshow",
+  "content_block": true,
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    {
+      "type": "select",
+      "id": "slider_engine",
+      "label": "Slider engine",
+      "options": [
+        { "value": "swiper", "label": "Swiper carousel (touch & drag)" },
+        { "value": "native", "label": "Native CSS scroll snap" }
+      ],
+      "default": "swiper"
+    },
+    { "type": "checkbox", "id": "loop", "label": "Infinite loop", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Show pagination dots", "default": true },
+    { "type": "checkbox", "id": "enable_autoplay", "label": "Auto-advance slides", "default": false },
+    { "type": "range", "id": "autoplay_speed", "label": "Auto-advance delay", "min": 3, "max": 10, "step": 1, "unit": "s", "default": 5 },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "banner_hover",
+      "label": "Media hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "zoom", "label": "Zoom" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "zoom-out", "label": "Zoom out" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "limit": 6,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Slide image" },
+        { "type": "text", "id": "eyebrow", "label": "Badge" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "This week's harvest" },
+        { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Small-batch, seasonal and chemical-free, picked at peak ripeness." },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop now" },
+        { "type": "url", "id": "button_link", "label": "Button link" }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "slide", "settings": { "heading": "This week's harvest" } },
+      { "type": "slide", "settings": { "heading": "Pantry staples, made slowly" } }
+    ]
+  },
+  "presets": [{ "name": "Slideshow" }]
+}
+{% endschema %}

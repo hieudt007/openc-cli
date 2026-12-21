@@ -1,0 +1,210 @@
+/* Halo — Collections list (main-list-collections), Apple Store
+   Chapter surface, plain-text breadcrumb (›), 48px/600 headline,
+   white 18px category tiles with cover media, quiet count and a
+   blue chevron. No leaf radius, no count pill, no arrow disc. */
+
+.main-list-collections-section {
+  background-color: var(--color-surface);
+}
+
+.main-list-collections__crumbs {
+  max-width: 100%;
+}
+
+.main-list-collections__crumbs-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-snug);
+}
+
+.main-list-collections__crumb {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1-5);
+  color: var(--color-foreground-secondary);
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+a.main-list-collections__crumb:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.main-list-collections__crumb--current {
+  color: var(--color-foreground);
+}
+
+.main-list-collections__crumb-icon {
+  display: none;
+}
+
+.main-list-collections__crumb-sep {
+  color: var(--color-foreground-muted);
+}
+
+.main-list-collections__crumb-sep .icon {
+  display: none;
+}
+
+.main-list-collections .eyebrow,
+.main-list-collections__eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  color: var(--color-earth);
+}
+
+/* Page headline (the card title below reuses the same class name
+   inside __card, so scope the big size to the head). */
+.main-list-collections__head .main-list-collections__title,
+.main-list-collections > .stack--component .main-list-collections__title {
+  font-size: clamp(var(--font-size-4xl), 5vw, var(--font-size-5xl));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.08;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  text-wrap: balance;
+}
+
+.main-list-collections__grid {
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .main-list-collections__grid {
+    gap: var(--space-5);
+  }
+}
+
+/* White tile, media flush to the top corners. */
+.main-list-collections__card {
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--radius-md) + var(--space-0-5));
+  background-color: var(--color-background);
+  transition: transform var(--duration-hover) var(--ease-motion);
+}
+
+.main-list-collections__card:hover,
+.main-list-collections__card:focus-visible {
+  transform: translateY(var(--hover-lift-y));
+}
+
+[data-card-hover-override="none"] .main-list-collections__card:hover {
+  transform: none;
+}
+
+.main-list-collections__media {
+  border-radius: var(--radius-none);
+  background-color: var(--color-surface);
+  box-shadow: none;
+}
+
+.main-list-collections__img {
+  padding: var(--space-0);
+  object-fit: cover;
+}
+
+.main-list-collections__count-chip {
+  display: none;
+  align-items: center;
+}
+
+.main-list-collections__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  color: var(--color-foreground-muted);
+}
+
+.main-list-collections__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--opacity-half);
+}
+
+.main-list-collections__body {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+.main-list-collections__meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.main-list-collections__card .main-list-collections__title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+}
+
+.main-list-collections__count {
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.main-list-collections__arrow {
+  flex-shrink: 0;
+  width: auto;
+}
+
+/* Empty state: type and one action. */
+.main-list-collections__empty {
+  align-items: flex-start;
+  padding: var(--space-12) var(--space-0);
+  border: var(--space-0);
+  border-radius: var(--radius-none);
+  background-color: transparent;
+  text-align: left;
+}
+
+.main-list-collections__empty-icon {
+  display: inline-flex;
+  color: var(--color-foreground-muted);
+}
+
+.main-list-collections__empty-icon .icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.main-list-collections__empty-title {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+}
+
+.main-list-collections__empty-text {
+  max-width: var(--max-w-md);
+  font-size: calc(var(--font-size-base) + 0.0625rem);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-list-collections__card {
+    transition: none;
+  }
+
+  .main-list-collections__card:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,98 @@
+/* Halo — Search drawer (search-drawer), Apple language
+   White 18px dialog, large plain search field on a hairline,
+   popular searches as blue text links with ›. No pill field on
+   sand, no blob icon tile, no keyword chips.
+   Shared primitives (.modal, .modal__dialog, .overlay-backdrop,
+   .icon-button, .field__input, .badge, .eyebrow) live in base.css. */
+
+.search-drawer__dialog {
+  padding: var(--space-0);
+  overflow: hidden;
+  border-radius: calc(var(--radius-md) + var(--space-0-5));
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-popup);
+}
+
+.search-drawer__search {
+  display: block;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+}
+
+/* Search field: bare icon + large text on a hairline rule. */
+.search-drawer__form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-14);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+  transition: border-color var(--duration-fast) var(--ease-default);
+}
+
+.search-drawer__form:focus-within {
+  border-bottom-color: var(--color-primary);
+}
+
+.search-drawer__form-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-foreground-secondary);
+}
+
+.search-drawer__form-icon {
+  flex-shrink: 0;
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.search-drawer__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-drawer__popular {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-6);
+}
+
+.search-drawer .eyebrow,
+.search-drawer__eyebrow {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  color: var(--color-foreground-secondary);
+}
+
+/* Popular searches: stacked blue text links. */
+.search-drawer__chips {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-0);
+}
+
+.search-drawer__chip::after {
+  content: "›";
+  margin-left: var(--space-1);
+}
+
+.search-drawer__chip:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+/* Popular links yield to live results. */
+.search-drawer__search:has(.predictive-search) .search-drawer__popular {
+  display: none;
+}
+
+.search-drawer__results {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-top: var(--space-4);
+}

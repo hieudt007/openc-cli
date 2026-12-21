@@ -1,0 +1,158 @@
+{{ 'sections/snippet-product-card.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign img = product.featured_image
+  assign second_img = product.images[1]
+  assign first_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign hover_override = card_hover | default: 'inherit'
+  assign card_subtitle = product.metafields.custom.subtitle
+  if card_subtitle.value != blank
+    assign card_subtitle = card_subtitle.value
+  endif
+  if card_subtitle == blank
+    assign card_subtitle = product.vendor | default: product.type
+  endif
+  assign allow_quick_view = true
+  if show_quick_view == false
+    assign allow_quick_view = false
+  endif
+  assign show_quick_view = false
+  if allow_quick_view and product.url != blank
+    assign show_quick_view = true
+  endif
+  assign show_quick_add = false
+  if product.available != false and first_variant.id != blank
+    assign show_quick_add = true
+  endif
+  assign editorial_index = editorial_index | default: blank
+-%}
+
+<article
+  class="card card--product product-card{% if product.available == false %} product-card--sold-out{% endif %}"
+  data-product-card
+  {% if hover_override != 'inherit' and hover_override != blank %}data-hover="{{ hover_override | escape }}"{% endif %}
+>
+  <div class="card__media product-card__media" data-card-media>
+    <a href="{{ product.url | escape }}" class="card__media-link" aria-label="{{ product.title | escape }}">
+      {%- if img != blank -%}
+        <img
+          src="{{ img | image_url: width: 900 | escape }}"
+          alt="{{ img.alt | default: product.title | escape }}"
+          class="product-card__img"
+          loading="lazy"
+        />
+        {%- if second_img != blank -%}
+          <img
+            src="{{ second_img | image_url: width: 900 | escape }}"
+            alt="{{ second_img.alt | default: product.title | escape }}"
+            data-media-secondary
+            class="product-card__img product-card__img--secondary"
+            loading="lazy"
+          />
+        {%- endif -%}
+      {%- else -%}
+        <div class="card__media-placeholder">
+          <span class="icon">{% icon 'image' %}</span>
+        </div>
+      {%- endif -%}
+    </a>
+
+    {%- if show_quick_view -%}
+      <div data-card-quick class="card__quick product-card__quick">
+        <button
+          type="button"
+          class="icon-button icon-button--muted icon-button--sm product-card__quick-view"
+          data-quick-view-trigger
+          data-quick-view-url="{{ product.url | escape }}"
+          aria-label="Quick view"
+          title="Quick view"
+        >
+          <span class="icon">{% icon 'eye' %}</span>
+        </button>
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="card__body product-card__body">
+    <div class="card__badges">
+      {%- if product.is_gift -%}
+        <span class="badge badge--dot badge--offer badge--best-seller">
+          <span class="badge__dot" aria-hidden="true"></span>Gift
+        </span>
+      {%- endif -%}
+      {%- if product.available == false -%}
+        <span class="badge badge--dot badge--offer badge--sold-out">
+          <span class="badge__dot" aria-hidden="true"></span>Sold out
+        </span>
+      {%- else -%}
+        {%- if product.tags contains 'limited' -%}
+          <span class="badge badge--dot badge--offer badge--limited">
+            <span class="badge__dot" aria-hidden="true"></span>Limited
+          </span>
+        {%- elsif product.tags contains 'hot' -%}
+          <span class="badge badge--dot badge--offer badge--hot">
+            <span class="badge__dot" aria-hidden="true"></span>Hot
+          </span>
+        {%- elsif product.tags contains 'best-seller' or product.tags contains 'bestseller' or product.tags contains 'best seller' -%}
+          <span class="badge badge--dot badge--offer badge--best-seller">
+            <span class="badge__dot" aria-hidden="true"></span>Best seller
+          </span>
+        {%- elsif product.tags contains 'new' -%}
+          <span class="badge badge--dot badge--offer badge--new">
+            <span class="badge__dot" aria-hidden="true"></span>New
+          </span>
+        {%- endif -%}
+        {%- if product.isFlashSale -%}
+          <span class="badge badge--dot badge--offer badge--sale">
+            <span class="badge__dot" aria-hidden="true"></span>Flash sale
+          </span>
+        {%- elsif product.compare_at_price > product.price -%}
+          <span class="badge badge--dot badge--offer badge--sale">
+            <span class="badge__dot" aria-hidden="true"></span>Sale
+          </span>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+
+    <a href="{{ product.url | escape }}" class="card__title product-card__title line-clamp-2">
+      {{ product.title | escape }}
+    </a>
+
+    <div class="product-card__meta">
+      <span class="card__subtitle product-card__subtitle truncate">{{ card_subtitle | escape }}</span>
+    </div>
+
+    {%- assign card_rating = product.metafields.reviews.rating.value | default: product.avgRating -%}
+    {%- assign card_rev_count = product.metafields.reviews.rating_count | default: product.reviewCount | default: 0 -%}
+    {%- if card_rating != blank and card_rating > 0 -%}
+      <div class="card__rating product-card__rating" data-card-rating>
+        <span class="icon card__rating-star">{% icon 'star' %}</span>
+        <span class="card__rating-value">{{ card_rating | round: 1 | escape }}</span>
+        {%- if card_rev_count > 0 -%}
+          <span class="card__rating-count">({{ card_rev_count | escape }})</span>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+      <div class="card__rating product-card__rating product-card__rating--empty" aria-hidden="true"></div>
+    {%- endif -%}
+
+    <div class="product-card__foot">
+      <div class="price card__price product-card__price">
+        <span>{{ product.price | money | escape }}</span>
+        {%- if product.compare_at_price > product.price -%}
+          <span class="price__compare">{{ product.compare_at_price | money | escape }}</span>
+        {%- endif -%}
+      </div>
+      {%- if show_quick_add -%}
+        <button
+          type="button"
+          class="button button--sm product-card__quick-add"
+          data-quick-add="{{ first_variant.id | escape }}"
+          aria-label="Add to Bag"
+          title="Add to Bag"
+        >
+          <span>Buy</span>
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+</article>

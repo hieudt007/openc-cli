@@ -1,0 +1,152 @@
+/* Halo — Hero banner (Apple stage)
+   Hardware as theater: the section is a black stage (scheme-3),
+   copy centred at the top, product media as one wide panel beneath
+   the words — never text over the image, never a split. Slide
+   composition lives in snippet-hero-slide.css; slider structure
+   (ui-slider > [data-slider-track] > slides, controls inside
+   ui-slider) is the plugin-slider.js contract and stays untouched.
+   Height is the content's own: no forced viewport crop. */
+
+.hero-banner {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.hero-banner__wrap {
+  position: relative;
+}
+
+/* Full-bleed stage: the container/section-pad primitives are
+   neutralised, the slide carries its own measure */
+.hero-banner--full-bleed .hero-banner__wrap {
+  max-width: none;
+  padding-inline: var(--space-0);
+  padding-block: var(--space-0);
+}
+
+/* Inset: the same stage held inside the page gutter */
+.hero-banner--inset .hero-banner__wrap {
+  padding-block: var(--space-5);
+}
+
+@media (min-width: 1024px) {
+  .hero-banner--inset .hero-banner__wrap {
+    padding-block: var(--space-8);
+  }
+}
+
+/* --- Slider frame: natural height, slides stretch to the tallest --- */
+.hero-banner__slider {
+  display: block;
+  position: relative;
+}
+
+.hero-banner .swiper {
+  height: auto;
+}
+
+.hero-banner__track {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.hero-banner__track::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-banner__slide {
+  display: flex;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.hero-banner__slide > .hero-slide {
+  flex: 1 1 auto;
+}
+
+/* --- Controls: quiet dots centred under the media panel --- */
+.hero-banner__controls {
+  position: absolute;
+  right: var(--space-0);
+  bottom: var(--space-5);
+  left: var(--space-0);
+  z-index: var(--z-20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-block);
+  padding-inline: var(--page-gutter);
+  pointer-events: none;
+}
+
+.hero-banner__controls > * {
+  pointer-events: auto;
+}
+
+.hero-banner__pagination {
+  justify-content: center;
+  margin-top: var(--space-0);
+}
+
+.hero-banner .ui-slider__pagination .swiper-pagination-bullet {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--color-foreground) 32%, transparent);
+  transition: background-color var(--duration-base) var(--ease-default);
+}
+
+.hero-banner .ui-slider__pagination .swiper-pagination-bullet-active {
+  background-color: var(--color-foreground);
+}
+
+.hero-banner__arrows {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+
+/* Bare chevrons on the stage (contextual state rule) */
+.hero-banner__slider[data-slider-engine] .hero-banner__arrow {
+  border: var(--space-0);
+  background-color: transparent;
+  color: var(--color-foreground-secondary);
+  box-shadow: var(--shadow-none);
+}
+
+.hero-banner__slider[data-slider-engine] .hero-banner__arrow:hover {
+  background-color: transparent;
+  color: var(--color-foreground);
+  transform: none;
+}
+
+.hero-banner__custom {
+  max-width: var(--container-max-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+  padding-block: var(--gap-block);
+  background-color: var(--color-background);
+}
+
+.hero-banner .empty-state {
+  padding-inline: var(--page-gutter);
+  padding-block: var(--gap-section);
+  background-color: var(--color-background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-banner__track {
+    scroll-behavior: auto;
+  }
+
+  .hero-banner .ui-slider__pagination .swiper-pagination-bullet {
+    transition: none;
+  }
+}

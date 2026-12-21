@@ -1,0 +1,181 @@
+/* Terra — Customer account
+   DNA: earth eyebrow + Fraunces heading, order history on a sand-cream
+   card bo tron with sand hairline rows, status badge pills with dots
+   (library badge-chip-pill.html), empty-state blob tile, sage/sky aside
+   cards. No preview route in openc-cli; data-account-* hooks untouched.
+   Shared primitives (.container, .section-pad, .surface, .badge, .price,
+   .button, .empty-state) live in base.css. */
+
+.main-customer-account {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.main-customer-account__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-bottom: var(--gap-block);
+}
+
+.main-customer-account__eyebrow {
+  display: block;
+  margin-bottom: var(--gap-micro);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-earth);
+}
+
+.main-customer-account__email {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.main-customer-account__layout {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .main-customer-account__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.main-customer-account__orders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  min-width: 0;
+}
+
+.main-customer-account__order-list {
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--card-radius);
+  background-color: var(--color-surface);
+}
+
+.main-customer-account__order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  padding: var(--gap-component) var(--space-3);
+  margin-inline: calc(var(--space-3) * -1);
+  border-radius: var(--radius-lg);
+  transition: background-color var(--duration-fast) var(--ease-default);
+}
+
+.main-customer-account__order + .main-customer-account__order {
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.main-customer-account__order:hover {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.main-customer-account__order:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.main-customer-account__order-name {
+  font-family: var(--font-heading-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.main-customer-account__order-date {
+  margin-top: var(--space-0-5);
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.main-customer-account__order-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.main-customer-account__empty {
+  border-radius: var(--card-radius);
+}
+
+.main-customer-account__empty-tile {
+  display: grid;
+  place-items: center;
+  width: var(--space-14);
+  height: var(--space-14);
+  border-radius: var(--radius-blob);
+  background-color: var(--color-bubble);
+  color: var(--color-primary);
+}
+
+.main-customer-account__empty-icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.main-customer-account__empty-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.main-customer-account__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+  min-width: 0;
+}
+
+.main-customer-account__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: var(--card-radius);
+}
+
+.main-customer-account__card--details {
+  background-color: var(--color-bubble);
+}
+
+.main-customer-account__card--wishlist {
+  background-color: var(--color-sky-tint);
+}
+
+.main-customer-account__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+  overflow-wrap: anywhere;
+}
+
+.main-customer-account__wishlist-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+}
+
+.main-customer-account__wishlist-empty {
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-customer-account__order {
+    transition: none;
+  }
+}

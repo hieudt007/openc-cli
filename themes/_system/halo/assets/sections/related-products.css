@@ -1,0 +1,108 @@
+/* Halo — Related products (related-products), Apple Store language
+   Gray chapter, 40px/600 heading, even grid of white 18px cards,
+   load-more as a blue pill with quiet progress text. No offset
+   editorial rhythm, no parenthesised count, no wide first card.
+   Cards come from the product-card snippet. */
+
+div.related-products {
+  background-color: var(--color-surface);
+}
+
+.related-products__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-block);
+}
+
+.related-products__head-main {
+  min-width: 0;
+}
+
+.related-products .eyebrow,
+.related-products__eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  color: var(--color-earth);
+}
+
+.related-products__title {
+  font-size: clamp(var(--font-size-3xl), 4vw, 2.5rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  text-wrap: balance;
+}
+
+.related-products__count {
+  display: none;
+}
+
+/* Even grid of white 18px tiles. */
+.related-products__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.related-products__grid > * {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .related-products__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+.related-products .product-card {
+  height: 100%;
+  padding: var(--space-6);
+  border-radius: calc(var(--radius-md) + var(--space-0-5));
+  background-color: var(--color-background);
+}
+
+.related-products .product-card__media {
+  border-radius: var(--radius-none);
+  background-color: transparent;
+}
+
+.related-products .card__body {
+  padding-top: var(--space-4);
+}
+
+.related-products .card__title {
+  min-height: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  text-wrap: balance;
+}
+
+.related-products .card__price,
+.related-products .price {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-foreground);
+}
+
+/* Load more: blue pill, plain progress line. */
+.related-products__loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-10);
+}
+
+.related-products__load-btn:hover:not(:disabled) {
+  transform: none;
+}
+
+.related-products__progress {
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}

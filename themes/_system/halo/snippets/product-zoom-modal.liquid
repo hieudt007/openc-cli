@@ -1,0 +1,63 @@
+{{ 'sections/snippet-product-zoom-modal.css' | asset_url | stylesheet_tag }}
+<div
+  id="ProductZoomModal"
+  class="modal zoom-lightbox snippet-product-zoom-modal"
+  data-overlay="modal"
+  data-product-zoom-modal
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Product image zoom"
+>
+  <div class="overlay-backdrop" data-close-overlay></div>
+  <div class="snippet-product-zoom-modal__panel" data-overlay-panel>
+    <div class="snippet-product-zoom-modal__head">
+      <div class="snippet-product-zoom-modal__counter" data-zoom-counter>1 / 1</div>
+      <div class="cluster snippet-product-zoom-modal__actions">
+        <button
+          type="button"
+          class="icon-button icon-button--overlay icon-button--pill"
+          aria-label="Toggle zoom"
+          data-zoom-toggle
+        >
+          <span class="icon snippet-product-zoom-modal__icon--sm" data-zoom-in-icon>{% icon 'zoom-in' %}</span>
+          <span class="icon snippet-product-zoom-modal__icon--sm hidden" data-zoom-out-icon>{% icon 'zoom-out' %}</span>
+        </button>
+        <button
+          type="button"
+          class="icon-button icon-button--overlay icon-button--pill"
+          aria-label="Close"
+          data-close-overlay
+        >
+          <span class="icon snippet-product-zoom-modal__icon--sm">{% icon 'close' %}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="zoom-lightbox__stage snippet-product-zoom-modal__stage">
+      <button
+        type="button"
+        class="icon-button icon-button--overlay icon-button--pill snippet-product-zoom-modal__nav snippet-product-zoom-modal__nav--prev"
+        aria-label="Previous image"
+        data-zoom-prev
+      >
+        <span class="icon snippet-product-zoom-modal__icon--sm">{% icon 'chevron-left' %}</span>
+      </button>
+
+      <div class="swiper" data-zoom-swiper>
+        <div class="swiper-wrapper" data-zoom-wrapper></div>
+      </div>
+
+      <button
+        type="button"
+        class="icon-button icon-button--overlay icon-button--pill snippet-product-zoom-modal__nav snippet-product-zoom-modal__nav--next"
+        aria-label="Next image"
+        data-zoom-next
+      >
+        <span class="icon snippet-product-zoom-modal__icon--sm">{% icon 'chevron-right' %}</span>
+      </button>
+    </div>
+
+    <div class="snippet-product-zoom-modal__thumbs" data-zoom-thumbs></div>
+  </div>
+</div>

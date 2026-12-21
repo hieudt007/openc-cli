@@ -1,0 +1,236 @@
+/* Halo — Featured collection: Apple Store chapter.
+   Large semibold headline with tight tracking, a quiet grey
+   eyebrow, plain pill filter links and a clean, even product
+   grid (four across on desktop by default). No editorial
+   off-rhythm, no lead tile, no numbered index. Carousel mode
+   keeps the ui-slider contract with round arrow discs.
+   Product-card internals live in the snippet CSS. */
+
+.featured-collection {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.featured-collection__head {
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+.featured-collection__head-copy {
+  gap: var(--space-2);
+}
+
+.featured-collection__eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  color: var(--color-foreground-secondary);
+}
+
+.featured-collection__title {
+  font-size: clamp(calc(var(--font-size-5xl) * 0.667), 6vw, var(--font-size-5xl));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.08;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  text-wrap: balance;
+}
+
+.featured-collection__subtitle {
+  max-width: var(--max-w-2xl);
+  font-size: calc(var(--font-size-xl) * 1.05);
+  line-height: 1.38;
+  color: var(--color-foreground-secondary);
+}
+
+.featured-collection__view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-touch-md);
+  font-size: var(--font-size-price);
+  color: var(--color-primary);
+}
+
+.featured-collection__view-all:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.featured-collection__view-all-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+/* --- Filter links: quiet grey pills, ink when active --- */
+.featured-collection__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-8);
+}
+
+.featured-collection__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-touch-md);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-none);
+  color: var(--color-foreground);
+  transition: background-color var(--duration-fast) var(--ease-default), color var(--duration-fast) var(--ease-default);
+}
+
+a.featured-collection__chip:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-foreground);
+}
+
+.featured-collection__chip--active {
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+  font-weight: var(--font-weight-semibold);
+}
+
+a.featured-collection__chip--active:hover {
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+}
+
+/* --- Even product grid --- */
+.featured-collection__editorial {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.featured-collection__cell {
+  display: flex;
+  min-width: 0;
+}
+
+.featured-collection__cell > .product-card {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .featured-collection__editorial {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .featured-collection__editorial--cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .featured-collection__editorial--cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .featured-collection__editorial--cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .featured-collection__editorial--cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* --- Carousel mode (slider contract unchanged) --- */
+.featured-collection__slider {
+  display: block;
+}
+
+.featured-collection__track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  gap: var(--space-5);
+  padding-block: var(--space-3);
+  margin-block: calc(var(--space-3) * -1);
+  scrollbar-width: none;
+}
+
+.featured-collection__track::-webkit-scrollbar {
+  display: none;
+}
+
+.featured-collection__slide {
+  flex: 0 0 calc((100% - var(--space-5)) / 2);
+  scroll-snap-align: start;
+  display: flex;
+  min-width: 0;
+}
+
+.featured-collection__slide > .product-card {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .featured-collection__track {
+    gap: var(--space-6);
+  }
+
+  .featured-collection__slide--cols-2 {
+    flex-basis: calc((100% - var(--space-6)) / 2);
+  }
+
+  .featured-collection__slide--cols-3 {
+    flex-basis: calc((100% - var(--space-6) * 2) / 3);
+  }
+
+  .featured-collection__slide--cols-4 {
+    flex-basis: calc((100% - var(--space-6) * 3) / 4);
+  }
+}
+
+.featured-collection__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  margin-top: var(--space-6);
+}
+
+.featured-collection__pagination {
+  justify-content: flex-start;
+  margin-top: var(--space-0);
+}
+
+.featured-collection__arrows {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  margin-left: auto;
+  --button-radius: var(--radius-full);
+}
+
+.featured-collection__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  border-radius: var(--card-radius);
+  background-color: var(--color-surface);
+  color: var(--color-foreground-muted);
+}
+
+.featured-collection__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--opacity-half);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-collection__track {
+    scroll-behavior: auto;
+  }
+}

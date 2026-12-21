@@ -1,0 +1,193 @@
+/* Halo — Newsletter: centred Apple-style sign-up chapter.
+   Scheme ground, large semibold headline,
+   grey supporting copy and one white field with a 12px radius,
+   hairline border and a blue pill submit inside it. Interest
+   blocks are plain native checkboxes. Form hooks (storefront-form,
+   data-form-status) live in the Liquid file. */
+
+.newsletter {
+  overflow: hidden;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.newsletter__wrap {
+  padding-block: calc(var(--gap-section) * 1.25);
+}
+
+.newsletter__panel {
+  max-width: var(--max-w-3xl);
+  margin-inline: auto;
+}
+
+.newsletter__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  text-align: center;
+}
+
+.newsletter__eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  color: var(--color-primary);
+}
+
+.newsletter__title {
+  font-size: clamp(calc(var(--font-size-5xl) * 0.833), 6vw, calc(var(--font-size-5xl) * 1.167));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.08;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+  text-wrap: balance;
+}
+
+.newsletter__subtitle {
+  max-width: var(--max-w-xl);
+  font-size: calc(var(--font-size-xl) * 1.05);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+.newsletter__form-wrap {
+  display: block;
+  width: 100%;
+  max-width: var(--max-w-xl);
+  padding-top: var(--space-3);
+}
+
+.newsletter__form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+/* One field: white box, hairline border, pill submit inside */
+.newsletter__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1-5);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--control-radius); /* 12px control token */
+  background-color: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--ease-default), box-shadow var(--duration-fast) var(--ease-default);
+  /* The unstyled shared input inherits size/colour from here */
+  --font-size-base: var(--font-size-price);
+}
+
+.newsletter__row:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 var(--border-emphasis) color-mix(in srgb, var(--color-primary) 32%, transparent);
+}
+
+.newsletter .newsletter__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.newsletter .newsletter__submit {
+  flex-shrink: 0;
+  --button-radius: var(--radius-full);
+}
+
+.newsletter__submit-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  transition: transform var(--duration-fast) var(--ease-default);
+}
+
+.newsletter__submit:hover .newsletter__submit-icon {
+  transform: translateX(var(--space-1));
+}
+
+/* Interests: plain checkboxes */
+.newsletter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.newsletter__chips-legend {
+  float: left;
+  margin-right: var(--space-6);
+  padding: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.newsletter__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-touch-md);
+  font-size: var(--font-size-card-title);
+  color: var(--color-foreground-secondary);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.newsletter__chip:hover {
+  color: var(--color-foreground);
+}
+
+.newsletter__chip-input {
+  flex-shrink: 0;
+  width: var(--space-5);
+  height: var(--space-5);
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.newsletter__chip-check {
+  display: none;
+}
+
+.newsletter__chip:has(.newsletter__chip-input:checked) {
+  color: var(--color-foreground);
+  font-weight: var(--font-weight-semibold);
+}
+
+.newsletter__note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground-secondary);
+}
+
+.newsletter__status {
+  margin: 0;
+  font-size: var(--font-size-price);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+@media (max-width: 479px) {
+  .newsletter__chips {
+    gap: var(--space-1) var(--space-5);
+  }
+
+  .newsletter__chips-legend {
+    float: none;
+    width: 100%;
+    margin: 0 0 var(--space-2);
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newsletter__submit-icon,
+  .newsletter__row {
+    transition: none;
+  }
+}

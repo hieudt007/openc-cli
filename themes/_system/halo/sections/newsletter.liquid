@@ -1,0 +1,133 @@
+{{ 'sections/newsletter.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-4' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+-%}
+
+<div class="color-{{ scheme }} newsletter" data-reveal {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}>
+  <div class="container section-pad newsletter__wrap">
+    <div class="newsletter__panel">
+      <div class="newsletter__inner">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="eyebrow newsletter__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        {% if section.settings.heading != blank %}<h2 class="section-title newsletter__title">{{ section.settings.heading | escape }}</h2>{% endif %}
+
+        {%- if section.settings.subheading != blank -%}
+          <p class="section-subtitle newsletter__subtitle">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+
+        <storefront-form class="newsletter__form-wrap">
+          <form action="/contact" method="post" class="newsletter__form" data-success-msg="Thanks for subscribing.">
+            <input type="hidden" name="form_type" value="customer" />
+            <div class="newsletter__row">
+              <input
+                type="email"
+                name="contact[email]"
+                required
+                placeholder="Email address"
+                aria-label="Email address"
+                class="field__input field__input--lg field__input--unstyled newsletter__input"
+              />
+              <button type="submit" class="button button--lg newsletter__submit" {% if btn_hover != 'inherit' and btn_hover != blank %}data-hover="{{ btn_hover | escape }}"{% endif %}>
+                <span>{{ section.settings.button_label | default: 'Subscribe' | escape }}</span>
+                <span class="icon newsletter__submit-icon">{% icon 'arrow-right' %}</span>
+              </button>
+            </div>
+            {%- assign interest_count = 0 -%}
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'interest' and block.settings.label != blank -%}
+                {%- assign interest_count = interest_count | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if interest_count > 0 -%}
+              {%- comment -%} Interests as plain text checkboxes, no chip boxes. {%- endcomment -%}
+              <fieldset class="newsletter__chips">
+                <legend class="newsletter__chips-legend">Your interests</legend>
+                {%- for block in section.blocks -%}
+                  {%- if block.type == 'interest' and block.settings.label != blank -%}
+                    <label class="newsletter__chip" {{ block.shopify_attributes }}>
+                      <input type="checkbox" name="contact[tags]" value="{{ block.settings.label | escape }}" class="newsletter__chip-input" />
+                      <span class="icon newsletter__chip-check">{% icon 'check' %}</span>
+                      <span class="newsletter__chip-label">{{ block.settings.label | escape }}</span>
+                    </label>
+                  {%- endif -%}
+                {%- endfor -%}
+              </fieldset>
+            {%- endif -%}
+            <p data-form-status class="hidden newsletter__status"></p>
+          </form>
+        </storefront-form>
+
+        {%- if section.settings.note != blank -%}
+          <p class="newsletter__note">{{ section.settings.note | escape }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-4" },
+    { "type": "text", "id": "eyebrow", "label": "Badge", "default": "The seasonal letter" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Fresh harvests, first to know" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "One thoughtful letter a month: seasonal recipes, farm stories and early access to small batches." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Subscribe" },
+    { "type": "text", "id": "note", "label": "Small note", "default": "No spam. Unsubscribe anytime." },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "zoom-out", "label": "Zoom out" },
+        { "value": "clip-up", "label": "Clip curtain up" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "interest",
+      "name": "Interest option",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Recipes" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter",
+      "blocks": [
+        { "type": "interest", "settings": { "label": "Recipes" } },
+        { "type": "interest", "settings": { "label": "Farm stories" } },
+        { "type": "interest", "settings": { "label": "New harvests" } },
+        { "type": "interest", "settings": { "label": "Offers" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,218 @@
+{{ 'sections/main-order-confirmation.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign card_hover = section.settings.card_hover | default: 'inherit'
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+-%}
+
+<div
+  class="color-{{ scheme }} main-order-confirmation"
+  data-layout-mode="focused"
+  data-reveal
+  {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  {% if card_hover != 'inherit' and card_hover != blank %}data-card-hover-override="{{ card_hover | escape }}"{% endif %}
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div class="container section-pad main-order-confirmation__wrap">
+    <div class="main-order-confirmation__hero">
+      <div class="main-order-confirmation__check">
+        <span class="icon main-order-confirmation__icon--lg">{% icon 'check-circle' %}</span>
+      </div>
+      <span class="eyebrow main-order-confirmation__eyebrow">Thank you</span>
+      <h1 class="h2">{{ section.settings.heading | default: 'Order confirmed' | escape }}</h1>
+      <div class="cluster main-order-confirmation__badges">
+        {%- if order.name != blank or order.order_number != blank -%}
+          <span class="badge badge--primary"><span class="badge__dot" aria-hidden="true"></span>{{ order.name | default: order.order_number | escape }}</span>
+        {%- endif -%}
+        {%- if order.financial_status != blank -%}
+          <span class="badge">{{ order.financial_status | escape }}</span>
+        {%- endif -%}
+      </div>
+      <p class="main-order-confirmation__sub">
+        {{ section.settings.subheading | default: 'Thank you for your purchase. We have received your order and will prepare it shortly.' | escape }}
+      </p>
+    </div>
+
+    {%- if paymentInstructionHtml != blank -%}
+      <div class="main-order-confirmation__panel" data-order-payment-instructions>
+        {{ paymentInstructionHtml }}
+      </div>
+    {%- endif -%}
+
+    {%- if downloadableItems != blank and downloadableItems.size > 0 -%}
+      <div class="main-order-confirmation__panel main-order-confirmation__panel--extras" data-order-downloads>
+        <div class="main-order-confirmation__extras-head">
+          <span class="main-order-confirmation__extras-tile" aria-hidden="true">
+            <span class="icon main-order-confirmation__icon--md">{% icon 'sparkles' %}</span>
+          </span>
+          <div class="main-order-confirmation__extras-copy">
+            <h2 class="h4">Your wellness extras &amp; care guides</h2>
+            <p class="main-order-confirmation__extras-text">Guides and extras that came with your order. Keep them handy for your daily ritual.</p>
+          </div>
+        </div>
+        <div class="main-order-confirmation__downloads">
+          {%- for dl in downloadableItems -%}
+            {%- assign dl_href = dl.downloadUrl | default: dl.url -%}
+            <div class="main-order-confirmation__download">
+              <div class="main-order-confirmation__download-info">
+                <div class="main-order-confirmation__download-title">{{ dl.title | default: dl.name | escape }}</div>
+                {%- if dl.licenseKey != blank -%}
+                  <div class="cluster main-order-confirmation__license">
+                    <code class="main-order-confirmation__code">{{ dl.licenseKey | escape }}</code>
+                    <button
+                      type="button"
+                      class="button button--ghost button--sm"
+                      data-copy-text="{{ dl.licenseKey | escape }}"
+                    >
+                      <span class="icon main-order-confirmation__icon--sm">{% icon 'copy' %}</span>
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                {%- endif -%}
+              </div>
+              {%- if dl_href != blank -%}
+                <a href="{{ dl_href | escape }}" class="button button--sm">Download guide</a>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if order != blank -%}
+      <div class="main-order-confirmation__layout">
+        <div class="main-order-confirmation__panel">
+          <h2 class="h4">Order summary</h2>
+          <div class="main-order-confirmation__lines">
+            {%- for line_item in order.line_items -%}
+              <div class="main-order-confirmation__line">
+                <div class="main-order-confirmation__line-info">
+                  <div class="main-order-confirmation__line-title truncate">{{ line_item.title | escape }}</div>
+                  <div class="main-order-confirmation__line-meta">Qty: {{ line_item.quantity | escape }}</div>
+                </div>
+                <span class="main-order-confirmation__line-price">{{ line_item.line_price | default: line_item.price | money | escape }}</span>
+              </div>
+            {%- endfor -%}
+          </div>
+          <div class="divider"></div>
+          <div class="main-order-confirmation__totals">
+            {%- if order.subtotal_price != blank -%}
+              <div class="main-order-confirmation__row">
+                <span>Subtotal</span>
+                <span>{{ order.subtotal_price | money | escape }}</span>
+              </div>
+            {%- endif -%}
+            {%- if order.total_discounts > 0 -%}
+              <div class="main-order-confirmation__row main-order-confirmation__row--discount">
+                <span>Discount</span>
+                <span>-{{ order.total_discounts | money | escape }}</span>
+              </div>
+            {%- endif -%}
+            {%- if order.total_shipping_price != blank -%}
+              <div class="main-order-confirmation__row">
+                <span>Shipping</span>
+                <span>{%- if order.total_shipping_price == 0 -%}Free{%- else -%}{{ order.total_shipping_price | money | escape }}{%- endif -%}</span>
+              </div>
+            {%- endif -%}
+            <div class="divider"></div>
+            <div class="main-order-confirmation__row main-order-confirmation__row--total">
+              <span class="main-order-confirmation__total-label">Total</span>
+              <span class="h4 tabular-nums main-order-confirmation__total-value">{{ order.total_price | money | escape }}</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="main-order-confirmation__panel main-order-confirmation__panel--delivery">
+          <h2 class="h4">Delivery details</h2>
+          {%- if pickupStore != blank -%}
+            <div class="main-order-confirmation__address">
+              <div class="main-order-confirmation__address-label">Store pickup</div>
+              <div class="main-order-confirmation__address-name">{{ pickupStore.name | escape }}</div>
+              {%- if pickupStore.address != blank -%}
+                <div class="main-order-confirmation__address-line">{{ pickupStore.address | escape }}</div>
+              {%- endif -%}
+            </div>
+          {%- elsif order.shipping_address != blank -%}
+            <div class="main-order-confirmation__address">
+              {%- if order.shipping_address.name != blank -%}<div class="main-order-confirmation__address-name">{{ order.shipping_address.name | escape }}</div>{%- endif -%}
+              {%- if order.shipping_address.phone != blank -%}<div class="main-order-confirmation__address-line">{{ order.shipping_address.phone | escape }}</div>{%- endif -%}
+              {%- if order.shipping_address.address1 != blank -%}<div class="main-order-confirmation__address-line">{{ order.shipping_address.address1 | escape }}</div>{%- endif -%}
+              {%- if order.shipping_address.province != blank -%}<div class="main-order-confirmation__address-line">{{ order.shipping_address.province | escape }}</div>{%- endif -%}
+            </div>
+          {%- else -%}
+            <p class="main-order-confirmation__address-line">No shipping address provided.</p>
+          {%- endif -%}
+          <div class="main-order-confirmation__actions">
+            <a href="{{ routes.all_products_collection_url | escape }}" class="button button--full">Continue shopping</a>
+            <a href="{{ routes.account_url | escape }}" class="button button--outline button--full">View account</a>
+          </div>
+        </aside>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.show_upsells != false and upsellProducts != blank and upsellProducts.size > 0 -%}
+      <div class="main-order-confirmation__upsells">
+        <span class="eyebrow main-order-confirmation__eyebrow">Complete your ritual</span>
+        <h2 class="h3">You may also like</h2>
+        <div class="grid-4">
+          {%- for prod in upsellProducts limit: 4 -%}
+            {% render 'product-card', product: prod, card_hover: section.settings.card_hover %}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Order confirmation",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Order confirmed" },
+    { "type": "text", "id": "subheading", "label": "Message", "default": "Thank you for your purchase. We have received your order and will prepare it shortly." },
+    { "type": "checkbox", "id": "show_upsells", "label": "Show recommended products", "default": true },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "card_hover",
+      "label": "Card hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "zoom", "label": "Zoom" },
+        { "value": "swap-media", "label": "Secondary image swap" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ]
+}
+{% endschema %}

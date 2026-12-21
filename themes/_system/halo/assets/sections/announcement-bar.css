@@ -1,0 +1,136 @@
+/* Halo — Announcement bar (sections/announcement-bar)
+   Apple promo strip: pure black ground (scheme-3), one quiet line of
+   12px grey sentence-case copy, the whole message a link in bright
+   blue with a small chevron. No caps, no leaf dots, no boxes.
+   Rotating messages stay pure CSS (no JS). Scheme colors come from
+   the color-{{ scheme }} wrapper; every value resolves through
+   tokens.css. */
+
+.announcement-bar {
+  background-color: var(--color-background);
+  color: var(--color-foreground-secondary);
+}
+
+.announcement-bar__inner {
+  display: grid;
+  justify-items: center;
+  max-width: var(--max-w-5xl);
+  padding-inline: var(--space-5);
+  padding-block: var(--space-2-5);
+  text-align: center;
+}
+
+.announcement-bar__msg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  grid-area: 1 / 1;
+  font-family: var(--font-body-family);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground-secondary);
+  text-decoration: none;
+}
+
+/* Grey copy, bright-blue chevron tail; underline on hover */
+a.announcement-bar__msg:hover {
+  color: var(--color-foreground);
+  text-decoration: underline;
+  text-underline-offset: var(--space-0-5);
+}
+
+.announcement-bar__msg .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-primary);
+  transition: transform var(--duration-fast) var(--ease-default);
+}
+
+a.announcement-bar__msg:hover .icon {
+  transform: translateX(var(--space-0-5));
+}
+
+a.announcement-bar__msg:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+/* Rotating messages: one 4s slot per message, stacked in the same grid cell. */
+.announcement-bar[data-count="2"] .announcement-bar__msg {
+  animation: announcement-bar-rotator-2 calc(var(--duration-1000) * 8) var(--ease-default) infinite both;
+}
+
+.announcement-bar[data-count="2"] .announcement-bar__msg--2 {
+  animation-delay: calc(var(--duration-1000) * 4);
+}
+
+.announcement-bar[data-count="3"] .announcement-bar__msg {
+  animation: announcement-bar-rotator-3 calc(var(--duration-1000) * 12) var(--ease-default) infinite both;
+}
+
+.announcement-bar[data-count="3"] .announcement-bar__msg--2 {
+  animation-delay: calc(var(--duration-1000) * 4);
+}
+
+.announcement-bar[data-count="3"] .announcement-bar__msg--3 {
+  animation-delay: calc(var(--duration-1000) * 8);
+}
+
+.announcement-bar[data-count="4"] .announcement-bar__msg {
+  animation: announcement-bar-rotator-4 calc(var(--duration-1000) * 16) var(--ease-default) infinite both;
+}
+
+.announcement-bar[data-count="4"] .announcement-bar__msg--2 {
+  animation-delay: calc(var(--duration-1000) * 4);
+}
+
+.announcement-bar[data-count="4"] .announcement-bar__msg--3 {
+  animation-delay: calc(var(--duration-1000) * 8);
+}
+
+.announcement-bar[data-count="4"] .announcement-bar__msg--4 {
+  animation-delay: calc(var(--duration-1000) * 12);
+}
+
+@keyframes announcement-bar-rotator-2 {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  45% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes announcement-bar-rotator-3 {
+  0% { opacity: 0; }
+  7% { opacity: 1; }
+  28% { opacity: 1; }
+  33% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes announcement-bar-rotator-4 {
+  0% { opacity: 0; }
+  5% { opacity: 1; }
+  20% { opacity: 1; }
+  25% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-bar__msg {
+    animation: none;
+  }
+
+  .announcement-bar__msg--2,
+  .announcement-bar__msg--3,
+  .announcement-bar__msg--4 {
+    display: none;
+  }
+
+  .announcement-bar__msg .icon {
+    transition: none;
+  }
+}

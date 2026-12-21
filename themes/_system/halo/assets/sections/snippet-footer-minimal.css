@@ -1,0 +1,64 @@
+/* Halo — Minimal footer (snippets/footer-minimal)
+   Apple legal strip for focused layouts: light grey ground
+   (scheme-2), hairline top border, 12px grey copy and plain links
+   inside the 1024px directory measure. */
+
+.footer-minimal {
+  background-color: var(--color-background);
+  border-top: var(--border-hairline) solid var(--color-border);
+  padding-block: var(--space-5);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground-secondary);
+}
+
+.footer-minimal__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  max-width: var(--max-w-5xl);
+  padding-inline: var(--space-5);
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .footer-minimal__inner {
+    flex-direction: row;
+    text-align: left;
+  }
+}
+
+.footer-minimal__copy {
+  color: var(--color-foreground-muted);
+}
+
+.footer-minimal__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-minimal__link {
+  color: var(--color-foreground-secondary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.footer-minimal__link:hover {
+  color: var(--color-foreground);
+  text-decoration: underline;
+  text-underline-offset: var(--space-0-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-minimal__link {
+    transition: none;
+  }
+}

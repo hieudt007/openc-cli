@@ -1,0 +1,98 @@
+/* Halo — Contact form: Apple-style form panel.
+   A quiet surface panel with a 28px radius on the scheme ground,
+   large semibold headline, 12px-radius fields with hairline
+   borders and a blue pill submit. Field/button foundations come
+   from base.css; the panel re-points their radius/border tokens
+   for this section only. */
+
+.contact-form {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.contact-form__wrap {
+  max-width: var(--max-w-3xl);
+}
+
+.contact-form__panel {
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--surface-radius); /* 28px panel token */
+  background-color: var(--color-surface);
+  /* Shared field token: hairline border (12px control radius token) */
+  --color-border-strong: var(--color-border);
+}
+
+@media (min-width: 768px) {
+  .contact-form__panel {
+    padding: var(--space-12);
+  }
+}
+
+.contact-form__eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  line-height: var(--line-height-none);
+  text-transform: none;
+  color: var(--color-primary);
+}
+
+.contact-form__heading {
+  font-size: clamp(calc(var(--font-size-5xl) * 0.667), 6vw, var(--font-size-5xl));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.08;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  text-wrap: balance;
+}
+
+.contact-form__subtitle {
+  max-width: var(--max-w-2xl);
+  font-size: calc(var(--font-size-xl) * 1.05);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+.contact-form__form-wrap {
+  display: block;
+}
+
+.contact-form__row {
+  gap: var(--gap-block);
+}
+
+.contact-form__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.contact-form__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+}
+
+.contact-form__submit {
+  width: 100%;
+  --button-radius: var(--radius-full);
+}
+
+@media (min-width: 640px) {
+  .contact-form__footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .contact-form__submit {
+    width: auto;
+    margin-left: auto;
+  }
+}
+
+.contact-form__status {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}

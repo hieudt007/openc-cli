@@ -1,0 +1,197 @@
+/* Halo — Sticky add to bag (sticky-cart), Apple buy bar
+   Full-width frosted bar pinned to the bottom edge with a hairline
+   top rule: gray thumb, name + ink price, blue pill CTA and a
+   quiet secondary. Hidden until JS sets data-visible="true". */
+
+.sticky-cart {
+  position: fixed;
+  inset-inline: var(--space-0);
+  bottom: var(--space-0);
+  z-index: var(--z-40);
+  border-top: var(--border-hairline) solid var(--color-border);
+  background-color: color-mix(in srgb, var(--color-background) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  transform: translateY(100%);
+  opacity: var(--opacity-0);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform var(--duration-base) var(--ease-default),
+    opacity var(--duration-base) var(--ease-default),
+    visibility var(--duration-base) var(--ease-default);
+}
+
+.sticky-cart[data-visible="true"] {
+  transform: translateY(0);
+  opacity: var(--opacity-100);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.sticky-cart--hidden {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .sticky-cart--mobile-only {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .sticky-cart--desktop-only {
+    display: none;
+  }
+}
+
+.sticky-cart__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  padding-block: var(--space-3);
+}
+
+.sticky-cart__info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sticky-cart__thumb {
+  width: var(--space-12);
+  height: var(--space-12);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: calc(var(--radius-sm) + var(--space-1));
+  background-color: var(--color-surface);
+}
+
+.sticky-cart__img {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-1);
+  object-fit: contain;
+}
+
+.sticky-cart__meta {
+  min-width: 0;
+}
+
+.sticky-cart__title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+}
+
+.sticky-cart__price-row {
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.sticky-cart__price {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-foreground);
+}
+
+.sticky-cart__compare {
+  color: var(--color-foreground-secondary);
+  font-variant-numeric: tabular-nums;
+  text-decoration: line-through;
+}
+
+.sticky-cart__rating {
+  gap: var(--space-1);
+  color: var(--color-foreground-secondary);
+}
+
+.sticky-cart__rating-star {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-earth);
+}
+
+.sticky-cart__rating-star svg {
+  fill: currentColor;
+}
+
+.sticky-cart__rating-value {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.sticky-cart__actions {
+  flex-shrink: 0;
+}
+
+.sticky-cart__actions--full {
+  width: 100%;
+  justify-content: center;
+}
+
+.sticky-cart__variant-wrap {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .sticky-cart__variant-wrap {
+    display: block;
+  }
+}
+
+.sticky-cart__variant-select {
+  width: auto;
+  min-height: var(--target-touch-lg);
+  padding-block: var(--space-1-5);
+  padding-inline: var(--space-3) var(--space-8);
+  border-color: var(--color-border);
+  border-radius: calc(var(--radius-sm) + var(--space-1));
+  background-color: var(--color-background);
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground);
+}
+
+.sticky-cart__qty {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .sticky-cart__qty {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.sticky-cart__buttons {
+  gap: var(--space-3);
+}
+
+.sticky-cart__buttons .button:hover:not(:disabled) {
+  transform: none;
+}
+
+/* Add to Bag is the gray secondary when Buy now is present;
+   keep it a quiet gray pill next to the blue one. */
+.sticky-cart__buttons .button--secondary {
+  background-color: var(--color-surface-hover);
+  color: var(--color-foreground);
+}
+
+.sticky-cart__buttons .button--secondary:hover:not(:disabled) {
+  background-color: var(--color-surface-active);
+  color: var(--color-foreground);
+}
+
+.sticky-cart__add-icon {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-cart {
+    transition: none;
+  }
+}

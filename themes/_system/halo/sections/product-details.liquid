@@ -1,0 +1,584 @@
+{{ 'sections/product-details.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign layout = section.settings.layout | default: 'stacked'
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+  assign specs_list = product.metafields.custom.specs.value | default: product.metafields.custom.specs
+  assign faq_list = product.metafields.custom.faq.value | default: product.metafields.custom.faq
+  assign specs_probe = specs_list.first
+  assign faq_probe = faq_list.first
+  if product.images.size > 1
+    assign story_image = product.images[1]
+  endif
+
+  assign has_any_content = false
+  for block in section.blocks
+    case block.type
+      when 'description'
+        if product.description != blank
+          assign has_any_content = true
+        endif
+      when 'specs'
+        if specs_list != blank and specs_list.size > 0
+          assign has_any_content = true
+        endif
+      when 'faq'
+        if faq_list != blank and faq_list.size > 0
+          assign has_any_content = true
+        endif
+      when 'tags'
+        if product.tags.size > 0
+          assign has_any_content = true
+        endif
+      when 'collapsible_tab'
+        if block.settings.content != blank
+          assign has_any_content = true
+        endif
+      when 'custom_liquid'
+        if block.settings.custom_liquid != blank
+          assign has_any_content = true
+        endif
+      when '@app'
+        assign has_any_content = true
+    endcase
+  endfor
+-%}
+
+{%- if has_any_content -%}
+  <div
+    class="color-{{ scheme }} bg-bg text-fg product-details"
+    data-reveal
+    {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+    {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+  >
+    <div class="container section-pad {% if section.settings.container_width == 'narrow' %}product-details__wrap--narrow{% endif %}">
+      {%- if layout == 'tabs' -%}
+        <product-tabs class="stack--component" data-tabs-root>
+          <div class="product-details__tablist" role="tablist">
+            {%- assign first_tab = true -%}
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign show_tab = false
+                assign tab_title = block.settings.heading
+                case block.type
+                  when 'description'
+                    if product.description != blank
+                      assign show_tab = true
+                      assign tab_title = tab_title | default: 'Product details'
+                    endif
+                  when 'specs'
+                    if specs_list != blank and specs_list.size > 0
+                      assign show_tab = true
+                      assign tab_title = tab_title | default: 'Specifications'
+                    endif
+                  when 'faq'
+                    if faq_list != blank and faq_list.size > 0
+                      assign show_tab = true
+                      assign tab_title = tab_title | default: 'Frequently asked questions'
+                    endif
+                  when 'collapsible_tab'
+                    if block.settings.content != blank
+                      assign show_tab = true
+                      assign tab_title = tab_title | default: 'Details'
+                    endif
+                  when 'tags'
+                    if product.tags.size > 0
+                      assign show_tab = true
+                      assign tab_title = tab_title | default: 'Tags'
+                    endif
+                  when 'custom_liquid'
+                    if block.settings.custom_liquid != blank
+                      assign show_tab = true
+                      assign tab_title = tab_title | default: 'Additional info'
+                    endif
+                endcase
+              -%}
+              {%- if show_tab -%}
+                <button
+                  type="button"
+                  role="tab"
+                  class="product-details__tab {% unless first_tab %}button--ghost{% endunless %}"
+                  data-tab-trigger="{{ section.id }}-{{ forloop.index }}"
+                  aria-selected="{% if first_tab %}true{% else %}false{% endif %}"
+                >
+                  {{ tab_title | escape }}
+                </button>
+                {%- assign first_tab = false -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          {%- assign first_panel = true -%}
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign show_panel = false
+              case block.type
+                when 'description'
+                  if product.description != blank
+                    assign show_panel = true
+                  endif
+                when 'specs'
+                  if specs_list != blank and specs_list.size > 0
+                    assign show_panel = true
+                  endif
+                when 'faq'
+                  if faq_list != blank and faq_list.size > 0
+                    assign show_panel = true
+                  endif
+                when 'collapsible_tab'
+                  if block.settings.content != blank
+                    assign show_panel = true
+                  endif
+                when 'tags'
+                  if product.tags.size > 0
+                    assign show_panel = true
+                  endif
+                when 'custom_liquid'
+                  if block.settings.custom_liquid != blank
+                    assign show_panel = true
+                  endif
+              endcase
+            -%}
+            {%- if show_panel -%}
+              <div
+                role="tabpanel"
+                class="product-details__panel"
+                data-tab-panel="{{ section.id }}-{{ forloop.index }}"
+                {% unless first_panel %}hidden{% endunless %}
+                {{ block.shopify_attributes }}
+              >
+                {%- case block.type -%}
+                  {%- when 'description' -%}
+                    <div class="rte product-details__text">
+                      {{ product.description }}
+                    </div>
+                  {%- when 'specs' -%}
+                    {%- if specs_probe.label != blank or specs_probe.name != blank or specs_probe.key != blank -%}
+                      <dl class="product-details__spec-list">
+                        {%- for spec in specs_list -%}
+                          <div class="product-details__spec-row">
+                            <dt class="product-details__spec-label">{{ spec.label | default: spec.name | default: spec.key | escape }}</dt>
+                            <dd class="product-details__spec-value">{{ spec.value | default: spec.val | escape }}</dd>
+                          </div>
+                        {%- endfor -%}
+                      </dl>
+                    {%- else -%}
+                      <p class="product-details__text">{{ specs_list | join: ', ' | escape }}</p>
+                    {%- endif -%}
+                  {%- when 'faq' -%}
+                    {%- if faq_probe.question != blank or faq_probe.q != blank -%}
+                      <div class="accordion product-details__faq product-details__acc-list">
+                        {%- for item in faq_list -%}
+                          <details class="accordion__item product-details__acc-item">
+                            <summary class="accordion__summary">
+                              <span>{{ item.question | default: item.q | escape }}</span>
+                              <span class="icon">{% icon 'chevron-down' %}</span>
+                            </summary>
+                            <div class="accordion__content">{{ item.answer | default: item.a | escape }}</div>
+                          </details>
+                        {%- endfor -%}
+                      </div>
+                    {%- else -%}
+                      <p class="product-details__text">{{ faq_list | join: ', ' | escape }}</p>
+                    {%- endif -%}
+                  {%- when 'collapsible_tab' -%}
+                    <div class="product-details__text">{{ block.settings.content }}</div>
+                  {%- when 'tags' -%}
+                    <div class="cluster product-details__tags">
+                      {%- for tag in product.tags -%}
+                        <a href="{{ routes.search_url | default: '/search' | escape }}?q={{ tag | url_encode | escape }}" class="product-details__tag">{{ tag | escape }}</a>
+                      {%- endfor -%}
+                    </div>
+                  {%- when 'custom_liquid' -%}
+                    <div>{{ block.settings.custom_liquid }}</div>
+                {%- endcase -%}
+              </div>
+              {%- assign first_panel = false -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </product-tabs>
+
+      {%- elsif layout == 'split' -%}
+        <div class="product-details__split">
+          <div class="stack--block product-details__split-main">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'description' and product.description != blank -%}
+                <div class="stack--component product-details__story" {{ block.shopify_attributes }}>
+                {%- if story_image != blank -%}
+                  <figure class="product-details__story-media">
+                    <img src="{{ story_image | image_url: width: 1600 | escape }}" alt="{{ story_image.alt | default: product.title | escape }}" class="product-details__story-img" loading="lazy" />
+                  </figure>
+                {%- endif -%}
+                  {%- if block.settings.heading != blank -%}
+                    <h2 class="h3 product-details__story-heading">{{ block.settings.heading | escape }}</h2>
+                  {%- endif -%}
+                  <div class="rte product-details__text product-details__story-text">
+                    {{ product.description }}
+                  </div>
+                </div>
+              {%- elsif block.type == 'custom_liquid' and block.settings.custom_liquid != blank -%}
+                <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+              {%- elsif block.type == '@app' -%}
+                <div {{ block.shopify_attributes }}>{% render block %}</div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          <aside class="stack--block product-details__split-side">
+            {%- for block in section.blocks -%}
+              {%- case block.type -%}
+                {%- when 'specs' -%}
+                  {%- if specs_list != blank and specs_list.size > 0 -%}
+                    <div class="stack--micro" {{ block.shopify_attributes }}>
+                      <h3 class="product-details__side-heading">{{ block.settings.heading | default: 'Specifications' | escape }}</h3>
+                      {%- if specs_probe.label != blank or specs_probe.name != blank or specs_probe.key != blank -%}
+                        <dl class="product-details__spec-list">
+                          {%- for spec in specs_list -%}
+                            <div class="product-details__spec-row">
+                              <dt class="product-details__spec-label">{{ spec.label | default: spec.name | default: spec.key | escape }}</dt>
+                              <dd class="product-details__spec-value">{{ spec.value | default: spec.val | escape }}</dd>
+                            </div>
+                          {%- endfor -%}
+                        </dl>
+                      {%- else -%}
+                        <p class="product-details__text">{{ specs_list | join: ', ' | escape }}</p>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                {%- when 'faq' -%}
+                  {%- if faq_list != blank and faq_list.size > 0 -%}
+                    <div class="stack--micro" {{ block.shopify_attributes }}>
+                      <h3 class="product-details__side-heading">{{ block.settings.heading | default: 'Frequently asked questions' | escape }}</h3>
+                      {%- if faq_probe.question != blank or faq_probe.q != blank -%}
+                        <div class="accordion product-details__acc-list">
+                          {%- for item in faq_list -%}
+                            <details class="accordion__item product-details__acc-item">
+                              <summary class="accordion__summary">
+                                <span>{{ item.question | default: item.q | escape }}</span>
+                                <span class="icon">{% icon 'chevron-down' %}</span>
+                              </summary>
+                              <div class="accordion__content">{{ item.answer | default: item.a | escape }}</div>
+                            </details>
+                          {%- endfor -%}
+                        </div>
+                      {%- else -%}
+                        <p class="product-details__text">{{ faq_list | join: ', ' | escape }}</p>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                {%- when 'collapsible_tab' -%}
+                  {%- if block.settings.content != blank -%}
+                    <div class="accordion" {{ block.shopify_attributes }}>
+                      <details class="accordion__item product-details__acc-item" {% if block.settings.open_by_default %}open{% endif %}>
+                        <summary class="accordion__summary">
+                          <span>{{ block.settings.heading | default: 'Details' | escape }}</span>
+                          <span class="icon">{% icon 'chevron-down' %}</span>
+                        </summary>
+                        <div class="accordion__content">{{ block.settings.content }}</div>
+                      </details>
+                    </div>
+                  {%- endif -%}
+                {%- when 'tags' -%}
+                  {%- if product.tags.size > 0 -%}
+                    <div class="cluster product-details__tags" {{ block.shopify_attributes }}>
+                      <span class="product-details__tags-label">Tags:</span>
+                      {%- for tag in product.tags -%}
+                        <a href="{{ routes.search_url | default: '/search' | escape }}?q={{ tag | url_encode | escape }}" class="product-details__tag">{{ tag | escape }}</a>
+                      {%- endfor -%}
+                    </div>
+                  {%- endif -%}
+              {%- endcase -%}
+            {%- endfor -%}
+          </aside>
+        </div>
+
+      {%- elsif layout == 'accordion' -%}
+        <div class="accordion product-details__acc-list">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'description' -%}
+                {%- if product.description != blank -%}
+                  <details class="accordion__item product-details__acc-item" open {{ block.shopify_attributes }}>
+                    <summary class="accordion__summary">
+                      <span>{{ block.settings.heading | default: 'Product details' | escape }}</span>
+                      <span class="icon">{% icon 'chevron-down' %}</span>
+                    </summary>
+                    <div class="accordion__content rte product-details__text">{{ product.description }}</div>
+                  </details>
+                {%- endif -%}
+              {%- when 'specs' -%}
+                {%- if specs_list != blank and specs_list.size > 0 -%}
+                  <details class="accordion__item product-details__acc-item" {{ block.shopify_attributes }}>
+                    <summary class="accordion__summary">
+                      <span>{{ block.settings.heading | default: 'Specifications' | escape }}</span>
+                      <span class="icon">{% icon 'chevron-down' %}</span>
+                    </summary>
+                    <div class="accordion__content">
+                      {%- if specs_probe.label != blank or specs_probe.name != blank or specs_probe.key != blank -%}
+                        <dl class="product-details__spec-list">
+                          {%- for spec in specs_list -%}
+                            <div class="product-details__spec-row">
+                              <dt class="product-details__spec-label">{{ spec.label | default: spec.name | default: spec.key | escape }}</dt>
+                              <dd class="product-details__spec-value">{{ spec.value | default: spec.val | escape }}</dd>
+                            </div>
+                          {%- endfor -%}
+                        </dl>
+                      {%- else -%}
+                        <p class="product-details__text">{{ specs_list | join: ', ' | escape }}</p>
+                      {%- endif -%}
+                    </div>
+                  </details>
+                {%- endif -%}
+              {%- when 'faq' -%}
+                {%- if faq_list != blank and faq_list.size > 0 -%}
+                  <details class="accordion__item product-details__acc-item" {{ block.shopify_attributes }}>
+                    <summary class="accordion__summary">
+                      <span>{{ block.settings.heading | default: 'Frequently asked questions' | escape }}</span>
+                      <span class="icon">{% icon 'chevron-down' %}</span>
+                    </summary>
+                    <div class="accordion__content stack--component">
+                      {%- if faq_probe.question != blank or faq_probe.q != blank -%}
+                        {%- for item in faq_list -%}
+                          <div>
+                            <div class="product-details__faq-question">{{ item.question | default: item.q | escape }}</div>
+                            <div class="product-details__faq-answer">{{ item.answer | default: item.a | escape }}</div>
+                          </div>
+                        {%- endfor -%}
+                      {%- else -%}
+                        <p class="product-details__text">{{ faq_list | join: ', ' | escape }}</p>
+                      {%- endif -%}
+                    </div>
+                  </details>
+                {%- endif -%}
+              {%- when 'collapsible_tab' -%}
+                {%- if block.settings.content != blank -%}
+                  <details class="accordion__item" {% if block.settings.open_by_default %}open{% endif %} {{ block.shopify_attributes }}>
+                    <summary class="accordion__summary">
+                      <span>{{ block.settings.heading | default: 'Details' | escape }}</span>
+                      <span class="icon">{% icon 'chevron-down' %}</span>
+                    </summary>
+                    <div class="accordion__content">{{ block.settings.content }}</div>
+                  </details>
+                {%- endif -%}
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+
+      {%- else -%}
+        <div class="stack--block">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when '@app' -%}
+                <div {{ block.shopify_attributes }}>{% render block %}</div>
+              {%- when 'description' -%}
+                {%- if product.description != blank -%}
+                  <div class="stack--component product-details__story" {{ block.shopify_attributes }}>
+                {%- if story_image != blank -%}
+                  <figure class="product-details__story-media">
+                    <img src="{{ story_image | image_url: width: 1600 | escape }}" alt="{{ story_image.alt | default: product.title | escape }}" class="product-details__story-img" loading="lazy" />
+                  </figure>
+                {%- endif -%}
+                    <div class="product-details__story-grid">
+                      {%- if block.settings.heading != blank -%}
+                        <h2 class="h3 product-details__story-heading">{{ block.settings.heading | escape }}</h2>
+                      {%- endif -%}
+                      <div class="rte product-details__text product-details__story-text">
+                        {{ product.description }}
+                      </div>
+                    </div>
+                  </div>
+                {%- endif -%}
+              {%- when 'specs' -%}
+                {%- if specs_list != blank and specs_list.size > 0 -%}
+                  <div class="stack--component product-details__ledger" {{ block.shopify_attributes }}>
+                    <h2 class="h3 product-details__ledger-heading">{{ block.settings.heading | default: 'Specifications' | escape }}</h2>
+                    {%- if specs_probe.label != blank or specs_probe.name != blank or specs_probe.key != blank -%}
+                      <dl class="product-details__spec-list">
+                        {%- for spec in specs_list -%}
+                          <div class="product-details__spec-row">
+                            <dt class="product-details__spec-label">{{ spec.label | default: spec.name | default: spec.key | escape }}</dt>
+                            <dd class="product-details__spec-value">{{ spec.value | default: spec.val | escape }}</dd>
+                          </div>
+                        {%- endfor -%}
+                      </dl>
+                    {%- else -%}
+                      <p class="product-details__text">{{ specs_list | join: ', ' | escape }}</p>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- when 'faq' -%}
+                {%- if faq_list != blank and faq_list.size > 0 -%}
+                  <div class="stack--component product-details__ledger" {{ block.shopify_attributes }}>
+                    <h2 class="h3 product-details__ledger-heading">{{ block.settings.heading | default: 'Frequently asked questions' | escape }}</h2>
+                    {%- if faq_probe.question != blank or faq_probe.q != blank -%}
+                      <div class="accordion product-details__acc-list">
+                        {%- for item in faq_list -%}
+                          <details class="accordion__item product-details__acc-item">
+                            <summary class="accordion__summary">
+                              <span>{{ item.question | default: item.q | escape }}</span>
+                              <span class="icon">{% icon 'chevron-down' %}</span>
+                            </summary>
+                            <div class="accordion__content">{{ item.answer | default: item.a | escape }}</div>
+                          </details>
+                        {%- endfor -%}
+                      </div>
+                    {%- else -%}
+                      <p class="product-details__text">{{ faq_list | join: ', ' | escape }}</p>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- when 'collapsible_tab' -%}
+                {%- if block.settings.content != blank -%}
+                  <div class="accordion" {{ block.shopify_attributes }}>
+                    <details class="accordion__item product-details__acc-item" {% if block.settings.open_by_default %}open{% endif %}>
+                      <summary class="accordion__summary">
+                        <span>{{ block.settings.heading | default: 'Details' | escape }}</span>
+                        <span class="icon">{% icon 'chevron-down' %}</span>
+                      </summary>
+                      <div class="accordion__content">{{ block.settings.content }}</div>
+                    </details>
+                  </div>
+                {%- endif -%}
+              {%- when 'tags' -%}
+                {%- if product.tags.size > 0 -%}
+                  <div class="cluster product-details__tags product-details__rule-block" {{ block.shopify_attributes }}>
+                    <span class="product-details__tags-label">Tags:</span>
+                    {%- for tag in product.tags -%}
+                      <a href="{{ routes.search_url | default: '/search' | escape }}?q={{ tag | url_encode | escape }}" class="product-details__tag">{{ tag | escape }}</a>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              {%- when 'custom_liquid' -%}
+                {%- if block.settings.custom_liquid != blank -%}
+                  <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+                {%- endif -%}
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product content & specs",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout style",
+      "options": [
+        { "value": "stacked", "label": "Stacked (best for content blocks)" },
+        { "value": "tabs", "label": "Horizontal tabs" },
+        { "value": "split", "label": "2-Column split (content + specs sidebar)" },
+        { "value": "accordion", "label": "Accordion list" }
+      ],
+      "default": "stacked"
+    },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Content width",
+      "options": [
+        { "value": "container", "label": "Full container" },
+        { "value": "narrow", "label": "Editorial narrow" }
+      ],
+      "default": "container"
+    },
+    {
+      "type": "header",
+      "content": "Motion & Effects"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "description",
+      "name": "Description & Content Blocks",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Product details" }
+      ]
+    },
+    {
+      "type": "specs",
+      "name": "Specifications table",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Specifications" }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Product FAQ metafields",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently asked questions" }
+      ]
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "Additional row",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Care instructions" },
+        { "type": "richtext", "id": "content", "label": "Content" },
+        { "type": "checkbox", "id": "open_by_default", "label": "Open by default", "default": false }
+      ]
+    },
+    {
+      "type": "tags",
+      "name": "Product tags",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Tab label", "default": "Tags" }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Tab label", "default": "Custom block" },
+        { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "description" },
+      { "type": "specs" },
+      { "type": "faq" },
+      { "type": "tags" }
+    ]
+  },
+  "presets": [{ "name": "Product content & specs" }]
+}
+{% endschema %}

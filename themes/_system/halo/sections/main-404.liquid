@@ -1,0 +1,67 @@
+{{ 'sections/main-404.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+-%}
+
+<div
+  class="color-{{ scheme }} main-404"
+  data-reveal
+  {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div class="container container--narrow main-404__inner">
+    <div class="main-404__panel">
+      <span class="main-404__tile" aria-hidden="true"><span class="icon main-404__tile-icon">{% icon 'map-pin' %}</span></span>
+      <span class="badge badge--primary main-404__badge"><span class="badge__dot"></span>404</span>
+      <h1 class="h1 main-404__title">{{ section.settings.heading | default: 'Page not found' | escape }}</h1>
+      <p class="main-404__message">
+        {{ section.settings.subheading | default: 'The page you are looking for might have been moved or no longer exists.' | escape }}
+      </p>
+      <div class="main-404__actions">
+        <a href="{{ routes.root_url | escape }}" class="button">Return home</a>
+        <a href="{{ routes.all_products_collection_url | escape }}" class="button button--outline">Browse products</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "404 Not found",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Page not found" },
+    { "type": "text", "id": "subheading", "label": "Message", "default": "The page you are looking for might have been moved or no longer exists." },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "zoom-out", "label": "Zoom out" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ]
+}
+{% endschema %}

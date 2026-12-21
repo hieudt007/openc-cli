@@ -1,0 +1,212 @@
+/* Halo — Newsletter popup (newsletter-popup), Apple language
+   White 18px dialog, gray media panel, 28px/600 heading, plain
+   interest text, 12px fields and a blue pill submit. No leaf
+   media, no interest chips, no blob poster fallback.
+   Display/close mechanics unchanged (element + hooks).
+   Shared primitives (.modal, .modal__dialog, .overlay-backdrop,
+   .icon-button, .badge, .button, .field__input, .eyebrow) live
+   in base.css. */
+
+.newsletter-popup__dialog {
+  overflow: hidden;
+  border-radius: calc(var(--radius-md) + var(--space-0-5));
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-popup);
+}
+
+.newsletter-popup__icon--sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.newsletter-popup__poster {
+  position: relative;
+}
+
+.newsletter-popup__poster-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: var(--z-10);
+}
+
+.newsletter-popup__poster-link {
+  display: block;
+  background-color: var(--color-surface);
+}
+
+.newsletter-popup__poster-img {
+  width: 100%;
+  max-height: 75vh;
+  object-fit: cover;
+}
+
+.newsletter-popup__poster-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-component);
+  padding: var(--space-12);
+  background-color: var(--color-surface);
+  text-align: center;
+}
+
+.newsletter-popup__poster-fallback .h2,
+.newsletter-popup__heading-block .h3 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.14;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  text-wrap: balance;
+}
+
+.newsletter-popup__grid {
+  display: grid;
+}
+
+@media (min-width: 768px) {
+  .newsletter-popup__grid--split {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .newsletter-popup__media--split {
+    grid-column: span 5 / span 5;
+  }
+
+  .newsletter-popup__grid--split .newsletter-popup__content {
+    grid-column: span 7 / span 7;
+  }
+}
+
+.newsletter-popup__media {
+  background-color: var(--color-surface);
+}
+
+.newsletter-popup__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.newsletter-popup__img--banner {
+  aspect-ratio: var(--aspect-video);
+}
+
+.newsletter-popup__img--split {
+  height: var(--space-48, 12rem);
+}
+
+@media (min-width: 768px) {
+  .newsletter-popup__img--split {
+    height: 100%;
+  }
+}
+
+.newsletter-popup__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  padding: var(--space-8);
+}
+
+@media (min-width: 640px) {
+  .newsletter-popup__content {
+    padding: var(--space-10);
+  }
+}
+
+.newsletter-popup__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-component);
+}
+
+.newsletter-popup__top .badge__dot {
+  display: none;
+}
+
+.newsletter-popup__heading-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.newsletter-popup .eyebrow,
+.newsletter-popup__eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  color: var(--color-earth);
+}
+
+.newsletter-popup__text {
+  font-size: var(--font-size-base);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+/* Interests: plain gray text separated by middots. */
+.newsletter-popup__interests {
+  gap: var(--space-2);
+}
+
+.newsletter-popup__interest .badge__dot {
+  display: none;
+}
+
+.newsletter-popup__interest:not(:last-child)::after {
+  content: "·";
+  margin-left: var(--space-2);
+}
+
+.newsletter-popup__cta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  padding-top: var(--gap-micro);
+}
+
+.newsletter-popup__form-wrap {
+  display: block;
+}
+
+.newsletter-popup__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.newsletter-popup__form .button--full,
+.newsletter-popup__cta .button--full {
+  min-height: var(--space-14);
+  border-radius: var(--radius-full);
+  font-size: calc(var(--font-size-base) + 0.0625rem);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-normal);
+}
+
+.newsletter-popup__form .button--full:hover:not(:disabled),
+.newsletter-popup__cta .button--full:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+.newsletter-popup__status {
+  padding-block: var(--space-2);
+  border-block: var(--border-hairline) solid var(--color-border);
+  font-size: var(--font-size-sm);
+  color: var(--color-foreground);
+}
+
+.newsletter-popup__dismiss {
+  text-align: center;
+}
+
+.newsletter-popup__dismiss .button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+  transform: none;
+}

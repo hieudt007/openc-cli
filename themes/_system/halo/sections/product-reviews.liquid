@@ -1,0 +1,193 @@
+{{ 'sections/product-reviews.css' | asset_url | stylesheet_tag }}
+{%- if active_plugins contains 'product-review' or section.settings.always_show -%}
+  {%- liquid
+    assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+    assign card_hover = section.settings.card_hover | default: 'inherit'
+    assign btn_hover = section.settings.button_hover | default: 'inherit'
+    assign reveal_ov = section.settings.reveal | default: 'inherit'
+    assign approved_reviews = product.reviews | default: reviews
+    assign total_reviews = approved_reviews.size | default: 0
+    assign avg_rating = product.avgRating | default: avgRating | default: 0
+  -%}
+  <div
+    id="ProductReviews"
+    class="color-{{ scheme }} bg-bg text-fg product-reviews"
+    data-reveal
+    {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+    {% if card_hover != 'inherit' and card_hover != blank %}data-card-hover-override="{{ card_hover | escape }}"{% endif %}
+    {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+  >
+    <div class="container section-pad">
+      <product-reviews class="stack--block" data-product-id="{{ product.id | escape }}">
+        <div class="product-reviews__head">
+          <div class="stack--micro">
+            <span class="eyebrow product-reviews__eyebrow">From our community</span>
+            <h2 class="h3 product-reviews__title">{{ section.settings.heading | default: 'Customer reviews' | escape }}</h2>
+            {%- if total_reviews > 0 -%}
+              <p class="product-reviews__summary">
+                <span class="cluster product-reviews__avg">
+                  <span class="icon product-reviews__star">{% icon 'star' %}</span>
+                  <strong class="product-reviews__avg-value">{{ avg_rating | round: 1 | escape }} / 5</strong>
+                </span>
+                <span>({{ total_reviews | escape }} reviews)</span>
+              </p>
+            {%- else -%}
+              <p class="product-reviews__summary">Be the first to share your thoughts on this item.</p>
+            {%- endif -%}
+          </div>
+
+          <button type="button" class="button button--outline button--sm product-reviews__write" data-review-toggle aria-expanded="false">
+            Write a review
+          </button>
+        </div>
+
+        <div class="product-reviews__form-card" data-review-form-wrap hidden>
+          <form class="stack--component" data-review-form>
+            <div class="stack--micro">
+              <span class="field__label">Your rating</span>
+              <div class="cluster">
+                {%- for r in (1..5) reversed -%}
+                  {%- assign star_id = 'RevStar-' | append: section.id | append: '-' | append: r -%}
+                  <div>
+                    <input type="radio" id="{{ star_id }}" name="rating" value="{{ r }}" class="sr-only variant-pill-input" {% if r == 5 %}checked{% endif %} />
+                    <label for="{{ star_id }}" class="variant-pill-label tabular-nums">
+                      {{ r }} ★
+                    </label>
+                  </div>
+                {%- endfor -%}
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="RevName-{{ section.id }}">Your name</label>
+              <input id="RevName-{{ section.id }}" type="text" name="customerName" required autocomplete="name" placeholder="Full name" class="field__input field__input--pill" data-review-name />
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="RevComment-{{ section.id }}">Review</label>
+              <textarea id="RevComment-{{ section.id }}" name="comment" rows="3" class="product-reviews__comment-input" placeholder="Share your experience with performance, build quality, or delivery..." data-review-comment></textarea>
+            </div>
+
+            {%- if section.settings.enable_upload != false -%}
+              <div class="field">
+                <label class="field__label" for="RevFiles-{{ section.id }}">Photos or video (up to 5 files)</label>
+                <span hidden data-upload-cta>Choose files</span>
+                <span hidden data-upload-hint>Click or drag images/video here (max 5 files)</span>
+                <input id="RevFiles-{{ section.id }}" type="file" name="files" accept="image/*,video/*" multiple data-review-files />
+              </div>
+            {%- endif -%}
+
+            <p data-review-status role="status" hidden></p>
+
+            <button type="submit" class="button button--sm product-reviews__submit" data-review-submit>Submit review</button>
+          </form>
+        </div>
+
+        {%- if total_reviews > 0 -%}
+          <div class="grid-2 product-reviews__grid" data-reveal-group data-stagger="40">
+            {%- for rev in approved_reviews -%}
+              <article class="product-reviews__card" data-product-card data-review-card>
+                <div class="product-reviews__card-head">
+                  <span class="cluster product-reviews__author-wrap">
+                    <span class="product-reviews__avatar" aria-hidden="true">{{ rev.customerName | default: 'Customer' | slice: 0, 1 | upcase | escape }}</span>
+                    <strong class="product-reviews__author">{{ rev.customerName | default: 'Customer' | escape }}</strong>
+                  </span>
+                  <span class="cluster product-reviews__rating">
+                    <span class="icon product-reviews__star">{% icon 'star' %}</span>
+                    <span class="tabular-nums">{{ rev.rating | default: 5 | escape }}</span>
+                  </span>
+                </div>
+                {%- if rev.comment != blank -%}
+                  <p class="product-reviews__comment">{{ rev.comment | escape }}</p>
+                {%- endif -%}
+                {%- if rev.attachmentUrls.size > 0 -%}
+                  <div class="cluster product-reviews__media">
+                    {%- for media_url in rev.attachmentUrls -%}
+                      {%- assign media_lower = media_url | downcase -%}
+                      {%- assign is_video = false -%}
+                      {%- if media_lower contains '.mp4' or media_lower contains '.webm' or media_lower contains '.mov' -%}
+                        {%- assign is_video = true -%}
+                      {%- endif -%}
+                      {%- if is_video -%}
+                        <div class="product-reviews__video">
+                          <video src="{{ media_url | escape }}" controls class="product-reviews__video-el"></video>
+                        </div>
+                      {%- else -%}
+                        <button
+                          type="button"
+                          class="review-media-thumb product-reviews__thumb"
+                          data-review-media-trigger
+                          data-zoom-src="{{ media_url | escape }}"
+                          aria-label="Zoom review photo"
+                        >
+                          <img src="{{ media_url | escape }}" alt="Review attachment" class="product-reviews__thumb-img" loading="lazy" />
+                        </button>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </article>
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <div class="empty-state product-reviews__empty">
+            <span class="product-reviews__empty-icon" aria-hidden="true"><span class="icon">{% icon 'sparkles' %}</span></span>
+            <h3 class="h4 product-reviews__empty-title">No reviews yet</h3>
+            <p class="text-secondary product-reviews__empty-text">Be the first to share how this product worked for you.</p>
+          </div>
+        {%- endif -%}
+      </product-reviews>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product reviews",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Customer reviews" },
+    { "type": "checkbox", "id": "enable_upload", "label": "Allow media attachments", "default": true },
+    { "type": "checkbox", "id": "always_show", "label": "Show even when review addon is inactive", "default": false },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "card_hover",
+      "label": "Review card hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "presets": [{ "name": "Product reviews" }]
+}
+{% endschema %}

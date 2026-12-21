@@ -1,0 +1,215 @@
+/* Halo — Product card: Apple Store tile.
+   White card (scheme surface) with an 18px radius on the scheme
+   ground; in scheme-1 the tile is grey on white, in scheme-2
+   white on grey. Square contained image, plain-text status
+   label (New in the earth/orange token), 17px semibold name, grey
+   subtitle, price and a small blue Buy pill pinned to the foot.
+   Quick view stays a quiet disc over the image corner. Shared
+   primitives (.badge, .button, .icon-button, .price) keep their
+   base.css look; this file only positions them and re-points
+   their colour tokens. */
+
+.card--product {
+  height: 100%;
+}
+
+.product-card {
+  padding: var(--space-6);
+  border-radius: var(--card-radius); /* 18px */
+  background-color: var(--color-surface);
+  transition:
+    box-shadow var(--duration-hover) var(--ease-motion),
+    transform var(--duration-hover) var(--ease-motion);
+}
+
+.product-card:hover {
+  box-shadow: var(--shadow-soft);
+}
+
+/* Square contained media, seamless with the tile */
+.product-card__media {
+  border-radius: var(--radius-none);
+  background-color: transparent;
+}
+
+.card__media-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card__media .product-card__img {
+  padding: var(--space-3);
+  object-fit: contain;
+}
+
+.product-card--sold-out .card__media .product-card__img {
+  opacity: var(--opacity-muted);
+}
+
+.card__media-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  color: var(--color-foreground-muted);
+}
+
+.card__media-placeholder .icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  opacity: var(--opacity-40);
+}
+
+/* Status label: plain coloured text, no pill fill, no dot.
+   The badge keeps its base shape; its fill tokens go transparent
+   and "New" takes the earth (Apple orange) token. */
+.card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: calc(var(--font-size-xs) * var(--line-height-snug));
+  margin-inline-start: calc(var(--space-2-5) * -1);
+  --color-success: var(--color-earth);
+  --color-success-bg: transparent;
+  --color-danger-bg: transparent;
+  --color-warning-bg: transparent;
+  --color-primary-soft: transparent;
+  --color-surface: transparent;
+}
+
+.card__badges .badge__dot {
+  display: none;
+}
+
+/* Quick view: quiet disc over the image corner, on hover/focus */
+.product-card .product-card__quick {
+  position: absolute;
+  top: var(--space-0);
+  right: var(--space-0);
+  z-index: var(--z-10);
+  display: flex;
+  opacity: var(--opacity-0);
+  transform: translateY(calc(var(--space-1) * -1));
+  transition:
+    opacity var(--duration-normal) var(--ease-motion),
+    transform var(--duration-normal) var(--ease-motion);
+  --button-radius: var(--radius-full);
+}
+
+.product-card:hover .product-card__quick,
+.product-card:focus-within .product-card__quick {
+  opacity: var(--opacity-100);
+  transform: translateY(0);
+}
+
+@media (hover: none) {
+  .product-card .product-card__quick {
+    opacity: var(--opacity-100);
+    transform: none;
+  }
+}
+
+.product-card__quick .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+/* Body: label, name, grey subtitle, rating, price + Buy foot */
+.product-card__body {
+  gap: var(--space-1-5);
+  padding-top: var(--space-5);
+}
+
+.product-card__title {
+  font-size: var(--font-size-price);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.24;
+  letter-spacing: var(--tracking-tight);
+  min-height: calc(var(--font-size-price) * 1.24 * 2);
+}
+
+a.product-card__title:hover {
+  color: var(--color-foreground);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.product-card__meta {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.card__subtitle {
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.43;
+  color: var(--color-foreground-secondary);
+}
+
+.card__rating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: calc(var(--font-size-xs) * var(--line-height-snug));
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-secondary);
+}
+
+.card__rating-star {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-foreground-secondary);
+}
+
+.card__rating-star svg {
+  fill: currentColor;
+}
+
+.card__rating-value {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.card__rating-count {
+  color: var(--color-foreground-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.product-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  /* Buy pill: scheme button blue, fully round */
+  --button-radius: var(--radius-full);
+}
+
+.product-card__price {
+  align-items: baseline;
+  font-size: var(--font-size-price);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-foreground);
+}
+
+.product-card__price .price__compare {
+  color: var(--color-foreground-muted);
+}
+
+.product-card__quick-add {
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card .product-card__quick {
+    transition: none;
+  }
+}

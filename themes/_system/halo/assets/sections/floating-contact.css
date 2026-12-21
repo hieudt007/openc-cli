@@ -1,0 +1,358 @@
+/* Terra — Floating contact & AI chat (Organic Biophilic)
+   Adapted library components: toast.html (night-forest tooltip
+   pill), form-field.html (pill lead fields on sand),
+   badge-chip-pill.html (quick-question pills), empty-state.html
+   (blob hero tile). DNA: round forest FAB with cream ring, cream
+   chat panel (24px radius), bubble header, pill composer.
+   Shared primitives (.fab-widget, .fab-list, .fab-item, .fab-btn,
+   .fab-tone--*, .fab-tooltip, .chat-popover, .drawer, .drawer__panel,
+   .customer-chat__bubble, .icon-button, .button, .field, .sr-only)
+   live in base.css; only this section's own BEM classes are styled.
+   NOTE for coordinator: JS-rendered chat bubbles only carry
+   .customer-chat__bubble, so their leaf radius must land in base. */
+
+.floating-contact {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/* Round forest FAB with cream ring (tone still comes from base) */
+.floating-contact__fab {
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 0 0 var(--space-1) var(--color-background),
+    var(--shadow-popup);
+}
+
+.floating-contact__fab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring), var(--shadow-popup);
+}
+
+/* Night-forest tooltip pill (toast adapt) */
+.floating-contact__tooltip {
+  border-color: transparent;
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-popup);
+}
+
+.floating-contact__link-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.floating-contact__icon--sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.floating-contact__icon--lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+/* Cream chat panel, 24px radius (popover and drawer alike) */
+.floating-contact__panel {
+  overflow: hidden;
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--card-radius);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-popup);
+}
+
+.floating-contact__panel--drawer {
+  margin: var(--space-3) var(--space-3) var(--space-3) auto;
+  height: calc(100% - var(--space-6));
+}
+
+.floating-contact__chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--color-bubble);
+}
+
+.floating-contact__chat-title {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-component);
+}
+
+.floating-contact__chat-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-blob);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+.floating-contact__chat-name {
+  font-family: var(--font-heading-family);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.floating-contact__chat-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+  padding: var(--space-5);
+}
+
+.floating-contact__lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  padding: var(--space-5);
+  border-radius: var(--radius-leaf);
+  background-color: var(--color-surface);
+}
+
+.floating-contact__lead-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-micro);
+}
+
+.floating-contact__lead-prompt {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.floating-contact__lead-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+}
+
+.floating-contact__lead-error {
+  padding: var(--space-2-5) var(--space-3-5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-danger-bg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-danger);
+}
+
+.floating-contact__hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+  padding-block: var(--space-4);
+}
+
+.floating-contact__hero-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-component);
+}
+
+.floating-contact__hero-blob {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-14);
+  height: var(--space-14);
+  border-radius: var(--radius-blob);
+  background-color: var(--color-bubble);
+  color: var(--color-primary);
+}
+
+.floating-contact__hero-text {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.floating-contact__quick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-micro);
+}
+
+/* Quick-question pill (badge-chip-pill adapt) */
+.floating-contact__quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  max-width: 100%;
+  min-height: var(--target-touch-md);
+  padding: var(--space-2-5) var(--space-4);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-default),
+    color var(--duration-fast) var(--ease-default),
+    transform var(--duration-fast) var(--ease-default);
+}
+
+.floating-contact__quick-btn:hover {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  transform: translateY(var(--hover-lift-y));
+}
+
+.floating-contact__quick-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-contact__quick-btn:hover {
+    transform: none;
+  }
+}
+
+.floating-contact__messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+}
+
+.floating-contact__turnstile {
+  padding: var(--space-2) var(--space-5);
+}
+
+.floating-contact__footer {
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  background-color: var(--color-background);
+}
+
+/* Pill composer on sand */
+.floating-contact__composer {
+  width: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-full);
+  border: var(--inputs-border-width) solid transparent;
+  background-color: var(--color-surface);
+  transition:
+    border-color var(--duration-fast) var(--ease-default),
+    box-shadow var(--duration-fast) var(--ease-default),
+    background-color var(--duration-fast) var(--ease-default);
+}
+
+.floating-contact__composer:focus-within {
+  border-color: var(--color-primary);
+  background-color: var(--color-background);
+  box-shadow: var(--focus-ring);
+}
+
+.floating-contact__preview {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-micro);
+  margin-bottom: var(--gap-micro);
+  padding-inline: var(--space-1);
+}
+
+.floating-contact__preview-img {
+  width: var(--space-12);
+  height: var(--space-12);
+  object-fit: cover;
+  border-radius: var(--radius-leaf);
+  border: var(--border-hairline) solid var(--color-border);
+}
+
+.floating-contact__composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap-micro);
+}
+
+.floating-contact__attach {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--chat-composer-btn);
+  height: var(--chat-composer-btn);
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-background);
+  color: var(--color-foreground-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-default),
+    color var(--duration-fast) var(--ease-default);
+}
+
+.floating-contact__attach:hover {
+  background-color: var(--color-bubble);
+  color: var(--color-primary);
+}
+
+.floating-contact__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--chat-composer-btn);
+  padding: var(--space-1-5) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-none);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  resize: none;
+  overflow-y: hidden;
+}
+
+.floating-contact__input:focus {
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.floating-contact__send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--chat-composer-btn);
+  height: var(--chat-composer-btn);
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-default),
+    color var(--duration-fast) var(--ease-default);
+}
+
+.floating-contact__send:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.floating-contact__send:disabled {
+  background-color: var(--color-surface-active);
+  color: var(--color-foreground-muted);
+  cursor: not-allowed;
+}

@@ -1,0 +1,325 @@
+/* Halo — Hero slide snippet (Apple stage)
+   One composition for every layout value: centred copy on the black
+   stage — small orange eyebrow, headline at display size, grey
+   subheading, blue pill + "Learn more" link — then the product
+   media as one wide rounded panel beneath the words, its lower edge
+   fading into the stage. No overlay text, no split columns, no
+   scrim carrying type. chip_1/chip_2 render as a quiet meta line
+   under the CTAs. The primary CTA is the shared .button (blue pill
+   from base.css); only slide layout and type live here. */
+
+.hero-slide {
+  --hero-gutter: clamp(var(--page-gutter), 4.5vw, var(--space-16));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding-bottom: var(--space-16);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  text-align: center;
+}
+
+.hero-slide--has-controls {
+  padding-bottom: var(--space-24);
+}
+
+/* --- Copy block --- */
+.hero-slide__content {
+  position: relative;
+  z-index: var(--z-10);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: var(--max-w-4xl);
+  padding-inline: var(--page-gutter);
+  padding-top: var(--space-14);
+}
+
+@media (min-width: 1024px) {
+  .hero-slide__content {
+    padding-top: var(--space-20);
+  }
+}
+
+/* Inset hero sits lower in the page; less stage above the words */
+.hero-banner--inset .hero-slide__content {
+  padding-top: var(--space-10);
+}
+
+.hero-slide__top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Eyebrow: small orange product line, sentence case */
+.hero-slide__eyebrow {
+  font-size: var(--font-size-card-title);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-snug);
+  color: var(--color-warning);
+}
+
+/* Slide position: quiet counter in the stage corner */
+.hero-slide__index {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--hero-gutter);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-none);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-foreground-muted);
+}
+
+.hero-slide__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--space-2);
+}
+
+.hero-slide__title {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--font-heading-family);
+  font-size: clamp(calc(var(--font-size-5xl) * 0.84), 6vw, calc(var(--font-size-5xl) * 1.67));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.05;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+  text-wrap: balance;
+}
+
+.hero-slide__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--space-4);
+}
+
+.hero-slide__text {
+  margin: 0;
+  max-width: 42ch;
+  font-size: calc(var(--font-size-xl) * 1.05);
+  line-height: 1.38;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground-secondary);
+  text-wrap: balance;
+}
+
+.hero-slide__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3) var(--space-8);
+  margin-top: var(--space-6);
+}
+
+/* Secondary CTA: bright-blue text link with chevron */
+.hero-slide__cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-touch-md);
+  padding-block: var(--space-2);
+  font-size: var(--font-size-price);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-none);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.hero-slide__cta-link .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  transition: transform var(--duration-fast) var(--ease-default);
+}
+
+.hero-slide__cta-link:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.hero-slide__cta-link:hover .icon {
+  transform: translateX(var(--space-0-5));
+}
+
+.hero-slide__cta-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+/* chip_1/chip_2: quiet meta line under the CTAs */
+.hero-slide__rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.hero-slide__rail-note {
+  font-size: var(--font-size-cta);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-none);
+  color: var(--color-foreground-muted);
+}
+
+.hero-slide__rail-dot {
+  flex-shrink: 0;
+  width: var(--badge-dot-size);
+  height: var(--badge-dot-size);
+  border-radius: var(--radius-full);
+  background-color: var(--color-foreground-muted);
+}
+
+/* --- Media panel beneath the words --- */
+.hero-slide__media {
+  position: relative;
+  width: min(calc(var(--max-w-6xl) + var(--space-16)), calc(100% - var(--page-gutter) * 2));
+  margin-top: var(--space-12);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+}
+
+@media (min-width: 1024px) {
+  .hero-slide__media {
+    margin-top: var(--space-16);
+  }
+}
+
+.hero-slide__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--aspect-landscape);
+  object-fit: cover;
+}
+
+@media (min-width: 768px) {
+  .hero-slide__img {
+    aspect-ratio: var(--aspect-cinema);
+  }
+}
+
+.hero-slide__img--mobile {
+  display: block;
+}
+
+.hero-slide__img--desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hero-slide__img--mobile {
+    display: none;
+  }
+
+  .hero-slide__img--desktop {
+    display: block;
+  }
+}
+
+/* Lower edge of the light product shot melts into the black stage */
+.hero-slide__scrim {
+  position: absolute;
+  right: var(--space-0);
+  bottom: var(--space-0);
+  left: var(--space-0);
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-background) 55%, transparent),
+    transparent
+  );
+}
+
+/* No image yet: charcoal panel so the stage still reads */
+.hero-slide__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: var(--aspect-cinema);
+  padding: var(--space-16);
+  background: linear-gradient(
+    180deg,
+    var(--color-surface),
+    var(--color-background)
+  );
+  color: var(--color-foreground-muted);
+}
+
+.hero-slide__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--opacity-half);
+}
+
+/* --- Entrance: once, on the active slide (or the only slide) --- */
+@keyframes hero-slide-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-6));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-slide-settle {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-10)) scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.swiper-slide-active .hero-slide__top,
+.hero-banner__wrap > .hero-slide .hero-slide__top {
+  animation: hero-slide-rise calc(var(--duration-1000) * 0.7) var(--ease-out-expo) backwards;
+}
+
+.swiper-slide-active .hero-slide__headline,
+.hero-banner__wrap > .hero-slide .hero-slide__headline {
+  animation: hero-slide-rise calc(var(--duration-1000) * 0.9) var(--ease-out-expo) calc(var(--duration-1000) * 0.08) backwards;
+}
+
+.swiper-slide-active .hero-slide__aside,
+.hero-banner__wrap > .hero-slide .hero-slide__aside {
+  animation: hero-slide-rise calc(var(--duration-1000) * 0.9) var(--ease-out-expo) calc(var(--duration-1000) * 0.18) backwards;
+}
+
+.swiper-slide-active .hero-slide__media,
+.hero-banner__wrap > .hero-slide .hero-slide__media {
+  animation: hero-slide-settle calc(var(--duration-1000) * 1.2) var(--ease-out-expo) calc(var(--duration-1000) * 0.25) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide__top,
+  .hero-slide__headline,
+  .hero-slide__aside,
+  .hero-slide__media {
+    animation: none;
+  }
+
+  .hero-slide__cta-link .icon {
+    transition: none;
+  }
+}

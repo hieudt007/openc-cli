@@ -1,0 +1,158 @@
+{%- liquid
+  assign body_font = settings.type_body_font | default: 'nunito_n4'
+  assign header_font = settings.type_header_font | default: 'fraunces_n6'
+  assign heading_scale = settings.heading_scale | default: 100 | times: 0.01
+  assign body_scale = settings.body_scale | default: 100 | times: 0.01
+  assign page_width_rem = settings.page_width | default: 1280 | divided_by: 16.0
+  assign logo_width_rem = settings.logo_width | default: 120 | divided_by: 16.0
+
+  case settings.surface_radius
+    when 'rounded'
+      assign surface_rad = 'var(--radius-xl)'
+      assign card_rad = 'var(--radius-lg)'
+      assign ctrl_rad = 'var(--radius-md)'
+    when 'sharp'
+      assign surface_rad = 'var(--radius-xs)'
+      assign card_rad = 'var(--radius-xs)'
+      assign ctrl_rad = 'var(--radius-none)'
+    else
+      assign surface_rad = 'var(--radius-lg)'
+      assign card_rad = 'var(--radius-lg)'
+      assign ctrl_rad = 'var(--radius-md)'
+  endcase
+
+  if settings.button_shape == 'rounded'
+    assign btn_rad = 'var(--radius-md)'
+  else
+    assign btn_rad = 'var(--radius-full)'
+  endif
+
+  case settings.card_image_ratio
+    when 'product'
+      assign card_aspect = 'var(--aspect-product)'
+    when 'portrait'
+      assign card_aspect = 'var(--aspect-portrait)'
+    when 'landscape'
+      assign card_aspect = 'var(--aspect-landscape)'
+    else
+      assign card_aspect = 'var(--aspect-square)'
+  endcase
+
+  assign card_fit = settings.card_image_fit | default: 'cover'
+  if card_fit != 'contain'
+    assign card_fit = 'cover'
+  endif
+
+  case settings.motion_preset
+    when 'snappy'
+      assign dur_hover = '220ms'
+      assign dur_reveal = '300ms'
+      assign ease_motion = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+    when 'playful'
+      assign dur_hover = '320ms'
+      assign dur_reveal = '480ms'
+      assign ease_motion = 'cubic-bezier(0.34, 1.35, 0.64, 1)'
+    when 'minimal'
+      assign dur_hover = '120ms'
+      assign dur_reveal = '150ms'
+      assign ease_motion = 'cubic-bezier(0.4, 0, 0.2, 1)'
+    else
+      assign dur_hover = '360ms'
+      assign dur_reveal = '520ms'
+      assign ease_motion = 'cubic-bezier(0.16, 1, 0.3, 1)'
+  endcase
+-%}
+<style>
+  :root {
+    --font-heading-scale: {{ heading_scale }};
+    --font-body-scale: {{ body_scale }};
+    --container-max-width: {{ page_width_rem }}rem;
+    --logo-width: {{ logo_width_rem }}rem;
+    --surface-radius: {{ surface_rad }};
+    --card-radius: {{ card_rad }};
+    --control-radius: {{ ctrl_rad }};
+    --button-radius: {{ btn_rad }};
+    --card-media-aspect: {{ card_aspect }};
+    --card-media-fit: {{ card_fit }};
+    --control-height-xs: 1.625rem;
+    --control-height-sm: var(--space-8);
+    --control-height-md: var(--space-9);
+    --control-height-lg: 2.75rem;
+    --duration-hover: {{ dur_hover }};
+    --duration-reveal: {{ dur_reveal }};
+    --ease-motion: {{ ease_motion }};
+    {%- if settings.color_background != blank -%}--color-background: {{ settings.color_background }};{%- endif -%}
+    {%- if settings.color_surface != blank -%}--color-surface: {{ settings.color_surface }};{%- endif -%}
+    {%- if settings.color_text != blank -%}--color-foreground: {{ settings.color_text }};{%- endif -%}
+    {%- if settings.color_secondary != blank -%}--color-foreground-secondary: {{ settings.color_secondary }};{%- endif -%}
+    {%- if settings.color_primary != blank -%}--color-primary: {{ settings.color_primary }};{%- endif -%}
+    {%- if settings.color_primary_foreground != blank -%}--color-primary-foreground: {{ settings.color_primary_foreground }};{%- endif -%}
+    {%- if settings.color_border != blank -%}--color-border: {{ settings.color_border }};{%- endif -%}
+    {%- if settings.color_sale != blank -%}--color-danger: {{ settings.color_sale }};{%- endif -%}
+    {%- if body_font.family != blank -%}
+      --font-body-family: "VND Symbol", "{{ body_font.family }}", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    {%- endif -%}
+    {%- if header_font.family != blank -%}
+      --font-heading-family: "{{ header_font.family }}", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    {%- endif -%}
+    /* On-media white + product badge dot colors — fixed accents, not scheme colors */
+    --color-on-media: #FFFFFF;
+    --color-badge-surface: rgba(255, 255, 255, 0.94);
+    --color-badge-text: #1D1D1F;
+    --color-badge-new: #B64400;
+    --color-badge-best-seller: #6E6E73;
+    --color-badge-sale: #B64400;
+    --color-badge-hot: #B64400;
+    --color-badge-limited: #6E6E73;
+  }
+
+  {%- for scheme in settings.color_schemes -%}
+    {%- assign s = scheme.settings -%}
+    {% if forloop.first %}:root, {% endif %}.color-{{ scheme.id }} {
+      --color-background: {{ s.background | default: settings.color_background | default: '#FFFFFF' }};
+      --color-surface: {{ s.surface | default: settings.color_surface | default: '#F5F5F7' }};
+      --color-surface-hover: {{ s.bubble | default: '#EEF2F7' }};
+      --color-bubble: {{ s.bubble | default: '#EEF2F7' }};
+      --color-foreground: {{ s.text | default: settings.color_text | default: '#1D1D1F' }};
+      --color-foreground-secondary: {{ s.text_secondary | default: settings.color_secondary | default: '#6E6E73' }};
+      --color-foreground-muted: {{ s.text_muted | default: '#86868B' }};
+      --color-primary: {{ s.primary | default: settings.color_primary | default: '#0066FF' }};
+      --color-primary-hover: color-mix(in srgb, var(--color-foreground) 14%, var(--color-primary));
+      --color-primary-soft: color-mix(in srgb, var(--color-primary) 12%, var(--color-background));
+      --color-primary-foreground: {{ s.primary_fg | default: settings.color_primary_foreground | default: '#FFFFFF' }};
+      --color-button: {{ s.button | default: s.primary | default: settings.color_primary | default: '#0066FF' }};
+      --color-button-hover: color-mix(in srgb, #000000 18%, var(--color-button));
+      --color-button-label: {{ s.button_label | default: s.primary_fg | default: settings.color_primary_foreground | default: '#FFFFFF' }};
+      --color-border: {{ s.border | default: settings.color_border | default: '#E3E3E6' }};
+      --color-border-strong: color-mix(in srgb, var(--color-foreground) 14%, var(--color-border));
+      --color-surface-active: color-mix(in srgb, var(--color-foreground) 10%, var(--color-background));
+      --color-earth: #B64400;
+      --color-sky-tint: var(--color-surface);
+      /* Status colors are fixed accents, re-declared per scheme so they are
+         intentional in every scheme instead of frozen to scheme 1. */
+      --color-success: #248A3D;
+      --color-success-bg: #E3F4E5;
+      --color-info: var(--color-primary);
+      --color-warning: #B64400;
+      --color-warning-bg: #FDF0E6;
+      --color-danger: {{ settings.color_sale | default: '#B64400' }};
+      --color-danger-bg: #FAEDE6;
+      --color-on-media: #FFFFFF;
+      --color-badge-surface: rgba(255, 255, 255, 0.94);
+      --color-badge-text: #1D1D1F;
+      --color-badge-new: #B64400;
+      --color-badge-best-seller: #6E6E73;
+      --color-badge-sale: #B64400;
+      --color-badge-hot: #B64400;
+      --color-badge-limited: #6E6E73;
+      /* Utility aliases (bg-bg, text-fg...) declared at :root are frozen to scheme 1 -> re-declare inside each scheme so they follow the section's scheme. */
+      --color-bg: var(--color-background);
+      --color-fg: var(--color-foreground);
+      --color-fg-secondary: var(--color-foreground-secondary);
+      --color-fg-muted: var(--color-foreground-muted);
+      --color-primary-fg: var(--color-primary-foreground);
+      background-color: var(--color-background);
+      color: var(--color-foreground);
+    }
+  {%- endfor -%}
+</style>

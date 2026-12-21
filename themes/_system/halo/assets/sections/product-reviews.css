@@ -1,0 +1,271 @@
+/* Halo — Product reviews (product-reviews), Apple language
+   Gray chapter, white 18px review cards, orange stars, plain
+   rating text (no pill chips), round gray avatar initials,
+   12px-radius form fields and a blue pill submit. No blob
+   avatars, no dashed empty box. Dropzone/lightbox primitives
+   live in base.css. */
+
+div.product-reviews {
+  background-color: var(--color-surface);
+}
+
+.product-reviews__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gap-component);
+}
+
+.product-reviews .eyebrow,
+.product-reviews__eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  color: var(--color-earth);
+}
+
+.product-reviews__title {
+  font-size: clamp(var(--font-size-3xl), 4vw, 2.5rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+}
+
+.product-reviews__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-micro);
+  font-size: var(--font-size-base);
+  color: var(--color-foreground-secondary);
+}
+
+.product-reviews__avg {
+  gap: var(--space-1-5);
+  padding: var(--space-0);
+  border-radius: var(--radius-none);
+  background-color: transparent;
+}
+
+.product-reviews__avg-value {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.product-reviews__star {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--color-earth);
+}
+
+.product-reviews__star svg {
+  fill: currentColor;
+}
+
+.product-reviews__write::after {
+  content: "›";
+  margin-left: var(--space-1);
+}
+
+.product-reviews__write:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+  transform: none;
+}
+
+/* Write-a-review form: white 18px card, 12px fields. */
+.product-reviews__form-card {
+  padding: var(--space-8);
+  border-radius: calc(var(--radius-md) + var(--space-0-5));
+  background-color: var(--color-background);
+  max-width: var(--max-w-2xl);
+}
+
+.product-reviews .field__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-foreground-secondary);
+}
+
+.product-reviews__comment-input {
+  padding-block: var(--space-3);
+}
+
+/* Star picker: numbered circles, chosen one ringed blue. */
+.product-reviews .variant-pill-label {
+  width: var(--target-touch-lg);
+  height: var(--target-touch-lg);
+  min-height: var(--target-touch-lg);
+  padding: var(--space-0);
+  border-color: var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-background);
+  font-size: var(--font-size-base);
+  color: var(--color-foreground);
+}
+
+.product-reviews .variant-pill-label:hover {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-background);
+}
+
+.product-reviews .variant-pill-input:checked + .variant-pill-label {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-primary);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.product-reviews__submit {
+  align-self: flex-start;
+}
+
+.product-reviews__submit:hover {
+  transform: none;
+}
+
+/* Review cards: white 18px tiles on the gray chapter. */
+.product-reviews__grid {
+  gap: var(--space-5);
+}
+
+.product-reviews__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+  padding: var(--space-8);
+  border-radius: calc(var(--radius-md) + var(--space-0-5));
+  background-color: var(--color-background);
+  transition: transform var(--duration-hover) var(--ease-motion);
+}
+
+.product-reviews__card:hover {
+  transform: translateY(var(--hover-lift-y));
+}
+
+[data-card-hover-override="none"] .product-reviews__card:hover {
+  transform: none;
+}
+
+.product-reviews__card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-component);
+}
+
+.product-reviews__author-wrap {
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.product-reviews__avatar {
+  display: grid;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground-secondary);
+}
+
+.product-reviews__author {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.product-reviews__rating {
+  gap: var(--space-1-5);
+  padding: var(--space-0);
+  border-radius: var(--radius-none);
+  background-color: transparent;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.product-reviews__comment {
+  font-size: calc(var(--font-size-base) + 0.0625rem);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+.product-reviews__media {
+  padding-top: var(--space-1);
+}
+
+.product-reviews__video {
+  width: var(--space-16);
+  height: var(--space-16);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: calc(var(--radius-sm) + var(--space-1));
+  background-color: var(--color-surface);
+}
+
+.product-reviews__video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-reviews__thumb {
+  border-radius: calc(var(--radius-sm) + var(--space-1));
+}
+
+.product-reviews__thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Empty state: type only. */
+.product-reviews__empty {
+  align-items: flex-start;
+  padding: var(--space-10) var(--space-0);
+  border: var(--space-0);
+  border-radius: var(--radius-none);
+  background-color: transparent;
+  text-align: left;
+}
+
+.product-reviews__empty-icon {
+  display: inline-flex;
+  color: var(--color-foreground-muted);
+}
+
+.product-reviews__empty-icon .icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.product-reviews__empty-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+}
+
+.product-reviews__empty-text {
+  max-width: var(--max-w-md);
+  font-size: calc(var(--font-size-base) + 0.0625rem);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-reviews__card {
+    transition: none;
+  }
+
+  .product-reviews__card:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,160 @@
+{{ 'sections/snippet-hero-slide.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Halo Apple-stage hero slide: one centred composition for every layout
+  value — small eyebrow, display headline, grey subheading, blue pill
+  CTA + text link on the black stage, then the product media as a wide
+  rounded panel beneath the words. No text over the image, no split
+  columns; chip_1/chip_2 render as a quiet meta line under the CTAs.
+  Required variables:
+  - s_layout, s_full_width, s_text_position, s_overlay_strength
+  - s_eyebrow, s_heading, s_subheading, s_image, s_mobile_image
+  - s_primary_label, s_primary_link, s_secondary_label, s_secondary_link
+  - s_chip_1, s_chip_2 (optional plain meta notes on the side rail)
+  - s_btn_hover, s_banner_hover, s_heading_tag, s_is_first, s_has_slider, s_attrs
+  - s_index, s_total (optional slide position for the meta row)
+{%- endcomment -%}
+
+{%- liquid
+  assign resolved_eyebrow = s_eyebrow
+  assign resolved_heading = s_heading
+  assign resolved_subheading = s_subheading
+  assign resolved_image = s_image
+  if s_product != blank
+    if resolved_eyebrow == blank
+      assign resolved_eyebrow = s_product.vendor | default: s_product.collections.first.title
+    endif
+    if resolved_heading == blank
+      assign resolved_heading = s_product.title
+    endif
+    if resolved_subheading == blank
+      assign product_summary = s_product.excerpt | default: s_product.description | strip_html | strip
+      if product_summary != blank
+        assign resolved_subheading = product_summary | truncate: 180
+      endif
+    endif
+    if resolved_image == blank
+      assign resolved_image = s_product.featured_image
+    endif
+  endif
+
+  assign img_loading = 'lazy'
+  assign img_fetch = ''
+  if s_is_first
+    assign img_loading = 'eager'
+    assign img_fetch = 'high'
+  endif
+
+  assign scrim_modifier = 'hero-slide--scrim-medium'
+  if s_overlay_strength == 'light'
+    assign scrim_modifier = 'hero-slide--scrim-light'
+  elsif s_overlay_strength == 'dark'
+    assign scrim_modifier = 'hero-slide--scrim-dark'
+  endif
+
+  assign layout_modifier = 'hero-slide--offset'
+  if s_layout == 'overlay' or s_layout == 'full-bleed'
+    assign layout_modifier = 'hero-slide--span'
+  endif
+  if s_layout == 'centered' or s_text_position == 'center'
+    assign layout_modifier = 'hero-slide--centered'
+  endif
+
+  assign slide_index = s_index | default: 1
+  assign slide_total = s_total | default: 1
+-%}
+
+<div
+  class="hero-slide {{ layout_modifier }} {{ scrim_modifier }}{% if s_has_slider %} hero-slide--has-controls{% endif %}"
+  data-banner
+  {% if s_banner_hover != 'inherit' and s_banner_hover != blank %}data-hover="{{ s_banner_hover | escape }}"{% endif %}
+  {{ s_attrs }}
+>
+  <div class="hero-slide__content" data-banner-content>
+    <div class="hero-slide__top">
+      {%- if resolved_eyebrow != blank -%}
+        <span class="hero-slide__eyebrow">{{ resolved_eyebrow | escape }}</span>
+      {%- endif -%}
+      {%- if slide_total > 1 -%}
+        <span class="hero-slide__index" aria-hidden="true">{{ slide_index | prepend: '0' | slice: -2, 2 }}&thinsp;/&thinsp;{{ slide_total | prepend: '0' | slice: -2, 2 }}</span>
+      {%- endif -%}
+    </div>
+
+    <div class="hero-slide__bottom">
+      <div class="hero-slide__headline">
+        {% if resolved_heading != blank %}<{{ s_heading_tag }} class="hero-slide__title">{{ resolved_heading | escape }}</{{ s_heading_tag }}>{% endif %}
+      </div>
+
+      <div class="hero-slide__aside">
+        {%- if resolved_subheading != blank -%}
+          <p class="hero-slide__text">{{ resolved_subheading | escape }}</p>
+        {%- endif -%}
+
+        {%- if s_primary_label != blank or s_secondary_label != blank -%}
+          <div class="hero-slide__actions">
+            {%- if s_primary_label != blank -%}
+              <a
+                href="{{ s_primary_link | default: routes.all_products_collection_url | escape }}"
+                class="button button--lg"
+                {% if s_btn_hover != 'inherit' and s_btn_hover != blank %}data-hover="{{ s_btn_hover | escape }}"{% endif %}
+              >
+                <span>{{ s_primary_label | escape }}</span>
+              </a>
+            {%- endif -%}
+            {%- if s_secondary_label != blank -%}
+              <a
+                href="{{ s_secondary_link | default: routes.collections_url | escape }}"
+                class="hero-slide__cta-link"
+                {% if s_btn_hover != 'inherit' and s_btn_hover != blank %}data-hover="{{ s_btn_hover | escape }}"{% endif %}
+              >
+                <span>{{ s_secondary_label | escape }}</span>
+                <span class="icon">{% icon 'chevron-right' %}</span>
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if s_chip_1 != blank or s_chip_2 != blank -%}
+        <div class="hero-slide__rail">
+          {%- if s_chip_1 != blank -%}<span class="hero-slide__rail-note">{{ s_chip_1 | escape }}</span>{%- endif -%}
+          {%- if s_chip_1 != blank and s_chip_2 != blank -%}<span class="hero-slide__rail-dot" aria-hidden="true"></span>{%- endif -%}
+          {%- if s_chip_2 != blank -%}<span class="hero-slide__rail-note">{{ s_chip_2 | escape }}</span>{%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="hero-slide__media" data-banner-media>
+    {%- if resolved_image != blank -%}
+      {%- if s_mobile_image != blank -%}
+        <img
+          src="{{ s_mobile_image | image_url: width: 900 | escape }}"
+          alt="{{ s_mobile_image.alt | default: resolved_heading | escape }}"
+          class="hero-slide__img hero-slide__img--mobile"
+          loading="{{ img_loading }}"
+          {% if img_fetch != blank %}fetchpriority="{{ img_fetch }}"{% endif %}
+        />
+        <img
+          src="{{ resolved_image | image_url: width: 1920 | escape }}"
+          alt="{{ resolved_image.alt | default: resolved_heading | escape }}"
+          class="hero-slide__img hero-slide__img--desktop"
+          loading="{{ img_loading }}"
+          {% if img_fetch != blank %}fetchpriority="{{ img_fetch }}"{% endif %}
+        />
+      {%- else -%}
+        <img
+          src="{{ resolved_image | image_url: width: 1920 | escape }}"
+          alt="{{ resolved_image.alt | default: resolved_heading | escape }}"
+          class="hero-slide__img"
+          loading="{{ img_loading }}"
+          {% if img_fetch != blank %}fetchpriority="{{ img_fetch }}"{% endif %}
+        />
+      {%- endif -%}
+    {%- else -%}
+      <div class="hero-slide__placeholder">
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'hero-slide__placeholder-svg' }}
+      </div>
+    {%- endif -%}
+    <div class="hero-slide__scrim" aria-hidden="true"></div>
+  </div>
+</div>

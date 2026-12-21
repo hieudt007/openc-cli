@@ -1,0 +1,438 @@
+/* Halo — Footer (sections/footer)
+   Apple directory footer: light grey chapter (scheme-2), 12px grey
+   copy inside a 1024px measure, small semibold column headings,
+   plain links, hairlines between chapters. No poster wordmark, no
+   wave, no cards. Scheme colors come from the color-{{ scheme }}
+   wrapper. */
+
+.footer {
+  position: relative;
+  border-top: var(--border-hairline) solid var(--color-border);
+  background-color: var(--color-background);
+  color: var(--color-foreground-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-snug);
+}
+
+.footer__inner {
+  max-width: var(--max-w-5xl);
+  padding-inline: var(--space-5);
+  padding-block: var(--space-10) var(--space-6);
+}
+
+.footer__grid {
+  display: grid;
+  gap: var(--space-8) var(--gap-block);
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.footer__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__col--brand,
+  .footer__col--newsletter,
+  .footer__col--custom {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-10) var(--gap-block);
+  }
+
+  /* Directory columns: brand and newsletter bookend the link lists */
+  .footer__col--brand,
+  .footer__col--brand-narrow {
+    grid-column: span 3;
+  }
+
+  .footer__col--links {
+    grid-column: span 2;
+  }
+
+  .footer__col--newsletter {
+    grid-column: span 3;
+  }
+
+  .footer__col--custom {
+    grid-column: span 3;
+  }
+}
+
+/* --- Brand: small wordmark, quiet meta --- */
+.footer__brand-title {
+  display: flex;
+  align-items: center;
+}
+
+.footer__wordmark {
+  font-family: var(--font-heading-family);
+  font-size: var(--font-size-price);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-none);
+  color: var(--color-foreground);
+}
+
+.footer__brand-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.footer__brand-text {
+  max-width: var(--max-w-xs);
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--color-foreground-secondary);
+}
+
+.footer__contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-secondary);
+}
+
+.footer__contact-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-micro);
+}
+
+.footer__contact-row .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  flex-shrink: 0;
+  margin-top: var(--space-0-5);
+  color: var(--color-foreground-muted);
+}
+
+.footer__phone {
+  color: var(--color-foreground-secondary);
+  text-decoration: none;
+}
+
+.footer__phone:hover {
+  color: var(--color-foreground);
+  text-decoration: underline;
+  text-underline-offset: var(--space-0-5);
+}
+
+/* --- Link columns: 12px semibold heading, plain grey links --- */
+.footer__heading {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground);
+}
+
+.footer__text {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--color-foreground-secondary);
+}
+
+.footer__link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.footer__link {
+  display: inline-block;
+  padding-block: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground-secondary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.footer__link:hover {
+  color: var(--color-foreground);
+  text-decoration: underline;
+  text-underline-offset: var(--space-0-5);
+}
+
+.footer__link--inline {
+  padding-block: var(--space-0);
+  font-size: var(--font-size-xs);
+}
+
+/* Mobile accordions for link columns; static headings on desktop.
+   Chevron rotation comes from base.css details[open] > summary > .icon. */
+.footer__accordion {
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.footer__accordion .accordion__summary {
+  padding-block: var(--space-3);
+}
+
+.footer__accordion .footer__link-list {
+  padding-bottom: var(--space-4);
+}
+
+.footer__links-desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .footer__accordion {
+    display: none;
+  }
+
+  .footer__links-desktop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+}
+
+/* --- Newsletter: directory-quiet, white pill field --- */
+.footer__col--newsletter {
+  gap: var(--space-2);
+}
+
+.footer__newsletter-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.footer__newsletter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Own class; base input styling stays untouched */
+.footer .footer__newsletter-input {
+  flex: 1 1 var(--max-w-xs);
+  width: auto;
+  min-width: 0;
+  min-height: var(--control-height-md);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  font-size: var(--font-size-cta);
+  transition: border-color var(--duration-fast) var(--ease-default);
+}
+
+.footer .footer__newsletter-input::placeholder {
+  color: var(--color-foreground-muted);
+}
+
+.footer .footer__newsletter-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.footer__newsletter-submit {
+  flex-shrink: 0;
+}
+
+/* Interest toggles: plain text choices, blue when picked, no chips */
+.footer__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.footer__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding-block: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-none);
+  color: var(--color-foreground-muted);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.footer__chip:hover {
+  color: var(--color-foreground);
+}
+
+.footer__chip-dot {
+  flex-shrink: 0;
+  width: var(--badge-dot-size);
+  height: var(--badge-dot-size);
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-strong);
+  transition: background-color var(--duration-fast) var(--ease-default);
+}
+
+.footer__chip:has(.footer__chip-input:checked) {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.footer__chip:has(.footer__chip-input:checked) .footer__chip-dot {
+  background-color: var(--color-primary);
+}
+
+.footer__chip:has(.footer__chip-input:focus-visible) {
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+.footer__form-status {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+/* --- Bottom bar: legal line over a hairline --- */
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-8);
+  margin-top: var(--space-10);
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline) solid var(--color-border);
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-muted);
+}
+
+.footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+}
+
+.footer__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+}
+
+.footer__text-button {
+  appearance: none;
+  padding: var(--space-1) var(--space-0);
+  border: 0;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-foreground-muted);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.footer__text-button:hover {
+  color: var(--color-foreground);
+  text-decoration: underline;
+  text-underline-offset: var(--space-0-5);
+}
+
+.footer__locale {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-micro);
+}
+
+.footer__locale .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-foreground-muted);
+}
+
+.footer .footer__locale-select {
+  width: auto;
+  min-height: var(--target-touch-sm);
+  padding-inline: var(--space-1) var(--space-5);
+  border: var(--space-0);
+  border-radius: var(--radius-none);
+  background-color: transparent;
+  color: var(--color-foreground-secondary);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.footer__payments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-micro);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer__payment {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer__payment svg {
+  display: block;
+  height: var(--space-5);
+  width: auto;
+  border-radius: var(--radius-xs);
+}
+
+.footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Bare social icons follow the footer ink (contextual state rule) */
+.footer[data-reveal] .footer__social .icon-button {
+  color: var(--color-foreground-secondary);
+}
+
+.footer[data-reveal] .footer__social .icon-button:hover {
+  background-color: transparent;
+  color: var(--color-foreground);
+  transform: none;
+}
+
+.footer[data-reveal] .footer__social .icon-button .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer__link,
+  .footer__chip,
+  .footer__chip-dot,
+  .footer__text-button,
+  .footer .footer__newsletter-input {
+    transition: none;
+  }
+}

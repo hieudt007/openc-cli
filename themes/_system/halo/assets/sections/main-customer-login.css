@@ -1,0 +1,112 @@
+/* Terra — Customer login (OTP)
+   DNA: sand-cream card bo tron, blob user tile, earth eyebrow, Fraunces
+   heading, pill form fields with help text (library form-field.html),
+   status pill, full-width forest pill CTA. No preview route in openc-cli;
+   hooks (customer-login, data-otp-*) are untouched.
+   Shared primitives (.field, .field__label, .field__input--pill, .button,
+   .hidden) live in base.css. */
+
+.main-customer-login {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.main-customer-login__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  max-width: var(--max-w-md);
+  margin-inline: auto;
+  padding: var(--space-12) var(--page-gutter);
+}
+
+@media (min-width: 768px) {
+  .main-customer-login__inner {
+    padding-block: var(--space-20);
+  }
+}
+
+.main-customer-login__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--card-radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.main-customer-login__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-micro);
+  text-align: center;
+}
+
+.main-customer-login__tile {
+  display: grid;
+  place-items: center;
+  width: var(--space-14);
+  height: var(--space-14);
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-blob);
+  background-color: var(--color-bubble);
+  color: var(--color-primary);
+}
+
+.main-customer-login__tile-icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.main-customer-login__eyebrow {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-earth);
+}
+
+.main-customer-login__message {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-secondary);
+}
+
+.main-customer-login__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+}
+
+.main-customer-login__status {
+  align-self: center;
+  padding: var(--space-1-5) var(--space-3-5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-success-bg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-success);
+  text-align: center;
+}
+
+.main-customer-login__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-component);
+}
+
+.main-customer-login__form input {
+  width: 100%;
+}
+
+.main-customer-login__help {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-foreground-muted);
+}
+
+.main-customer-login__otp-input {
+  text-align: center;
+}

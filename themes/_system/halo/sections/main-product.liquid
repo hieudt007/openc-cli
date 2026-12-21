@@ -1,0 +1,914 @@
+{{ 'sections/main-product.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'scheme-1' | escape
+  assign banner_hover = section.settings.banner_hover | default: 'inherit'
+  assign btn_hover = section.settings.button_hover | default: 'inherit'
+  assign reveal_ov = section.settings.reveal | default: 'inherit'
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign product_form_id = 'ProductForm-' | append: section.id
+  assign main_media = current_variant.featured_image | default: product.featured_image
+  assign rating_val = product.metafields.reviews.rating.value | default: product.avgRating
+  assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size | default: 0
+  assign specs_list = product.metafields.custom.specs.value | default: product.metafields.custom.specs
+  assign faq_list = product.metafields.custom.faq.value | default: product.metafields.custom.faq
+  assign gift_offers = product.metafields.custom.giftproduct.value | default: product.metafields.custom.giftproduct
+  assign cross_sell = product.metafields.custom.cross_sell | default: recommendations.products
+  assign share_url = product.url | default: request.path
+  assign zoom_mode = section.settings.image_zoom | default: 'lightbox'
+  assign specs_probe = specs_list.first
+  assign faq_probe = faq_list.first
+-%}
+
+<div
+  class="color-{{ scheme }} bg-bg text-fg"
+  data-pdp-section
+  data-reveal
+  {% if reveal_ov != 'inherit' and reveal_ov != blank %}data-reveal-override="{{ reveal_ov | escape }}"{% endif %}
+  {% if banner_hover != 'inherit' and banner_hover != blank %}data-banner-hover-override="{{ banner_hover | escape }}"{% endif %}
+  {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
+>
+  <div class="container section-pad main-product">
+    <nav class="main-product__crumbs" aria-label="Breadcrumb">
+      <ol class="main-product__crumbs-list">
+        <li>
+          <a href="{{ routes.root_url | default: '/' | escape }}" class="main-product__crumb">Home</a>
+        </li>
+        {%- if product.collections.first != blank -%}
+          <li class="main-product__crumb-sep" aria-hidden="true">›</li>
+          <li>
+            <a href="{{ product.collections.first.url | escape }}" class="main-product__crumb">{{ product.collections.first.title | escape }}</a>
+          </li>
+        {%- endif -%}
+        <li class="main-product__crumb-sep" aria-hidden="true">›</li>
+        <li aria-current="page" class="main-product__crumb main-product__crumb--current">{{ product.title | escape }}</li>
+      </ol>
+    </nav>
+
+    <div class="main-product__layout">
+      <div class="main-product__gallery-col">
+        <product-gallery class="stack--micro main-product__gallery" data-banner data-zoom-mode="{{ zoom_mode | escape }}">
+          <script type="application/json" data-gallery-images>
+            [
+              {%- if product.images.size > 0 -%}
+                {%- for image in product.images -%}
+                  {
+                    "src": {{ image | image_url: width: 1600 | json }},
+                    "thumb": {{ image | image_url: width: 240 | json }},
+                    "alt": {{ image.alt | default: product.title | json }}
+                  }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              {%- elsif main_media != blank -%}
+                {
+                  "src": {{ main_media | image_url: width: 1600 | json }},
+                  "thumb": {{ main_media | image_url: width: 240 | json }},
+                  "alt": {{ main_media.alt | default: product.title | json }}
+                }
+              {%- endif -%}
+            ]
+          </script>
+          <div
+            data-gallery-main
+            data-banner-media
+            {% if zoom_mode != 'none' %}data-zoom-mode="{{ zoom_mode | escape }}"{% endif %}
+            class="main-product__media"
+          >
+            {%- if main_media != blank -%}
+              <img
+                src="{{ main_media | image_url: width: 1200 | escape }}"
+                data-zoom-src="{{ main_media | image_url: width: 1600 | escape }}"
+                alt="{{ main_media.alt | default: product.title | escape }}"
+                class="main-product__img"
+                loading="eager"
+              />
+              {%- if product.isFlashSale -%}
+                <span class="badge badge--dot badge--sale main-product__media-badge">
+                  <span class="badge__dot" aria-hidden="true"></span>Flash sale
+                </span>
+              {%- elsif current_variant.compare_at_price > current_variant.price -%}
+                <span class="badge badge--dot badge--sale main-product__media-badge">
+                  <span class="badge__dot" aria-hidden="true"></span>Sale
+                </span>
+              {%- endif -%}
+              {%- if zoom_mode != 'none' -%}
+                <button
+                  type="button"
+                  class="icon-button icon-button--overlay icon-button--pill gallery-zoom-btn"
+                  data-gallery-zoom-btn
+                  aria-label="Zoom image"
+                  title="Zoom image"
+                >
+                  <span class="icon">{% icon 'zoom-in' %}</span>
+                </button>
+              {%- endif -%}
+            {%- else -%}
+              <div class="main-product__placeholder">
+                {{ 'product-1' | placeholder_svg_tag: 'main-product__placeholder-svg' }}
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- if section.settings.gallery_layout != 'stacked' and product.images.size > 1 -%}
+            <div class="main-product__thumbs">
+              {%- for image in product.images -%}
+                <button
+                  type="button"
+                  data-gallery-thumb
+                  data-src="{{ image | image_url: width: 1200 | escape }}"
+                  data-zoom-src="{{ image | image_url: width: 1600 | escape }}"
+                  aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                  class="main-product__thumb"
+                >
+                  <img src="{{ image | image_url: width: 240 | escape }}" alt="{{ image.alt | default: product.title | escape }}" class="main-product__thumb-img" loading="lazy" />
+                </button>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </product-gallery>
+      </div>
+
+      <div class="stack--component main-product__buybox {% if section.settings.enable_sticky_info != false %}main-product__buybox--sticky{% endif %}" data-product-root>
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when '@app' -%}
+                <div {{ block.shopify_attributes }}>{% render block %}</div>
+
+              {%- when 'vendor' -%}
+                {%- if product.vendor != blank or product.brand != blank -%}
+                  <div class="cluster main-product__vendor" {{ block.shopify_attributes }}>
+                    {%- if block.settings.show_label != false -%}
+                      <span class="main-product__vendor-label">Brand:</span>
+                    {%- endif -%}
+                    {%- if product.brand.url != blank -%}
+                      <a href="{{ product.brand.url | escape }}" class="main-product__vendor-link">
+                        {{ product.vendor | default: product.brand.title | escape }}
+                      </a>
+                    {%- else -%}
+                      <span class="main-product__vendor-name">{{ product.vendor | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'category' -%}
+                {%- if product.collections.size > 0 or product.type != blank -%}
+                  <div class="cluster main-product__categories" {{ block.shopify_attributes }}>
+                    {%- for col in product.collections limit: 4 -%}
+                      <a href="{{ col.url | escape }}" class="eyebrow main-product__category-link">{{ col.title | escape }}</a>
+                    {%- endfor -%}
+                    {%- if product.type != blank -%}
+                      <span class="eyebrow">{{ product.type | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'title' -%}
+                <div {{ block.shopify_attributes }}>
+                  {%- if block.settings.show_vendor and product.vendor != blank -%}
+                    <div class="eyebrow main-product__eyebrow">{{ product.vendor | escape }}</div>
+                  {%- endif -%}
+                  <h1 class="h1 main-product__title">{{ product.title | escape }}</h1>
+                </div>
+
+              {%- when 'rating' -%}
+                {%- if rating_val != blank or block.settings.show_zero_rating -%}
+                  <div class="cluster main-product__rating" {{ block.shopify_attributes }}>
+                    <a href="#ProductReviews" class="cluster main-product__rating-link">
+                      <span class="icon main-product__rating-star">{% icon 'star' %}</span>
+                      <span class="main-product__rating-value">{{ rating_val | default: 0 | round: 1 | escape }}</span>
+                      <span>({{ rating_count | default: 0 | escape }} reviews)</span>
+                    </a>
+                  </div>
+                {%- endif -%}
+
+              {%- when 'price' -%}
+                {%- liquid
+                  assign active_price = current_variant.price | default: product.price
+                  assign active_compare = current_variant.compare_at_price | default: product.compare_at_price
+                -%}
+                <div class="stack--micro" {{ block.shopify_attributes }}>
+                  <div class="cluster main-product__price-row">
+                    <span class="main-product__price-value tabular-nums" data-pdp-price>
+                      {{ active_price | money | escape }}
+                    </span>
+                    <span class="price__compare" data-pdp-compare {% unless active_compare > active_price %}hidden{% endunless %}>
+                      {{ active_compare | money | escape }}
+                    </span>
+                    {%- if active_compare > active_price -%}
+                      <span class="main-product__sale-label">Sale</span>
+                    {%- endif -%}
+                  </div>
+                  {%- if product.isFlashSale -%}
+                    <div class="cluster main-product__flash">
+                      <span class="main-product__flash-label">Flash sale</span>
+                      <div class="cluster main-product__flash-meta">
+                        {%- if product.flashSaleItem.quantityLimit != blank and product.flashSaleItem.quantityLimit > 0 -%}
+                          <span>Sold {{ product.flashSaleItem.soldQuantity | default: 0 | escape }}/{{ product.flashSaleItem.quantityLimit | escape }}</span>
+                        {%- endif -%}
+                        {%- if product.flashSaleEndTime != blank -%}
+                          <span class="tabular-nums main-product__flash-countdown" data-flash-countdown="{{ product.flashSaleEndTime | escape }}">--:--:--</span>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  {%- endif -%}
+                  {%- if block.settings.show_tax_note -%}
+                    <p class="main-product__tax-note">Taxes and shipping calculated at checkout.</p>
+                  {%- endif -%}
+                </div>
+
+              {%- when 'sku' -%}
+                {%- assign active_sku = current_variant.sku | default: product.sku -%}
+                {%- if active_sku != blank or block.settings.show_when_empty -%}
+                  <div class="cluster main-product__meta-row" {{ block.shopify_attributes }}>
+                    <span>SKU: <strong class="main-product__meta-strong" data-pdp-sku>{{ active_sku | default: '—' | escape }}</strong></span>
+                    {%- if current_variant.barcode != blank -%}
+                      <span>Barcode: <strong class="main-product__meta-strong">{{ current_variant.barcode | escape }}</strong></span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'inventory' -%}
+                {%- liquid
+                  assign threshold = block.settings.inventory_threshold | default: 5 | plus: 0
+                  assign stock_qty = current_variant.inventory_quantity
+                  assign stock_avail = current_variant.available
+                  if stock_avail == nil
+                    assign stock_avail = product.available
+                  endif
+                -%}
+                <div class="cluster main-product__inventory" {{ block.shopify_attributes }}>
+                  <span class="icon main-product__inventory-icon">{% icon 'package' %}</span>
+                  <span
+                    data-pdp-stock
+                    data-low-threshold="{{ threshold | escape }}"
+                    data-instock-label="In stock"
+                    data-low-label="Low stock:"
+                    data-soldout-label="Out of stock"
+                    {% if stock_avail == false %}
+                      data-stock-state="out"
+                    {% elsif stock_qty != nil and stock_qty > 0 and stock_qty <= threshold %}
+                      data-stock-state="low"
+                    {% else %}
+                      data-stock-state="in"
+                    {% endif %}
+                  >
+                    {%- if stock_avail == false -%}
+                      Out of stock
+                    {%- elsif stock_qty != nil and stock_qty > 0 and stock_qty <= threshold -%}
+                      Low stock: {{ stock_qty | escape }} left
+                    {%- else -%}
+                      In stock
+                    {%- endif -%}
+                  </span>
+                </div>
+
+              {%- when 'short_description' -%}
+                {%- if product.excerpt != blank -%}
+                  <p class="main-product__excerpt" {{ block.shopify_attributes }}>
+                    {{ product.excerpt | strip_html | escape }}
+                  </p>
+                {%- endif -%}
+
+              {%- when 'variant_picker' -%}
+                {%- unless product.has_only_default_variant -%}
+                  <variant-picker class="stack--component main-product__variants" {{ block.shopify_attributes }}>
+                    <script type="application/json">{{ product.variants | json }}</script>
+                    {%- for option in product.options_with_values -%}
+                      <fieldset data-option-group class="main-product__option">
+                        <legend class="field__label">{{ option.name | escape }}</legend>
+                        <div class="main-product__option-grid" role="radiogroup" aria-label="{{ option.name | escape }}">
+                          {%- for value in option.values -%}
+                            {%- assign opt_id = 'Option-' | append: section.id | append: '-' | append: option.position | append: '-' | append: forloop.index -%}
+                            <span class="main-product__option-pill">
+                              <input
+                                type="radio"
+                                id="{{ opt_id }}"
+                                name="options[{{ option.name | escape }}]"
+                                value="{{ value | escape }}"
+                                class="sr-only variant-pill-input"
+                                {% if option.selected_value == value or forloop.first %}checked{% endif %}
+                              />
+                              <label class="variant-pill-label main-product__option-label" for="{{ opt_id }}">{{ value | escape }}</label>
+                            </span>
+                          {%- endfor -%}
+                        </div>
+                      </fieldset>
+                    {%- endfor -%}
+                  </variant-picker>
+                {%- endunless -%}
+
+              {%- when 'quantity_selector' -%}
+                <div class="cluster main-product__qty-row" {{ block.shopify_attributes }}>
+                  <span class="field__label">Quantity</span>
+                  <quantity-input class="qty-control--pill main-product__qty">
+                    <button type="button" class="icon-button" aria-label="Decrease quantity" data-qty-step="-1">
+                      <span class="icon">{% icon 'minus' %}</span>
+                    </button>
+                    <input
+                      type="number"
+                      name="quantity"
+                      form="{{ product_form_id }}"
+                      value="1"
+                      min="1"
+                      aria-label="Quantity"
+                      class="qty-control__input"
+                    />
+                    <button type="button" class="icon-button" aria-label="Increase quantity" data-qty-step="1">
+                      <span class="icon">{% icon 'plus' %}</span>
+                    </button>
+                  </quantity-input>
+                </div>
+
+              {%- when 'buy_buttons' -%}
+                <div class="stack--micro" {{ block.shopify_attributes }}>
+                  {%- if gift_offers != blank and gift_offers.size > 0 -%}
+                    <div class="stack--micro main-product__gift">
+                      <div class="main-product__gift-title">Choose free gift offer</div>
+                      <div class="stack--micro">
+                        {%- for offer in gift_offers limit: 5 -%}
+                          {%- assign gift_handle = offer.handle | default: offer.slug | default: offer.id -%}
+                          {%- assign gift_label = offer.title | default: offer.name | default: offer -%}
+                          {%- if gift_handle != blank -%}
+                            <label class="cluster main-product__gift-option">
+                              <input
+                                type="radio"
+                                name="properties[_selected_gift]"
+                                form="{{ product_form_id }}"
+                                value="{{ gift_handle | escape }}"
+                                {% if forloop.first %}checked{% endif %}
+                              />
+                              <span>{{ gift_label | escape }}</span>
+                            </label>
+                          {%- else -%}
+                            <div>&bull; {{ gift_label | escape }}</div>
+                          {%- endif -%}
+                        {%- endfor -%}
+                      </div>
+                    </div>
+                  {%- endif -%}
+
+                  <div class="main-product__buy-row">
+                    <product-form class="main-product__form">
+                      <form id="{{ product_form_id }}" class="stack--micro">
+                        <input type="hidden" name="id" value="{{ current_variant.id | escape }}" />
+                        <button
+                          type="submit"
+                          class="button button--lg button--full main-product__add"
+                          data-add-text="Add to Bag"
+                          data-soldout-text="Sold out"
+                          {% if current_variant.available == false or product.available == false %}disabled{% endif %}
+                        >
+                          {%- if current_variant.available == false or product.available == false -%}
+                            Sold out
+                          {%- else -%}
+                            Add to Bag
+                          {%- endif -%}
+                        </button>
+                        <button
+                          type="submit"
+                          name="return_to"
+                          value="/checkout"
+                          class="button button--ghost button--lg button--full main-product__buy-now"
+                          data-pdp-buy-now
+                          {% if current_variant.available == false or product.available == false %}disabled{% endif %}
+                        >
+                          Buy it now
+                        </button>
+                      </form>
+                    </product-form>
+
+                    {%- if block.settings.show_wishlist != false -%}
+                      <button
+                        type="button"
+                        class="icon-button icon-button--bare icon-button--lg main-product__wishlist"
+                        data-wishlist-toggle
+                        data-product-id="{{ product.id | escape }}"
+                        aria-pressed="false"
+                        aria-label="Save to wishlist"
+                      >
+                        <span class="icon">{% icon 'heart' %}</span>
+                      </button>
+                    {%- endif -%}
+                  </div>
+
+                  {%- if block.settings.show_stock_notify != false -%}
+                    <stock-notify
+                      class="stack--micro main-product__stock-notify"
+                      data-product-id="{{ product.id | escape }}"
+                      data-variant-id="{{ current_variant.id | escape }}"
+                      {% unless current_variant.available == false or product.available == false %}hidden{% endunless %}
+                    >
+                      <div class="main-product__stock-notify-title">Notify me when available</div>
+                      <form class="main-product__stock-form" data-stock-notify-form>
+                        <input type="email" required placeholder="Email address" aria-label="Email address" class="field__input main-product__stock-email" data-stock-email />
+                        <button type="submit" class="button button--lg" data-stock-submit>Notify</button>
+                      </form>
+                      <p class="main-product__stock-status" data-stock-status hidden></p>
+                    </stock-notify>
+                  {%- endif -%}
+                </div>
+
+              {%- when 'description' -%}
+                {%- if product.description != blank -%}
+                  <div class="main-product__desc-block" {{ block.shopify_attributes }}>
+                    {%- if block.settings.collapsible -%}
+                      <details class="accordion__item main-product__acc-item main-product__desc-accordion" open>
+                        <summary class="accordion__summary">
+                          <span>{{ block.settings.heading | default: 'Description' | escape }}</span>
+                          <span class="icon">{% icon 'chevron-down' %}</span>
+                        </summary>
+                        <div class="accordion__content rte">
+                          {{ product.description }}
+                        </div>
+                      </details>
+                    {%- else -%}
+                      {%- if block.settings.heading != blank -%}
+                        <h2 class="main-product__block-heading">{{ block.settings.heading | escape }}</h2>
+                      {%- endif -%}
+                      <div class="rte main-product__desc-text">
+                        {{ product.description }}
+                      </div>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'specs' -%}
+                {%- if specs_list != blank and specs_list.size > 0 -%}
+                  <div class="stack--micro main-product__specs-block" {{ block.shopify_attributes }}>
+                    <h2 class="main-product__block-heading">{{ block.settings.heading | default: 'Specifications' | escape }}</h2>
+                    {%- if specs_probe.label != blank or specs_probe.name != blank or specs_probe.key != blank -%}
+                      <dl class="main-product__spec-list">
+                        {%- for spec in specs_list -%}
+                          {%- assign spec_label = spec.label | default: spec.name | default: spec.key -%}
+                          {%- assign spec_value = spec.value | default: spec.val -%}
+                          {%- if spec_label != blank or spec_value != blank -%}
+                            <div class="main-product__spec-row">
+                              <dt class="main-product__spec-label">{{ spec_label | escape }}</dt>
+                              <dd class="main-product__spec-value">{{ spec_value | escape }}</dd>
+                            </div>
+                          {%- endif -%}
+                        {%- endfor -%}
+                      </dl>
+                    {%- else -%}
+                      <p class="main-product__spec-text">{{ specs_list | join: ', ' | escape }}</p>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'faq' -%}
+                {%- if faq_list != blank and faq_list.size > 0 -%}
+                  <div class="accordion" {{ block.shopify_attributes }}>
+                    {%- if faq_probe.question != blank or faq_probe.q != blank -%}
+                      {%- for item in faq_list -%}
+                        <details class="accordion__item main-product__acc-item">
+                          <summary class="accordion__summary">
+                            <span>{{ item.question | default: item.q | escape }}</span>
+                            <span class="icon">{% icon 'chevron-down' %}</span>
+                          </summary>
+                          <div class="accordion__content">
+                            {{ item.answer | default: item.a | escape }}
+                          </div>
+                        </details>
+                      {%- endfor -%}
+                    {%- else -%}
+                      <p class="main-product__faq-text">{{ faq_list | join: ', ' | escape }}</p>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'collapsible_tab' -%}
+                <div class="accordion-block" {{ block.shopify_attributes }}>
+                  <details class="accordion__item main-product__acc-item" {% if block.settings.open_by_default %}open{% endif %}>
+                    <summary class="accordion__summary">
+                      <span class="cluster">
+                        {%- if block.settings.icon != 'none' and block.settings.icon != blank -%}
+                          <span class="icon">{% icon block.settings.icon %}</span>
+                        {%- endif -%}
+                        <span>{{ block.settings.heading | default: 'Details' | escape }}</span>
+                      </span>
+                      <span class="icon">
+                        {% icon 'chevron-down' %}
+                      </span>
+                    </summary>
+                    <div class="accordion__content">
+                      {{ block.settings.content }}
+                    </div>
+                  </details>
+                </div>
+
+              {%- when 'popup' -%}
+                {%- assign modal_id = 'ProductPopup-' | append: section.id | append: '-' | append: block.id -%}
+                {%- assign popup_label = block.settings.text | default: 'Size guide' -%}
+                {%- assign popup_heading = block.settings.heading | default: popup_label -%}
+                <div {{ block.shopify_attributes }}>
+                  <button type="button" class="button button--ghost button--lg main-product__popup-btn" data-modal-open="{{ modal_id }}">
+                    {{ popup_label | escape }}
+                  </button>
+                  <ui-modal id="{{ modal_id }}" class="modal" data-overlay="modal" role="dialog" aria-modal="true" aria-label="{{ popup_heading | escape }}">
+                    <div class="overlay-backdrop" data-close-overlay></div>
+                    <div class="modal__dialog main-product__modal-dialog" data-overlay-panel>
+                      <div class="main-product__modal-head">
+                        <h3 class="h4">{{ popup_heading | escape }}</h3>
+                        <button type="button" class="icon-button" aria-label="Close" data-close-overlay>
+                          <span class="icon">{% icon 'x' %}</span>
+                        </button>
+                      </div>
+                      {%- if block.settings.content != blank -%}
+                        <div class="rte main-product__modal-content">
+                          {{ block.settings.content }}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  </ui-modal>
+                </div>
+
+              {%- when 'text' -%}
+                {%- if block.settings.text != blank -%}
+                  <div class="cluster main-product__text-row" {{ block.shopify_attributes }}>
+                    {%- if block.settings.icon != 'none' and block.settings.icon != blank -%}
+                      <span class="icon">{% icon block.settings.icon %}</span>
+                    {%- endif -%}
+                    <div>{{ block.settings.text | escape }}</div>
+                  </div>
+                {%- endif -%}
+
+              {%- when 'tags' -%}
+                {%- if product.tags.size > 0 -%}
+                  <div class="cluster main-product__tags" {{ block.shopify_attributes }}>
+                    <span class="main-product__tags-label">Tags:</span>
+                    {%- for tag in product.tags -%}
+                      <a href="{{ routes.search_url | default: '/search' | escape }}?q={{ tag | url_encode }}" class="main-product__tag">
+                        {{ tag | escape }}
+                      </a>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'complementary' -%}
+                {%- if cross_sell != blank and cross_sell.size > 0 -%}
+                  <div class="stack--micro main-product__comp-block" {{ block.shopify_attributes }}>
+                    <h2 class="main-product__block-heading">{{ block.settings.heading | default: 'Pairs well with' | escape }}</h2>
+                    <div class="stack--micro">
+                      {%- for rel in cross_sell limit: block.settings.product_list_limit -%}
+                        <a href="{{ rel.url | escape }}" class="main-product__comp-item">
+                          <div class="main-product__comp-thumb">
+                            {%- if rel.featured_image != blank -%}
+                              <img src="{{ rel.featured_image | image_url: width: 160 | escape }}" alt="{{ rel.title | escape }}" class="main-product__comp-img" loading="lazy" />
+                            {%- endif -%}
+                          </div>
+                          <div class="main-product__comp-meta">
+                            <div class="main-product__comp-title truncate">{{ rel.title | escape }}</div>
+                            <div class="main-product__comp-price">{{ rel.price | money | escape }}</div>
+                          </div>
+                        </a>
+                      {%- endfor -%}
+                    </div>
+                  </div>
+                {%- endif -%}
+
+              {%- when 'share' -%}
+                <div {{ block.shopify_attributes }}>
+                  <button
+                    type="button"
+                    class="main-product__share"
+                    data-share-trigger
+                    data-share-url="{{ share_url | escape }}"
+                    data-share-title="{{ product.title | escape }}"
+                  >
+                    <span class="icon">{% icon 'share' %}</span>
+                    <span>{{ block.settings.share_label | default: 'Share link' | escape }}</span>
+                  </button>
+                </div>
+
+              {%- when 'custom_liquid' -%}
+                <div {{ block.shopify_attributes }}>
+                  {{ block.settings.custom_liquid }}
+                </div>
+            {%- endcase -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- if product.vendor != blank -%}
+            <div class="eyebrow">{{ product.vendor | escape }}</div>
+          {%- endif -%}
+          <h1 class="h1 main-product__title">{{ product.title | escape }}</h1>
+          <div class="cluster">
+            <span class="main-product__price-value tabular-nums" data-pdp-price>{{ current_variant.price | default: product.price | money | escape }}</span>
+            {%- if current_variant.compare_at_price > current_variant.price -%}
+              <span class="price__compare" data-pdp-compare>{{ current_variant.compare_at_price | money | escape }}</span>
+            {%- endif -%}
+          </div>
+          {%- if product.sku != blank or current_variant.sku != blank -%}
+            <div class="main-product__meta-row">SKU: <span data-pdp-sku>{{ current_variant.sku | default: product.sku | escape }}</span></div>
+          {%- endif -%}
+          <product-form class="main-product__form">
+            <form id="{{ product_form_id }}" class="stack--micro">
+              <input type="hidden" name="id" value="{{ current_variant.id | escape }}" />
+              <button type="submit" class="button button--lg button--full" {% if current_variant.available == false or product.available == false %}disabled{% endif %}>
+                {%- if current_variant.available == false or product.available == false -%}Sold out{%- else -%}Add to Bag{%- endif -%}
+              </button>
+              <button
+                type="submit"
+                name="return_to"
+                value="/checkout"
+                class="button button--ghost button--lg button--full main-product__buy-now"
+                data-pdp-buy-now
+                {% if current_variant.available == false or product.available == false %}disabled{% endif %}
+              >
+                Buy it now
+              </button>
+            </form>
+          </product-form>
+          {%- if product.description != blank -%}
+            <div class="main-product__desc-block rte">{{ product.description }}</div>
+          {%- endif -%}
+        {%- endif -%}
+
+        <div class="grid-2 main-product__usp">
+          <div class="main-product__usp-card">
+            <span class="icon main-product__usp-icon">{% icon 'shield-check' %}</span>
+            <div class="stack--micro main-product__usp-text">
+              <strong>Genuine product</strong>
+              <span>Official warranty included</span>
+            </div>
+          </div>
+          <div class="main-product__usp-card">
+            <span class="icon main-product__usp-icon">{% icon 'truck' %}</span>
+            <div class="stack--micro main-product__usp-text">
+              <strong>Fast delivery</strong>
+              <span>Dispatched within 24 hours</span>
+            </div>
+          </div>
+          <div class="main-product__usp-card">
+            <span class="icon main-product__usp-icon">{% icon 'check-circle' %}</span>
+            <div class="stack--micro main-product__usp-text">
+              <strong>Easy returns</strong>
+              <span>30-day return window</span>
+            </div>
+          </div>
+          <div class="main-product__usp-card">
+            <span class="icon main-product__usp-icon">{% icon 'lock' %}</span>
+            <div class="stack--micro main-product__usp-text">
+              <strong>Flexible payment</strong>
+              <span>Cards, transfer and installments</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product details",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "enable_sticky_info", "label": "Sticky product summary", "default": true },
+    {
+      "type": "select",
+      "id": "gallery_layout",
+      "label": "Gallery layout",
+      "options": [
+        { "value": "thumbnails", "label": "Thumbnails grid" },
+        { "value": "stacked", "label": "Single hero image" }
+      ],
+      "default": "thumbnails"
+    },
+    {
+      "type": "select",
+      "id": "image_zoom",
+      "label": "Image zoom",
+      "options": [
+        { "value": "lightbox", "label": "Open lightbox on click" },
+        { "value": "hover", "label": "Click / Hover inline magnifier" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "lightbox"
+    },
+    { "type": "header", "content": "Motion & Effects" },
+    {
+      "type": "select",
+      "id": "banner_hover",
+      "label": "Gallery image hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "zoom", "label": "Zoom" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_hover",
+      "label": "Button hover override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "lift", "label": "Lift" },
+        { "value": "slide-fill", "label": "Slide fill" },
+        { "value": "arrow-shift", "label": "Arrow shift" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "reveal",
+      "label": "Scroll reveal override",
+      "options": [
+        { "value": "inherit", "label": "Use theme default" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "inherit"
+    }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "vendor",
+      "name": "Brand / Vendor",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_label", "label": "Show label", "default": true }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Categories & collections",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_vendor", "label": "Show inline vendor", "default": false }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Product rating",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_zero_rating", "label": "Show when 0 reviews", "default": false }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_tax_note", "label": "Show tax & shipping note", "default": false }
+      ]
+    },
+    {
+      "type": "sku",
+      "name": "SKU & Barcode",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_when_empty", "label": "Show placeholder when empty", "default": false }
+      ]
+    },
+    {
+      "type": "inventory",
+      "name": "Inventory status",
+      "limit": 1,
+      "settings": [
+        { "type": "range", "id": "inventory_threshold", "label": "Low stock threshold", "min": 0, "max": 50, "step": 1, "default": 5 }
+      ]
+    },
+    {
+      "type": "short_description",
+      "name": "Short description",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "quantity_selector",
+      "name": "Quantity selector",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons & wishlist",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist button", "default": true },
+        { "type": "checkbox", "id": "show_stock_notify", "label": "Show back-in-stock form when sold out", "default": true }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Product details" },
+        { "type": "checkbox", "id": "collapsible", "label": "Collapsible accordion", "default": false }
+      ]
+    },
+    {
+      "type": "specs",
+      "name": "Specifications table",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Specifications" }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Product FAQ metafields",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "Collapsible row",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shipping and delivery" },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "truck", "label": "Shipping truck" },
+            { "value": "shield-check", "label": "Warranty" },
+            { "value": "package", "label": "Package" },
+            { "value": "check-circle", "label": "Check" }
+          ],
+          "default": "truck"
+        },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Ships within 24 hours with 30-day return coverage.</p>" },
+        { "type": "checkbox", "id": "open_by_default", "label": "Open by default", "default": false }
+      ]
+    },
+    {
+      "type": "popup",
+      "name": "Pop-up modal",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Link label", "default": "Size guide" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Size guide" },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Add sizing chart or measurement instructions here.</p>" }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text row",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "shield-check", "label": "Shield" },
+            { "value": "check-circle", "label": "Check" }
+          ],
+          "default": "check-circle"
+        },
+        { "type": "text", "id": "text", "label": "Text", "default": "Dispatched within 24 business hours." }
+      ]
+    },
+    {
+      "type": "tags",
+      "name": "Product tags",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "complementary",
+      "name": "Complementary products",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Pairs well with" },
+        { "type": "range", "id": "product_list_limit", "label": "Maximum products", "min": 1, "max": 6, "step": 1, "default": 3 }
+      ]
+    },
+    {
+      "type": "share",
+      "name": "Share",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "share_label", "label": "Label", "default": "Share link" }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }
+      ]
+    }
+  ]
+}
+{% endschema %}

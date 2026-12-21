@@ -1,0 +1,68 @@
+/* Halo — Pagination snippet (snippet-pagination)
+   Apple language: plain text page numbers, current page in ink
+   with a blue underline, load-more as a blue pill, progress as
+   quiet gray text. No filled discs, no progress chip. */
+
+.snippet-pagination {
+  gap: var(--space-1);
+}
+
+.snippet-pagination__loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-component);
+  margin-top: var(--space-10);
+}
+
+.snippet-pagination__progress {
+  padding: var(--space-0);
+  border-radius: var(--radius-none);
+  background-color: transparent;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-foreground-secondary);
+}
+
+.snippet-pagination__page {
+  min-width: var(--target-touch-lg);
+}
+
+.snippet-pagination__page:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1-5);
+  transform: none;
+}
+
+/* Prev/next: plain blue text. Load more: blue pill. */
+.snippet-pagination .button--outline {
+  min-height: var(--target-touch-lg);
+  padding-inline: var(--space-2);
+  border: var(--space-0);
+  background-color: transparent;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-primary);
+}
+
+.snippet-pagination .button--outline:hover:not(:disabled) {
+  background-color: transparent;
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1-5);
+  transform: none;
+  box-shadow: none;
+}
+
+.snippet-pagination__loader .button:hover:not(:disabled) {
+  text-decoration: none;
+  transform: none;
+}
+
+.snippet-pagination__page--current {
+  color: var(--color-foreground);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: inset 0 calc(var(--border-emphasis) * -1) 0 var(--color-primary);
+  pointer-events: none;
+}

@@ -1,0 +1,102 @@
+/* Halo — Collapsible content: Apple support-style FAQ.
+   Centred large headline, then plain hairline rows — no cards,
+   no discs, no tinted open state. Summary type starts from the
+   base .accordion primitives; the BEM classes below set the
+   Apple scale for this section only. */
+
+.collapsible-content {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.collapsible-content__wrap {
+  max-width: var(--max-w-4xl);
+}
+
+.collapsible-content__eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  line-height: var(--line-height-none);
+  text-transform: none;
+  color: var(--color-primary);
+}
+
+.collapsible-content__heading {
+  font-size: clamp(calc(var(--font-size-5xl) * 0.667), 6vw, var(--font-size-5xl));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.08;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  text-wrap: balance;
+}
+
+.collapsible-content__subtitle {
+  max-width: var(--max-w-2xl);
+  font-size: calc(var(--font-size-xl) * 1.05);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+.collapsible-content__list {
+  margin-top: var(--space-6);
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.collapsible-content__item {
+  border-bottom: var(--border-hairline) solid var(--color-border);
+}
+
+.collapsible-content__summary {
+  gap: var(--space-6);
+  padding-block: var(--space-5);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground);
+}
+
+.collapsible-content__summary:hover {
+  color: var(--color-foreground);
+}
+
+.collapsible-content__summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.collapsible-content__chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-foreground-secondary);
+  transition: transform var(--duration-base) var(--ease-default), color var(--duration-fast) var(--ease-default);
+}
+
+.collapsible-content__summary:hover .collapsible-content__chevron {
+  color: var(--color-primary);
+}
+
+.collapsible-content__chevron-glyph {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.collapsible-content__item[open] .collapsible-content__chevron {
+  transform: rotate(180deg);
+}
+
+.collapsible-content__content {
+  max-width: var(--max-w-3xl);
+  padding-bottom: var(--space-6);
+  font-size: var(--font-size-price);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-content__chevron {
+    transition: none;
+  }
+}

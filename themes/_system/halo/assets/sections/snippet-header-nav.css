@@ -1,0 +1,212 @@
+/* Halo — Desktop header nav (snippets/header-nav)
+   Apple global nav links: 12px sentence-case copy, wide quiet gaps,
+   near-white brightening to white on hover, no pills, no chevrons,
+   no underline. Dropdown / mega flyouts are charcoal sheets hanging
+   from the bar: large semibold group headings, small grey links.
+   Opening is driven by plugin-commerce.js on data-header-menu.
+   Panel colors come from the color-{{ panel_scheme }} wrapper. */
+
+.header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-9);
+}
+
+.header-nav--start {
+  justify-content: flex-start;
+}
+
+.header-nav__item {
+  position: relative;
+}
+
+.header-nav__item--mega {
+  position: static;
+}
+
+.header-nav__link {
+  display: inline-flex;
+  align-items: center;
+  padding-block: var(--space-2);
+  font-family: var(--font-body-family);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-none);
+  white-space: nowrap;
+  color: var(--header-ink-soft, var(--color-foreground-secondary));
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.header-nav__link:hover {
+  color: var(--header-ink-hover, var(--color-foreground));
+}
+
+.header-nav__link--active {
+  color: var(--header-ink-hover, var(--color-foreground));
+}
+
+.header-nav__link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+/* Apple nav carries no chevrons; the hook stays for JS state */
+.header-nav__link .icon {
+  display: none;
+}
+
+/* Dropdown flyout: charcoal sheet under the bar */
+.header-nav__panel {
+  position: absolute;
+  left: calc(var(--space-5) * -1);
+  top: calc(100% + var(--space-3));
+  z-index: var(--z-dropdown);
+  min-width: var(--max-w-xs);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-none) var(--radius-none) var(--radius-lg) var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-md);
+}
+
+/* Mega flyout: full-width sheet attached to the bar's bottom edge */
+.header-nav__panel--mega {
+  left: var(--space-0);
+  right: var(--space-0);
+  top: 100%;
+  min-width: 0;
+  padding-block: var(--space-10) var(--space-12);
+  padding-inline: var(--space-0);
+  border-radius: var(--radius-none);
+}
+
+.header-nav__panel--mega .container {
+  max-width: var(--max-w-5xl);
+  padding-inline: var(--space-5);
+}
+
+.header-nav__list,
+.header-nav__mega-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.header-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.header-nav__mega-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+.header-nav__mega-grid {
+  display: grid;
+  gap: var(--space-10) var(--gap-block);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.header-nav__mega-group {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .header-nav__mega-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Flyout links: small grey copy, underline on hover */
+.header-nav__panel-link {
+  display: block;
+  padding-block: var(--space-1);
+  font-size: var(--font-size-cta);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground-secondary);
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.header-nav__panel-link:hover {
+  color: var(--color-foreground);
+  text-decoration: underline;
+  text-underline-offset: var(--space-0-5);
+}
+
+.header-nav__panel-link--active {
+  color: var(--color-foreground);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Group heading: the large semibold line Apple leads flyouts with */
+.header-nav__panel-link--heading {
+  padding-block: var(--space-1);
+  font-family: var(--font-heading-family);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-height-tight);
+  color: var(--color-foreground);
+}
+
+.header-nav__panel-link--heading:hover {
+  text-decoration: none;
+  color: var(--color-foreground);
+}
+
+/* Second-level submenu (flies out to the right of its parent panel) */
+.header-nav__sub {
+  position: relative;
+}
+
+.header-nav__sub-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-block);
+  width: 100%;
+  padding-block: var(--space-1);
+  border: 0;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-cta);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-snug);
+  color: var(--color-foreground-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.header-nav__sub-trigger:hover {
+  color: var(--color-foreground);
+}
+
+.header-nav__sub-trigger .icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-foreground-muted);
+}
+
+.header-nav__sub-panel {
+  left: calc(100% + var(--space-4));
+  top: calc(var(--space-6) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-nav__link,
+  .header-nav__panel-link,
+  .header-nav__sub-trigger {
+    transition: none;
+  }
+}

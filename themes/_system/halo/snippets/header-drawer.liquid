@@ -1,0 +1,101 @@
+{{ 'sections/snippet-header-drawer.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign nav_menu = menu
+  assign drawer_scheme = menu_scheme | default: 'scheme-3'
+  assign show_account = enable_account
+-%}
+
+<div id="MobileNavDrawer" class="drawer drawer--left" data-overlay="drawer" data-nav-drawer role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+  <div class="overlay-backdrop" data-close-overlay></div>
+  <div class="drawer__panel color-{{ drawer_scheme }}" data-overlay-panel>
+    <div class="header-drawer__head">
+      <span class="h4 header-drawer__title">{{ shop.name | escape }}</span>
+      <button type="button" class="icon-button icon-button--pill icon-button--muted" aria-label="Close" data-close-overlay>
+        <span class="icon">{% icon 'close' %}</span>
+      </button>
+    </div>
+
+    <nav class="header-drawer__nav" aria-label="Mobile navigation">
+      {%- for link in nav_menu.links -%}
+        {%- if link.links != blank -%}
+          <details class="header-drawer__group" data-drawer-accordion>
+            <summary class="header-drawer__summary">
+              <span>{{ link.title | escape }}</span>
+              <span class="icon">{% icon 'chevron-down' %}</span>
+            </summary>
+            <div class="header-drawer__sub">
+              {%- if link.url != blank and link.url != '#' -%}
+                <a href="{{ link.url | escape }}" class="header-drawer__link header-drawer__link--view-all">
+                  View all
+                </a>
+              {%- endif -%}
+              {%- for childlink in link.links -%}
+                {%- if childlink.links != blank -%}
+                  <details class="header-drawer__group" data-drawer-accordion>
+                    <summary class="header-drawer__summary header-drawer__summary--sub">
+                      <span>{{ childlink.title | escape }}</span>
+                      <span class="icon">{% icon 'chevron-down' %}</span>
+                    </summary>
+                    <div class="header-drawer__sub">
+                      {%- if childlink.url != blank and childlink.url != '#' -%}
+                        <a href="{{ childlink.url | escape }}" class="header-drawer__link header-drawer__link--view-all">
+                          {{ childlink.title | escape }}
+                        </a>
+                      {%- endif -%}
+                      {%- for grandchildlink in childlink.links -%}
+                        <a href="{{ grandchildlink.url | escape }}" class="header-drawer__link">
+                          {{ grandchildlink.title | escape }}
+                        </a>
+                      {%- endfor -%}
+                    </div>
+                  </details>
+                {%- else -%}
+                  <a href="{{ childlink.url | escape }}" class="header-drawer__link">
+                    {{ childlink.title | escape }}
+                  </a>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </details>
+        {%- else -%}
+          <a href="{{ link.url | escape }}" class="header-drawer__link{% if link.active %} header-drawer__link--active{% endif %}">
+            {{ link.title | escape }}
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+
+      <div class="divider"></div>
+
+      {%- if show_account != false -%}
+        <a href="{{ routes.account_url | escape }}" class="header-drawer__link header-drawer__link--account">
+          <span class="icon">{% icon 'user' %}</span>
+          <span>Account</span>
+        </a>
+      {%- endif -%}
+
+      {%- if localization.available_languages.size > 1 -%}
+        <div class="header-drawer__locale">
+          {% form 'localization' %}
+            <input type="hidden" name="return_to" value="{{ request.path | default: '/' | escape }}" />
+            <label for="MobileDrawerLocale" class="sr-only">Language</label>
+            <div class="header-drawer__locale-row">
+              <span class="icon">{% icon 'globe' %}</span>
+              <select
+                id="MobileDrawerLocale"
+                name="locale_code"
+                class="header-drawer__select"
+                data-locale-select
+              >
+                {%- for lang in localization.available_languages -%}
+                  <option value="{{ lang.iso_code | escape }}" {% if lang.iso_code == localization.language.iso_code %}selected{% endif %}>
+                    {{ lang.endonym_name | default: lang.name | escape }}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {% endform %}
+        </div>
+      {%- endif -%}
+    </nav>
+  </div>
+</div>

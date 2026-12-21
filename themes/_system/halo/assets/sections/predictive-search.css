@@ -1,0 +1,187 @@
+/* Halo — Predictive search results (predictive-search), Apple
+   Quiet gray group labels, suggestion links as blue text,
+   product rows separated by hairlines with gray 12px thumbs and
+   ink prices. No result cards, no chips, no blob empty state.
+   Shared primitives (.cluster, .badge, .cart-line__media,
+   .truncate) live in base.css. */
+
+.predictive-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.predictive-search__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.predictive-search__label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  color: var(--color-foreground-secondary);
+}
+
+/* Suggestions: blue text links with ›. */
+.predictive-search__chips {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-0);
+}
+
+.predictive-search__chip::after {
+  content: "›";
+  margin-left: var(--space-1);
+}
+
+.predictive-search__chip .badge__dot {
+  display: none;
+}
+
+.predictive-search__chip:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+/* Products: hairline rows. */
+.predictive-search__products {
+  display: flex;
+  flex-direction: column;
+}
+
+.predictive-search__product {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-component);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.predictive-search__product:last-child {
+  border-bottom: var(--space-0);
+}
+
+.predictive-search__media {
+  width: var(--space-16);
+  aspect-ratio: var(--aspect-square);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: calc(var(--radius-sm) + var(--space-1));
+  background-color: var(--color-surface);
+}
+
+.predictive-search__media img {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-1-5);
+  object-fit: contain;
+}
+
+.predictive-search__media-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-foreground-muted);
+}
+
+.predictive-search__icon--sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.predictive-search__icon--lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.predictive-search__product-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.predictive-search__vendor {
+  font-size: var(--font-size-xs);
+  color: var(--color-foreground-secondary);
+}
+
+.predictive-search__product-title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+}
+
+.predictive-search__product:hover .predictive-search__product-title {
+  color: var(--color-primary);
+}
+
+.predictive-search__product-price {
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-foreground-secondary);
+}
+
+/* Page/article links: plain rows with ›. */
+.predictive-search__links {
+  display: flex;
+  flex-direction: column;
+}
+
+.predictive-search__link {
+  display: block;
+  padding-block: var(--space-3);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+  font-size: var(--font-size-base);
+  color: var(--color-foreground);
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+.predictive-search__link::after {
+  content: "›";
+  margin-left: var(--space-1);
+  color: var(--color-primary);
+}
+
+.predictive-search__link:last-child {
+  border-bottom: var(--space-0);
+}
+
+.predictive-search__link:hover {
+  color: var(--color-primary);
+}
+
+/* Empty state: type and suggestion links. */
+.predictive-search__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-component);
+  padding-block: var(--space-8);
+  text-align: left;
+}
+
+.predictive-search__empty-blob {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-foreground-muted);
+}
+
+.predictive-search__empty-text {
+  font-size: var(--font-size-base);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+.predictive-search__empty .predictive-search__chips {
+  align-items: flex-start;
+}

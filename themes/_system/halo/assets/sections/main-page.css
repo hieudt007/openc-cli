@@ -1,0 +1,114 @@
+/* Halo — Static page (main-page), Apple language
+   Narrow reading column on white, 40px/600 left-aligned headline,
+   17px/1.47 gray body copy with blue links, 18px media, hairline
+   tables and accordions. No sand panel, no blob tile.
+   Shared primitives (.container--narrow, .section-pad, .rte)
+   live in base.css; rte refinements are scoped here. */
+
+.main-page {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.main-page__panel {
+  padding: var(--space-0);
+  background-color: transparent;
+}
+
+.main-page__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-10);
+}
+
+.main-page__tile {
+  display: none;
+}
+
+.main-page__tile-icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.main-page__title {
+  font-size: clamp(var(--font-size-3xl), 4.5vw, 2.5rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  text-wrap: balance;
+}
+
+.main-page__content {
+  font-size: calc(var(--font-size-base) + 0.0625rem);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+.main-page__content :is(h2, h3, h4) {
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+}
+
+.main-page__content a {
+  color: var(--color-primary);
+}
+
+.main-page__content a:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.main-page__content img {
+  border-radius: calc(var(--radius-md) + var(--space-0-5));
+}
+
+.main-page__content blockquote {
+  padding: var(--space-2) var(--space-0) var(--space-2) var(--space-6);
+  border-left: var(--border-emphasis) solid var(--color-border);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.4;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+}
+
+.main-page__content th {
+  background-color: var(--color-surface);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.main-page__content :is(th, td) {
+  border-color: var(--color-border);
+}
+
+/* Accordion hooks already present in page content (<details>) */
+.main-page__content details {
+  margin-block: var(--space-0);
+  padding-block: var(--space-1);
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.main-page__content details:last-of-type {
+  border-bottom: var(--border-hairline) solid var(--color-border);
+}
+
+.main-page__content summary {
+  padding-block: var(--space-4);
+  font-size: calc(var(--font-size-base) + 0.0625rem);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.main-page__content summary:hover {
+  color: var(--color-primary);
+}
+
+.main-page__content details[open] > summary {
+  margin-bottom: var(--space-2);
+}

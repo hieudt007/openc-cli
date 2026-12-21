@@ -1,0 +1,273 @@
+/* Halo — Collection list: Apple Store category shelf.
+   A horizontal row of white cards (scheme surface) on the scheme
+   ground: contained product image, centred
+   17px semibold name, quiet grey meta and a small blue "Shop" link.
+   The next card peeks in from the edge, Apple Store style; the
+   columns_desktop setting sets how many cards fit before the peek.
+   Stat blocks ride the same shelf as figure cards. No editorial
+   index, no preview frame. */
+
+.collection-list {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.collection-list__head {
+  gap: var(--space-6);
+  margin-bottom: var(--space-10);
+}
+
+.collection-list__head-copy {
+  gap: var(--space-2);
+}
+
+.collection-list__eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  color: var(--color-foreground-secondary);
+}
+
+.collection-list__title {
+  font-size: clamp(calc(var(--font-size-5xl) * 0.667), 6vw, var(--font-size-5xl));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.08;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  text-wrap: balance;
+}
+
+.collection-list__subtitle {
+  max-width: var(--max-w-2xl);
+  font-size: calc(var(--font-size-xl) * 1.05);
+  line-height: 1.38;
+  color: var(--color-foreground-secondary);
+}
+
+.collection-list__view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-touch-md);
+  font-size: var(--font-size-price);
+  color: var(--color-primary);
+}
+
+.collection-list__view-all:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.collection-list__view-all-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+/* --- Category shelf --- */
+.collection-list__index {
+  display: flex;
+  gap: var(--space-5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Room for the hover shadow inside the scrollport */
+  padding-block: var(--space-3);
+  margin-block: calc(var(--space-3) * -1);
+}
+
+.collection-list__index::-webkit-scrollbar {
+  display: none;
+}
+
+.collection-list__rows {
+  display: contents;
+}
+
+.collection-list__row {
+  flex: 0 0 72%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-8) var(--space-6) var(--space-7);
+  border-radius: var(--card-radius);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  text-align: center;
+  transition:
+    box-shadow var(--duration-normal) var(--ease-default),
+    transform var(--duration-normal) var(--ease-default);
+}
+
+a.collection-list__row:hover {
+  box-shadow: var(--shadow-soft);
+  transform: translateY(var(--hover-lift-y));
+}
+
+a.collection-list__row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.collection-list__media {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--aspect-landscape);
+}
+
+.collection-list__media img {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2);
+  object-fit: contain;
+}
+
+.collection-list__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-foreground-muted);
+}
+
+.collection-list__placeholder-svg {
+  width: 55%;
+  height: 55%;
+}
+
+.collection-list__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.collection-list__row-title {
+  display: block;
+  font-size: var(--font-size-price);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.24;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground);
+}
+
+.collection-list__meta {
+  font-size: var(--font-size-sm);
+  line-height: 1.43;
+  color: var(--color-foreground-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.collection-list__shop-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+}
+
+a.collection-list__row:hover .collection-list__shop-link {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.collection-list__shop-link-icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+/* --- Stat figure card --- */
+.collection-list__stat {
+  justify-content: center;
+}
+
+.collection-list__stat-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.collection-list__stat-value {
+  font-size: clamp(calc(var(--font-size-5xl) * 0.833), 5vw, var(--font-size-5xl));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.08;
+  letter-spacing: calc(var(--tracking-tight) * 2);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-foreground);
+}
+
+.collection-list__stat-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground-secondary);
+}
+
+.collection-list__stat-text {
+  max-width: var(--max-w-sm);
+  font-size: var(--font-size-sm);
+  line-height: 1.47;
+  color: var(--color-foreground-secondary);
+}
+
+.collection-list__stat-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-touch-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+}
+
+.collection-list__stat-link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.collection-list__stat-link-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+@media (min-width: 640px) {
+  .collection-list__row {
+    flex-basis: calc((100% - var(--space-5) * 2) / 2.4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .collection-list__index {
+    gap: var(--space-6);
+  }
+
+  /* columns_desktop = cards per view, next card peeking */
+  .collection-list__grid--cols-2 .collection-list__row {
+    flex-basis: calc((100% - var(--space-6) * 2) / 2.15);
+  }
+
+  .collection-list__grid--cols-3 .collection-list__row {
+    flex-basis: calc((100% - var(--space-6) * 3) / 3.15);
+  }
+
+  .collection-list__grid--cols-4 .collection-list__row {
+    flex-basis: calc((100% - var(--space-6) * 4) / 4.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-list__row {
+    transition: none;
+  }
+
+  a.collection-list__row:hover {
+    transform: none;
+  }
+}

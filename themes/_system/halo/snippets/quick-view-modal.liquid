@@ -1,0 +1,44 @@
+{{ 'sections/snippet-quick-view-modal.css' | asset_url | stylesheet_tag }}
+<div
+  id="QuickViewModal"
+  class="modal quick-view-modal"
+  data-overlay="modal"
+  data-quick-view-modal
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Quick view"
+>
+  <div class="overlay-backdrop" data-close-overlay></div>
+  <div class="modal__dialog modal__dialog--lg quick-view-modal__dialog" data-overlay-panel>
+    <button
+      type="button"
+      class="icon-button icon-button--secondary icon-button--pill quick-view-modal__close icon-button--shadow"
+      aria-label="Close"
+      data-close-overlay
+    >
+      <span class="icon quick-view-modal__icon--sm">{% icon 'close' %}</span>
+    </button>
+
+    <div class="quick-view-modal__skeleton" data-quick-view-skeleton>
+      <div class="quick-view-modal__skeleton-media">
+        <div class="quick-view-modal__skeleton-main"></div>
+        <div class="quick-view-modal__skeleton-thumbs">
+          <div class="quick-view-modal__skeleton-thumb"></div>
+          <div class="quick-view-modal__skeleton-thumb"></div>
+          <div class="quick-view-modal__skeleton-thumb"></div>
+          <div class="quick-view-modal__skeleton-thumb"></div>
+        </div>
+      </div>
+      <div class="quick-view-modal__skeleton-info">
+        <div class="quick-view-modal__bar quick-view-modal__bar--xs"></div>
+        <div class="quick-view-modal__bar quick-view-modal__bar--lg"></div>
+        <div class="quick-view-modal__bar quick-view-modal__bar--md"></div>
+        <div class="quick-view-modal__bar quick-view-modal__bar--block"></div>
+        <div class="quick-view-modal__bar quick-view-modal__bar--cta"></div>
+      </div>
+    </div>
+
+    <div data-quick-view-body hidden></div>
+  </div>
+</div>
