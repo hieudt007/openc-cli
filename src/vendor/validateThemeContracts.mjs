@@ -24,7 +24,7 @@ import path from 'node:path';
 
 const args = process.argv.slice(2);
 const strictMode = args.includes('--strict');
-const dirArg = args.find((a) => !a.startsWith('-')) || 'themes/_system/openc';
+const dirArg = args.find((a) => !a.startsWith('-')) || 'templates/skeleton';
 const themeDir = path.resolve(process.cwd(), dirArg);
 const contractPath = path.join(themeDir, 'section-contracts.json');
 
@@ -39,7 +39,27 @@ if (!fs.existsSync(contractPath)) {
 }
 
 const manifest = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
-const rules = manifest.globalSectionRules || {};
+const rules = { ...(manifest.globalSectionRules || {}) };
+// Contract-header / free themes: design tokens live once in
+// config/settings_schema.json and effects live in code, so every
+// presentation rule is off regardless of globalSectionRules. Hook,
+// variable and content-setting gates below stay fully enforced.
+const freeTheme = manifest.freeTheme === true || manifest.skeletonTheme === true || manifest.contractTheme === true; // contractTheme: legacy flag (pre-skeleton rename)
+if (freeTheme) {
+  rules.requireColorSchemeSetting = false;
+  rules.requireMotionEffectsHeader = false;
+  rules.requireRevealSetting = false;
+  rules.requireConditionalHoverSettings = false;
+  rules.requireColorWrapperInMarkup = false;
+}
+const PRESENTATION_SETTING_TYPES = new Set([
+  'color', 'color_scheme', 'color_scheme_group', 'font_picker', 'range',
+]);
+const PRESENTATION_SETTING_ID_RE =
+  /(^|_)(color|colors|scheme|layout|motion|reveal|hover|alignment|align|columns|column|spacing|padding|margin|font|radius|ratio|position|display|style|width|height|size|sticky_header_type|menu_type|image_position|text_position|overlay_opacity|animation|effect|variant_style|card_style|button_style)(_|$)/;
+function isPresentationSettingId(id) {
+  return PRESENTATION_SETTING_ID_RE.test(String(id || ''));
+}
 const runtimeDynamic = new Set([
   ...(manifest.runtimeDynamicDataAttrs || []),
   ...(manifest.optionalTriggerDataAttrs || []),
@@ -331,6 +351,21 @@ for (const sec of sectionFiles) {
     }
   }
 
+  if (freeTheme) {
+    for (const st of settings) {
+      if (st?.id && (PRESENTATION_SETTING_TYPES.has(st.type) || isPresentationSettingId(st.id))) {
+        fail(sec.relPath, `Presentation setting "${st.id}" (${st.type}) not allowed in skeleton/free theme: tokens live in config/settings_schema.json, effects in code.`);
+      }
+    }
+    for (const blk of blocks) {
+      for (const st of (blk.settings || [])) {
+        if (st?.id && (PRESENTATION_SETTING_TYPES.has(st.type) || isPresentationSettingId(st.id))) {
+          fail(sec.relPath, `Presentation block setting "${blk.type}.${st.id}" (${st.type}) not allowed in skeleton/free theme.`);
+        }
+      }
+    }
+  }
+
   const sectionSettingIds =
     rules.requireUniqueValidSchemaFields !== false
       ? validateSettingSpecs(sec.relPath, settings, 'schema.settings')
@@ -551,6 +586,7 @@ for (const [relPath, contract] of Object.entries(fileContracts)) {
       const schema = JSON.parse(sm[1]);
       const settingIds = new Set((schema.settings || []).map((s) => s.id).filter(Boolean));
       for (const reqId of contract.requiredSchemaSettings || []) {
+        if (freeTheme && isPresentationSettingId(reqId)) continue;
         if (!settingIds.has(reqId)) {
           fail(relPath, `Schema missing required setting "${reqId}".`);
         }
@@ -566,6 +602,7 @@ for (const [relPath, contract] of Object.entries(fileContracts)) {
           }
           const blkIds = new Set((blk.settings || []).map((s) => s.id).filter(Boolean));
           for (const reqBId of bSettingIds) {
+            if (freeTheme && isPresentationSettingId(reqBId)) continue;
             if (!blkIds.has(reqBId)) {
               fail(relPath, `Block "${bType}" schema missing required setting "${reqBId}".`);
             }

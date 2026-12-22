@@ -21,8 +21,8 @@ import { fileURLToPath } from "node:url";
  *
  * Sử dụng:
  *   - Quét toàn bộ theme:   npm run validate:multilingual
- *   - Quét 1 theme cụ thể:  npx tsx scripts/validateThemeMultilingual.ts themes/_system/openc
- *   - Quét 1 file cụ thể:   npx tsx scripts/validateThemeMultilingual.ts themes/_system/openc/sections/quick-cart.liquid
+ *   - Quét 1 theme cụ thể:  npx tsx scripts/validateThemeMultilingual.ts templates/skeleton
+ *   - Quét 1 file cụ thể:   npx tsx scripts/validateThemeMultilingual.ts templates/skeleton/sections/cart-drawer.liquid
  */
 
 interface Violation {
@@ -359,7 +359,7 @@ if (targetArgs.length > 0) {
     }
   }
 } else {
-  const defaultThemeDir = path.resolve(process.cwd(), "themes", "_system", "openc");
+  const defaultThemeDir = path.resolve(process.cwd(), "templates", "skeleton");
   if (fs.existsSync(defaultThemeDir)) {
     targetFiles = collectLiquidFiles(defaultThemeDir);
   } else {

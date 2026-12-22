@@ -146,7 +146,7 @@ if (args.length === 0 && fs.existsSync(systemThemesDir)) {
     const tw = findTailwindLeaks(path.join(systemThemesDir, name));
     if (tw.length > 0) {
       failedFilesCount++;
-      console.error(`❌ themes/_system/${name}: chi theme openc duoc dung Tailwind, theme nay phai CSS thuan: ${tw.join(", ")}`);
+      console.error(`❌ themes/_system/${name}: khong theme nao duoc dung Tailwind, phai CSS thuan: ${tw.join(", ")}`);
       totalErrors += tw.length;
       console.error("");
     }

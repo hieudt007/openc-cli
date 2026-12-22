@@ -1,0 +1,60 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-customer-order.liquid (Customer order)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (17): order.created_at, order.financial_status, order.fulfillment_status, order.line_items, order.name, order.order_number, order.payment_method, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, routes.account_url
+  Local assigns in source (0): -
+  Content settings (1): heading[text]
+  data-* hooks (3): data-button-hover-override, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+<div data-contract-section="main-customer-order" data-button-hover-override="" data-reveal="" data-reveal-override="">
+  {%- if section.settings.heading -%}<span data-contract-setting="heading"></span>{%- endif -%}
+  {%- assign _contract_0 = order.created_at -%}
+  {%- assign _contract_1 = order.financial_status -%}
+  {%- assign _contract_2 = order.fulfillment_status -%}
+  {%- assign _contract_3 = order.line_items -%}
+  {%- assign _contract_4 = order.name -%}
+  {%- assign _contract_5 = order.order_number -%}
+  {%- assign _contract_6 = order.payment_method -%}
+  {%- assign _contract_7 = order.shipping_address -%}
+  {%- assign _contract_8 = order.shipping_address.address1 -%}
+  {%- assign _contract_9 = order.shipping_address.name -%}
+  {%- assign _contract_10 = order.shipping_address.phone -%}
+  {%- assign _contract_11 = order.shipping_address.province -%}
+  {%- assign _contract_12 = order.subtotal_price -%}
+  {%- assign _contract_13 = order.total_discounts -%}
+  {%- assign _contract_14 = order.total_price -%}
+  {%- assign _contract_15 = order.total_shipping_price -%}
+  {%- assign _contract_16 = routes.account_url -%}
+</div>
+
+{% schema %}
+{
+  "name": "Customer order",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title prefix",
+      "default": "Order"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer order",
+      "settings": {
+        "heading": "Order"
+      }
+    }
+  ]
+}
+{% endschema %}

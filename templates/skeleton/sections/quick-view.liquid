@@ -1,0 +1,93 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: quick-view.liquid (Quick view product)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (23): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.flashSaleEndTime, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
+  Local assigns in source (1): opt_id
+  Content settings (4): show_vendor[checkbox], show_sku[checkbox], show_short_description[checkbox], show_wishlist[checkbox]
+  data-* hooks (26): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-countdown, data-gallery-main, data-gallery-thumb, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
+  Custom elements (4): product-form, product-gallery, quantity-input, variant-picker
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+<div data-contract-section="quick-view" data-add-text="" data-banner="" data-banner-media="" data-button-hover-override="" data-flash-countdown="" data-gallery-main="" data-gallery-thumb="" data-hover="" data-instock-label="" data-option-group="" data-pdp-compare="" data-pdp-price="" data-pdp-section="" data-pdp-sku="" data-pdp-stock="" data-product-id="" data-product-root="" data-qty-step="" data-quick-view-form="" data-reveal="" data-reveal-override="" data-soldout-label="" data-soldout-text="" data-src="" data-stock-state="" data-wishlist-toggle="">
+  <product-form></product-form>
+  <product-gallery></product-gallery>
+  <quantity-input></quantity-input>
+  <variant-picker></variant-picker>
+  {%- if section.settings.show_vendor -%}<span data-contract-setting="show_vendor"></span>{%- endif -%}
+  {%- if section.settings.show_sku -%}<span data-contract-setting="show_sku"></span>{%- endif -%}
+  {%- if section.settings.show_short_description -%}<span data-contract-setting="show_short_description"></span>{%- endif -%}
+  {%- if section.settings.show_wishlist -%}<span data-contract-setting="show_wishlist"></span>{%- endif -%}
+  {%- assign _contract_0 = current_variant -%}
+  {%- assign _contract_1 = main_media -%}
+  {%- assign _contract_2 = product.available -%}
+  {%- assign _contract_3 = product.compare_at_price -%}
+  {%- assign _contract_4 = product.excerpt -%}
+  {%- assign _contract_5 = product.featured_image -%}
+  {%- assign _contract_6 = product.flashSaleEndTime -%}
+  {%- assign _contract_7 = product.has_only_default_variant -%}
+  {%- assign _contract_8 = product.id -%}
+  {%- assign _contract_9 = product.images -%}
+  {%- assign _contract_10 = product.images.size -%}
+  {%- assign _contract_11 = product.isFlashSale -%}
+  {%- assign _contract_12 = product.options_with_values -%}
+  {%- assign _contract_13 = product.price -%}
+  {%- assign _contract_14 = product.selected_or_first_available_variant -%}
+  {%- assign _contract_15 = product.sku -%}
+  {%- assign _contract_16 = product.title -%}
+  {%- assign _contract_17 = product.url -%}
+  {%- assign _contract_18 = product.variants -%}
+  {%- assign _contract_19 = product.variants.first -%}
+  {%- assign _contract_20 = product.vendor -%}
+  {%- assign _contract_21 = product_form_id -%}
+  {%- assign _contract_22 = section.id -%}
+</div>
+
+{% schema %}
+{
+  "name": "Quick view product",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show SKU",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_short_description",
+      "label": "Show short description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Quick view product",
+      "settings": {
+        "show_vendor": true,
+        "show_sku": true,
+        "show_short_description": true,
+        "show_wishlist": true
+      }
+    }
+  ]
+}
+{% endschema %}

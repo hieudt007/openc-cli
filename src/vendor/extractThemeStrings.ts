@@ -23,7 +23,7 @@ import path from "node:path";
  *   - Quét và tự động ghi các chuỗi theme mới vào locales của theme:
  *       openc extract openc --write
  * (Trong web-base gốc, lệnh tương đương là
- * `npx tsx scripts/extractThemeStrings.ts themes/_system/openc [--write]`.)
+ * `npx tsx scripts/extractThemeStrings.ts templates/skeleton [--write]`.)
  */
 
 // Danh sách các từ khóa thương mại điện tử phổ quát (Ưu tiên đưa vào Platform Core)
@@ -348,7 +348,7 @@ const args = process.argv.slice(2);
 const shouldWrite = args.includes("--write");
 const targetArgs = args.filter((a) => !a.startsWith("--"));
 
-const targetTheme = targetArgs[0] || "themes/_system/openc";
+const targetTheme = targetArgs[0] || "templates/skeleton";
 const resolvedThemeDir = path.resolve(process.cwd(), targetTheme);
 
 if (!fs.existsSync(resolvedThemeDir)) {

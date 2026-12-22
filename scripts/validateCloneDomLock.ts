@@ -520,7 +520,7 @@ if (isDirectRun) {
     if (args[i] === "--files") { i++; continue; }
     if (!args[i].startsWith("--")) positional.push(args[i]);
   }
-  const themeDir = positional[0] || "themes/_system/openc";
+  const themeDir = positional[0] || "templates/skeleton";
   const res = validateThemeAgainstDomLock(themeDir, { requireLock, files: filesArg });
   if (res.warnings.length > 0) {
     console.warn(`\n⚠️ Warnings (${res.warnings.length}):`);

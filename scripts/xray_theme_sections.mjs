@@ -11,14 +11,14 @@
  * of a theme and writes an audit snapshot + structural inventory under `<theme>/.cache/section_xray.json`.
  *
  * Usage:
- *   node scripts/xray_theme_sections.mjs themes/_system/openc
+ *   node scripts/xray_theme_sections.mjs templates/skeleton
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { profileSection } from './profile_section_slots.mjs';
 import { auditSectionCss as auditCss, auditPrint, auditSchemaQuality } from './lib/xray_audit.mjs';
 
-const themeDir = path.resolve(process.argv[2] || 'themes/_system/openc');
+const themeDir = path.resolve(process.argv[2] || 'templates/skeleton');
 const sectionsDir = path.join(themeDir, 'sections');
 const snippetsDir = path.join(themeDir, 'snippets');
 const cacheDir = path.join(themeDir, '.cache');

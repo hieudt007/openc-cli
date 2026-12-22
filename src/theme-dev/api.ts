@@ -419,6 +419,11 @@ export async function handleMockApi(
     // Liquid engine): renders one section by type with a caller-supplied
     // context. Used for Shopify-style `?section_id=` HTML responses.
     renderSection?: (sectionType: string, context: Record<string, unknown>) => Promise<string>;
+    // Optional cart-page section renderer (wired by serve): renders the cart
+    // template's main section with the current cart, for Shopify-style
+    // `sections=main` on cart reads/mutations. Theme JS (plugin-cart
+    // renderCartPage) swaps [data-cart-page-root] from `sections.main`.
+    renderCartMainSection?: () => Promise<string | null>;
   },
 ): Promise<boolean> {
   const { store, carts } = deps;
@@ -431,6 +436,22 @@ export async function handleMockApi(
     const id = parseCookies(req)[CART_COOKIE_NAME];
     return id ? carts.get(id) : undefined;
   };
+  // Attach `sections: { main: <html> }` when the caller asked for it
+  // (?sections=main on GET, { sections: "main" } in mutation bodies) —
+  // the production cart contract base-core/plugin-cart rely on to
+  // re-render the cart page after a qty change.
+  const withCartSections = async (cartJson: AnyRecord, requested: unknown): Promise<AnyRecord> => {
+    const ids = typeof requested === "string" ? requested.split(",").map((v) => v.trim()).filter(Boolean) : [];
+    if (!ids.includes("main") || !deps.renderCartMainSection) return cartJson;
+    try {
+      const html = await deps.renderCartMainSection();
+      if (html) return { ...cartJson, sections: { main: html } };
+    } catch {
+      // Section render failure must not fail the cart call itself.
+    }
+    return cartJson;
+  };
+
   const ensureCart = (): CartState => {
     const existing = readCart();
     if (existing) return existing;
@@ -479,7 +500,7 @@ export async function handleMockApi(
     // --- Cart read (Shopify Ajax) ---
     if (method === "GET" && (pathname === "/cart.js" || pathname === "/cart.json" || pathname === "/api/cart")) {
       const cart = readCart() ?? { id: "", lines: [], note: null, attributes: {}, discountCode: null, wishlist: [] };
-      sendJson(res, 200, buildCartJson(store, cart));
+      sendJson(res, 200, await withCartSections(buildCartJson(store, cart), query.get("sections")));
       return true;
     }
 
@@ -563,7 +584,7 @@ export async function handleMockApi(
         sendJson(res, 422, { status: 422, message: "Missing id or line", description: "" });
         return true;
       }
-      sendJson(res, 200, buildCartJson(store, cart));
+      sendJson(res, 200, await withCartSections(buildCartJson(store, cart), body.sections ?? query.get("sections")));
       return true;
     }
 
@@ -603,16 +624,17 @@ export async function handleMockApi(
       if (body.attributes && typeof body.attributes === "object" && !Array.isArray(body.attributes)) {
         cart.attributes = { ...cart.attributes, ...(body.attributes as Record<string, string>) };
       }
-      sendJson(res, 200, buildCartJson(store, cart));
+      sendJson(res, 200, await withCartSections(buildCartJson(store, cart), body.sections ?? query.get("sections")));
       return true;
     }
 
     // --- Cart clear ---
     if (method === "POST" && (pathname === "/cart/clear.js" || pathname === "/cart/clear" || pathname === "/api/cart/clear")) {
+      const body = await readBody(req).catch(() => ({}));
       const cart = ensureCart();
       cart.lines = [];
       cart.discountCode = null;
-      sendJson(res, 200, buildCartJson(store, cart));
+      sendJson(res, 200, await withCartSections(buildCartJson(store, cart), body.sections ?? query.get("sections")));
       return true;
     }
 
@@ -622,7 +644,7 @@ export async function handleMockApi(
       const cart = ensureCart();
       const code = String(body.discount ?? body.code ?? "").trim();
       cart.discountCode = code || null;
-      sendJson(res, 200, buildCartJson(store, cart));
+      sendJson(res, 200, await withCartSections(buildCartJson(store, cart), body.sections ?? query.get("sections")));
       return true;
     }
 

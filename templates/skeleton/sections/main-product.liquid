@@ -1,0 +1,461 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-product.liquid (Product details)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (58): block.id, block.shopify_attributes, block.type, current_variant, main_media, product.available, product.avgRating, product.brand, product.brand.title, product.brand.url, product.collections, product.collections.first, product.collections.first.title, product.collections.first.url, product.collections.size, product.compare_at_price, product.description, product.excerpt, product.featured_image, product.flashSaleEndTime, product.flashSaleItem.quantityLimit, product.flashSaleItem.soldQuantity, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.metafields.custom.cross_sell, product.metafields.custom.faq, product.metafields.custom.faq.value, product.metafields.custom.giftproduct, product.metafields.custom.giftproduct.value, product.metafields.custom.specs, product.metafields.custom.specs.value, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.options_with_values, product.price, product.reviews.size, product.selected_or_first_available_variant, product.sku, product.tags, product.tags.size, product.title, product.type, product.url, product.variants, product.variants.first, product.vendor, product_form_id, recommendations.products, request.path, routes.root_url, routes.search_url, section.blocks, section.blocks.size, section.id, zoom_mode
+  Local assigns in source (9): active_sku, gift_handle, gift_label, modal_id, opt_id, popup_heading, popup_label, spec_label, spec_value
+  Content settings (2): enable_sticky_info[checkbox], image_zoom[select]
+  Block vendor (1): show_label[checkbox]
+  Block category (0): -
+  Block title (1): show_vendor[checkbox]
+  Block rating (1): show_zero_rating[checkbox]
+  Block price (1): show_tax_note[checkbox]
+  Block sku (1): show_when_empty[checkbox]
+  Block inventory (0): -
+  Block short_description (0): -
+  Block variant_picker (0): -
+  Block quantity_selector (0): -
+  Block buy_buttons (2): show_wishlist[checkbox], show_stock_notify[checkbox]
+  Block description (2): heading[text], collapsible[checkbox]
+  Block specs (1): heading[text]
+  Block faq (0): -
+  Block collapsible_tab (4): heading[text], icon[select], content[richtext], open_by_default[checkbox]
+  Block popup (3): text[text], heading[text], content[richtext]
+  Block text (2): icon[select], text[text]
+  Block tags (0): -
+  Block complementary (1): heading[text]
+  Block share (1): share_label[text]
+  Block custom_liquid (1): custom_liquid[liquid]
+  data-* hooks (43): data-add-text, data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-close-overlay, data-flash-countdown, data-gallery-images, data-gallery-main, data-gallery-thumb, data-gallery-zoom-btn, data-instock-label, data-low-label, data-low-threshold, data-modal-open, data-option-group, data-overlay, data-overlay-panel, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-reveal, data-reveal-override, data-share-title, data-share-trigger, data-share-url, data-soldout-label, data-soldout-text, data-src, data-stock-email, data-stock-notify-form, data-stock-state, data-stock-status, data-stock-submit, data-variant-id, data-wishlist-toggle, data-zoom-mode, data-zoom-src
+  Custom elements (6): product-form, product-gallery, quantity-input, stock-notify, ui-modal, variant-picker
+  IDs to emit (0): -
+  API endpoints (1): /search
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+<div data-contract-section="main-product" data-add-text="" data-banner="" data-banner-hover-override="" data-banner-media="" data-button-hover-override="" data-close-overlay="" data-flash-countdown="" data-gallery-images="" data-gallery-main="" data-gallery-thumb="" data-gallery-zoom-btn="" data-instock-label="" data-low-label="" data-low-threshold="" data-modal-open="" data-option-group="" data-overlay="" data-overlay-panel="" data-pdp-compare="" data-pdp-price="" data-pdp-section="" data-pdp-sku="" data-pdp-stock="" data-product-id="" data-product-root="" data-qty-step="" data-reveal="" data-reveal-override="" data-share-title="" data-share-trigger="" data-share-url="" data-soldout-label="" data-soldout-text="" data-src="" data-stock-email="" data-stock-notify-form="" data-stock-state="" data-stock-status="" data-stock-submit="" data-variant-id="" data-wishlist-toggle="" data-zoom-mode="" data-zoom-src="">
+  <product-form></product-form>
+  <product-gallery></product-gallery>
+  <quantity-input></quantity-input>
+  <stock-notify></stock-notify>
+  <ui-modal></ui-modal>
+  <variant-picker></variant-picker>
+  {%- if section.settings.enable_sticky_info -%}<span data-contract-setting="enable_sticky_info"></span>{%- endif -%}
+  {%- if section.settings.image_zoom -%}<span data-contract-setting="image_zoom"></span>{%- endif -%}
+  {%- for block in section.blocks -%}
+    <div {{ block.shopify_attributes }}>
+      {%- if block.settings.show_label -%}<span data-contract-block-setting="show_label"></span>{%- endif -%}
+      {%- if block.settings.show_vendor -%}<span data-contract-block-setting="show_vendor"></span>{%- endif -%}
+      {%- if block.settings.show_zero_rating -%}<span data-contract-block-setting="show_zero_rating"></span>{%- endif -%}
+      {%- if block.settings.show_tax_note -%}<span data-contract-block-setting="show_tax_note"></span>{%- endif -%}
+      {%- if block.settings.show_when_empty -%}<span data-contract-block-setting="show_when_empty"></span>{%- endif -%}
+      {%- if block.settings.show_wishlist -%}<span data-contract-block-setting="show_wishlist"></span>{%- endif -%}
+      {%- if block.settings.show_stock_notify -%}<span data-contract-block-setting="show_stock_notify"></span>{%- endif -%}
+      {%- if block.settings.heading -%}<span data-contract-block-setting="heading"></span>{%- endif -%}
+      {%- if block.settings.collapsible -%}<span data-contract-block-setting="collapsible"></span>{%- endif -%}
+      {%- if block.settings.icon -%}<span data-contract-block-setting="icon"></span>{%- endif -%}
+      {%- if block.settings.content -%}<span data-contract-block-setting="content"></span>{%- endif -%}
+      {%- if block.settings.open_by_default -%}<span data-contract-block-setting="open_by_default"></span>{%- endif -%}
+      {%- if block.settings.text -%}<span data-contract-block-setting="text"></span>{%- endif -%}
+      {%- if block.settings.share_label -%}<span data-contract-block-setting="share_label"></span>{%- endif -%}
+      {%- if block.settings.custom_liquid -%}<span data-contract-block-setting="custom_liquid"></span>{%- endif -%}
+    </div>
+  {%- endfor -%}
+  {%- assign _contract_0 = block.id -%}
+  {%- assign _contract_1 = block.shopify_attributes -%}
+  {%- assign _contract_2 = block.type -%}
+  {%- assign _contract_3 = current_variant -%}
+  {%- assign _contract_4 = main_media -%}
+  {%- assign _contract_5 = product.available -%}
+  {%- assign _contract_6 = product.avgRating -%}
+  {%- assign _contract_7 = product.brand -%}
+  {%- assign _contract_8 = product.brand.title -%}
+  {%- assign _contract_9 = product.brand.url -%}
+  {%- assign _contract_10 = product.collections -%}
+  {%- assign _contract_11 = product.collections.first -%}
+  {%- assign _contract_12 = product.collections.first.title -%}
+  {%- assign _contract_13 = product.collections.first.url -%}
+  {%- assign _contract_14 = product.collections.size -%}
+  {%- assign _contract_15 = product.compare_at_price -%}
+  {%- assign _contract_16 = product.description -%}
+  {%- assign _contract_17 = product.excerpt -%}
+  {%- assign _contract_18 = product.featured_image -%}
+  {%- assign _contract_19 = product.flashSaleEndTime -%}
+  {%- assign _contract_20 = product.flashSaleItem.quantityLimit -%}
+  {%- assign _contract_21 = product.flashSaleItem.soldQuantity -%}
+  {%- assign _contract_22 = product.has_only_default_variant -%}
+  {%- assign _contract_23 = product.id -%}
+  {%- assign _contract_24 = product.images -%}
+  {%- assign _contract_25 = product.images.size -%}
+  {%- assign _contract_26 = product.isFlashSale -%}
+  {%- assign _contract_27 = product.metafields.custom.cross_sell -%}
+  {%- assign _contract_28 = product.metafields.custom.faq -%}
+  {%- assign _contract_29 = product.metafields.custom.faq.value -%}
+  {%- assign _contract_30 = product.metafields.custom.giftproduct -%}
+  {%- assign _contract_31 = product.metafields.custom.giftproduct.value -%}
+  {%- assign _contract_32 = product.metafields.custom.specs -%}
+  {%- assign _contract_33 = product.metafields.custom.specs.value -%}
+  {%- assign _contract_34 = product.metafields.reviews.rating.value -%}
+  {%- assign _contract_35 = product.metafields.reviews.rating_count -%}
+  {%- assign _contract_36 = product.options_with_values -%}
+  {%- assign _contract_37 = product.price -%}
+  {%- assign _contract_38 = product.reviews.size -%}
+  {%- assign _contract_39 = product.selected_or_first_available_variant -%}
+  {%- assign _contract_40 = product.sku -%}
+  {%- assign _contract_41 = product.tags -%}
+  {%- assign _contract_42 = product.tags.size -%}
+  {%- assign _contract_43 = product.title -%}
+  {%- assign _contract_44 = product.type -%}
+  {%- assign _contract_45 = product.url -%}
+  {%- assign _contract_46 = product.variants -%}
+  {%- assign _contract_47 = product.variants.first -%}
+  {%- assign _contract_48 = product.vendor -%}
+  {%- assign _contract_49 = product_form_id -%}
+  {%- assign _contract_50 = recommendations.products -%}
+  {%- assign _contract_51 = request.path -%}
+  {%- assign _contract_52 = routes.root_url -%}
+  {%- assign _contract_53 = routes.search_url -%}
+  {%- assign _contract_54 = section.blocks -%}
+  {%- assign _contract_55 = section.blocks.size -%}
+  {%- assign _contract_56 = section.id -%}
+  {%- assign _contract_57 = zoom_mode -%}
+</div>
+
+{% schema %}
+{
+  "name": "Product details",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_info",
+      "label": "Sticky product summary",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_zoom",
+      "label": "Image zoom",
+      "options": [
+        {
+          "value": "lightbox",
+          "label": "Open lightbox on click"
+        },
+        {
+          "value": "hover",
+          "label": "Click / Hover inline magnifier"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "lightbox"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "vendor",
+      "name": "Brand / Vendor",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_label",
+          "label": "Show label",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Categories & collections",
+      "settings": []
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_vendor",
+          "label": "Show inline vendor",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Product rating",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_zero_rating",
+          "label": "Show when 0 reviews",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_tax_note",
+          "label": "Show tax & shipping note",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "sku",
+      "name": "SKU & Barcode",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_when_empty",
+          "label": "Show placeholder when empty",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "inventory",
+      "name": "Inventory status",
+      "settings": []
+    },
+    {
+      "type": "short_description",
+      "name": "Short description",
+      "settings": []
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "settings": []
+    },
+    {
+      "type": "quantity_selector",
+      "name": "Quantity selector",
+      "settings": []
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons & wishlist",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_wishlist",
+          "label": "Show wishlist button",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_stock_notify",
+          "label": "Show back-in-stock form when sold out",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Product details"
+        },
+        {
+          "type": "checkbox",
+          "id": "collapsible",
+          "label": "Collapsible accordion",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "specs",
+      "name": "Specifications table",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Specifications"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Product FAQ metafields",
+      "settings": []
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "Collapsible row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Shipping and delivery"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Shipping truck"
+            },
+            {
+              "value": "shield-check",
+              "label": "Warranty"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check"
+            }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Ships within 24 hours with 30-day return coverage.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "popup",
+      "name": "Pop-up modal",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Link label",
+          "default": "Size guide"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Size guide"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Add sizing chart or measurement instructions here.</p>"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text row",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "shield-check",
+              "label": "Shield"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check"
+            }
+          ],
+          "default": "check-circle"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Dispatched within 24 business hours."
+        }
+      ]
+    },
+    {
+      "type": "tags",
+      "name": "Product tags",
+      "settings": []
+    },
+    {
+      "type": "complementary",
+      "name": "Complementary products",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Pairs well with"
+        }
+      ]
+    },
+    {
+      "type": "share",
+      "name": "Share",
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "Label",
+          "default": "Share link"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product details",
+      "settings": {
+        "enable_sticky_info": true,
+        "image_zoom": "lightbox"
+      }
+    }
+  ]
+}
+{% endschema %}

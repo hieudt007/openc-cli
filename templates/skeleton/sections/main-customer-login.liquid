@@ -1,0 +1,53 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-customer-login.liquid (Customer login)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (1): shop.turnstileSiteKey
+  Local assigns in source (0): -
+  Content settings (2): heading[text], subheading[text]
+  data-* hooks (12): data-appearance, data-auth-status, data-auth-turnstile, data-button-hover-override, data-layout-mode, data-otp-back, data-otp-request-form, data-otp-sent-msg, data-otp-verify-form, data-reveal, data-reveal-override, data-sitekey
+  Custom elements (1): customer-login
+  IDs to emit (2): LoginIdentifier, LoginOtpCode
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+<div data-contract-section="main-customer-login" data-appearance="" data-auth-status="" data-auth-turnstile="" data-button-hover-override="" data-layout-mode="" data-otp-back="" data-otp-request-form="" data-otp-sent-msg="" data-otp-verify-form="" data-reveal="" data-reveal-override="" data-sitekey="">
+  <customer-login></customer-login>
+  {%- if section.settings.heading -%}<span data-contract-setting="heading"></span>{%- endif -%}
+  {%- if section.settings.subheading -%}<span data-contract-setting="subheading"></span>{%- endif -%}
+  {%- assign _contract_0 = shop.turnstileSiteKey -%}
+</div>
+
+{% schema %}
+{
+  "name": "Customer login",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome back"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Enter your email or phone number to sign in."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer login",
+      "settings": {
+        "heading": "Welcome back",
+        "subheading": "Enter your email or phone number to sign in."
+      }
+    }
+  ]
+}
+{% endschema %}

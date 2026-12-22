@@ -7,8 +7,8 @@
  * No Postgres/tenant — the dev server seeds the theme's demo/ into SQLite :memory:.
  *
  * Usage:
- *   node scripts/verify_theme_visual_baseline.mjs --capture --base-url http://luster.localhost:3100 --out themes/_system/openc/.cache/visual_baseline
- *   node scripts/verify_theme_visual_baseline.mjs --compare --base-url http://luster.localhost:3100 --out themes/_system/openc/.cache/visual_baseline
+ *   node scripts/verify_theme_visual_baseline.mjs --capture --base-url http://luster.localhost:3100 --out .cache/visual_baseline
+ *   node scripts/verify_theme_visual_baseline.mjs --compare --base-url http://luster.localhost:3100 --out .cache/visual_baseline
  */
 import puppeteer from 'puppeteer-core';
 import { PNG } from 'pngjs';
@@ -37,7 +37,7 @@ const args = parseArgs();
 const MODE = args.compare ? 'compare' : 'capture';
 const BASE_URL = (args['base-url'] || 'http://127.0.0.1:3100').replace(/\/$/, '');
 const CHROME_PATH = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const OUT_DIR = path.resolve(args.out || 'themes/_system/openc/.cache/visual_baseline');
+const OUT_DIR = path.resolve(args.out || '.cache/visual_baseline');
 const CLASS_MAP_PATH = args['class-map'] ? path.resolve(String(args['class-map'])) : '';
 let CLASS_MAP = {};
 if (CLASS_MAP_PATH && fs.existsSync(CLASS_MAP_PATH)) {

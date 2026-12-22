@@ -6,12 +6,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/** Theme duy nhat duoc dung Tailwind (build tailwind.min.css). Cac theme khac viet CSS thuan voi base.css + tokens. */
-export const TAILWIND_ALLOWED_THEME = "openc";
+/** Khong theme nao duoc dung Tailwind. Moi theme viet CSS thuan: tokens + base.css + CSS rieng tung section. */
+export const TAILWIND_ALLOWED_THEME = null;
 
 /** Tra ve cac dau hieu Tailwind trong theme khong duoc phep (asset tailwind*, layout/snippet nhac toi tailwind). */
 export function findTailwindLeaks(themeDir: string): string[] {
-  if (path.basename(themeDir) === TAILWIND_ALLOWED_THEME) return [];
   const leaks: string[] = [];
   const assetsDir = path.join(themeDir, "assets");
   if (fs.existsSync(assetsDir)) {

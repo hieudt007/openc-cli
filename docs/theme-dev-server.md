@@ -46,7 +46,7 @@ Entry point duy nhất là lệnh `openc` (chạy `src/cli.ts` qua `tsx`), với
 | `openc build <theme>` | Build tĩnh theme ra thư mục `.cache/theme-dev-build/` (không chạy server) |
 | `openc render <theme>` | Render một trang/template ra output mà không chạy server (xem chi tiết cờ bằng `--help`) |
 | `openc extract <theme>` | Quét chuỗi text trong theme để dịch + lint anti-pattern (không chạy server, mặc định chỉ báo cáo) |
-| `openc new <slug>` | Tạo theme mới từ theme nền đóng gói `templates/openc` (hoặc `--from <path>` để nhân bản theme khác) |
+| `openc new <slug>` | Tạo theme mới fork từ `templates/skeleton` (contract header, không DOM mẫu, không `--from` theme mẫu) |
 | `openc check <theme>` | Chạy toàn bộ cổng validation trên một thư mục theme, exit non-zero khi có cổng fail |
 
 `<theme>` là slug của theme trong `themes/_system/` (ví dụ `muse`, `copper`)
@@ -130,7 +130,7 @@ phải bản copy:
   không tự ghi.
 - **Không cần demo data, không chạy server.** `extract` chỉ đọc file
   `.liquid`/`.json` của theme nên chạy được cả với theme không có gói
-  `demo/` như `openc`.
+  `demo/` như `templates/skeleton`.
 - **Không tự chạy trong watch mode hay `--check`.** Trích chuỗi là thao
   tác chủ động khi dev muốn cập nhật từ điển, nên không gắn vào serve
   hay watch reload để tránh làm chậm server hoặc tự ghi file lúc đang
@@ -442,80 +442,28 @@ Hai biến môi trường khác của script E2E (xem đầu file
   thư mục này không có trong repo này — `openc check` báo SKIP với lý
   do.
 
-## Theme nền đóng gói và `openc new`
+## Skeleton đóng gói và `openc new`
 
-Repo đóng gói theme nền `openc` (bản copy của web-base
-`themes/_system/openc`, xem `templates/openc/PROVENANCE.md`) để làm điểm
-xuất phát cho theme mới và cho skill `theme-redesign`:
+Repo chỉ đóng gói `templates/skeleton`: mỗi section/snippet chỉ chứa
+contract header (biến Liquid, settings nội dung, hook JS plugin core,
+custom element, id, API, locale key) + body placeholder tối thiểu chạm
+đúng hook/settings. Không có theme mẫu/DOM mẫu trong CLI để chép; DOM/CSS
+code từ site tham chiếu + Refero, JS plugin core đi kèm skeleton giữ
+nguyên chỉ gắn hook.
 
 ```bash
-openc new copper                    # tạo ./themes/_system/copper từ templates/openc
-openc new copper --from ./my-theme  # nhân bản một theme khác thay vì theme nền
+openc new copper                    # tạo ./themes/_system/copper fork từ templates/skeleton
+node scripts/create-skeleton-theme.mjs copper   # tương đương
 ```
 
 `openc new` đổi `theme_name` trong `config/settings_schema.json`
-(`theme_info`) và `theme`/`description` trong `section-contracts.json`
-theo slug mới; từ chối nếu thư mục đích đã tồn tại, và từ chối slug chứa
-`&`, `and`, `và` (luật của skill). Theme mới **chưa có gói `demo/`** —
-tạo gói demo theo skill `theme-demo-package` trước khi preview
-(`openc serve` sẽ fail-closed nếu không có demo).
-
-Theme mới **kế thừa Tailwind từ theme nền** (`assets/tailwind.min.css`,
-38KB pre-compiled, các section đang dùng utility class của nó), nên
-`openc check` sẽ fail cổng Tailwind guard cho tới khi Tailwind được gỡ
-theo skill `theme-redesign` (Giai đoạn 3) — guard chỉ whitelist theme
-đúng tên `openc`. Đây là hành vi đúng của guard, không phải bug của
-`openc new`. Theme mới cũng kế thừa 1 lỗi Multilingual của theme nền
-(`sections/newsletter-popup.liquid`, `data-success-message` viết cứng).
-
-Bản copy đóng gói là ảnh chụp tại thời điểm fetch (ngày ghi trong
-`PROVENANCE.md`); nó không tự cập nhật theo web-base. Muốn lấy bản mới,
-fetch lại qua GitHub API — **không** dùng git chéo repo, repo này không
-có lệnh nào gọi git sang web-base.
-
-## Audit, visual baseline và demo
-
-Các script audit/E2E/visual đã port sang `scripts/`, chạy từ thư mục gốc
-openc-cli với preview ở cổng `3100`:
-
-```bash
-openc serve muse --port 3100   # terminal 1: mock server
-
-# terminal 2: kiểm tra spacing (cần Chrome thật qua puppeteer-core)
-node scripts/auditThemeSpacing.mjs --theme <theme-dir> --url http://localhost:3100
-# cổng runtime gate (route trả 200, không lỗi JS nghiêm trọng)
-node scripts/verify_theme_runtime_gate.mjs --base-url http://localhost:3100 --routes "/,/collections/all"
-# chụp baseline hình ảnh để so sánh giữa các lần sửa
-node scripts/verify_theme_visual_baseline.mjs --capture --base-url http://localhost:3100 --routes "/,/collections/all"
-# E2E đầy đủ (xem mục Dùng làm target cho E2E; T10/T11 chạy được qua stub checkout/chat)
-THEME_E2E_URL=http://muse.localhost:3100 node scripts/test-theme-w3c-e2e.mjs
-# demo: validate / pack / rehash (export/import cần tenant web-base nên bị chặn)
-npx tsx scripts/theme-demo.ts validate <slug>
-```
-
-Cần Chrome thật (biến `CHROME_PATH` hoặc `PUPPETEER_EXECUTABLE_PATH`)
-cho E2E, runtime gate và visual baseline. `theme-demo.ts` lấy theme theo
-slug dưới `themes/_system/` của thư mục hiện tại — chạy từ thư mục chứa
-layout đó (vd. sau `openc new`).
-
-## Hạn chế đã biết
-
-- **Liquid adapter không phải engine production 1-1.** Engine production
-  khởi tạo qua factory cần tenant context, nên adapter của dev server
-  tái dùng các filter/tag production ở những chỗ import được, và tự cài
-  đặt lại phần còn lại. Kết quả render có thể lệch với production ở các
-  filter/tag tự cài đặt lại. **Danh sách chính xác filter/tag nào được tái
-  dùng và filter/tag nào được cài đặt lại nằm ở header của
-  `scripts/theme-dev/liquid.ts`** — đọc file đó trước khi kết luận một
-  khác biệt render là bug của theme hay của adapter.
-- **Dữ liệu demo là tĩnh.** Không có đồng bộ sản phẩm từ LeadBase, không
-  có tồn kho thật, giá trong demo JSON là giá hiển thị.
-- **Không có i18n động.** Chuỗi dịch lấy từ demo JSON (`demo/i18n/`),
-  không qua hệ thống dịch của server thật.
-- **Chỉ dùng local.** Server này không có auth, rate-limit hay hardening
-  của production — đừng expose ra ngoài máy dev.
-
-## Troubleshooting
+(`theme_info`) và `theme` trong `section-contracts.json` theo slug mới;
+từ chối nếu thư mục đích đã tồn tại, từ chối slug chứa `&`, `and`, `và`
+(luật của skill), và không có cờ `--from` nhân bản theme mẫu. Theme mới
+**chưa có gói `demo/`** — tạo gói demo theo skill `theme-demo-package`
+trước khi preview (`openc serve` sẽ fail-closed nếu không có demo).
+Không theme nào được dùng Tailwind: CSS thuần `tokens.css` + `base.css`
+của theme + `assets/sections/<section>.css` nạp riêng từng section.
 
 ### `Theme directory not found` / `Theme ... not found`
 
@@ -528,11 +476,11 @@ layout đó (vd. sau `openc new`).
 
 - Theme đó không có thư mục `demo/` trong `themes/_system/<slug>/`.
   Server **fail-closed** (báo lỗi và thoát) chứ không tự bịa dữ liệu.
-- Trường hợp đã biết: **theme nền đóng gói `templates/openc` không có gói `demo/`** nên
-  `openc serve ./templates/openc` sẽ lỗi. Chọn theme có demo (ví dụ `muse`,
-  `copper`) hoặc truyền bộ demo khác qua `--data`:
+- Trường hợp đã biết: **`templates/skeleton` không có gói `demo/`** nên
+  `openc serve ./templates/skeleton` sẽ lỗi. Chọn theme có demo hoặc
+  truyền bộ demo khác qua `--data`:
   ```bash
-  openc serve ./templates/openc --data themes/_system/muse/demo
+  openc serve ./templates/skeleton --data themes/_system/<slug>/demo
   ```
   (Lưu ý: render bằng demo của theme khác chỉ để xem layout chung, nội
   dung sẽ là của theme được lấy demo.)
@@ -579,7 +527,7 @@ layout đó (vd. sau `openc new`).
 - Seed SQLite từ demo JSON: `src/theme-dev/` (cùng thư mục với
   adapter).
 - Skills phát triển theme: `.agents/skills/` (7 skill, xem README).
-- Theme nền đóng gói: `templates/openc/` (`PROVENANCE.md` ghi nguồn).
+- Skeleton đóng gói: `templates/skeleton/` (contract header, không DOM mẫu).
 - Validator contract: `src/vendor/validateThemeContracts.mjs`
   (`node src/vendor/validateThemeContracts.mjs [themeDir] [--strict]`).
 - E2E suite: `scripts/test-theme-w3c-e2e.mjs`

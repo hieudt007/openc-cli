@@ -14,11 +14,11 @@ Quy chuẩn kỹ thuật khi xây dựng và tùy biến theme Storefront trong 
 
 ## 1. Zero Copy-Paste — Chỉ Học Contract & Design DNA
 
-> Các theme sẵn có (`dawn`, `skeleton`, `openc`...) chỉ dùng để tra cứu Liquid/API Contract — **không** copy markup, CSS class hay schema sang theme mới.
+> Điểm xuất phát duy nhất là `templates/skeleton`: mỗi section chỉ có contract header (biến/hook/settings/API), không DOM mẫu. DOM/CSS code từ site tham chiếu + Refero — **không** copy markup, CSS class hay schema từ bất kỳ theme mẫu nào.
 
 1. **Khi dựng theme mới hoặc biến thể từ web tham chiếu (xem quy trình đầy đủ tại `theme-redesign`):**
    - Chỉ trích xuất **Design DNA** (bảng màu ngữ nghĩa, cặp font, tỉ lệ spacing/radius, motion preset, bố cục section).
-   - Tự viết HTML Liquid sạch bằng thẻ HTML semantic + layout primitives & controls từ `assets/base.css` + file CSS riêng `assets/sections/<name>.css` thuần theo Design Tokens (Zero Tailwind, Zero Magic Numbers) + JS hooks `data-*` (hoặc tái sử dụng nhân JS W3C từ `openc`).
+   - Tự viết HTML Liquid sạch bằng thẻ HTML semantic + layout primitives & controls từ `assets/base.css` + file CSS riêng `assets/sections/<name>.css` thuần theo Design Tokens (Zero Tailwind, Zero Magic Numbers) + JS hooks `data-*` (hoặc giữ JS plugin core đi kèm skeleton, chỉ gắn hook).
    - **Hợp đồng Web-Base:** Không tự bịa thuộc tính/hook `shopify-*`, giữ markup sạch theo chuẩn nền tảng.
 
 ---
@@ -37,7 +37,7 @@ Viết thẳng HTML semantic + CSS thuần ngay từ đầu (không dùng Tailwi
 3. **Tầng 3 — `assets/sections/<name>.css` (CSS riêng từng Section, nạp theo từng section, KHÔNG bundle):**
    - Mỗi section/snippet chỉ viết phần layout, grid, responsive, hover và styling đặc thù vào `assets/sections/<name>.css` (hoặc `snippet-<name>.css`), tuyệt đối dùng `display: flex; flex-direction: column; gap: var(--gap-*)` thay cho `:where(... > :not(:last-child))`, thêm `& > legend { margin-bottom: var(--space-*); }` cho `<fieldset>` có `gap`, và không đặt `flex: 1` ngoài `@media` trên input xếp dọc mobile.
    - **Cấm viết inline `style="..."` tĩnh**, **cấm Magic Numbers** (cổng kiểm CSS `validateThemeCss.ts` đã port sang openc-cli `scripts/`, chạy qua `openc check` / `openc build --check`), dòng đầu mỗi section/snippet nạp CSS cặp của nó (`{{ 'sections/<name>.css' | asset_url | stylesheet_tag }}`; thiếu thì tự chèn tay (script `inject-section-css-links.mjs` đã port sang openc-cli `scripts/`: `node scripts/inject-section-css-links.mjs <theme-dir>`)). Thành phần dùng chung (button/icon-button/badge/field/stepper) chỉ định nghĩa kiểu dáng ở `base.css` qua modifier class, CSS section không được vẽ lại — kiểm bằng `openc build <theme-dir> --check` (cổng contracts + shared-styles `scripts/validateThemeSharedStyles.mjs`, chạy qua `openc check`).
-   - *(Ghi chú: Với theme nền `openc` kế thừa cũ vẫn còn Tailwind, không giữ Tailwind trong các theme redesign mới — xem chi tiết 5 giai đoạn tại `theme-redesign`).*
+   - *(Ghi chú: không theme nào được dùng Tailwind; CSS thuần tokens + base + CSS riêng từng section — xem `theme-redesign`).*
 
 ---
 

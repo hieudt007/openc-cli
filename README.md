@@ -61,7 +61,7 @@ openc extract muse
 # Quét rồi ghi chuỗi mới của riêng theme vào locales/lingui.vi.json
 openc extract muse --write
 
-# Tạo theme mới từ theme nền đóng gói sẵn (templates/openc)
+# Tạo theme mới fork từ templates/skeleton (contract header, không DOM mẫu)
 openc new copper
 
 # Kiểm tra toàn bộ cổng validation của một theme (exit non-zero khi fail)
@@ -110,12 +110,11 @@ Repo đóng gói 7 skill phát triển theme (adapt từ web-base
   trả stub giả (đơn `MOCK…`, chat trả lời mẫu) như ghi trong docs. Không
   có admin hay webhook.
 - Theme cần có gói `demo/` (hoặc trỏ `--data` tới dữ liệu khác) thì server
-  mới có dữ liệu để hiển thị. Theme nền `openc` được đóng gói sẵn trong
-  repo ở `templates/openc/` (nguồn: web-base master, xem
-  `templates/openc/PROVENANCE.md`); nó không có `demo/` nên
-  `openc serve templates/openc` sẽ fail-closed — tạo theme mới bằng
-  `openc new <slug>` rồi tạo gói demo theo skill `theme-demo-package`
-  trước khi preview.
+  mới có dữ liệu để hiển thị. Repo chỉ đóng gói `templates/skeleton`
+  (contract header, không DOM mẫu, JS plugin core đi kèm); skeleton không
+  có `demo/` nên `openc serve templates/skeleton` sẽ fail-closed — tạo
+  theme mới bằng `openc new <slug>` rồi tạo gói demo theo skill
+  `theme-demo-package` trước khi preview.
 - Chưa chạy `typecheck`/`test` đầy đủ cho repo này; mức kiểm chứng hiện tại
   là transpile-only (`npm run check`) + chạy thử với theme `muse`.
 
@@ -131,7 +130,7 @@ openc serve muse            # open http://muse.localhost:3100
 openc serve ./my-theme      # or pass a theme directory path
 openc build muse
 openc extract muse --write
-openc new copper            # scaffold a new theme from the bundled openc base
+openc new copper            # fork templates/skeleton (contract headers, no sample DOM)
 openc check muse            # run every validation gate on a theme
 ```
 

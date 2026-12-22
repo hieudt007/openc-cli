@@ -1,0 +1,63 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-cart.liquid (Cart page)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (13): cart.coupon_code, cart.cross_sells, cart.cross_sells.size, cart.item_count, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.checkout_url, shop.currency
+  Local assigns in source (2): fs_pct, fs_remaining
+  Content settings (2): free_shipping_threshold[number], cart_legal_note[text]
+  data-* hooks (19): data-button-hover-override, data-card-hover-override, data-cart-clear, data-cart-coupon-clear, data-cart-coupon-form, data-cart-coupon-input, data-cart-coupon-status, data-cart-line, data-cart-note-input, data-cart-page-root, data-cart-qty, data-cart-remove, data-cart-shipping-bar, data-pct, data-reveal, data-reveal-override, data-shipping-fill, data-shipping-msg, data-threshold
+  Custom elements (0): -
+  IDs to emit (2): CartCoupon, CartNote
+  API endpoints (1): /checkout
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
+<div data-contract-section="main-cart" data-button-hover-override="" data-card-hover-override="" data-cart-clear="" data-cart-coupon-clear="" data-cart-coupon-form="" data-cart-coupon-input="" data-cart-coupon-status="" data-cart-line="" data-cart-note-input="" data-cart-page-root="" data-cart-qty="" data-cart-remove="" data-cart-shipping-bar="" data-pct="" data-reveal="" data-reveal-override="" data-shipping-fill="" data-shipping-msg="" data-threshold="">
+  {%- if section.settings.free_shipping_threshold -%}<span data-contract-setting="free_shipping_threshold"></span>{%- endif -%}
+  {%- if section.settings.cart_legal_note -%}<span data-contract-setting="cart_legal_note"></span>{%- endif -%}
+  {%- assign _contract_0 = cart.coupon_code -%}
+  {%- assign _contract_1 = cart.cross_sells -%}
+  {%- assign _contract_2 = cart.cross_sells.size -%}
+  {%- assign _contract_3 = cart.item_count -%}
+  {%- assign _contract_4 = cart.items -%}
+  {%- assign _contract_5 = cart.items_subtotal_price -%}
+  {%- assign _contract_6 = cart.note -%}
+  {%- assign _contract_7 = cart.total_discount -%}
+  {%- assign _contract_8 = cart.total_price -%}
+  {%- assign _contract_9 = product.title -%}
+  {%- assign _contract_10 = routes.all_products_collection_url -%}
+  {%- assign _contract_11 = routes.checkout_url -%}
+  {%- assign _contract_12 = shop.currency -%}
+</div>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free shipping threshold",
+      "info": "Set 0 to hide, or leave empty for automatic currency default."
+    },
+    {
+      "type": "text",
+      "id": "cart_legal_note",
+      "label": "Checkout summary note",
+      "default": "Taxes and shipping calculated at checkout."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart page",
+      "settings": {
+        "cart_legal_note": "Taxes and shipping calculated at checkout."
+      }
+    }
+  ]
+}
+{% endschema %}

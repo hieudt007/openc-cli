@@ -1,0 +1,134 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: header.liquid (Header)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing. Layout owns the switch (header_variant/footer_variant/is_focused_layout/layout_mode globals): "minimal" renders the minimal snippet instead of the section group, "none" renders nothing, otherwise the full group.
+  This section is the STANDARD header only (inside header-group with announcement-bar). Do not duplicate minimal DOM here; code snippets/header-minimal.liquid (data-header-minimal, data-cart-count, data-drawer-open) for focused pages.
+  Liquid variables (12): cart.item_count, header_variant, is_focused_layout, layout_mode, linklists.main_menu, request.page_type, routes.account_url, routes.cart_url, routes.root_url, routes.search_url, shop.description, shop.name
+  Local assigns in source (5): desktop_search_on_left, header_actions, header_logo, left_controls, show_left_search_desktop
+  Content settings (11): logo[image_picker], menu[link_list], show_line_separator[checkbox], enable_sticky[checkbox], enable_search[checkbox], enable_predictive_search[checkbox], enable_account[checkbox], enable_cart[checkbox], show_cart_count[checkbox], enable_homepage_h1[checkbox], heading_seo_text[text]
+  data-* hooks (11): data-button-hover-override, data-cart-count, data-drawer-open, data-header-logo, data-header-root, data-logo-position, data-menu-type, data-modal-open, data-reveal, data-reveal-override, data-sticky-header
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (3): header-drawer, header-minimal, header-nav
+{% endcomment %}
+<div data-contract-section="header" data-button-hover-override="" data-cart-count="" data-drawer-open="" data-header-logo="" data-header-root="" data-logo-position="" data-menu-type="" data-modal-open="" data-reveal="" data-reveal-override="" data-sticky-header="">
+  {%- if section.settings.logo -%}<span data-contract-setting="logo"></span>{%- endif -%}
+  {%- if section.settings.menu -%}<span data-contract-setting="menu"></span>{%- endif -%}
+  {%- if section.settings.show_line_separator -%}<span data-contract-setting="show_line_separator"></span>{%- endif -%}
+  {%- if section.settings.enable_sticky -%}<span data-contract-setting="enable_sticky"></span>{%- endif -%}
+  {%- if section.settings.enable_search -%}<span data-contract-setting="enable_search"></span>{%- endif -%}
+  {%- if section.settings.enable_predictive_search -%}<span data-contract-setting="enable_predictive_search"></span>{%- endif -%}
+  {%- if section.settings.enable_account -%}<span data-contract-setting="enable_account"></span>{%- endif -%}
+  {%- if section.settings.enable_cart -%}<span data-contract-setting="enable_cart"></span>{%- endif -%}
+  {%- if section.settings.show_cart_count -%}<span data-contract-setting="show_cart_count"></span>{%- endif -%}
+  {%- if section.settings.enable_homepage_h1 -%}<span data-contract-setting="enable_homepage_h1"></span>{%- endif -%}
+  {%- if section.settings.heading_seo_text -%}<span data-contract-setting="heading_seo_text"></span>{%- endif -%}
+  {%- assign _contract_0 = cart.item_count -%}
+  {%- assign _contract_1 = header_variant -%}
+  {%- assign _contract_2 = is_focused_layout -%}
+  {%- assign _contract_3 = layout_mode -%}
+  {%- assign _contract_4 = linklists.main_menu -%}
+  {%- assign _contract_5 = request.page_type -%}
+  {%- assign _contract_6 = routes.account_url -%}
+  {%- assign _contract_7 = routes.cart_url -%}
+  {%- assign _contract_8 = routes.root_url -%}
+  {%- assign _contract_9 = routes.search_url -%}
+  {%- assign _contract_10 = shop.description -%}
+  {%- assign _contract_11 = shop.name -%}
+  {%- if header_variant == 'minimal' -%}{% render 'header-minimal' %}{%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_line_separator",
+      "label": "Show bottom border",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Sticky header on scroll",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_predictive_search",
+      "label": "Enable spotlight search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_account",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_cart",
+      "label": "Show cart icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart_count",
+      "label": "Show cart item count badge",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_homepage_h1",
+      "label": "Wrap homepage logo in H1",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading_seo_text",
+      "label": "Custom SEO logo text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header",
+      "settings": {
+        "menu": "main-menu",
+        "show_line_separator": true,
+        "enable_sticky": true,
+        "enable_search": true,
+        "enable_predictive_search": true,
+        "enable_account": true,
+        "enable_cart": true,
+        "show_cart_count": true,
+        "enable_homepage_h1": true
+      }
+    }
+  ]
+}
+{% endschema %}

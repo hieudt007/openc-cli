@@ -6,7 +6,7 @@
  *   openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]
  *   openc render <theme> --template <name> [--data <demo-dir-or-json>]
  *   openc extract <theme> [--write]
- *   openc new <slug> [--from <path>]
+ *   openc new <slug>
  *   openc check <theme>
  *   openc --help
  *
@@ -25,7 +25,7 @@ import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createDevLiquidEngine, renderStandaloneSection, renderThemePage } from "./theme-dev/liquid.js";
+import { createDevLiquidEngine, renderStandaloneSection, renderThemePage, renderThemeSection } from "./theme-dev/liquid.js";
 import { resolveThemeSettings } from "./theme-dev/settings.js";
 import { findCyclicThemeColors, findDeadSchemeFields, findFrozenSchemeColors, findUnscopedColorAliases } from "./vendor/schemeAliasCheck.js";
 import { findTailwindLeaks } from "./vendor/themeTailwindGuard.js";
@@ -42,10 +42,10 @@ const THEMES_ROOT = path.resolve(process.cwd(), "themes", "_system");
 // so `openc` works no matter where it is installed or invoked from.
 const CLI_DIR = path.dirname(fileURLToPath(import.meta.url));
 const VENDOR_DIR = path.join(CLI_DIR, "vendor");
-// Bundled base theme for `openc new` (copy of web-base themes/_system/openc;
-// see templates/openc/PROVENANCE.md). No git is ever used to fetch it.
+// Bundled base for `openc new`: templates/skeleton ONLY (contract-header
+// sections, no sample DOM). No git is ever used to fetch a base theme.
 const TEMPLATES_DIR = path.join(CLI_DIR, "..", "templates");
-const BUNDLED_BASE_THEME_DIR = path.join(TEMPLATES_DIR, "openc");
+const BUNDLED_BASE_THEME_DIR = path.join(TEMPLATES_DIR, "skeleton");
 const DEFAULT_PORT = 3100;
 const DEFAULT_BUILD_DIR = ".cache/theme-dev-build";
 const CART_COOKIE = "theme_dev_cart";
@@ -59,7 +59,7 @@ Usage:
   openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]
   openc render <theme> --template <name> [--data <demo-dir-or-json>]
   openc extract <theme> [--write]
-  openc new <slug> [--from <path>]
+  openc new <slug>
   openc check <theme>
   openc ui search <query> [--domains a,b] [--limit 5] [--json]
   openc ui serve [--port 3101] [--query <q>]
@@ -80,8 +80,8 @@ Commands:
           default; --write adds new theme-only strings to
           <theme>/locales/lingui.vi.json.
           Needs no demo data and does not start a server.
-  new     Scaffold a new theme from the bundled base theme (templates/openc)
-          or from --from <path>. Creates ./themes/_system/<slug> and renames
+  new     Scaffold a new theme from templates/skeleton (contract-header
+          sections only, no sample DOM). Creates ./themes/_system/<slug> and renames
           the slug inside it. The new theme has no demo/ package yet: create
           one (theme-demo-package skill) before previewing it.
   check   Run every theme validator on a theme directory (Liquid/CSS/JS/
@@ -101,8 +101,6 @@ Flags:
   --db <path>      SQLite path for the demo store, or :memory: (default: store default).
   --out <dir>      Build output dir.
   --template <n>   Template name for render (without .json).
-  --from <path>    (new only) Base theme directory to copy instead of the
-                   bundled templates/openc.
   --check          Run the vendored contract validator
                    (src/vendor/validateThemeContracts.mjs <themeDir> --strict)
                    and log pass/fail.
@@ -116,7 +114,7 @@ const SERVE_USAGE = `Usage: openc serve <theme> [--port 3100] [--data <demo-dir-
 const BUILD_USAGE = `Usage: openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]`;
 const RENDER_USAGE = `Usage: openc render <theme> --template <name> [--data <demo-dir-or-json>]`;
 const EXTRACT_USAGE = `Usage: openc extract <theme> [--write]`;
-const NEW_USAGE = `Usage: openc new <slug> [--from <path>]`;
+const NEW_USAGE = `Usage: openc new <slug>`;
 const CHECK_USAGE = `Usage: openc check <theme>`;
 const UI_USAGE = `Usage:
   openc ui search <query> [--domains product,style,color,typography,landing,motion] [--limit 5] [--json]
@@ -753,20 +751,42 @@ async function contextForTemplate(
 /** web-base `validate:theme` guards that need only the theme dir (scheme aliases, dead scheme fields, Tailwind leaks). */
 function runThemeGuards(themeDir: string): boolean {
   const problems: string[] = [];
-  for (const m of findUnscopedColorAliases(themeDir)) {
+  // Contract-header / free themes carry design tokens globally and do not
+  // use color_schemes: scheme guards would only produce false failures.
+  let skipSchemeGuards = false;
+  try {
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(themeDir, "section-contracts.json"), "utf8"),
+    ) as Record<string, unknown>;
+    if (manifest["freeTheme"] === true || manifest["skeletonTheme"] === true || manifest["contractTheme"] === true) {
+      skipSchemeGuards = true;
+    }
+  } catch { /* no manifest: fall through to schema check */ }
+  if (!skipSchemeGuards) {
+    try {
+      const schemaRaw = fs.readFileSync(
+        path.join(themeDir, "config", "settings_schema.json"), "utf8",
+      );
+      if (!schemaRaw.includes('"color_schemes"')) skipSchemeGuards = true;
+    } catch { /* unreadable schema: keep guards */ }
+  }
+  if (skipSchemeGuards) {
+    log("Theme guards: scheme checks skipped (skeleton/free theme or no color_schemes); Tailwind guard still runs.");
+  }
+  for (const m of skipSchemeGuards ? [] : findUnscopedColorAliases(themeDir)) {
     problems.push(`colour alias not redeclared in the scheme block (changing a section scheme will not recolour children): ${m}`);
   }
-  for (const id of findDeadSchemeFields(themeDir)) {
+  for (const id of skipSchemeGuards ? [] : findDeadSchemeFields(themeDir)) {
     problems.push(`scheme field "${id}" is editable but theme-variables.liquid never reads it`);
   }
-  for (const v of findCyclicThemeColors(themeDir)) {
+  for (const v of skipSchemeGuards ? [] : findCyclicThemeColors(themeDir)) {
     problems.push(`Tailwind self-referencing colour ${v} is not redeclared in the scheme block (bg-x/text-x resolve to nothing)`);
   }
-  for (const m of findFrozenSchemeColors(themeDir)) {
+  for (const m of skipSchemeGuards ? [] : findFrozenSchemeColors(themeDir)) {
     problems.push(`colour does not follow the section scheme: ${m}`);
   }
   for (const leak of findTailwindLeaks(themeDir)) {
-    problems.push(`Tailwind is only allowed in the "openc" theme: ${leak}`);
+    problems.push(`Tailwind is not allowed in any theme (write plain CSS: tokens + base + per-section): ${leak}`);
   }
   if (problems.length === 0) {
     log("Theme guards passed (scheme aliases, dead scheme fields, cyclic/frozen colours, Tailwind leaks).");
@@ -1207,6 +1227,23 @@ function createRequestHandler(env: ServerEnv): (req: IncomingMessage, res: Serve
             const base = await buildBaseContext(devCtx, "/search");
             return renderStandaloneSection(env.getEngine(), env.themeDir, sectionType, { ...base, ...context });
           },
+          // `sections=main` on cart calls: render the cart template's main
+          // section (instance id "main", else its first section) with the
+          // request's cart so plugin-cart can swap the cart page in place.
+          renderCartMainSection: async () => {
+            const cartTemplatePath = path.join(env.themeDir, "templates", "cart.json");
+            if (!fs.existsSync(cartTemplatePath)) return null;
+            const tpl = readJsonFile<{ sections?: Record<string, unknown>; order?: string[] }>(cartTemplatePath);
+            const sectionId = tpl.sections?.["main"] ? "main" : tpl.order?.[0];
+            if (!sectionId) return null;
+            const devCtx: DevContext = {
+              store: env.store, carts: env.carts, settings: env.getSettings(),
+              slug: env.slug, baseUrl: env.baseUrl, req,
+            };
+            const base = await buildBaseContext(devCtx, "/cart");
+            const ctx = await contextForTemplate(devCtx, base, "cart");
+            return renderThemeSection(env.getEngine(), env.themeDir, sectionId, { ...ctx, template_name: "cart" });
+          },
         })) return;
 
         // (2) Theme static assets.
@@ -1525,19 +1562,20 @@ function writeJsonFile(file: string, value: unknown): void {
 }
 
 /**
- * Scaffold a new theme from the bundled base theme (templates/openc) or
- * from --from <path>. The destination is always ./themes/_system/<slug>
+ * Scaffold a new theme from templates/skeleton only. There is no --from
+ * sample theme to copy. The destination is always ./themes/_system/<slug>
  * so the new theme is immediately addressable by slug. Renames the slug
  * inside the copy (config/settings_schema.json theme_info.theme_name and
  * section-contracts.json "theme" + description path). Refuses to overwrite
  * an existing directory. Never touches git or any other repository: the
- * base theme is the bundled copy (see templates/openc/PROVENANCE.md).
+ * base is the bundled skeleton (contract headers, no sample DOM).
  */
 async function cmdNew(slug: string, opts: Map<string, string | true>): Promise<void> {
   validateNewSlug(slug);
-  const fromOpt = optString(opts, "from");
-  const sourceDir =
-    fromOpt !== undefined ? path.resolve(process.cwd(), fromOpt) : BUNDLED_BASE_THEME_DIR;
+  if (opts.has("from")) {
+    fail("`openc new` forks templates/skeleton only; copying a sample theme (--from) is not supported.");
+  }
+  const sourceDir = BUNDLED_BASE_THEME_DIR;
   const sourceSlug = path.basename(sourceDir);
   if (!fs.existsSync(sourceDir) || !fs.statSync(sourceDir).isDirectory()) {
     fail(`Base theme directory not found: ${sourceDir}.`);
@@ -1595,10 +1633,9 @@ async function cmdNew(slug: string, opts: Map<string, string | true>): Promise<v
       `then preview it with \`openc serve ${slug}\` (default port 3100).`,
   );
   log(
-    `NOTE: the new theme inherits Tailwind from the base theme (assets/tailwind.min.css, ` +
-      `38KB pre-compiled, used by the sections), so \`openc check\` will fail the Tailwind ` +
-      `guard until Tailwind is removed (theme-redesign skill, Stage 3). The guard whitelists ` +
-      `only the theme named "openc" itself.`,
+    `NOTE: sections are contract-header placeholders. Code DOM/CSS per section ` +
+      `from the reference site / Refero, keep the JS plugin core hooks, and ` +
+      `accept each section with the 1:1 comparison script before moving on.`,
   );
 }
 
