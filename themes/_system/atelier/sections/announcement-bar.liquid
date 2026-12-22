@@ -1,10 +1,11 @@
+{{ 'sections/announcement-bar.css' | asset_url | stylesheet_tag }}
 {% comment %}
   CONTRACT-HEADER SECTION: announcement-bar.liquid (Announcement bar)
   DOM/CSS intentionally absent. Code them from the reference site.
   Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
   Liquid variables (0): -
   Local assigns in source (0): -
   Content settings (2): text[text], link[url]
@@ -15,17 +16,15 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-{{ 'sections/announcement-bar.css' | asset_url | stylesheet_tag }}
 {%- if section.settings.text != blank -%}
-  <div class="at-announce" data-reveal data-reveal-override="">
-    {%- if section.settings.link != blank -%}
-      <a class="at-announce__link" href="{{ section.settings.link | escape }}">{{ section.settings.text | escape }}</a>
-    {%- else -%}
-      <span class="at-announce__text">{{ section.settings.text | escape }}</span>
-    {%- endif -%}
-  </div>
+<div class="at-announce" data-reveal data-reveal-override>
+  {%- if section.settings.link != blank -%}
+    <a class="at-announce__link" href="{{ section.settings.link }}">{{ section.settings.text }}</a>
+  {%- else -%}
+    <span class="at-announce__link">{{ section.settings.text }}</span>
+  {%- endif -%}
+</div>
 {%- endif -%}
-
 {% schema %}
 {
   "name": "Announcement bar",
@@ -35,7 +34,7 @@
       "type": "text",
       "id": "text",
       "label": "Announcement text",
-      "default": "The sale is on: up to 50% off selected designers"
+      "default": "Extra 20% off sale styles | Shop now"
     },
     {
       "type": "url",
@@ -47,7 +46,7 @@
     {
       "name": "Announcement bar",
       "settings": {
-        "text": "The sale is on: up to 50% off selected designers"
+        "text": "Extra 20% off sale styles | Shop now"
       }
     }
   ]

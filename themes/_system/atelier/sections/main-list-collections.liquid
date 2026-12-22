@@ -1,63 +1,37 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: main-list-collections.liquid (Collections list)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (3): collections.size, routes.all_products_collection_url, routes.root_url
-  Local assigns in source (0): -
-  Content settings (1): heading[text]
-  data-* hooks (6): data-button-hover-override, data-card-hover-override, data-card-media, data-product-card, data-reveal, data-reveal-override
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
-{% endcomment %}
 {{ 'sections/main-list-collections.css' | asset_url | stylesheet_tag }}
-{%- assign listing_title = section.settings.heading | default: 'Collections' -%}
-<div class="at-collections" data-reveal data-reveal-override="" data-card-hover-override="" data-button-hover-override="">
-  <div class="at-wrap at-collections__wrap">
-    <nav class="at-crumbs" aria-label="Breadcrumb">
-      <a href="{{ routes.root_url | default: '/' | escape }}">Home</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{{ listing_title | escape }}</span>
+<div class="at-collections" data-button-hover-override data-card-hover-override data-reveal-override>
+  <div class="at-container">
+    <nav class="at-collections__breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">{{ section.settings.heading | default: 'Collections' }}</span>
     </nav>
-    <header class="at-collections__head">
-      <h1>{{ listing_title | escape }}</h1>
-      {%- if collections.size > 0 -%}
-        <p>{{ collections.size | escape }} collections</p>
-      {%- endif -%}
-    </header>
 
-    {%- if collections.size > 0 -%}
-      <div class="at-collections__grid">
-        {%- for col in collections -%}
-          {%- assign col_image = col.featured_image | default: col.cover_image | default: col.image -%}
-          <a class="at-collections__card" href="{{ col.url | escape }}" data-product-card>
-            <span class="at-collections__media" data-card-media>
-              {%- if col_image != blank -%}
-                <img src="{{ col_image | image_url: width: 900 | escape }}" alt="{{ col.title | escape }}" loading="lazy">
-              {%- else -%}
-                <span class="at-collections__placeholder">{{ col.title | escape }}</span>
-              {%- endif -%}
-            </span>
-            <span class="at-collections__meta">
-              <span class="at-collections__name">{{ col.title | escape }}</span>
-              <span class="at-collections__count">
-                {%- if col.products_count != blank -%}{{ col.products_count | escape }} products{%- else -%}Shop now{%- endif -%}
-              </span>
-            </span>
+    <h1 class="at-collections__title">{{ section.settings.heading | default: 'Collections' }}</h1>
+    <p class="at-collections__count">{{ collections.size }} collections</p>
+
+    <div class="at-collections__grid" data-reveal>
+      {%- for collection in collections -%}
+        <article class="at-collections__tile" data-product-card>
+          <a class="at-collections__media" data-card-media href="{{ collection.url }}" aria-label="{{ collection.title | escape }}">
+            {%- assign tile_image = collection.image | default: collection.cover_image -%}
+            {%- if tile_image -%}
+              <img src="{{ tile_image | image_url: width: 900 }}" alt="{{ collection.title | escape }}" loading="lazy" width="720" height="900">
+            {%- endif -%}
           </a>
-        {%- endfor -%}
-      </div>
-    {%- else -%}
-      <div class="at-collections__empty">
-        <h2>No collections available</h2>
-        <a class="at-btn" href="{{ routes.all_products_collection_url | escape }}">Browse catalog</a>
-      </div>
-    {%- endif -%}
+          <div class="at-collections__info">
+            <h2 class="at-collections__name"><a href="{{ collection.url }}">{{ collection.title }}</a></h2>
+            {%- if collection.excerpt != blank -%}
+              <p class="at-collections__excerpt">{{ collection.excerpt }}</p>
+            {%- endif -%}
+            <p class="at-collections__meta">{{ collection.products_count }} products</p>
+            <a class="at-collections__shop" href="{{ collection.url }}">Shop Now</a>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+
+    <p class="at-collections__all"><a href="{{ routes.all_products_collection_url }}">View all products</a></p>
   </div>
 </div>
 

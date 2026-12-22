@@ -1,173 +1,119 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: quick-view.liquid (Quick view product)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (23): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.flashSaleEndTime, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
-  Local assigns in source (1): opt_id
-  Content settings (4): show_vendor[checkbox], show_sku[checkbox], show_short_description[checkbox], show_wishlist[checkbox]
-  data-* hooks (26): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-countdown, data-gallery-main, data-gallery-thumb, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
-  Custom elements (4): product-form, product-gallery, quantity-input, variant-picker
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
-{% endcomment %}
 {{ 'sections/quick-view.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
-  assign product_form_id = 'QuickViewForm-' | append: section.id | append: '-' | append: product.id
-  assign main_media = current_variant.featured_image | default: product.featured_image
-  assign active_price = current_variant.price | default: product.price
-  assign active_compare = current_variant.compare_at_price | default: product.compare_at_price
-  assign active_sku = current_variant.sku | default: product.sku
-  assign stock_avail = current_variant.available
-  if stock_avail == nil
-    assign stock_avail = product.available
+  assign current_variant = current_variant | default: product.selected_or_first_available_variant | default: product.variants.first
+  assign main_media = main_media | default: product.featured_image
+  assign product_form_id = product_form_id | default: 'QuickViewForm'
+  assign qv_vendor = product.vendor | default: product.flat.vendor
+  assign qv_available = product.available
+  if qv_available == nil
+    assign qv_available = current_variant.available
   endif
-  assign only_default_variant = product.has_only_default_variant
-  if only_default_variant == nil
-    if product.variants.size > 1
-      assign only_default_variant = false
-    else
-      assign only_default_variant = true
-    endif
+  if qv_available == nil
+    assign qv_available = true
+  endif
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
   endif
 -%}
-{%- if product != blank -%}
-  <div class="at-qv" data-pdp-section data-reveal="visible" data-reveal-override="" data-button-hover-override="">
-    <div class="at-qv__grid">
-      <div class="at-qv__gallery-col">
-        <product-gallery class="at-qv__gallery" data-banner data-hover="">
-          <div class="at-qv__main" data-gallery-main data-banner-media>
-            {%- if main_media != blank -%}
-              <img src="{{ main_media | image_url: width: 960 | escape }}" alt="{{ main_media.alt | default: product.title | escape }}" loading="eager">
-            {%- else -%}
-              <span class="at-qv__placeholder">{{ product.title | escape }}</span>
-            {%- endif -%}
-          </div>
-          {%- if product.images.size > 1 -%}
-            <div class="at-qv__thumbs">
-              {%- for image in product.images limit: 5 -%}
-                <button type="button" class="at-qv__thumb" data-gallery-thumb data-src="{{ image | image_url: width: 960 | escape }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="View image {{ forloop.index }}">
-                  <img src="{{ image | image_url: width: 200 | escape }}" alt="{{ image.alt | default: product.title | escape }}" loading="lazy">
-                </button>
+<div class="at-qv" data-pdp-section data-product-root data-product-id="{{ product.id }}" data-button-hover-override data-reveal-override>
+  <product-gallery class="at-qv__gallery" data-zoom-mode="none">
+    <div class="at-qv__media" data-gallery-main data-banner data-banner-media data-hover>
+      {%- if main_media -%}
+        <img src="{{ main_media | image_url: width: 1000 }}" alt="{{ product.title | escape }}" width="800" height="1000">
+      {%- endif -%}
+      {%- if on_sale -%}
+        <span class="at-qv__badge">Sale</span>
+      {%- endif -%}
+    </div>
+    {%- if product.images.size > 1 -%}
+      <div class="at-qv__thumbs">
+        {%- for image in product.images -%}
+          <button type="button" class="at-qv__thumb" data-gallery-thumb data-src="{{ image | image_url: width: 1000 }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="View image {{ forloop.index }} of {{ product.title | escape }}">
+            <img src="{{ image | image_url: width: 200 }}" alt="" loading="lazy" width="80" height="100">
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </product-gallery>
+
+  <div class="at-qv__info">
+    {%- if section.settings.show_vendor and qv_vendor != blank -%}
+      <p class="at-qv__brand">{{ qv_vendor }}</p>
+    {%- endif -%}
+    <h2 class="at-qv__name">{{ product.title }}</h2>
+    <p class="at-qv__price{% if on_sale %} at-qv__price--sale{% endif %}">
+      <span data-pdp-price>{{ product.price | money }}</span>
+      <s data-pdp-compare {% unless on_sale %}hidden{% endunless %}>{{ product.compare_at_price | money }}</s>
+    </p>
+    {%- if product.isFlashSale and product.flashSaleEndTime -%}
+      <p class="at-qv__flash">Flash sale ends in <span data-flash-countdown="{{ product.flashSaleEndTime }}"></span></p>
+    {%- endif -%}
+    {%- if section.settings.show_short_description and product.excerpt != blank -%}
+      <p class="at-qv__excerpt">{{ product.excerpt }}</p>
+    {%- endif -%}
+    {%- if section.settings.show_sku and product.sku != blank -%}
+      <p class="at-qv__sku">SKU: <span data-pdp-sku>{{ current_variant.sku | default: product.sku }}</span></p>
+    {%- endif -%}
+    <p class="at-qv__stock" data-pdp-stock data-stock-state="{% if qv_available %}in{% else %}out{% endif %}" data-instock-label="In stock" data-soldout-label="Out of stock">{% if qv_available %}In stock{% else %}Out of stock{% endif %}</p>
+
+    <variant-picker class="at-qv__picker">
+      <script type="application/json">{{ product.variants | json }}</script>
+      {%- if product.has_only_default_variant != true and product.variants.size > 1 -%}
+        {%- if product.options_with_values.size > 0 -%}
+          {%- for option in product.options_with_values -%}
+            {%- assign opt_id = 'QuickViewOption-' | append: section.id | append: '-' | append: forloop.index -%}
+            <fieldset class="at-qv__option" data-option-group>
+              <legend>{{ option.name }}</legend>
+              <div class="at-qv__option-values">
+                {%- for value in option.values -%}
+                  <label class="at-qv__option-value">
+                    <input type="radio" name="{{ opt_id }}" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                    <span>{{ value }}</span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endfor -%}
+        {%- else -%}
+          <fieldset class="at-qv__option" data-option-group>
+            <legend>Size</legend>
+            <div class="at-qv__option-values">
+              {%- for variant in product.variants -%}
+                <label class="at-qv__option-value">
+                  <input type="radio" name="QuickViewOption-{{ section.id }}" value="{{ variant.title | escape }}" {% if variant.id == current_variant.id %}checked{% endif %} {% if variant.available == false %}disabled{% endif %}>
+                  <span>{{ variant.title }}</span>
+                </label>
               {%- endfor -%}
             </div>
-          {%- endif -%}
-        </product-gallery>
-      </div>
-
-      <div class="at-qv__info" data-product-root>
-        {%- if section.settings.show_vendor != false and product.vendor != blank -%}
-          <p class="at-qv__brand">{{ product.vendor | escape }}</p>
+          </fieldset>
         {%- endif -%}
-        <h2 class="at-qv__title">{{ product.title | escape }}</h2>
-        <p class="at-qv__price-row">
-          <span class="at-qv__price" data-pdp-price>{{ active_price | money | escape }}</span>
-          <s class="at-qv__compare" data-pdp-compare {% unless active_compare > active_price %}hidden{% endunless %}>{{ active_compare | money | escape }}</s>
-          {%- if product.isFlashSale -%}
-            <span class="at-sale at-qv__sale">Flash sale</span>
-            {%- if product.flashSaleEndTime != blank -%}
-              <span class="at-qv__countdown" data-flash-countdown="{{ product.flashSaleEndTime | escape }}"></span>
-            {%- endif -%}
-          {%- elsif active_compare > active_price -%}
-            <span class="at-sale at-qv__sale">Sale</span>
-          {%- endif -%}
-        </p>
-        <p class="at-qv__meta">
-          <span data-pdp-stock data-instock-label="In stock" data-soldout-label="Out of stock" {% if stock_avail == false %}data-stock-state="out"{% else %}data-stock-state="in"{% endif %}>
-            {%- if stock_avail == false -%}Out of stock{%- else -%}In stock{%- endif -%}
-          </span>
-          {%- if section.settings.show_sku != false and active_sku != blank -%}
-            <span>SKU <span data-pdp-sku>{{ active_sku | escape }}</span></span>
-          {%- endif -%}
-        </p>
-        {%- if section.settings.show_short_description != false and product.excerpt != blank -%}
-          <p class="at-qv__excerpt">{{ product.excerpt | strip_html | escape }}</p>
-        {%- endif -%}
+      {%- endif -%}
+    </variant-picker>
 
-        {%- unless only_default_variant -%}
-          <variant-picker class="at-qv__picker">
-            <script type="application/json">{{ product.variants | json }}</script>
-            {%- if product.options_with_values.size > 0 -%}
-              {%- for option in product.options_with_values -%}
-                {%- assign option_name_down = option.name | downcase -%}
-                <div class="at-qv__group" data-option-group role="group" aria-label="{{ option.name | escape }}">
-                  <p class="at-qv__label">{%- if option_name_down contains 'size' -%}Select size{%- else -%}{{ option.name | escape }}{%- endif -%}</p>
-                  <div class="at-qv__values">
-                    {%- for value in option.values -%}
-                      {%- assign opt_id = 'QVOption-' | append: product.id | append: '-' | append: option.position | append: '-' | append: forloop.index -%}
-                      <span class="at-qv__value">
-                        <input type="radio" id="{{ opt_id }}" name="qv-options[{{ option.name | escape }}]" value="{{ value | escape }}" {% if option.selected_value == value or forloop.first %}checked{% endif %}>
-                        <label for="{{ opt_id }}">{{ value | escape }}</label>
-                      </span>
-                    {%- endfor -%}
-                  </div>
-                </div>
-              {%- endfor -%}
-            {%- elsif product.variants.size > 1 -%}
-              {%- for attr in product.variants.first.attributes -%}
-                {%- assign attr_name = attr[0] -%}
-                {%- assign attr_idx = forloop.index0 -%}
-                {%- assign attr_name_down = attr_name | downcase -%}
-                <div class="at-qv__group" data-option-group role="group" aria-label="{{ attr_name | escape }}">
-                  <p class="at-qv__label">{%- if attr_name_down contains 'size' -%}Select size{%- else -%}{{ attr_name | escape }}{%- endif -%}</p>
-                  <div class="at-qv__values">
-                    {%- assign seen_values = '|' -%}
-                    {%- for variant in product.variants -%}
-                      {%- assign attr_value = variant.options[attr_idx] -%}
-                      {%- assign seen_token = '|' | append: attr_value | append: '|' -%}
-                      {%- unless seen_values contains seen_token -%}
-                        {%- assign seen_values = seen_values | append: attr_value | append: '|' -%}
-                        {%- assign opt_id = 'QVOption-' | append: product.id | append: '-' | append: attr_idx | append: '-' | append: forloop.index -%}
-                        <span class="at-qv__value">
-                          <input type="radio" id="{{ opt_id }}" name="qv-options[{{ attr_name | escape }}]" value="{{ attr_value | escape }}" {% if current_variant.options[attr_idx] == attr_value %}checked{% endif %}>
-                          <label for="{{ opt_id }}">{{ attr_value | escape }}</label>
-                        </span>
-                      {%- endunless -%}
-                    {%- endfor -%}
-                  </div>
-                </div>
-              {%- endfor -%}
-            {%- endif -%}
-          </variant-picker>
-        {%- endunless -%}
-
-        <div class="at-qv__qty-row">
-          <span class="at-qv__label">Quantity</span>
-          <span class="at-qv__qty-shell"><quantity-input class="at-qv__qty">
-            <button type="button" aria-label="Decrease quantity" data-qty-step="-1"><span class="at-icon">{% icon 'minus' %}</span></button>
-            <input type="number" name="quantity" form="{{ product_form_id }}" value="1" min="1" aria-label="Quantity">
-            <button type="button" aria-label="Increase quantity" data-qty-step="1"><span class="at-icon">{% icon 'plus' %}</span></button>
-          </quantity-input></span>
-        </div>
-
+    <product-form class="at-qv__form-wrap">
+      <form id="{{ product_form_id }}" class="at-qv__form" data-quick-view-form>
+        <input type="hidden" name="id" value="{{ current_variant.id }}">
         <div class="at-qv__buy-row">
-          <product-form class="at-qv__form" data-quick-view-form>
-            <form id="{{ product_form_id }}">
-              <input type="hidden" name="id" value="{{ current_variant.id | escape }}">
-              <button type="submit" class="at-qv__add" data-add-text="Add to Bag" data-soldout-text="Sold out" {% if stock_avail == false %}disabled{% endif %}>
-                {%- if stock_avail == false -%}Sold out{%- else -%}Add to Bag{%- endif -%}
-              </button>
-            </form>
-          </product-form>
-          {%- if section.settings.show_wishlist != false -%}
-            <button type="button" class="at-qv__wish" data-wishlist-toggle data-product-id="{{ product.id | escape }}" aria-pressed="false" aria-label="Save to wishlist" title="Save to wishlist">
-              <span class="at-icon">{% icon 'heart' %}</span>
+          <div class="at-qv__qty-wrap"><quantity-input class="at-qv__qty">
+            <button type="button" data-qty-step="-1" aria-label="Decrease quantity">−</button>
+            <label class="sr-only" for="QuickViewQty-{{ section.id }}">Quantity</label>
+            <input id="QuickViewQty-{{ section.id }}" type="number" name="quantity" value="1" min="1" inputmode="numeric">
+            <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
+          </quantity-input></div>
+          <button type="submit" class="at-qv__add" data-add-text="Add To Bag" data-soldout-text="Sold out" {% if qv_available == false %}disabled{% endif %}>{% if qv_available %}Add To Bag{% else %}Sold out{% endif %}</button>
+          {%- if section.settings.show_wishlist -%}
+            <button type="button" class="at-qv__wishlist" data-wishlist-toggle data-product-id="{{ product.id }}" data-wishlisted="false" aria-pressed="false" aria-label="Save {{ product.title | escape }} to wishlist">
+              {% icon 'heart' %}
             </button>
           {%- endif -%}
         </div>
+      </form>
+    </product-form>
 
-        <a class="at-link at-qv__full" href="{{ product.url | escape }}">View full details</a>
-      </div>
-    </div>
+    <a class="at-qv__details" href="{{ product.url }}">View full details</a>
   </div>
-{%- else -%}
-  <div class="at-qv__empty"><p>Product not found.</p></div>
-{%- endif -%}
+</div>
 
 {% schema %}
 {

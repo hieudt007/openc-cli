@@ -1,44 +1,19 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: product-zoom-modal.liquid (product-zoom-modal)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (0): -
-  Local assigns in source (0): -
-  Content settings (0): -
-  data-* hooks (13): data-close-overlay, data-overlay, data-overlay-panel, data-product-zoom-modal, data-zoom-counter, data-zoom-in-icon, data-zoom-next, data-zoom-out-icon, data-zoom-prev, data-zoom-swiper, data-zoom-thumbs, data-zoom-toggle, data-zoom-wrapper
-  Custom elements (0): -
-  IDs to emit (1): ProductZoomModal
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
-{% endcomment %}
-{{ 'sections/snippet-product-zoom-modal.css' | asset_url | stylesheet_tag }}
-<div
-  id="ProductZoomModal"
-  class="at-zoom"
-  data-overlay="modal"
-  data-product-zoom-modal
-  aria-hidden="true"
-  role="dialog"
-  aria-modal="true"
-  aria-label="Product image zoom"
->
-  <div class="at-zoom__backdrop" data-close-overlay></div>
+{{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+{{ 'sections/product-zoom-modal.css' | asset_url | stylesheet_tag }}
+<div id="ProductZoomModal" class="at-zoom" data-overlay="modal" data-product-zoom-modal
+  role="dialog" aria-modal="true" aria-label="Product image zoom" aria-hidden="true">
   <div class="at-zoom__panel" data-overlay-panel>
-    <div class="at-zoom__bar">
+    <div class="at-zoom__head">
       <span class="at-zoom__counter" data-zoom-counter>1 / 1</span>
-      <span class="at-zoom__actions">
+      <div class="at-zoom__actions">
         <button type="button" class="at-zoom__btn" aria-label="Toggle zoom" data-zoom-toggle>
           <span class="at-icon" data-zoom-in-icon>{% icon 'zoom-in' %}</span>
-          <span class="at-icon at-zoom__icon-hidden" data-zoom-out-icon>{% icon 'zoom-out' %}</span>
+          <span class="at-icon hidden" data-zoom-out-icon>{% icon 'zoom-out' %}</span>
         </button>
-        <button type="button" class="at-zoom__btn" aria-label="Close" data-close-overlay>
+        <button type="button" class="at-zoom__btn" aria-label="Close zoom" data-close-overlay>
           <span class="at-icon">{% icon 'close' %}</span>
         </button>
-      </span>
+      </div>
     </div>
     <div class="at-zoom__stage">
       <button type="button" class="at-zoom__nav at-zoom__nav--prev" aria-label="Previous image" data-zoom-prev>

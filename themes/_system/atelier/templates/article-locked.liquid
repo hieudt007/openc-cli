@@ -1,15 +1,18 @@
 {{ 'sections/article-locked.css' | asset_url | stylesheet_tag }}
-<div class="at-locked">
-  <article-unlock class="at-locked__box" data-slug="{{ slug | escape }}">
-    <span class="at-locked__icon">{% icon 'lock' %}</span>
-    <p class="at-locked__eyebrow">Protected article</p>
-    <h1>{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
-    <p class="at-locked__sub">This article is password protected. Enter the password to continue reading.</p>
-    <form class="at-locked__form" data-unlock-form>
-      <label for="UnlockPassword">Password</label>
-      <input id="UnlockPassword" class="at-input" type="password" name="password" required autocomplete="current-password" placeholder="Enter article password" data-unlock-input>
-      <p class="at-locked__error" data-unlock-error role="alert" hidden></p>
-      <button type="submit" class="at-btn at-btn--dark at-btn--large" data-unlock-submit>Unlock article</button>
-    </form>
-  </article-unlock>
+<div class="at-locked at-section">
+  <div class="at-container">
+    <article-unlock class="at-locked__inner" data-slug="{{ slug | escape }}">
+      <p class="at-eyebrow at-locked__kicker"><span class="at-icon">{% icon 'lock' %}</span>Protected article</p>
+      <h1 class="at-title">{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+      <p class="at-locked__text">This article is password protected. Enter the password to continue reading.</p>
+      <form class="at-locked__form" data-unlock-form>
+        <div class="at-field">
+          <label class="at-label" for="UnlockPassword">Password</label>
+          <input class="at-input" id="UnlockPassword" type="password" name="password" required autocomplete="current-password" placeholder="Enter article password" data-unlock-input>
+        </div>
+        <p class="at-locked__error" data-unlock-error role="alert" hidden></p>
+        <button type="submit" class="at-btn at-btn--dark at-locked__submit" data-unlock-submit>Unlock article</button>
+      </form>
+    </article-unlock>
+  </div>
 </div>

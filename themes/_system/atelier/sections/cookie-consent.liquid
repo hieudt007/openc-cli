@@ -1,10 +1,11 @@
+{{ 'sections/cookie-consent.css' | asset_url | stylesheet_tag }}
 {% comment %}
   CONTRACT-HEADER SECTION: cookie-consent.liquid (Cookie consent)
   DOM/CSS intentionally absent. Code them from the reference site.
   Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
   Liquid variables (0): -
   Local assigns in source (0): -
   Content settings (6): enable[checkbox], text[textarea], policy_text[text], policy_link[url], accept_text[text], decline_text[text]
@@ -15,35 +16,35 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-{{ 'sections/cookie-consent.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  assign consent_enabled = true
-  if section.settings.enable == false
-    assign consent_enabled = false
-  endif
--%}
-<cookie-consent class="at-cookie" data-cookie-consent data-layout="floating-card" data-position="bottom-left" data-delay="1200" {% unless consent_enabled %}data-disabled="true"{% endunless %} hidden aria-hidden="true">
-  <div class="at-cookie__card" data-cookie-card data-reveal="visible" data-reveal-override="" data-button-hover-override="">
-    <p class="at-cookie__text">
-      {{ section.settings.text | default: 'We use cookies to improve your browsing experience, personalize content, and analyze traffic.' | escape }}
+<cookie-consent class="at-cookie" hidden
+  data-cookie-consent
+  data-disabled="{% if section.settings.enable %}false{% else %}true{% endif %}"
+  data-delay="1200" data-layout="card" data-position="bottom-left"
+  data-button-hover-override data-reveal data-reveal-override
+  role="region" aria-label="Cookie consent">
+  <div class="at-cookie__card" data-cookie-card>
+    <p class="at-cookie__title">Cookies</p>
+    <p class="at-cookie__text">{{ section.settings.text }}
       {%- if section.settings.policy_link != blank -%}
-        <a class="at-link" href="{{ section.settings.policy_link | escape }}">{{ section.settings.policy_text | default: 'Privacy Policy' | escape }}</a>
+        <a class="at-link" href="{{ section.settings.policy_link }}">{{ section.settings.policy_text }}</a>
       {%- endif -%}
     </p>
     <div class="at-cookie__prefs" data-cookie-prefs hidden>
-      <label class="at-cookie__pref"><input type="checkbox" checked disabled><span>Strictly necessary</span></label>
-      <label class="at-cookie__pref" data-cookie-analytics><input type="checkbox" checked><span>Analytics</span></label>
-      <label class="at-cookie__pref" data-cookie-marketing><input type="checkbox" checked><span>Marketing</span></label>
+      <label class="at-cookie__pref" data-cookie-analytics>
+        <input type="checkbox" checked><span><strong>Analytics</strong><small>Helps us understand how the store is used.</small></span>
+      </label>
+      <label class="at-cookie__pref" data-cookie-marketing>
+        <input type="checkbox" checked><span><strong>Marketing</strong><small>Used to measure campaigns and offers.</small></span>
+      </label>
       <button type="button" class="at-btn at-cookie__save" data-cookie-action="save-prefs">Save preferences</button>
     </div>
     <div class="at-cookie__actions">
-      <button type="button" class="at-link at-cookie__manage" data-cookie-action="toggle-prefs">Manage</button>
-      <button type="button" class="at-btn" data-cookie-action="decline">{{ section.settings.decline_text | default: 'Reject non-essential' | escape }}</button>
-      <button type="button" class="at-btn at-btn--dark" data-cookie-action="accept">{{ section.settings.accept_text | default: 'Accept all' | escape }}</button>
+      <button type="button" class="at-btn at-btn--dark" data-cookie-action="accept">{{ section.settings.accept_text | default: 'Accept all' }}</button>
+      <button type="button" class="at-btn" data-cookie-action="decline">{{ section.settings.decline_text | default: 'Reject non-essential' }}</button>
+      <button type="button" class="at-cookie__prefs-btn" data-cookie-action="toggle-prefs">Preferences</button>
     </div>
   </div>
 </cookie-consent>
-
 {% schema %}
 {
   "name": "Cookie consent",

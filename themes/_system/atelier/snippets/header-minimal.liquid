@@ -1,10 +1,11 @@
+{{ 'sections/snippet-header-minimal.css' | asset_url | stylesheet_tag }}
 {% comment %}
   CONTRACT-HEADER SECTION: header-minimal.liquid (header-minimal)
   DOM/CSS intentionally absent. Code them from the reference site.
   Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
   Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing. Layout owns the switch (header_variant/footer_variant/is_focused_layout/layout_mode globals): "minimal" renders the minimal snippet instead of the section group, "none" renders nothing, otherwise the full group.
   Rendered by layout INSTEAD of header-group when header_variant == 'minimal': back link, centered logo (shop.name), cart/secure affordance. Keep data-header-minimal, data-cart-count, data-drawer-open hooks.
   Liquid variables (8): cart.item_count, header_variant, is_focused_layout, layout_mode, request.page_type, routes.cart_url, routes.root_url, shop.name
@@ -17,12 +18,31 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-{{ 'sections/snippet-header-minimal.css' | asset_url | stylesheet_tag }}
-<div class="at-hmin" data-header-minimal data-variant="{{ header_variant | default: 'minimal' | escape }}" data-layout-mode="{{ layout_mode | default: 'focused' | escape }}" data-focused="{{ is_focused_layout }}" data-page-type="{{ request.page_type | escape }}">
-  <span class="at-hmin__secure">{% render 'icon', name: 'lock', class: 'at-hmin__lock' %}<span>Secure checkout</span></span>
-  <a class="at-hmin__logo" href="{{ routes.root_url | escape }}">{{ shop.name | escape }}</a>
-  <a class="at-hmin__bag" href="{{ routes.cart_url | escape }}" data-drawer-open="CartDrawer" data-cart-url="/cart" aria-label="Shopping bag">
-    {% render 'icon', name: 'bag' %}
-    <span class="at-hmin__count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
-  </a>
-</div>
+{%- liquid
+  assign minimal_menu_obj = linklists['main-menu']
+  if minimal_menu_obj.links == blank
+    assign minimal_menu_obj = linklists.main_menu
+  endif
+-%}
+<header class="at-hmin" data-header-minimal data-variant="{{ header_variant | default: 'minimal' }}" data-layout="{{ layout_mode | default: 'focused' }}" data-focused="{{ is_focused_layout }}">
+  <div class="at-hmin__inner">
+    <div class="at-hmin__left">
+      <button type="button" class="at-hmin__burger" data-drawer-open="MobileNavDrawer" aria-label="Open menu" aria-controls="MobileNavDrawer">
+        {% render 'icon', name: 'menu', class: 'at-icon' %}
+      </button>
+      <a class="at-hmin__back" href="{{ routes.root_url }}">
+        {% render 'icon', name: 'arrow-left', class: 'at-icon at-icon--16' %}<span>Back to shop</span>
+      </a>
+    </div>
+    <a class="at-hmin__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }} home">{{ shop.name | upcase }}</a>
+    <div class="at-hmin__right">
+      <span class="at-hmin__secure">{% render 'icon', name: 'lock', class: 'at-icon at-icon--16' %}<span>Secure checkout</span></span>
+      <a class="at-hmin__bag" href="{{ routes.cart_url }}" aria-label="Shopping bag">
+        {% render 'icon', name: 'bag', class: 'at-icon' %}
+        <span class="at-hmin__badge{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-count>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+  <span class="sr-only">{{ request.page_type }}</span>
+  {% render 'header-drawer', menu: minimal_menu_obj %}
+</header>

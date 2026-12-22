@@ -1,54 +1,29 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: featured-blog.liquid (Featured blog)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (5): article.excerpt, article.image, article.published_at, article.title, article.url
-  Local assigns in source (0): -
-  Content settings (4): blog[blog], heading[text], subheading[text], show_view_all[checkbox]
-  data-* hooks (8): data-button-hover-override, data-card-media, data-hover, data-product-card, data-reveal, data-reveal-group, data-reveal-override, data-stagger
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
-{% endcomment %}
 {{ 'sections/featured-blog.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign blog_setting = section.settings.blog
-  assign story_blog = blank
-  if blog_setting.articles != blank
-    assign story_blog = blog_setting
-  elsif blog_setting.handle != blank
-    assign story_blog = blogs[blog_setting.handle]
-  elsif blog_setting != blank
-    assign story_blog = blogs[blog_setting]
-  endif
-  if story_blog == blank or story_blog.articles == blank
-    assign story_blog = blogs['news']
-  endif
+  assign selected_blog = blogs[section.settings.blog] | default: blogs['news']
 -%}
-<section class="at-stories at-section" data-button-hover-override="" data-reveal data-reveal-group data-reveal-override="" data-stagger>
-  <div class="at-wrap">
+<section class="at-stories" data-reveal data-reveal-override data-button-hover-override data-hover aria-label="{{ section.settings.heading | default: 'Stories' | escape }}">
+  <div class="at-container">
     <div class="at-stories__head">
-      <div>
-        <h2 class="at-heading">{{ section.settings.heading | escape }}</h2>
+      <div class="at-stories__titles">
+        <h2 class="at-title">{{ section.settings.heading | default: 'Stories' | escape }}</h2>
         {%- if section.settings.subheading != blank -%}<p class="at-stories__sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
       </div>
-      {%- if section.settings.show_view_all and story_blog.url != blank -%}<a class="at-link" href="{{ story_blog.url | escape }}">View all</a>{%- endif -%}
+      {%- if section.settings.show_view_all -%}<a class="at-btn" href="{{ selected_blog.url | default: '/blogs/news' | escape }}">View all</a>{%- endif -%}
     </div>
-    <div class="at-stories__grid">
-      {%- for article in story_blog.articles limit: 3 -%}
-        <article class="at-stories__card" data-product-card data-hover="">
-          <a class="at-stories__media" data-card-media href="{{ article.url | escape }}" aria-label="{{ article.title | escape }}">
+    <div class="at-stories__grid" data-reveal-group data-stagger>
+      {%- for article in selected_blog.articles limit: 4 -%}
+        <a class="at-stories__card" href="{{ article.url | escape }}" data-product-card>
+          <span class="at-stories__media" data-card-media>
             {%- if article.image != blank -%}<img src="{{ article.image | image_url: width: 900 | escape }}" alt="{{ article.title | escape }}" loading="lazy">{%- endif -%}
-          </a>
-          {%- if article.published_at != blank -%}<p class="at-stories__date">{{ article.published_at | date: '%B %d, %Y' }}</p>{%- endif -%}
-          <h3 class="at-stories__title"><a href="{{ article.url | escape }}">{{ article.title | escape }}</a></h3>
-          {%- if article.excerpt != blank -%}<p class="at-stories__excerpt">{{ article.excerpt | strip_html | truncate: 140 }}</p>{%- endif -%}
-        </article>
+          </span>
+          {%- if article.published_at != blank -%}<span class="at-stories__date">{{ article.published_at | date: '%d %B %Y' }}</span>{%- endif -%}
+          <span class="at-stories__title">{{ article.title | escape }}</span>
+          {%- if article.excerpt != blank -%}<span class="at-stories__excerpt">{{ article.excerpt | strip_html | truncate: 110 | escape }}</span>{%- endif -%}
+          <span class="at-stories__cta">Read more</span>
+        </a>
+      {%- else -%}
+        <p class="at-muted">No stories published yet.</p>
       {%- endfor -%}
     </div>
   </div>

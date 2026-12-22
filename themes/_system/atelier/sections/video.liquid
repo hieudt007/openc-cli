@@ -1,45 +1,32 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: video.liquid (Video)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (0): -
-  Local assigns in source (1): embed_src
-  Content settings (4): heading[text], subtitle[text], cover_image[image_picker], video_url[url]
-  data-* hooks (5): data-banner, data-banner-hover-override, data-banner-media, data-reveal, data-reveal-override
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
-{% endcomment %}
 {{ 'sections/video.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign embed_src = blank
-  if section.settings.video_url contains 'youtube.com/embed' or section.settings.video_url contains 'player.vimeo.com'
-    assign embed_src = section.settings.video_url
+  assign embed_src = ''
+  if section.settings.video_url contains 'youtube.com/watch'
+    assign embed_src = section.settings.video_url | replace: 'watch?v=', 'embed/'
+  elsif section.settings.video_url contains 'youtu.be/'
+    assign embed_src = section.settings.video_url | replace: 'youtu.be/', 'youtube.com/embed/'
+  elsif section.settings.video_url contains 'vimeo.com/'
+    assign embed_src = section.settings.video_url | replace: 'vimeo.com/', 'player.vimeo.com/video/'
   endif
 -%}
-<section class="at-video at-section" data-banner data-banner-hover-override="" data-reveal data-reveal-override="">
-  <div class="at-wrap">
-    {%- if section.settings.heading != blank or section.settings.subtitle != blank -%}
-      <div class="at-video__head">
-        {%- if section.settings.heading != blank -%}<h2 class="at-heading">{{ section.settings.heading | escape }}</h2>{%- endif -%}
-        {%- if section.settings.subtitle != blank -%}<p class="at-video__sub">{{ section.settings.subtitle | escape }}</p>{%- endif -%}
-      </div>
-    {%- endif -%}
-    <div class="at-video__media" data-banner-media>
+<section class="at-video" data-reveal data-reveal-override data-banner-hover-override aria-label="{{ section.settings.heading | default: 'Video' | escape }}">
+  <div class="at-container">
+    <div class="at-video__head">
+      <h2 class="at-title">{{ section.settings.heading | default: 'Studio film' | escape }}</h2>
+      {%- if section.settings.subtitle != blank -%}<p class="at-video__sub">{{ section.settings.subtitle | escape }}</p>{%- endif -%}
+    </div>
+    <div class="at-video__frame" data-banner>
       {%- if embed_src != blank -%}
-        <iframe class="at-video__frame" src="{{ embed_src | escape }}" title="{{ section.settings.heading | escape }}" loading="lazy" allowfullscreen></iframe>
-      {%- elsif section.settings.video_url != blank -%}
-        <video class="at-video__frame" controls preload="none"{% if section.settings.cover_image != blank %} poster="{{ section.settings.cover_image | image_url: width: 1600 | escape }}"{% endif %}>
+        <iframe src="{{ embed_src | escape }}" title="{{ section.settings.heading | escape }}" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      {%- elsif section.settings.video_url contains '.mp4' or section.settings.video_url contains '.webm' -%}
+        <video controls playsinline preload="metadata"{% if section.settings.cover_image != blank %} poster="{{ section.settings.cover_image | image_url: width: 1600 | escape }}"{% endif %}>
           <source src="{{ section.settings.video_url | escape }}">
         </video>
-      {%- elsif section.settings.cover_image != blank -%}
-        <img class="at-video__cover" src="{{ section.settings.cover_image | image_url: width: 1600 | escape }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
-        <span class="at-video__play" aria-hidden="true">{% render 'icon', name: 'play', class: 'at-video__play-icon' %}</span>
+      {%- else -%}
+        <div class="at-video__cover" data-banner-media>
+          {%- if section.settings.cover_image != blank -%}<img src="{{ section.settings.cover_image | image_url: width: 1600 | escape }}" alt="{{ section.settings.heading | escape }}" loading="lazy">{%- endif -%}
+          <span class="at-video__play" aria-hidden="true"><span class="at-icon">{% icon 'play' %}</span></span>
+        </div>
       {%- endif -%}
     </div>
   </div>

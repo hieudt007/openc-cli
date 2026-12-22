@@ -1,50 +1,48 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: main-blog.liquid (Blog posts)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (9): article.excerpt, article.image, article.published_at, article.title, article.url, blog.articles, blog.articles.size, blog.title, routes.root_url
-  Local assigns in source (0): -
-  Content settings (1): heading[text]
-  data-* hooks (7): data-button-hover-override, data-card-hover-override, data-card-media, data-paginated-grid, data-product-card, data-reveal, data-reveal-override
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (1): pagination
-{% endcomment %}
 {{ 'sections/main-blog.css' | asset_url | stylesheet_tag }}
-<div class="at-blog" data-reveal data-reveal-override="" data-card-hover-override="" data-button-hover-override="">
-  <div class="at-wrap">
+<section class="at-blog at-section" data-button-hover-override="" data-card-hover-override="" data-reveal-override="">
+  <div class="at-container">
     <nav class="at-blog__crumb" aria-label="Breadcrumb">
-      <a href="{{ routes.root_url | default: '/' | escape }}">Home</a><span>/</span><span>{{ blog.title | default: section.settings.heading | default: 'Journal' | escape }}</span>
+      <a href="{{ routes.root_url }}">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ section.settings.heading | default: blog.title }}</span>
     </nav>
-    <h1>{{ blog.title | default: section.settings.heading | default: 'Journal' | escape }}</h1>
+    <header class="at-blog__head" data-reveal="">
+      <h1 class="at-title">{{ section.settings.heading | default: blog.title }}</h1>
+      <p class="at-blog__intro">Stories, guides and edits from the studio.</p>
+    </header>
     {%- if blog.articles.size > 0 -%}
-      <div class="at-blog__grid" data-paginated-grid>
-        {%- for article in blog.articles -%}
-          <article class="at-post{% if forloop.first %} at-post--lead{% endif %}" data-product-card>
-            <a class="at-post__media" href="{{ article.url | escape }}" data-card-media>
-              {%- if article.image != blank -%}<img src="{{ article.image | image_url: width: 1200 | escape }}" alt="{{ article.title | escape }}" loading="lazy">{%- endif -%}
-            </a>
-            {%- if article.published_at != blank -%}<p class="at-post__date">{{ article.published_at | date: '%b %d, %Y' }}</p>{%- endif -%}
-            <a class="at-post__title" href="{{ article.url | escape }}">{{ article.title | escape }}</a>
-            {%- if article.excerpt != blank -%}<p class="at-post__excerpt">{{ article.excerpt | strip_html | truncate: 160 | escape }}</p>{%- endif -%}
-            <a class="at-link at-post__more" href="{{ article.url | escape }}">Read more</a>
-          </article>
-        {%- endfor -%}
-      </div>
-      {% render 'pagination', paginate: paginate %}
+      {%- paginate blog.articles by 9 -%}
+        <div class="at-blog__grid" data-paginated-grid="">
+          {%- for article in blog.articles -%}
+            <article class="at-blog__card" data-product-card="" data-reveal="">
+              <a class="at-blog__media" href="{{ article.url }}" data-card-media="" aria-label="{{ article.title | escape }}">
+                {%- if article.image -%}
+                  <img src="{{ article.image | image_url: width: 800 }}" alt="{{ article.title | escape }}" width="800" height="600" loading="lazy">
+                {%- endif -%}
+              </a>
+              <div class="at-blog__body">
+                {%- if article.published_at -%}
+                  <time class="at-blog__date" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%B %d, %Y' }}</time>
+                {%- endif -%}
+                <h2 class="at-blog__title"><a href="{{ article.url }}">{{ article.title }}</a></h2>
+                {%- if article.excerpt != blank -%}
+                  <p class="at-blog__excerpt">{{ article.excerpt | strip_html | truncate: 120 }}</p>
+                {%- endif -%}
+                <a class="at-blog__more" href="{{ article.url }}">Read more <span class="at-icon">{% icon 'arrow-right' %}</span></a>
+              </div>
+            </article>
+          {%- endfor -%}
+        </div>
+        {% render 'pagination' %}
+      {%- endpaginate -%}
     {%- else -%}
       <div class="at-blog__empty">
-        <h2>No articles published yet</h2>
-        <a class="at-btn at-btn--dark" href="{{ routes.root_url | default: '/' | escape }}">Return home</a>
+        <p>No stories yet.</p>
+        <a class="at-btn" href="{{ routes.root_url }}">Back to home</a>
       </div>
     {%- endif -%}
   </div>
-</div>
+</section>
 
 {% schema %}
 {

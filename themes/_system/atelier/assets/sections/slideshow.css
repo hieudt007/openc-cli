@@ -1,17 +1,25 @@
-.at-show__slider{display:block;position:relative;overflow:hidden}
-.at-show__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.at-show__track::-webkit-scrollbar{display:none}
-.at-show__track.swiper-wrapper{overflow:visible}
-.at-show__slide{position:relative;flex:0 0 100%;min-width:0;height:40rem;scroll-snap-align:start;background:var(--token-surface)}
-.at-show__media{position:absolute;inset:0}
-.at-show__media img{width:100%;height:100%;object-fit:cover}
-.at-show__media::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--overlay-backdrop-bg,rgba(17,17,17,.45)),transparent 55%)}
-.at-show__copy{position:absolute;left:var(--page-pad);bottom:var(--space-12,48px);z-index:var(--z-layer-2,2);color:var(--token-bg);max-width:35rem}
-.at-show__heading{font-size:var(--font-size-4xl,36px);font-weight:var(--font-weight-medium,500);margin-bottom:var(--space-3,12px)}
-.at-show__sub{font-size:var(--font-size-base,16px);margin-bottom:var(--space-6,24px)}
-.at-show__btn{background:var(--token-bg);border-color:var(--token-bg)}
-.at-show__arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:var(--z-layer-3,3);width:2.5rem;height:2.5rem;border-radius:var(--radius-circle,50%);background:var(--token-bg);display:grid;place-items:center}
-.at-show__arrow--prev{left:var(--space-4,16px)}
-.at-show__arrow--next{right:var(--space-4,16px)}
-.at-show__dots{position:absolute;left:50%;bottom:var(--space-4,16px);transform:translateX(-50%);z-index:var(--z-layer-3,3);display:flex;gap:var(--space-2,8px)}
-@media(max-width:47.9375rem){.at-show__slide{height:30rem}.at-show__copy{left:var(--space-4,16px);right:var(--space-4,16px);bottom:var(--space-8,32px)}.at-show__heading{font-size:var(--font-size-3xl,26px)}.at-show__arrow{display:none}}
+
+.at-slideshow{padding-block:calc(var(--space-1) * 8)}
+.at-slideshow__slider{display:block;position:relative}
+.at-slideshow__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.at-slideshow__track::-webkit-scrollbar{display:none}
+.at-slideshow__slide{position:relative;flex:0 0 100%;scroll-snap-align:start;aspect-ratio:var(--aspect-21-9);background:var(--color-222);color:var(--color-fff);overflow:hidden}
+.at-slideshow__media,.at-slideshow__media img{position:absolute;inset:0;width:100%;height:100%}
+.at-slideshow__media img{object-fit:cover}
+.at-slideshow__scrim{position:absolute;inset:0;background:linear-gradient(to top,var(--color-rgba-0-0-0-55),var(--color-rgba-0-0-0-0) 55%)}
+.at-slideshow__copy{position:absolute;left:calc(var(--space-1) * 10);bottom:calc(var(--space-1) * 10);display:grid;justify-items:start;gap:calc(var(--space-1) * 3);max-width:calc(var(--space-1) * 130)}
+.at-slideshow__heading{font-size:var(--font-size-32px);line-height:1.15;font-weight:var(--font-weight-medium)}
+.at-slideshow__sub{font-size:var(--font-size-15px)}
+.at-slideshow__btn{background:transparent;color:var(--color-fff);border-color:var(--color-fff);min-height:calc(var(--space-1) * 9)}
+.at-slideshow__btn:hover{background:var(--color-fff);color:var(--color-111)}
+.at-slideshow__arrow{position:absolute;top:50%;translate:0 -50%;width:calc(var(--space-1) * 9);height:calc(var(--space-1) * 9);border-radius:50%;background:var(--color-fff);color:var(--color-111);display:grid;place-items:center;z-index:var(--z-2)}
+.at-slideshow__arrow--prev{left:calc(var(--space-1) * 4)}.at-slideshow__arrow--next{right:calc(var(--space-1) * 4)}
+.at-slideshow__dots{position:absolute;left:0;right:0;bottom:calc(var(--space-1) * 3.5);display:flex;justify-content:center;gap:calc(var(--space-1) * 1.5);z-index:var(--z-2)}
+.at-slideshow__dots .swiper-pagination-bullet{width:calc(var(--space-1) * 1.5);height:calc(var(--space-1) * 1.5);background:var(--color-rgba-255-255-255-6);opacity:1}
+.at-slideshow__dots .swiper-pagination-bullet-active{background:var(--color-fff)}
+@media(max-width:749px){
+ .at-slideshow{padding-block:calc(var(--space-1) * 5)}
+ .at-slideshow__slide{aspect-ratio:var(--aspect-4-5)}
+ .at-slideshow__copy{left:calc(var(--space-1) * 4);right:calc(var(--space-1) * 4);bottom:calc(var(--space-1) * 8)}
+ .at-slideshow__heading{font-size:var(--font-size-24px)}
+}

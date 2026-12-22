@@ -1,47 +1,19 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: rich-text.liquid (Rich text)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (5): block.shopify_attributes, block.type, routes.all_products_collection_url, routes.collections_url, section.blocks
-  Local assigns in source (0): -
-  Content settings (0): -
-  Block eyebrow (1): text[text]
-  Block heading (1): heading[text]
-  Block text (1): text[richtext]
-  Block button (4): button_label[text], button_link[url], secondary_label[text], secondary_link[url]
-  Block custom_liquid (1): custom_liquid[liquid]
-  data-* hooks (3): data-hover, data-reveal, data-reveal-override
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
-{% endcomment %}
 {{ 'sections/rich-text.css' | asset_url | stylesheet_tag }}
-<section class="at-brandindex at-section" data-hover="" data-reveal data-reveal-override="">
-  <div class="at-wrap">
-    <div class="at-brandindex__inner">
-      {%- for block in section.blocks -%}
-        {%- case block.type -%}
-          {%- when 'eyebrow' -%}
-            <p class="at-brandindex__eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
-          {%- when 'heading' -%}
-            <h2 class="at-brandindex__heading" {{ block.shopify_attributes }}>{{ block.settings.heading | escape }}</h2>
-          {%- when 'text' -%}
-            <div class="at-brandindex__text" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
-          {%- when 'button' -%}
-            <div class="at-brandindex__actions" {{ block.shopify_attributes }}>
-              {%- if block.settings.button_label != blank -%}<a class="at-btn at-btn--dark" href="{{ block.settings.button_link | default: routes.all_products_collection_url | escape }}">{{ block.settings.button_label | escape }}</a>{%- endif -%}
-              {%- if block.settings.secondary_label != blank -%}<a class="at-btn" href="{{ block.settings.secondary_link | default: routes.collections_url | escape }}">{{ block.settings.secondary_label | escape }}</a>{%- endif -%}
-            </div>
-          {%- when 'custom_liquid' -%}
-            <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
-        {%- endcase -%}
-      {%- endfor -%}
-    </div>
+<section class="at-rich" data-reveal data-reveal-override data-hover>
+  <div class="at-container at-rich__inner">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'eyebrow' -%}<p class="at-eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+        {%- when 'heading' -%}<h2 class="at-title at-rich__heading" {{ block.shopify_attributes }}>{{ block.settings.heading | escape }}</h2>
+        {%- when 'text' -%}<div class="at-rich__text" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+        {%- when 'button' -%}
+          <div class="at-rich__actions" {{ block.shopify_attributes }}>
+            {%- if block.settings.button_label != blank -%}<a class="at-btn" href="{{ block.settings.button_link | default: routes.all_products_collection_url | escape }}">{{ block.settings.button_label | escape }}</a>{%- endif -%}
+            {%- if block.settings.secondary_label != blank -%}<a class="at-link" href="{{ block.settings.secondary_link | default: routes.collections_url | escape }}">{{ block.settings.secondary_label | escape }}</a>{%- endif -%}
+          </div>
+        {%- when 'custom_liquid' -%}<div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+      {%- endcase -%}
+    {%- endfor -%}
   </div>
 </section>
 

@@ -1,142 +1,112 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: main-products-list.liquid (Products list)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (5): collection.filters.first, collection.sort_by, collections.all, routes.root_url, section.id
-  Local assigns in source (3): has_price_filter, list_col, pf
-  Content settings (3): heading[text], enable_sorting[checkbox], enable_price_filter[checkbox]
-  data-* hooks (13): data-button-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-price-filter-form, data-price-max, data-price-min, data-reveal, data-reveal-group, data-reveal-override, data-sort-select, data-stagger
-  Custom elements (1): collection-facets
-  IDs to emit (1): ProductsListSort
-  API endpoints (1): /products
-  Locale keys (0): -
-  Snippets rendered by source (2): pagination, product-card
-{% endcomment %}
 {{ 'sections/main-products-list.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign list_col = collection | default: collections.all
+  assign list_col = collections.all
   assign pf = collection.filters.first
-  assign has_price_filter = false
-  if pf.min_value.value != blank or pf.max_value.value != blank
-    assign has_price_filter = true
-  endif
-  assign listing_title = section.settings.heading | default: 'All products'
+  assign has_price_filter = section.settings.enable_price_filter
+  assign sort_by = collection.sort_by | default: 'featured'
 -%}
-<div class="at-listing" data-reveal data-reveal-override="" data-button-hover-override="">
-  <div class="at-wrap at-listing__wrap">
-    <nav class="at-crumbs" aria-label="Breadcrumb">
-      <a href="{{ routes.root_url | default: '/' | escape }}">Home</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{{ listing_title | escape }}</span>
+<div class="at-catalog" data-button-hover-override data-reveal-override>
+  <div class="at-container">
+    <nav class="at-catalog__breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">{{ section.settings.heading | default: 'All products' }}</span>
     </nav>
 
-    <header class="at-listing__head">
-      <h1 class="at-listing__title">{{ listing_title | escape }}</h1>
-      {%- if list_col.products_count != blank -%}
-        <p class="at-listing__count">{{ list_col.products_count | escape }} products</p>
-      {%- endif -%}
-    </header>
+    <h1 class="at-catalog__title">{{ section.settings.heading | default: 'All products' }}</h1>
 
-    {%- if section.settings.enable_sorting != false or section.settings.enable_price_filter != false -%}
-      <collection-facets class="at-toolbar">
-        <div class="at-toolbar__left">
-          {%- if section.settings.enable_price_filter != false -%}
-            <div class="at-filter" data-filter-popover>
-              <button type="button" class="at-filter__toggle" data-filter-toggle aria-expanded="false" aria-controls="ProductsListFilterPanel-{{ section.id }}">
-                <span class="at-icon at-filter__icon">{% icon 'filter' %}</span>
-                <span>All Filters</span>
-                {%- if has_price_filter -%}<span class="at-filter__dot" aria-hidden="true"></span>{%- endif -%}
-              </button>
-              <div id="ProductsListFilterPanel-{{ section.id }}" class="at-filter__drawer" hidden data-filter-panel role="dialog" aria-label="All Filters">
-                <div class="at-filter__drawer-head">
-                  <h2>All Filters</h2>
-                  {%- if has_price_filter -%}
-                    <a class="at-link" href="{{ pf.url_to_remove | default: '/products' | escape }}">Clear all</a>
-                  {%- endif -%}
-                </div>
-                <details class="at-filter__group" open>
-                  <summary>
-                    <span>Price</span>
-                    <span class="at-icon at-filter__chev">{% icon 'chevron-down' %}</span>
-                  </summary>
-                  <form class="at-filter__price" data-price-filter-form>
-                    <div class="at-filter__range">
-                      <div class="at-field">
-                        <label for="ProductsFilterMin-{{ section.id }}">Min price</label>
-                        <input id="ProductsFilterMin-{{ section.id }}" type="number" min="0" inputmode="numeric" placeholder="0" value="{{ pf.min_value.value | escape }}" data-price-min>
-                      </div>
-                      <span class="at-filter__dash" aria-hidden="true">–</span>
-                      <div class="at-field">
-                        <label for="ProductsFilterMax-{{ section.id }}">Max price</label>
-                        <input id="ProductsFilterMax-{{ section.id }}" type="number" min="0" inputmode="numeric" placeholder="Any" value="{{ pf.max_value.value | escape }}" data-price-max>
-                      </div>
-                    </div>
-                    <button type="submit" class="at-btn at-btn--dark at-filter__apply">Apply</button>
-                  </form>
-                </details>
-                <p class="at-filter__note">Refine by price, then sort the edit to find your piece faster.</p>
+    <div class="at-catalog__chips" aria-label="Categories">
+      {%- for chip in collections -%}
+        <a class="at-catalog__chip{% if chip.handle == 'sale' %} at-catalog__chip--sale{% endif %}" href="{{ chip.url }}">{{ chip.title }}</a>
+      {%- endfor -%}
+    </div>
+
+    <collection-facets>
+      <div class="at-catalog__toolbar">
+        <div data-filter-popover>
+          <button type="button" class="at-catalog__filter-btn" data-filter-toggle aria-expanded="false" aria-controls="FilterDrawer-{{ section.id }}">
+            All Filters
+            {% icon 'filter' %}
+          </button>
+          <aside id="FilterDrawer-{{ section.id }}" class="at-catalog__drawer" data-filter-panel hidden aria-label="All Filters">
+            <form class="at-catalog__drawer-form" data-price-filter-form>
+              <div class="at-catalog__drawer-head">
+                <h2 class="at-catalog__drawer-title">All Filters</h2>
               </div>
-            </div>
-            <button type="button" class="at-filter__scrim" aria-label="Close filters" tabindex="-1"></button>
-            <button type="button" class="at-filter__close" aria-label="Close filters">
-              <span class="at-icon">{% icon 'close' %}</span>
-            </button>
-            {%- if has_price_filter -%}
-              <a class="at-filter__active" href="{{ pf.url_to_remove | default: '/products' | escape }}">
-                <span>
-                  {%- if pf.min_value.value != blank and pf.max_value.value != blank -%}
-                    {{ pf.min_value.value | money | escape }} – {{ pf.max_value.value | money | escape }}
-                  {%- elsif pf.min_value.value != blank -%}
-                    From {{ pf.min_value.value | money | escape }}
-                  {%- else -%}
-                    Up to {{ pf.max_value.value | money | escape }}
-                  {%- endif -%}
-                </span>
-                <span class="at-icon at-filter__active-x">{% icon 'close' %}</span>
-              </a>
-            {%- endif -%}
-          {%- endif -%}
+              <div class="at-catalog__drawer-body">
+                <details class="at-catalog__group" open>
+                  <summary>Category
+                    {% icon 'chevron-down' %}
+                  </summary>
+                  <div class="at-catalog__group-list">
+                    {%- for chip in collections -%}
+                      <a class="at-catalog__group-link" href="{{ chip.url }}">{{ chip.title }}<span>{{ chip.products_count }}</span></a>
+                    {%- endfor -%}
+                  </div>
+                </details>
+                {%- if has_price_filter -%}
+                  <details class="at-catalog__group" open>
+                    <summary>Price
+                      {% icon 'chevron-down' %}
+                    </summary>
+                    <div class="at-catalog__price">
+                      <label>Min price
+                        <input type="number" min="0" inputmode="numeric" placeholder="0" value="{{ pf.min_value.value | escape }}" data-price-min>
+                      </label>
+                      <label>Max price
+                        <input type="number" min="0" inputmode="numeric" placeholder="{{ pf.range_max | default: 'Any' | escape }}" value="{{ pf.max_value.value | escape }}" data-price-max>
+                      </label>
+                    </div>
+                  </details>
+                {%- endif -%}
+              </div>
+              <div class="at-catalog__drawer-foot">
+                <a class="at-catalog__clear" href="/products">Clear all</a>
+                <button type="submit" class="at-catalog__show">Show {{ list_col.products_count }} Results</button>
+              </div>
+            </form>
+          </aside>
         </div>
-        <div class="at-toolbar__right">
-          {%- if section.settings.enable_sorting != false -%}
-            <label class="at-sort__label" for="ProductsListSort">Sort by</label>
-            <select id="ProductsListSort" class="at-sort__select" data-sort-select>
-              <option value="manual" {% if collection.sort_by == 'manual' or collection.sort_by == blank %}selected{% endif %}>Featured</option>
-              <option value="best-selling" {% if collection.sort_by == 'best-selling' %}selected{% endif %}>Best selling</option>
-              <option value="title-ascending" {% if collection.sort_by == 'title-ascending' %}selected{% endif %}>Alphabetically, A-Z</option>
-              <option value="title-descending" {% if collection.sort_by == 'title-descending' %}selected{% endif %}>Alphabetically, Z-A</option>
-              <option value="price-ascending" {% if collection.sort_by == 'price-ascending' %}selected{% endif %}>Price: Low to High</option>
-              <option value="price-descending" {% if collection.sort_by == 'price-descending' %}selected{% endif %}>Price: High to Low</option>
-              <option value="created-descending" {% if collection.sort_by == 'created-descending' %}selected{% endif %}>Newest</option>
-              <option value="created-ascending" {% if collection.sort_by == 'created-ascending' %}selected{% endif %}>Oldest</option>
-            </select>
-          {%- endif -%}
-        </div>
-      </collection-facets>
-    {%- endif -%}
+        <button type="button" class="at-catalog__backdrop" aria-label="Close filters" tabindex="-1"></button>
+        <button type="button" class="at-catalog__drawer-close" aria-label="Close filters">
+          {% icon 'close' %}
+        </button>
 
-    {%- paginate list_col.products by 24 -%}
-      {%- if list_col.products.size > 0 -%}
-        <div class="at-grid" data-paginated-grid data-reveal-group data-stagger="40">
-          {%- for product in list_col.products -%}
-            {% render 'product-card', product: product %}
-          {%- endfor -%}
-        </div>
-        {% render 'pagination', paginate: paginate %}
-      {%- else -%}
-        <div class="at-empty">
-          <h2>No products published yet</h2>
-          <p>New pieces are on their way. Check back soon.</p>
-          <a class="at-btn" href="{{ routes.root_url | escape }}">Return home</a>
-        </div>
-      {%- endif -%}
-    {%- endpaginate -%}
+        <span class="at-catalog__count">{{ list_col.products_count }} products</span>
+        {%- if section.settings.enable_sorting -%}
+          <div class="at-catalog__sort">
+            <label class="at-catalog__sort-label" for="ProductsListSort">Sort by</label>
+            <select id="ProductsListSort" data-sort-select aria-label="Sort by">
+              <option value="featured" {% if sort_by == 'featured' or sort_by == 'manual' %}selected{% endif %}>Featured</option>
+              <option value="best-selling" {% if sort_by == 'best-selling' %}selected{% endif %}>Best selling</option>
+              <option value="title-ascending" {% if sort_by == 'title-ascending' %}selected{% endif %}>Alphabetically, A–Z</option>
+              <option value="title-descending" {% if sort_by == 'title-descending' %}selected{% endif %}>Alphabetically, Z–A</option>
+              <option value="price-ascending" {% if sort_by == 'price-ascending' %}selected{% endif %}>Price, low to high</option>
+              <option value="price-descending" {% if sort_by == 'price-descending' %}selected{% endif %}>Price, high to low</option>
+              <option value="created-descending" {% if sort_by == 'created-descending' %}selected{% endif %}>Date, new to old</option>
+              <option value="created-ascending" {% if sort_by == 'created-ascending' %}selected{% endif %}>Date, old to new</option>
+            </select>
+          </div>
+        {%- endif -%}
+      </div>
+    </collection-facets>
+
+    {%- if list_col.products.size > 0 -%}
+      <div class="at-catalog__grid" data-paginated-grid data-reveal-group data-stagger>
+        {%- for product in list_col.products limit: 12 -%}
+          {% render 'product-card', product: product, show_quick_view: true, show_quick_add: false %}
+        {%- endfor -%}
+      </div>
+      {% render 'pagination', paginate: paginate %}
+    {%- else -%}
+      <div class="at-catalog__empty">
+        <h2>No products found</h2>
+        <p>New pieces are added each season. Please check back soon.</p>
+      </div>
+    {%- endif -%}
   </div>
-  {% render 'quick-view-modal' %}
 </div>
+{% render 'quick-view-modal' %}
 
 {% schema %}
 {

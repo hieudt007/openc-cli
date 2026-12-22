@@ -12,17 +12,21 @@
     {{ content_for_header }}
   </head>
   <body>
-    <main class="at-gift">
-      <p class="at-gift__shop">{{ shop.name | escape }}</p>
-      <h1>Gift card</h1>
-      <div class="at-gift__card">
-        <p class="at-gift__balance">{{ gift_card.balance | money }}</p>
-        {%- if gift_card.code != blank -%}
-          <p class="at-gift__code">{{ gift_card.code | escape }}</p>
-        {%- endif -%}
-        <p class="at-gift__note">Use this gift card code at checkout to redeem your balance.</p>
+    <main class="at-gift at-section">
+      <div class="at-container">
+        <div class="at-gift__inner">
+          <p class="at-gift__shop">{{ shop.name | escape }}</p>
+          <h1 class="at-title">Gift Card</h1>
+          <div class="at-gift__card">
+            <p class="at-gift__balance">{{ gift_card.balance | money | escape }}</p>
+            {%- if gift_card.code != blank -%}
+              <p class="at-gift__code">{{ gift_card.code | escape }}</p>
+            {%- endif -%}
+            <p class="at-gift__note">Use this gift card code at checkout to redeem your balance.</p>
+          </div>
+          <a href="{{ routes.all_products_collection_url | default: '/products' | escape }}" class="at-btn at-btn--dark">Continue shopping <span class="at-icon">{% icon 'arrow-right' %}</span></a>
+        </div>
       </div>
-      <a class="at-btn at-btn--dark" href="{{ routes.all_products_collection_url | default: '/collections/all' | escape }}">Continue shopping</a>
     </main>
   </body>
 </html>

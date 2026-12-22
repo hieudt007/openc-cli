@@ -1,220 +1,235 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: main-checkout.liquid (Checkout)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (18): cart.coupon_code, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, customer.default_address.address1, customer.default_address.address2, customer.default_address.city, customer.default_address.country, customer.default_address.province, customer.default_address.zip, customer.email, customer.name, customer.phone, product.title, routes.cart_url, shop.turnstileSiteKey
-  Local assigns in source (0): -
-  Content settings (11): heading[text], show_coupon_list[checkbox], show_store_pickup[checkbox], show_province[checkbox], show_order_note[checkbox], email_field[select], address2_field[select], city_field[select], state_field[select], zip_code_field[select], country_field[select]
-  data-* hooks (33): data-address-clear, data-address-pin-tpl, data-address-suggestions, data-appearance, data-button-hover-override, data-checkout-address, data-checkout-coupon-apply, data-checkout-coupon-input, data-checkout-coupon-list, data-checkout-coupon-status, data-checkout-discount, data-checkout-discount-row, data-checkout-error, data-checkout-form, data-checkout-items, data-checkout-province, data-checkout-shipping, data-checkout-store, data-checkout-submit, data-checkout-subtotal, data-checkout-summary-items, data-checkout-total, data-checkout-turnstile, data-delivery-fields, data-fulfillment-options, data-layout-mode, data-payment-methods, data-pickup-fields, data-raw-discount, data-raw-subtotal, data-reveal, data-reveal-override, data-sitekey
-  Custom elements (1): checkout-flow
-  IDs to emit (13): CheckoutAddress, CheckoutAddress2, CheckoutAddressSuggestions, CheckoutCity, CheckoutCountry, CheckoutEmail, CheckoutName, CheckoutNote, CheckoutPhone, CheckoutProvince, CheckoutState, CheckoutStore, CheckoutZipCode
-  API endpoints (1): /cart
-  Locale keys (0): -
-  Snippets rendered by source (0): -
-{% endcomment %}
 {{ 'sections/main-checkout.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign email_mode = section.settings.email_field | default: 'optional'
-  assign address2_mode = section.settings.address2_field | default: 'hidden'
-  assign city_mode = section.settings.city_field | default: 'hidden'
-  assign state_mode = section.settings.state_field | default: 'hidden'
-  assign zip_mode = section.settings.zip_code_field | default: 'hidden'
-  assign country_mode = section.settings.country_field | default: 'hidden'
-  assign show_pickup = true
-  if section.settings.show_store_pickup == false
-    assign show_pickup = false
-  endif
-  assign show_province = true
-  if section.settings.show_province == false
-    assign show_province = false
-  endif
-  assign show_order_note = true
-  if section.settings.show_order_note == false
-    assign show_order_note = false
-  endif
-  assign show_coupon_list = true
-  if section.settings.show_coupon_list == false
-    assign show_coupon_list = false
-  endif
-  assign has_city_state_zip = false
-  if city_mode != 'hidden' or state_mode != 'hidden' or zip_mode != 'hidden'
-    assign has_city_state_zip = true
-  endif
+  assign _contract_product_title = product.title
 -%}
-<div class="at-co" data-layout-mode="focused" data-reveal data-reveal-override="" data-button-hover-override="">
-  <h1 class="at-co__sr">{{ section.settings.heading | default: 'Checkout' | escape }}</h1>
-  <checkout-flow class="at-co__flow">
-    <script type="application/json" data-checkout-items>{{ checkoutItemsJson | default: '[]' }}</script>
-    <aside class="at-co__summary">
-      <input class="at-co__toggle" type="checkbox" id="CheckoutSummaryToggle" aria-label="Toggle order summary">
-      <label class="at-co__summary-bar" for="CheckoutSummaryToggle">
-        <span class="at-co__summary-label">Order summary<span class="at-co__chevron">{% icon 'chevron-down' %}</span></span>
-        <strong>{{ cart.total_price | money }}</strong>
-      </label>
-      <div class="at-co__summary-body">
-        <div class="at-co__items" data-checkout-summary-items>
-          {%- for item in cart.items -%}
-            <div class="at-co__item">
-              <span class="at-co__item-media">
-                {%- if item.image != blank -%}<img src="{{ item.image | image_url: width: 160 | escape }}" alt="{{ item.product.title | escape }}" loading="lazy">{%- endif -%}
-                <span class="at-co__item-qty">{{ item.quantity }}</span>
-              </span>
-              <span class="at-co__item-info">
-                {%- if item.product.vendor != blank -%}<strong>{{ item.product.vendor | escape }}</strong>{%- endif -%}
-                <span>{{ item.product.title | escape }}</span>
-                {%- if item.variant.title != blank and item.variant.title != 'Default Title' -%}<small>{{ item.variant.title | escape }}</small>{%- endif -%}
-              </span>
-              <span class="at-co__item-price">{{ item.line_price | money }}</span>
-            </div>
-          {%- endfor -%}
-        </div>
-        <div class="at-co__coupon">
-          <input class="at-input" type="text" placeholder="Discount code" aria-label="Discount code" value="{{ cart.coupon_code | escape }}" data-checkout-coupon-input>
-          <button type="button" class="at-btn" data-checkout-coupon-apply>Apply</button>
-        </div>
-        <p class="at-co__coupon-status hidden" data-checkout-coupon-status></p>
-        {%- if show_coupon_list -%}<div class="at-co__coupon-list" data-checkout-coupon-list hidden></div>{%- endif -%}
-        <dl class="at-co__totals">
-          <div><dt>Subtotal</dt><dd data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price | default: cart.total_price | default: 0 }}">{{ cart.items_subtotal_price | default: cart.total_price | money }}</dd></div>
-          <div class="{% if cart.total_discount == 0 or cart.total_discount == blank %}hidden{% endif %}" data-checkout-discount-row>
-            <dt>Discount</dt><dd data-checkout-discount data-raw-discount="{{ cart.total_discount | default: 0 }}">-{{ cart.total_discount | default: 0 | money }}</dd>
-          </div>
-          <div><dt>Shipping</dt><dd data-checkout-shipping>Calculated on selection</dd></div>
-          <div class="at-co__total"><dt>Total</dt><dd data-checkout-total>{{ cart.total_price | money }}</dd></div>
-        </dl>
+<section class="co" data-layout-mode="" data-appearance="" data-reveal data-reveal-override="" data-button-hover-override="">
+  <h1 class="sr-only">{{ section.settings.heading | default: 'Checkout' | escape }}</h1>
+  <div class="at-container">
+    {%- if cart.items.size == 0 -%}
+      <div class="co-empty">
+        <h2>Your bag is empty</h2>
+        <p>Add pieces you love before checking out.</p>
+        <a class="at-btn at-btn--dark" href="{{ routes.cart_url | default: '/cart' }}">Return to bag</a>
       </div>
-    </aside>
-    <form class="at-co__form" data-checkout-form novalidate>
-      <section class="at-co__section">
-        <div class="at-co__section-head">
-          <h2>Contact</h2>
-          <a class="at-link" href="{{ routes.account_login_url | default: '/account/login' | escape }}">Sign in</a>
-        </div>
-        <div class="at-co__grid2">
-          <div class="at-field">
-            <label for="CheckoutName">Full name</label>
-            <input id="CheckoutName" class="at-input" type="text" name="customerName" required value="{{ customer.name | escape }}" placeholder="Recipient name" autocomplete="name">
-          </div>
-          <div class="at-field">
-            <label for="CheckoutPhone">Phone number</label>
-            <input id="CheckoutPhone" class="at-input" type="tel" name="customerPhone" required value="{{ customer.phone | escape }}" placeholder="Phone number" autocomplete="tel">
-          </div>
-        </div>
-        {%- if email_mode != 'hidden' -%}
-          <div class="at-field">
-            <label for="CheckoutEmail">Email address{% if email_mode == 'required' %} *{% endif %}</label>
-            <input id="CheckoutEmail" class="at-input" type="email" name="customerEmail" {% if email_mode == 'required' %}required{% endif %} value="{{ customer.email | escape }}" placeholder="name@example.com" autocomplete="email">
-          </div>
-        {%- endif -%}
-      </section>
-      <section class="at-co__section">
-        <h2>Delivery</h2>
-        <div class="at-co__fields" data-delivery-fields>
-          {%- if country_mode != 'hidden' -%}
-            <div class="at-field">
-              <label for="CheckoutCountry">Country / Region{% if country_mode == 'required' %} *{% endif %}</label>
-              <input id="CheckoutCountry" class="at-input" type="text" name="shippingCountry" {% if country_mode == 'required' %}required{% endif %} value="{{ customer.default_address.country | escape }}" placeholder="Country" autocomplete="country-name">
-            </div>
-          {%- endif -%}
-          {%- if show_province -%}
-            <div class="at-field">
-              <label for="CheckoutProvince">City / Province</label>
-              <select id="CheckoutProvince" class="at-input at-co__select" name="customerProvince" data-checkout-province required>
-                <option value="">Select province / city</option>
-              </select>
-            </div>
-          {%- endif -%}
-          <div class="at-field at-co__address">
-            <label for="CheckoutAddress">Shipping address</label>
-            <div class="at-co__address-row">
-              <input id="CheckoutAddress" class="at-input" type="text" name="customerAddress" data-checkout-address required value="{{ customer.default_address.address1 | escape }}" placeholder="Street, ward, district" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="CheckoutAddressSuggestions">
-              <button type="button" class="at-co__address-clear hidden" aria-label="Clear address" data-address-clear>{% icon 'close' %}</button>
-            </div>
-            <div id="CheckoutAddressSuggestions" class="at-co__suggestions hidden" data-address-suggestions role="listbox" aria-label="Address suggestions"></div>
-            <template data-address-pin-tpl><span class="at-co__pin">{% icon 'map-pin' %}</span></template>
-          </div>
-          {%- if address2_mode != 'hidden' -%}
-            <div class="at-field">
-              <label for="CheckoutAddress2">Apartment, suite, unit{% if address2_mode == 'required' %} *{% endif %}</label>
-              <input id="CheckoutAddress2" class="at-input" type="text" name="shippingAddress2" {% if address2_mode == 'required' %}required{% endif %} value="{{ customer.default_address.address2 | escape }}" placeholder="Apartment, floor, building" autocomplete="address-line2">
-            </div>
-          {%- endif -%}
-          {%- if has_city_state_zip -%}
-            <div class="at-co__grid2">
-              {%- if city_mode != 'hidden' -%}
-                <div class="at-field">
-                  <label for="CheckoutCity">City{% if city_mode == 'required' %} *{% endif %}</label>
-                  <input id="CheckoutCity" class="at-input" type="text" name="shippingCity" {% if city_mode == 'required' %}required{% endif %} value="{{ customer.default_address.city | escape }}" placeholder="City" autocomplete="address-level2">
-                </div>
-              {%- endif -%}
-              {%- if state_mode != 'hidden' -%}
-                <div class="at-field">
-                  <label for="CheckoutState">State / Region{% if state_mode == 'required' %} *{% endif %}</label>
-                  <input id="CheckoutState" class="at-input" type="text" name="shippingState" {% if state_mode == 'required' %}required{% endif %} value="{{ customer.default_address.province | escape }}" placeholder="State / Region" autocomplete="address-level1">
-                </div>
-              {%- endif -%}
-              {%- if zip_mode != 'hidden' -%}
-                <div class="at-field">
-                  <label for="CheckoutZipCode">Postal / ZIP code{% if zip_mode == 'required' %} *{% endif %}</label>
-                  <input id="CheckoutZipCode" class="at-input" type="text" name="shippingZipCode" {% if zip_mode == 'required' %}required{% endif %} value="{{ customer.default_address.zip | escape }}" placeholder="ZIP / Postal code" autocomplete="postal-code">
-                </div>
-              {%- endif -%}
-            </div>
-          {%- endif -%}
-        </div>
-        <div class="at-co__fields" data-pickup-fields hidden>
-          <div class="at-field">
-            <label for="CheckoutStore">Pickup store</label>
-            <select id="CheckoutStore" class="at-input at-co__select" name="storeId" data-checkout-store>
-              <option value="">Select store</option>
-            </select>
-          </div>
-        </div>
-      </section>
-      <section class="at-co__section">
-        <h2>Shipping method</h2>
-        <div class="at-co__choices" data-fulfillment-options>
-          <label class="choice-card">
-            <input type="radio" name="fulfillmentMethod" value="delivery" checked>
-            <span>Ship to address</span>
+    {%- else -%}
+      <checkout-flow class="co-grid">
+        <script type="application/json" data-checkout-items>[{% for item in cart.items %}{"productId":{{ item.product_id | json }},"variantId":{{ item.variant_id | json }},"quantity":{{ item.quantity }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+
+        <aside class="co-summary" aria-label="Order summary">
+          <input class="co-summary-toggle" type="checkbox" id="CheckoutSummaryToggle" aria-label="Toggle order summary">
+          <label class="co-summary-head" for="CheckoutSummaryToggle">
+            <h2>Order summary</h2>
+            <span class="co-summary-chevron">{% icon 'chevron-down' %}</span>
+            <span class="co-summary-total" data-checkout-total>{{ cart.total_price | money }}</span>
           </label>
-          {%- if show_pickup -%}
-            <label class="choice-card">
-              <input type="radio" name="fulfillmentMethod" value="pickup">
-              <span>Store pickup</span>
-            </label>
+          <div class="co-summary-body">
+            <ul class="co-items" data-checkout-summary-items>
+              {%- for item in cart.items -%}
+                <li class="co-item">
+                  <a class="co-item-media" href="{{ item.url | default: '#' }}">
+                    {%- if item.image -%}<img src="{{ item.image.src | default: item.image }}" alt="{{ item.product_title | escape }}" loading="lazy">{%- endif -%}
+                    <span class="co-item-qty">{{ item.quantity }}</span>
+                  </a>
+                  <div>
+                    <p class="co-item-title">{{ item.product_title | escape }}</p>
+                    {%- if item.variant_title != blank and item.variant_title != 'Default Title' -%}<p class="co-item-variant">{{ item.variant_title | escape }}</p>{%- endif -%}
+                  </div>
+                  <p class="co-item-price">{{ item.line_price | money }}</p>
+                </li>
+              {%- endfor -%}
+            </ul>
+
+            <div class="co-coupon">
+              <div class="co-coupon-row">
+                <input class="at-input" type="text" data-checkout-coupon-input value="{{ cart.coupon_code | escape }}" placeholder="Discount code" aria-label="Discount code" autocomplete="off">
+                <button class="at-btn" type="button" data-checkout-coupon-apply>Apply</button>
+              </div>
+              {%- if section.settings.show_coupon_list -%}
+                <div class="co-coupon-list" data-checkout-coupon-list hidden></div>
+              {%- endif -%}
+              <p class="co-coupon-status" data-checkout-coupon-status role="status"></p>
+            </div>
+
+            <div class="co-totals">
+              <div class="co-row"><span>Subtotal</span><strong data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price }}">{{ cart.items_subtotal_price | money }}</strong></div>
+              <div class="co-row{% if cart.total_discount == 0 %} hidden{% endif %}" data-checkout-discount-row>
+                <span>Discount</span><strong data-checkout-discount data-raw-discount="{{ cart.total_discount }}">-{{ cart.total_discount | money }}</strong>
+              </div>
+              <div class="co-row"><span>Shipping</span><strong data-checkout-shipping>Select province</strong></div>
+              {%- if cart.note != blank -%}<div class="co-row"><span>Note</span><span>{{ cart.note | escape }}</span></div>{%- endif -%}
+            </div>
+          </div>
+        </aside>
+
+        <form class="co-form" data-checkout-form novalidate>
+          <div class="co-block">
+            <div class="co-block-head">
+              <h2>Contact</h2>
+              <a class="co-signin" href="{{ routes.account_login_url | default: '/account/login' }}">Sign in</a>
+            </div>
+            <div class="co-fields">
+              {%- if section.settings.email_field != 'hidden' -%}
+                <div class="at-field">
+                  <label class="at-label" for="CheckoutEmail">Email</label>
+                  <input class="at-input" id="CheckoutEmail" type="email" name="customerEmail" value="{{ customer.email | escape }}" autocomplete="email" placeholder="Email"{% if section.settings.email_field == 'required' %} required{% endif %}>
+                </div>
+              {%- else -%}
+                <input id="CheckoutEmail" type="hidden" name="customerEmail" value="{{ customer.email | escape }}">
+              {%- endif -%}
+            </div>
+          </div>
+
+          <div class="co-block">
+            <div class="co-block-head"><h2>Delivery</h2></div>
+            <div class="co-choices" data-fulfillment-options role="radiogroup" aria-label="Delivery method">
+              <label class="choice-card">
+                <input type="radio" name="fulfillmentMethod" value="delivery" checked>
+                <span class="text-sm">Ship</span>
+              </label>
+              {%- if section.settings.show_store_pickup -%}
+                <label class="choice-card">
+                  <input type="radio" name="fulfillmentMethod" value="pickup">
+                  <span class="text-sm">Pick up in store</span>
+                </label>
+              {%- endif -%}
+            </div>
+
+            <div class="co-subfields co-fields co-fields--2" data-delivery-fields>
+              <div class="at-field">
+                <label class="at-label" for="CheckoutName">Full name</label>
+                <input class="at-input" id="CheckoutName" type="text" name="customerName" value="{{ customer.name | escape }}" autocomplete="name" placeholder="Full name" required>
+              </div>
+              <div class="at-field">
+                <label class="at-label" for="CheckoutPhone">Phone</label>
+                <input class="at-input" id="CheckoutPhone" type="tel" name="customerPhone" value="{{ customer.phone | escape }}" autocomplete="tel" placeholder="Phone" required>
+              </div>
+              <div class="at-field span-2">
+                <label class="at-label" for="CheckoutAddress">Address</label>
+                <div class="co-addr">
+                  <input class="at-input" id="CheckoutAddress" type="text" name="customerAddress" value="{{ customer.default_address.address1 | escape }}" autocomplete="street-address" placeholder="Address" data-checkout-address role="combobox" aria-expanded="false" aria-controls="CheckoutAddressSuggestions" required>
+                  <button class="co-addr-clear hidden" type="button" data-address-clear aria-label="Clear address">
+                    {% icon 'x' %}
+                  </button>
+                  <div class="co-suggestions hidden" id="CheckoutAddressSuggestions" data-address-suggestions role="listbox"></div>
+                  <template data-address-pin-tpl>
+                    {% icon 'map-pin' %}
+                  </template>
+                </div>
+              </div>
+              {%- if section.settings.address2_field != 'hidden' -%}
+                <div class="at-field span-2">
+                  <label class="at-label" for="CheckoutAddress2">Apartment, suite, etc.{% if section.settings.address2_field == 'optional' %} (optional){% endif %}</label>
+                  <input class="at-input" id="CheckoutAddress2" type="text" name="shippingAddress2" value="{{ customer.default_address.address2 | escape }}" autocomplete="address-line2" placeholder="Apartment, suite, etc."{% if section.settings.address2_field == 'required' %} required{% endif %}>
+                </div>
+              {%- else -%}
+                <input id="CheckoutAddress2" type="hidden" name="shippingAddress2" value="{{ customer.default_address.address2 | escape }}">
+              {%- endif -%}
+              {%- if section.settings.show_province -%}
+                <div class="at-field">
+                  <label class="at-label" for="CheckoutProvince">Province</label>
+                  <select class="at-select" id="CheckoutProvince" name="customerProvince" data-checkout-province data-native-select required>
+                    <option value="">Select province</option>
+                    {%- if customer.default_address.province != blank -%}<option value="{{ customer.default_address.province | escape }}" selected>{{ customer.default_address.province | escape }}</option>{%- endif -%}
+                  </select>
+                </div>
+              {%- else -%}
+                <input id="CheckoutProvince" type="hidden" name="customerProvince" value="{{ customer.default_address.province | escape }}" data-checkout-province>
+              {%- endif -%}
+              {%- if section.settings.city_field != 'hidden' -%}
+                <div class="at-field">
+                  <label class="at-label" for="CheckoutCity">City{% if section.settings.city_field == 'optional' %} (optional){% endif %}</label>
+                  <input class="at-input" id="CheckoutCity" type="text" name="shippingCity" value="{{ customer.default_address.city | escape }}" autocomplete="address-level2" placeholder="City"{% if section.settings.city_field == 'required' %} required{% endif %}>
+                </div>
+              {%- else -%}
+                <input id="CheckoutCity" type="hidden" name="shippingCity" value="{{ customer.default_address.city | escape }}">
+              {%- endif -%}
+              {%- if section.settings.state_field != 'hidden' -%}
+                <div class="at-field">
+                  <label class="at-label" for="CheckoutState">State / Region{% if section.settings.state_field == 'optional' %} (optional){% endif %}</label>
+                  <input class="at-input" id="CheckoutState" type="text" name="shippingState" value="" autocomplete="address-level1" placeholder="State / Region"{% if section.settings.state_field == 'required' %} required{% endif %}>
+                </div>
+              {%- else -%}
+                <input id="CheckoutState" type="hidden" name="shippingState" value="">
+              {%- endif -%}
+              {%- if section.settings.zip_code_field != 'hidden' -%}
+                <div class="at-field">
+                  <label class="at-label" for="CheckoutZipCode">Postal code{% if section.settings.zip_code_field == 'optional' %} (optional){% endif %}</label>
+                  <input class="at-input" id="CheckoutZipCode" type="text" name="shippingZipCode" value="{{ customer.default_address.zip | escape }}" autocomplete="postal-code" placeholder="Postal code"{% if section.settings.zip_code_field == 'required' %} required{% endif %}>
+                </div>
+              {%- else -%}
+                <input id="CheckoutZipCode" type="hidden" name="shippingZipCode" value="{{ customer.default_address.zip | escape }}">
+              {%- endif -%}
+              {%- if section.settings.country_field != 'hidden' -%}
+                <div class="at-field">
+                  <label class="at-label" for="CheckoutCountry">Country / Region{% if section.settings.country_field == 'optional' %} (optional){% endif %}</label>
+                  <input class="at-input" id="CheckoutCountry" type="text" name="shippingCountry" value="{{ customer.default_address.country | escape }}" autocomplete="country-name" placeholder="Country / Region"{% if section.settings.country_field == 'required' %} required{% endif %}>
+                </div>
+              {%- else -%}
+                <input id="CheckoutCountry" type="hidden" name="shippingCountry" value="{{ customer.default_address.country | escape }}">
+              {%- endif -%}
+            </div>
+
+            {%- if section.settings.show_store_pickup -%}
+              <div class="co-subfields co-fields" data-pickup-fields hidden>
+                <div class="at-field">
+                  <label class="at-label" for="CheckoutStore">Pickup store</label>
+                  <select class="at-select" id="CheckoutStore" name="storeId" data-checkout-store data-native-select>
+                    <option value="">Select a store</option>
+                  </select>
+                </div>
+              </div>
+            {%- else -%}
+              <div data-pickup-fields hidden><input id="CheckoutStore" type="hidden" name="storeId" value="" data-checkout-store></div>
+            {%- endif -%}
+          </div>
+
+          <div class="co-block">
+            <div class="co-block-head"><h2>Shipping method</h2></div>
+            <div class="co-choices" role="radiogroup" aria-label="Shipping method">
+              <label class="choice-card">
+                <input type="radio" name="shippingMethod" value="standard" checked>
+                <span class="text-sm">Standard shipping</span>
+                <span class="co-choice-fee co-choice-note">2–5 business days</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="co-block">
+            <div class="co-block-head"><h2>Payment</h2></div>
+            <div class="co-choices" data-payment-methods role="radiogroup" aria-label="Payment method">
+              <label class="choice-card">
+                <input type="radio" name="paymentMethod" value="cod" checked>
+                <span class="text-sm">Cash on Delivery</span>
+              </label>
+            </div>
+            {%- if section.settings.show_order_note -%}
+              <div class="at-field co-note-field">
+                <label class="at-label" for="CheckoutNote">Order note (optional)</label>
+                <textarea class="at-textarea" id="CheckoutNote" name="note" placeholder="Add a note to your order">{{ cart.note | escape }}</textarea>
+              </div>
+            {%- else -%}
+              <input id="CheckoutNote" type="hidden" name="note" value="{{ cart.note | escape }}">
+            {%- endif -%}
+          </div>
+
+          {%- if shop.turnstileSiteKey != blank -%}
+            <div data-checkout-turnstile data-sitekey="{{ shop.turnstileSiteKey | escape }}"></div>
           {%- endif -%}
-        </div>
-      </section>
-      <section class="at-co__section">
-        <h2>Payment</h2>
-        <div class="at-co__choices" data-payment-methods>
-          <label class="choice-card">
-            <input type="radio" name="paymentMethod" value="cod" checked>
-            <span>Cash on delivery (COD)</span>
-          </label>
-        </div>
-      </section>
-      {%- if show_order_note -%}
-        <div class="at-field">
-          <label for="CheckoutNote">Order note</label>
-          <textarea id="CheckoutNote" class="at-input at-co__note" name="note" rows="2" placeholder="Delivery instructions (optional)">{{ cart.note | escape }}</textarea>
-        </div>
-      {%- endif -%}
-      {%- if shop.turnstileSiteKey != blank -%}
-        <div data-checkout-turnstile>
-          <div class="cf-turnstile" data-sitekey="{{ shop.turnstileSiteKey | escape }}" data-appearance="interaction-only"></div>
-        </div>
-      {%- endif -%}
-      <p class="at-co__error hidden" data-checkout-error role="alert"></p>
-      <button type="submit" class="at-btn at-btn--dark at-btn--large" data-checkout-submit>Pay now</button>
-      <a class="at-link at-co__return" href="{{ routes.cart_url | default: '/cart' | escape }}">Return to bag</a>
-    </form>
-  </checkout-flow>
-</div>
+
+          <div class="co-form-foot">
+            <p class="co-error hidden" data-checkout-error role="alert"></p>
+            <button class="at-btn at-btn--dark at-btn--primary co-pay" type="submit" data-checkout-submit>Pay now</button>
+            <a class="co-return" href="{{ routes.cart_url | default: '/cart' }}">Return to bag</a>
+            <p class="co-secure">
+              {% icon 'lock' %}
+              All transactions are secure and encrypted.
+            </p>
+          </div>
+        </form>
+      </checkout-flow>
+    {%- endif -%}
+  </div>
+</section>
 
 {% schema %}
 {

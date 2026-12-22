@@ -1,54 +1,31 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: collection-list.liquid (Collection list)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (4): block.shopify_attributes, routes.all_products_collection_url, routes.collections_url, section.blocks
-  Local assigns in source (0): -
-  Content settings (3): heading[text], subheading[text], show_view_all[checkbox]
-  Block collection_item (4): collection[collection], title[text], description[text], image[image_picker]
-  data-* hooks (8): data-button-hover-override, data-card-media, data-hover, data-product-card, data-reveal, data-reveal-group, data-reveal-override, data-stagger
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
-{% endcomment %}
 {{ 'sections/collection-list.css' | asset_url | stylesheet_tag }}
-<section class="at-cats at-section" data-button-hover-override="" data-reveal data-reveal-group data-reveal-override="" data-stagger>
-  <div class="at-wrap">
-    <div class="at-cats__head">
-      <div>
-        <h2 class="at-heading">{{ section.settings.heading | escape }}</h2>
-        {%- if section.settings.subheading != blank -%}<p class="at-cats__sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
+<section class="at-catlist" data-reveal data-reveal-override data-button-hover-override aria-label="{{ section.settings.heading | default: 'Shop by category' | escape }}">
+  <div class="at-container">
+    <div class="at-catlist__head">
+      <div class="at-catlist__titles">
+        <h2 class="at-title">{{ section.settings.heading | default: 'Shop by category' | escape }}</h2>
+        {%- if section.settings.subheading != blank -%}<p class="at-catlist__sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
       </div>
-      {%- if section.settings.show_view_all -%}<a class="at-link" href="{{ routes.collections_url | escape }}">View all</a>{%- endif -%}
+      {%- if section.settings.show_view_all -%}<a class="at-btn" href="{{ routes.collections_url | escape }}">View all</a>{%- endif -%}
     </div>
-    <div class="at-cats__grid">
+    <div class="at-catlist__grid" data-reveal-group data-stagger>
       {%- for block in section.blocks -%}
         {%- liquid
-          assign col_setting = block.settings.collection
-          assign col = blank
-          if col_setting.products != blank or col_setting.title != blank
-            assign col = col_setting
-          elsif col_setting.handle != blank
-            assign col = collections[col_setting.handle]
-          elsif col_setting != blank
-            assign col = collections[col_setting]
+          assign col = block.settings.collection
+          if col.title == blank
+            assign col = collections[block.settings.collection]
           endif
           assign tile_title = block.settings.title | default: col.title
-          assign tile_image = block.settings.image | default: col.featured_image | default: col.products.first.featured_image
           assign tile_url = col.url | default: routes.all_products_collection_url
+          assign tile_image = block.settings.image | default: col.image
         -%}
-        <a class="at-cats__tile" href="{{ tile_url | escape }}" data-product-card data-hover="" {{ block.shopify_attributes }}>
-          <span class="at-cats__media" data-card-media>
-            {%- if tile_image != blank -%}<img src="{{ tile_image | image_url: width: 800 | escape }}" alt="{{ tile_title | escape }}" loading="lazy">{%- endif -%}
+        <a class="at-catlist__tile" href="{{ tile_url | escape }}" data-product-card data-hover {{ block.shopify_attributes }}>
+          <span class="at-catlist__media" data-card-media>
+            {%- if tile_image != blank -%}<img src="{{ tile_image | image_url: width: 900 | escape }}" alt="{{ tile_title | escape }}" loading="lazy">{%- endif -%}
           </span>
-          <span class="at-cats__index">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
-          <span class="at-cats__title">{{ tile_title | escape }}</span>
-          {%- if block.settings.description != blank -%}<span class="at-cats__desc">{{ block.settings.description | escape }}</span>{%- endif -%}
+          <span class="at-catlist__label">{{ tile_title | escape }}</span>
+          {%- if block.settings.description != blank -%}<span class="at-catlist__desc">{{ block.settings.description | escape }}</span>{%- endif -%}
+          <span class="at-catlist__cta">Shop now</span>
         </a>
       {%- endfor -%}
     </div>

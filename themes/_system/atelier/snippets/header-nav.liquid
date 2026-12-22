@@ -1,10 +1,11 @@
+{{ 'sections/snippet-header-nav.css' | asset_url | stylesheet_tag }}
 {% comment %}
   CONTRACT-HEADER SECTION: header-nav.liquid (header-nav)
   DOM/CSS intentionally absent. Code them from the reference site.
   Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
   Liquid variables (0): -
   Local assigns in source (0): -
   Content settings (0): -
@@ -15,36 +16,160 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-{{ 'sections/snippet-header-nav.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Row-2 category nav + mega menus, built only from the real linklist
+  passed in as `menu` (object-safe: caller resolves handle/object).
+  Clothing mega = audience groups from the linklist; Brands mega =
+  linklist groups (or a real "Brands" menu item's children when the
+  merchant adds one). No invented category data.
+{%- endcomment -%}
+{%- liquid
+  assign nav_menu = menu
+  if nav_menu.links == blank
+    assign nav_menu = linklists['main-menu']
+  endif
+  assign sale_link = nil
+  assign clothing_link = nil
+  assign brands_link = nil
+  for link in nav_menu.links
+    assign t = link.title | downcase
+    if t == 'sale'
+      assign sale_link = link
+    elsif t == 'clothing'
+      assign clothing_link = link
+    elsif t == 'brands' or t == 'brand' or t == 'designers'
+      assign brands_link = link
+    endif
+  endfor
+-%}
 <nav class="at-nav" data-header-nav data-menu-mode="mega" aria-label="Categories">
   <ul class="at-nav__list">
-    {%- for link in menu.links -%}
-      {%- assign link_title_down = link.title | downcase -%}
-      <li class="at-nav__item"{% if link.links != blank %} data-header-menu{% endif %}>
-        <a class="at-nav__link{% if link_title_down contains 'sale' %} at-nav__link--sale{% endif %}" href="{{ link.url | escape }}"{% if link.links != blank %} data-header-menu-trigger aria-expanded="false" aria-haspopup="true"{% endif %}>
-          <span>{{ link.title | escape }}</span>
-          {%- if link.links != blank -%}<span class="at-nav__chevron" data-header-chevron aria-hidden="true">{% render 'icon', name: 'chevron-down', class: 'at-nav__chevron-icon' %}</span>{%- endif -%}
-        </a>
-        {%- if link.links != blank -%}
+    {%- if sale_link != nil -%}
+      <li class="at-nav__item" data-header-menu>
+        <a class="at-nav__link at-nav__link--sale" href="{{ sale_link.url }}" data-header-menu-trigger aria-expanded="false">{{ sale_link.title }}</a>
+        {%- if sale_link.links.size > 0 -%}
           <div class="at-mega" data-header-menu-panel hidden>
-            <div class="at-mega__inner">
-              {%- for child in link.links -%}
-                {%- assign child_title_down = child.title | downcase -%}
-                <div class="at-mega__col"{% if child.links != blank %} data-header-submenu{% endif %}>
-                  <a class="at-mega__head{% if child_title_down contains 'sale' %} at-nav__link--sale{% endif %}" href="{{ child.url | escape }}"{% if child.links != blank %} data-header-submenu-trigger aria-expanded="false"{% endif %}>{{ child.title | escape }}</a>
-                  {%- if child.links != blank -%}
-                    <ul class="at-mega__list" data-header-submenu-panel>
-                      {%- for grandchild in child.links -%}
-                        <li><a class="at-mega__link" href="{{ grandchild.url | escape }}">{{ grandchild.title | escape }}</a></li>
-                      {%- endfor -%}
-                    </ul>
-                  {%- endif -%}
-                </div>
-              {%- endfor -%}
+            <div class="at-mega__inner at-mega__inner--narrow">
+              <div class="at-mega__col">
+                <p class="at-mega__heading">{{ sale_link.title }}</p>
+                <ul class="at-mega__links">
+                  {%- for child in sale_link.links -%}
+                    <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                  {%- endfor -%}
+                  <li><a class="at-mega__all" href="{{ sale_link.url }}">Shop all sale</a></li>
+                </ul>
+              </div>
             </div>
           </div>
         {%- endif -%}
       </li>
+    {%- endif -%}
+    <li class="at-nav__item" data-header-menu>
+      <a class="at-nav__link" href="{% if brands_link != nil %}{{ brands_link.url }}{% else %}/collections/all{% endif %}" data-header-menu-trigger aria-expanded="false">Brands<span class="at-nav__chev" data-header-chevron>{% render 'icon', name: 'chevron-down', class: 'at-icon at-icon--12' %}</span></a>
+      <div class="at-mega" data-header-menu-panel hidden>
+        <div class="at-mega__inner">
+          {%- if brands_link != nil and brands_link.links.size > 0 -%}
+            <div class="at-mega__col">
+              <p class="at-mega__heading">Brands A–Z</p>
+              <ul class="at-mega__links">
+                {%- for child in brands_link.links -%}
+                  <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- else -%}
+            {%- for link in nav_menu.links -%}
+              {%- assign t = link.title | downcase -%}
+              {%- if link.links.size > 0 and t != 'sale' -%}
+                <div class="at-mega__col" data-header-submenu>
+                  <button type="button" class="at-mega__heading at-mega__heading--btn" data-header-submenu-trigger aria-expanded="true">{{ link.title }}</button>
+                  <ul class="at-mega__links" data-header-submenu-panel>
+                    {%- for child in link.links -%}
+                      <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          <div class="at-mega__col at-mega__col--note">
+            <p class="at-mega__heading">Designers</p>
+            <p class="at-mega__text">New-season pieces from the labels in this edit, shipped to Vietnam in USD.</p>
+            <a class="at-link" href="/collections/all">Shop all designers</a>
+          </div>
+        </div>
+      </div>
+    </li>
+    <li class="at-nav__item" data-header-menu>
+      <a class="at-nav__link" href="{% if clothing_link != nil %}{{ clothing_link.url }}{% else %}/collections/all{% endif %}" data-header-menu-trigger aria-expanded="false">Clothing<span class="at-nav__chev" data-header-chevron>{% render 'icon', name: 'chevron-down', class: 'at-icon at-icon--12' %}</span></a>
+      <div class="at-mega" data-header-menu-panel hidden>
+        <div class="at-mega__inner">
+          {%- if clothing_link != nil and clothing_link.links.size > 0 -%}
+            {%- for group in clothing_link.links -%}
+              <div class="at-mega__col">
+                <p class="at-mega__heading">{{ group.title }}</p>
+                <ul class="at-mega__links">
+                  {%- if group.links.size > 0 -%}
+                    {%- for child in group.links -%}<li><a href="{{ child.url }}">{{ child.title }}</a></li>{%- endfor -%}
+                  {%- else -%}
+                    <li><a href="{{ group.url }}">Shop {{ group.title | downcase }}</a></li>
+                  {%- endif -%}
+                </ul>
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for link in nav_menu.links -%}
+              {%- assign t = link.title | downcase -%}
+              {%- if t == 'women' or t == 'womenswear' or t == 'men' or t == 'menswear' -%}
+                <div class="at-mega__col" data-header-submenu>
+                  <button type="button" class="at-mega__heading at-mega__heading--btn" data-header-submenu-trigger aria-expanded="true">{% if t contains 'women' %}Womenswear{% else %}Menswear{% endif %}</button>
+                  <ul class="at-mega__links" data-header-submenu-panel>
+                    {%- for child in link.links -%}<li><a href="{{ child.url }}">{{ child.title }}</a></li>{%- endfor -%}
+                    <li><a class="at-mega__all" href="{{ link.url }}">Shop all</a></li>
+                  </ul>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+            <div class="at-mega__col">
+              <p class="at-mega__heading">Categories</p>
+              <ul class="at-mega__links">
+                {%- for link in nav_menu.links -%}
+                  {%- assign t = link.title | downcase -%}
+                  {%- unless t == 'women' or t == 'womenswear' or t == 'men' or t == 'menswear' or t == 'sale' or t == 'journal' or t == 'about' -%}
+                    <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                  {%- endunless -%}
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+          <div class="at-mega__col at-mega__col--note">
+            <p class="at-mega__heading">New season</p>
+            <p class="at-mega__text">Tailoring, knitwear and dresses from the current edit.</p>
+            <a class="at-link" href="/collections/all">Shop new in</a>
+          </div>
+        </div>
+      </div>
+    </li>
+    {%- for link in nav_menu.links -%}
+      {%- assign t = link.title | downcase -%}
+      {%- unless t == 'women' or t == 'womenswear' or t == 'men' or t == 'menswear' or t == 'sale' or t == 'clothing' or t == 'brands' or t == 'journal' or t == 'about' -%}
+        <li class="at-nav__item" data-header-menu>
+          <a class="at-nav__link" href="{{ link.url }}" data-header-menu-trigger aria-expanded="false">{{ link.title }}</a>
+          {%- if link.links.size > 0 -%}
+            <div class="at-mega" data-header-menu-panel hidden>
+              <div class="at-mega__inner at-mega__inner--narrow">
+                <div class="at-mega__col">
+                  <p class="at-mega__heading">{{ link.title }}</p>
+                  <ul class="at-mega__links">
+                    {%- for child in link.links -%}<li><a href="{{ child.url }}">{{ child.title }}</a></li>{%- endfor -%}
+                    <li><a class="at-mega__all" href="{{ link.url }}">Shop all {{ link.title | downcase }}</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          {%- endif -%}
+        </li>
+      {%- endunless -%}
     {%- endfor -%}
   </ul>
 </nav>

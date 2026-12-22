@@ -1,10 +1,11 @@
+{{ 'sections/newsletter-popup.css' | asset_url | stylesheet_tag }}
 {% comment %}
   CONTRACT-HEADER SECTION: newsletter-popup.liquid (Newsletter popup)
   DOM/CSS intentionally absent. Code them from the reference site.
   Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
   Liquid variables (1): routes.all_products_collection_url
   Local assigns in source (0): -
   Content settings (11): enable[checkbox], mode[select], image[image_picker], badge[text], heading[text], text[textarea], placeholder[text], button_label[text], cta_link[url], ask_name[checkbox], dismiss_label[text]
@@ -15,51 +16,49 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-{{ 'sections/newsletter-popup.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  assign popup_enabled = true
-  if section.settings.enable == false
-    assign popup_enabled = false
-  endif
-  assign popup_mode = section.settings.mode | default: 'newsletter'
-  assign popup_cta_link = section.settings.cta_link | default: routes.all_products_collection_url
--%}
-<newsletter-popup class="at-news" data-delay="6000" data-cooldown-days="7" {% unless popup_enabled %}data-disabled="true"{% endunless %} data-reveal data-reveal-override="" data-button-hover-override="">
-  <div id="NewsletterPopupModal" class="at-news__modal" data-overlay="modal" data-newsletter-modal role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | default: 'Newsletter' | escape }}" aria-hidden="true">
-    <div class="at-news__backdrop" data-close-overlay data-newsletter-dismiss></div>
-    <div class="at-news__dialog{% if section.settings.image != blank %} at-news__dialog--split{% endif %}" data-overlay-panel>
-      <button type="button" class="at-news__close" aria-label="Close" data-close-overlay data-newsletter-dismiss>{% icon 'close' %}</button>
-      {%- if section.settings.image != blank -%}
-        <a class="at-news__media" href="{{ popup_cta_link | escape }}" data-newsletter-dismiss>
-          <img src="{{ section.settings.image | image_url: width: 900 | escape }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
+<newsletter-popup class="at-npop"
+  data-delay="8000" data-cooldown-days="7"
+  data-disabled="{% if section.settings.enable %}false{% else %}true{% endif %}"
+  data-button-hover-override data-reveal data-reveal-override>
+  <div class="at-npop__overlay" id="NewsletterPopupModal" data-overlay data-newsletter-modal aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | default: 'Newsletter' }}">
+    <div class="at-npop__panel" data-overlay-panel>
+      <button type="button" class="at-npop__close" data-close-overlay data-newsletter-dismiss aria-label="Close">{% render 'icon', name: 'close', class: 'at-icon at-icon--18' %}</button>
+      {%- if section.settings.image != blank and section.settings.mode == 'image-only' -%}
+        <a class="at-npop__poster" href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}">
+          <img src="{{ section.settings.image | image_url: width: 880 }}" alt="{{ section.settings.heading }}" width="440" height="440" loading="lazy">
         </a>
-      {%- endif -%}
-      <div class="at-news__content">
-        {%- if section.settings.badge != blank -%}<p class="at-news__badge">{{ section.settings.badge | escape }}</p>{%- endif -%}
-        {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading | escape }}</h2>{%- endif -%}
-        {%- if section.settings.text != blank -%}<p class="at-news__text">{{ section.settings.text | escape }}</p>{%- endif -%}
-        {%- if popup_mode == 'newsletter' -%}
-          <storefront-form data-success-message="{{ 'Thank you for subscribing.' | t }}">
-            <form class="at-news__form" action="/contact" method="post" data-newsletter-form>
-              <input type="hidden" name="form_type" value="customer">
-              <input type="hidden" name="contact[tags]" value="newsletter,popup">
-              {%- if section.settings.ask_name -%}
-                <input class="at-input" type="text" name="contact[name]" placeholder="Full name" aria-label="Full name" autocomplete="name">
-              {%- endif -%}
-              <input class="at-input" type="email" name="contact[email]" required placeholder="{{ section.settings.placeholder | default: 'Enter your email' | escape }}" aria-label="Email address" autocomplete="email">
-              <p class="at-news__status hidden" data-form-status role="status"></p>
-              <button type="submit" class="at-btn at-btn--dark at-news__submit">{{ section.settings.button_label | default: 'Subscribe' | escape }}</button>
-            </form>
-          </storefront-form>
-        {%- elsif popup_mode == 'banner' -%}
-          <a class="at-btn at-btn--dark at-news__submit" href="{{ popup_cta_link | escape }}" data-newsletter-dismiss>{{ section.settings.button_label | default: 'Shop now' | escape }}</a>
+      {%- else -%}
+        {%- if section.settings.image != blank -%}
+          <img class="at-npop__image" src="{{ section.settings.image | image_url: width: 880 }}" alt="" width="440" height="220" loading="lazy">
         {%- endif -%}
-        <button type="button" class="at-link at-news__dismiss" data-close-overlay data-newsletter-dismiss>{{ section.settings.dismiss_label | default: 'No, thanks' | escape }}</button>
-      </div>
+        <div class="at-npop__body">
+          {%- if section.settings.badge != blank -%}<p class="at-eyebrow">{{ section.settings.badge }}</p>{%- endif -%}
+          <h2 class="at-npop__heading">{{ section.settings.heading }}</h2>
+          {%- if section.settings.text != blank -%}<p class="at-npop__text">{{ section.settings.text }}</p>{%- endif -%}
+          {%- if section.settings.mode == 'banner' -%}
+            <a class="at-btn at-btn--dark at-npop__cta" href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label | default: 'Shop now' }}</a>
+          {%- else -%}
+            <storefront-form>
+              <form class="at-npop__form" action="/contact" method="post" data-newsletter-form data-success-message="{{ 'Welcome to Atelier. Your code is on its way.' | t }}">
+                <input type="hidden" name="form_type" value="customer">
+                <input type="hidden" name="contact[tags]" value="newsletter,popup">
+                {%- if section.settings.ask_name -%}
+                  <label class="sr-only" for="NewsletterName-{{ section.id }}">Name</label>
+                  <input id="NewsletterName-{{ section.id }}" class="at-npop__input" type="text" name="contact[first_name]" placeholder="Your name" autocomplete="name">
+                {%- endif -%}
+                <label class="sr-only" for="NewsletterEmail-{{ section.id }}">Email address</label>
+                <input id="NewsletterEmail-{{ section.id }}" class="at-npop__input" type="email" name="contact[email]" placeholder="{{ section.settings.placeholder | default: 'Enter your email' }}" required autocomplete="email">
+                <button type="submit" class="at-btn at-btn--dark at-npop__cta">{{ section.settings.button_label | default: 'Sign up' }}</button>
+                <p class="at-npop__status" data-form-status role="status" aria-live="polite"></p>
+              </form>
+            </storefront-form>
+          {%- endif -%}
+          <button type="button" class="at-npop__dismiss" data-newsletter-dismiss data-close-overlay>{{ section.settings.dismiss_label | default: 'No, thanks' }}</button>
+        </div>
+      {%- endif -%}
     </div>
   </div>
 </newsletter-popup>
-
 {% schema %}
 {
   "name": "Newsletter popup",

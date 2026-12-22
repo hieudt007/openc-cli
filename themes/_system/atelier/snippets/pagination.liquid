@@ -1,68 +1,38 @@
-{% comment %}
-  CONTRACT-HEADER SECTION: pagination.liquid (pagination)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (7): paginate.current_page, paginate.next, paginate.next.url, paginate.pages, paginate.parts, paginate.previous, paginate.previous.url
-  Local assigns in source (0): -
-  Content settings (0): -
-  data-* hooks (11): data-current-page, data-lazy-steps, data-load-label, data-loading-label, data-next-url, data-pagination-label, data-pagination-loader, data-pagination-mode, data-pagination-progress, data-pagination-trigger, data-total-pages
-  Custom elements (1): pagination-loader
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
-{% endcomment %}
 {{ 'sections/snippet-pagination.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  assign pag_mode = mode | default: 'numbered'
-  assign max_lazy_steps = lazy_steps | default: 3 | plus: 0
--%}
 {%- if paginate.pages > 1 -%}
-  {%- if pag_mode == 'infinite' or pag_mode == 'load_more' -%}
-    <pagination-loader
-      class="at-pagination at-pagination--loader"
-      data-pagination-loader
-      data-pagination-mode="{{ pag_mode | escape }}"
-      data-lazy-steps="{{ max_lazy_steps | escape }}"
-      data-next-url="{{ paginate.next.url | default: '' | escape }}"
-      data-current-page="{{ paginate.current_page | escape }}"
-      data-total-pages="{{ paginate.pages | escape }}"
-    >
-      {%- if paginate.next -%}
-        <button type="button" class="at-pagination__load" data-pagination-trigger data-load-label="Load more" data-loading-label="Loading...">
-          <span data-pagination-label>Load more</span>
-        </button>
-      {%- endif -%}
-      <span class="at-pagination__progress" data-pagination-progress>Page {{ paginate.current_page | escape }} of {{ paginate.pages | escape }}</span>
-    </pagination-loader>
-  {%- else -%}
-    <nav class="pagination at-pagination" role="navigation" aria-label="Pagination">
+  <pagination-loader
+    class="pagination at-pagination"
+    data-pagination-loader
+    data-pagination-mode="numbered"
+    data-lazy-steps="0"
+    data-current-page="{{ paginate.current_page }}"
+    data-total-pages="{{ paginate.pages }}"
+    data-next-url="{{ paginate.next.url | default: '' }}"
+    data-load-label="Load more"
+    data-loading-label="Loading..."
+  >
+    <nav class="at-pagination__nav" aria-label="Pagination">
       {%- if paginate.previous -%}
-        <a class="at-pagination__step" href="{{ paginate.previous.url | escape }}">
-          <span class="at-icon">{% icon 'chevron-left' %}</span>
-          <span>Previous</span>
+        <a class="at-pagination__item at-pagination__item--arrow" href="{{ paginate.previous.url }}" aria-label="Previous page">
+          {% icon 'chevron-left' %}
         </a>
       {%- endif -%}
-      <span class="at-pagination__pages">
-        {%- for part in paginate.parts -%}
-          {%- if part.is_link -%}
-            <a class="at-pagination__page" href="{{ part.url | escape }}">{{ part.title | escape }}</a>
-          {%- elsif part.title == paginate.current_page -%}
-            <span class="at-pagination__page is-current" aria-current="page">{{ part.title | escape }}</span>
-          {%- else -%}
-            <span class="at-pagination__page is-gap" aria-hidden="true">{{ part.title | escape }}</span>
-          {%- endif -%}
-        {%- endfor -%}
-      </span>
+      {%- for part in paginate.parts -%}
+        {%- if part.is_link -%}
+          <a class="at-pagination__item" href="{{ part.url }}">{{ part.title }}</a>
+        {%- elsif part.title == paginate.current_page -%}
+          <span class="at-pagination__item at-pagination__item--current" aria-current="page">{{ part.title }}</span>
+        {%- else -%}
+          <span class="at-pagination__item at-pagination__item--gap" aria-hidden="true">{{ part.title }}</span>
+        {%- endif -%}
+      {%- endfor -%}
       {%- if paginate.next -%}
-        <a class="at-pagination__step" href="{{ paginate.next.url | escape }}" rel="next">
-          <span>Next</span>
-          <span class="at-icon">{% icon 'chevron-right' %}</span>
+        <a class="at-pagination__item at-pagination__item--arrow" href="{{ paginate.next.url }}" rel="next" aria-label="Next page" data-pagination-trigger>
+          {% icon 'chevron-right' %}
         </a>
       {%- endif -%}
     </nav>
-  {%- endif -%}
+    <p class="at-pagination__progress" data-pagination-progress>Page {{ paginate.current_page }} of {{ paginate.pages }}</p>
+    <span class="sr-only" data-pagination-label>Pagination</span>
+  </pagination-loader>
 {%- endif -%}

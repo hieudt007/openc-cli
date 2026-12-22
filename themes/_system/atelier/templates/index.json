@@ -4,50 +4,69 @@
       "type": "hero-banner",
       "settings": {
         "overlay_strength": "medium",
-        "slider_engine": "swiper",
-        "loop": true,
-        "show_dots": true,
-        "show_arrows": true,
+        "slider_engine": "native",
+        "loop": false,
+        "show_dots": false,
+        "show_arrows": false,
         "enable_autoplay": false
       },
       "blocks": {
-        "sale": {
-          "type": "slide",
-          "settings": {
-            "eyebrow": "The sale",
-            "heading": "Up to 50% off designer icons",
-            "subheading": "New markdowns from the world's best designers, for a limited time only.",
-            "primary_label": "Shop women",
-            "primary_link": "/collections/women",
-            "secondary_label": "Shop men",
-            "secondary_link": "/collections/men"
-          }
-        },
-        "new-in": {
+        "women": {
           "type": "slide",
           "settings": {
             "eyebrow": "New season",
-            "heading": "The new arrivals edit",
-            "subheading": "Fresh silhouettes, cult bags and sneakers from over 1,400 brands and boutiques.",
-            "primary_label": "Shop new in",
-            "primary_link": "/collections/all",
-            "secondary_label": "Shop designers",
-            "secondary_link": "/collections"
+            "heading": "Women",
+            "subheading": "Dresses, tailoring and knitwear from independent houses.",
+            "primary_label": "Shop now",
+            "primary_link": "/collections/women",
+            "secondary_label": ""
+          }
+        },
+        "men": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "New season",
+            "heading": "Men",
+            "subheading": "Tailoring, shirting and denim cut for the city.",
+            "primary_label": "Shop now",
+            "primary_link": "/collections/men",
+            "secondary_label": ""
+          }
+        },
+        "shoes": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "The shoe edit",
+            "heading": "Shoes",
+            "subheading": "Pumps, derbies and boots finished by hand.",
+            "primary_label": "Shop now",
+            "primary_link": "/collections/shoes",
+            "secondary_label": ""
           }
         }
       },
       "block_order": [
-        "sale",
-        "new-in"
+        "women",
+        "men",
+        "shoes"
       ]
     },
-    "sale-rail": {
+    "new-season": {
       "type": "featured-collection",
       "settings": {
         "collection": "sale",
-        "eyebrow": "The sale",
-        "heading": "Sale highlights",
-        "subheading": "",
+        "eyebrow": "Extra 20% off sale styles",
+        "heading": "New Season Edit",
+        "slider_engine": "swiper",
+        "show_view_all": true
+      }
+    },
+    "icons": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "men",
+        "eyebrow": "Icons",
+        "heading": "The Icons",
         "slider_engine": "swiper",
         "show_view_all": true
       }
@@ -56,7 +75,7 @@
       "type": "collection-list",
       "settings": {
         "heading": "Shop by category",
-        "subheading": "",
+        "subheading": "Women, men, shoes, bags and accessories.",
         "show_view_all": true
       },
       "blocks": {
@@ -65,7 +84,7 @@
           "settings": {
             "collection": "women",
             "title": "Women",
-            "description": "New season dresses, bags and shoes"
+            "description": "Dresses, tailoring, knitwear"
           }
         },
         "men": {
@@ -73,15 +92,31 @@
           "settings": {
             "collection": "men",
             "title": "Men",
-            "description": "Tailoring, sneakers and streetwear"
+            "description": "Tailoring, shirting, denim"
           }
         },
-        "kids": {
+        "shoes": {
           "type": "collection_item",
           "settings": {
-            "collection": "kids",
+            "collection": "shoes",
             "title": "Shoes",
-            "description": "Designer pieces for ages 0 to 16"
+            "description": "Pumps, derbies, boots"
+          }
+        },
+        "bags": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "bags",
+            "title": "Bags",
+            "description": "Duffels, backpacks, weekenders"
+          }
+        },
+        "accessories": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "accessories",
+            "title": "Accessories",
+            "description": "Watches, hats, small leather goods"
           }
         },
         "sale": {
@@ -89,25 +124,67 @@
           "settings": {
             "collection": "sale",
             "title": "Sale",
-            "description": "Up to 50% off selected designers"
+            "description": "Seasonal markdowns, while stock lasts"
           }
         }
       },
       "block_order": [
         "women",
         "men",
-        "kids",
+        "shoes",
+        "bags",
+        "accessories",
         "sale"
       ]
     },
-    "editorial": {
+    "promo": {
       "type": "image-with-text",
       "settings": {
-        "eyebrow": "Editorial",
-        "heading": "The new season edit",
-        "text": "<p>Sculptural tailoring, sheer layers and the bags everyone will be carrying. Our editors pick the pieces that define the season.</p>",
-        "button_label": "Shop the edit",
-        "button_link": "/collections/all"
+        "eyebrow": "The campaign",
+        "heading": "Considered pieces, made to last",
+        "text": "<p>Every piece is selected for lasting materials, straightforward functionality and calm visual harmony \u2014 from independent houses, delivered with duties calculated at checkout.</p>",
+        "button_label": "Shop now",
+        "button_link": "/collections/women"
+      }
+    },
+    "dresses": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "women",
+        "eyebrow": "Women",
+        "heading": "Dresses",
+        "slider_engine": "swiper",
+        "show_view_all": true
+      }
+    },
+    "bags": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "bags",
+        "eyebrow": "Bags",
+        "heading": "Bags",
+        "slider_engine": "swiper",
+        "show_view_all": true
+      }
+    },
+    "shoes-edit": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "shoes",
+        "eyebrow": "Shoes",
+        "heading": "The Shoe Edit",
+        "slider_engine": "swiper",
+        "show_view_all": true
+      }
+    },
+    "jewelry": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "accessories",
+        "eyebrow": "Accessories",
+        "heading": "Jewelry & accessories",
+        "slider_engine": "swiper",
+        "show_view_all": true
       }
     },
     "designers": {
@@ -123,22 +200,22 @@
         "b2": {
           "type": "heading",
           "settings": {
-            "heading": "Shop by designer"
+            "heading": "Independent houses, one edit"
           }
         },
         "b3": {
           "type": "text",
           "settings": {
-            "text": "<p><a href=\"/search?q=Maison+Verre\">Maison Verre</a>, <a href=\"/search?q=Studio+Arlo\">Studio Arlo</a>, <a href=\"/search?q=Noir+Atelier\">Noir Atelier</a>, <a href=\"/search?q=Casa+Lino\">Casa Lino</a>, <a href=\"/search?q=Atelier+Roux\">Atelier Roux</a>, <a href=\"/search?q=Vale+Studio\">Vale Studio</a> and more.</p>"
+            "text": "<p><a href=\"/search?q=Maison+Verre\">Maison Verre</a>, <a href=\"/search?q=Studio+Arlo\">Studio Arlo</a>, <a href=\"/search?q=Noir+Atelier\">Noir Atelier</a>, <a href=\"/search?q=Casa+Lino\">Casa Lino</a>, <a href=\"/search?q=Atelier+Roux\">Atelier Roux</a>, <a href=\"/search?q=Vale+Studio\">Vale Studio</a></p>"
           }
         },
         "b4": {
           "type": "button",
           "settings": {
-            "button_label": "Shop all designers",
-            "button_link": "/collections",
-            "secondary_label": "Shop new in",
-            "secondary_link": "/collections/all"
+            "button_label": "Shop all",
+            "button_link": "/collections/all",
+            "secondary_label": "View categories",
+            "secondary_link": "/collections"
           }
         }
       },
@@ -149,77 +226,85 @@
         "b4"
       ]
     },
-    "services": {
-      "type": "multicolumn",
-      "settings": {
-        "heading": "Atelier services",
-        "subheading": ""
-      },
-      "blocks": {
-        "delivery": {
-          "type": "column",
-          "settings": {
-            "icon": "truck",
-            "heading": "Fast global delivery",
-            "text": "<p>Express delivery to over 190 countries, with duties and taxes calculated at checkout.</p>",
-            "link_label": "Delivery information",
-            "link": "/pages/delivery"
-          }
-        },
-        "returns": {
-          "type": "column",
-          "settings": {
-            "icon": "check-circle",
-            "heading": "Free returns",
-            "text": "<p>Changed your mind? Return within 14 days for a full refund, collection included.</p>",
-            "link_label": "Returns information",
-            "link": "/pages/returns"
-          }
-        },
-        "payment": {
-          "type": "column",
-          "settings": {
-            "icon": "shield-check",
-            "heading": "Secure payment",
-            "text": "<p>Pay by card, PayPal or instalments, with buyer protection on every order.</p>",
-            "link_label": "Payment options",
-            "link": "/pages/payment"
-          }
-        }
-      },
-      "block_order": [
-        "delivery",
-        "returns",
-        "payment"
-      ]
-    },
     "stories": {
       "type": "featured-blog",
       "settings": {
         "blog": "news",
         "heading": "Stories",
-        "subheading": "",
+        "subheading": "Editorial notes on dressing well.",
         "show_view_all": true
       }
+    },
+    "why": {
+      "type": "multicolumn",
+      "settings": {
+        "heading": "Why shop with us",
+        "subheading": "Service that matches the pieces."
+      },
+      "blocks": {
+        "c1": {
+          "type": "column",
+          "settings": {
+            "icon": "truck",
+            "heading": "Express delivery",
+            "text": "<p>Tracked delivery worldwide, duties calculated at checkout.</p>"
+          }
+        },
+        "c2": {
+          "type": "column",
+          "settings": {
+            "icon": "shield-check",
+            "heading": "Authenticity guaranteed",
+            "text": "<p>Every piece verified by specialists before dispatch.</p>"
+          }
+        },
+        "c3": {
+          "type": "column",
+          "settings": {
+            "icon": "check-circle",
+            "heading": "Free returns",
+            "text": "<p>Changed your mind? Return within 14 days, free.</p>"
+          }
+        },
+        "c4": {
+          "type": "column",
+          "settings": {
+            "icon": "star",
+            "heading": "Members' sale",
+            "text": "<p>Early access to seasonal markdowns for members.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
     },
     "newsletter": {
       "type": "newsletter",
       "settings": {
-        "eyebrow": "",
+        "eyebrow": "Newsletter",
         "heading": "Never miss a thing",
         "subheading": "Sign up for promotions, tailored new arrivals, stock updates and more \u2014 straight to your inbox.",
-        "button_label": "Sign up"
+        "button_label": "Subscribe"
       }
     }
   },
   "order": [
     "hero",
-    "sale-rail",
+    "new-season",
+    "icons",
     "categories",
-    "editorial",
+    "promo",
+    "dresses",
+    "bags",
+    "shoes-edit",
+    "jewelry",
     "designers",
-    "services",
     "stories",
+    "why",
     "newsletter"
   ]
 }
