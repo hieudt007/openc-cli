@@ -1,0 +1,42 @@
+{%- liquid
+  assign q_text = predictive_search.terms | default: search.terms
+-%}
+
+<div class="t-predictive" data-reveal data-reveal-override>
+  {%- if predictive_search.resources.products.size > 0 -%}
+    <div class="t-predictive__list" data-card-hover-override>
+      {%- for product in predictive_search.resources.products limit: 6 -%}
+        <a href="{{ product.url }}" class="t-predictive__item" data-product-card>
+          {%- if product.featured_image != blank -%}
+            <img src="{{ product.featured_image | image_url: width: 120 }}" alt="{{ product.title | escape }}" data-card-media width="48" height="48">
+          {%- endif -%}
+          <div>
+            {%- if section.settings.show_vendor and product.vendor != blank -%}
+              <span>{{ product.vendor }}</span>
+            {%- endif -%}
+            <strong>{{ product.title }}</strong>
+            {%- if section.settings.show_price -%}
+              <span>{{ product.price | money }}</span>
+            {%- endif -%}
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+    <a href="{{ routes.search_url }}?q={{ q_text | url_encode }}" class="t-btn t-btn--secondary t-btn--full">
+      View all results
+    </a>
+  {%- else -%}
+    <p class="t-sub__sub">{{ section.settings.empty_text | default: 'No matching products found.' }}</p>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Predictive search",
+  "settings": [
+    { "type": "text", "id": "empty_text", "label": "Empty state text", "default": "No matching products found." },
+    { "type": "checkbox", "id": "show_price", "label": "Show product price", "default": true },
+    { "type": "checkbox", "id": "show_vendor", "label": "Show product vendor", "default": false }
+  ]
+}
+{% endschema %}

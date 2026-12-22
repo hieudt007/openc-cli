@@ -1,0 +1,21 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-override>
+  <div class="t-container" style="max-width: 48rem;">
+    {%- if section.settings.show_title -%}
+      <div class="t-sub__head">
+        <h1 class="t-sub__title">{{ page.title }}</h1>
+      </div>
+    {%- endif -%}
+    <div>{{ page.content }}</div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page content",
+  "tag": "section",
+  "settings": [{ "type": "checkbox", "id": "show_title", "label": "Show page title", "default": true }],
+  "presets": [{ "name": "Page content" }]
+}
+{% endschema %}

@@ -1,0 +1,45 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-override>
+  <div class="t-container">
+    <div class="t-sub__head t-row-between">
+      <div>
+        <h1 class="t-sub__title">{{ section.settings.heading | default: 'My account' }}</h1>
+        <p class="t-sub__sub">{{ customer.name }} · {{ customer.email | default: customer.phone }}</p>
+      </div>
+      <button type="button" class="t-btn t-btn--secondary" data-customer-logout data-button-hover-override>Sign out</button>
+    </div>
+
+    <div class="t-sub__split">
+      <div class="t-box">
+        <h2>Order history ({{ customer.orders.size | default: 0 }})</h2>
+        {%- if customer.orders.size > 0 -%}
+          {%- for order in customer.orders -%}
+            <a href="{{ order.customer_url }}" class="t-row-between">
+              <span><strong>{{ order.name | default: order.order_number }}</strong> · {{ order.created_at | date: '%b %d, %Y' }}</span>
+              <span>{{ order.financial_status_label }} · {{ order.total_price | money }}</span>
+            </a>
+          {%- endfor -%}
+        {%- else -%}
+          <p class="t-sub__sub">No orders yet.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="t-btn t-btn--primary">Shop gear</a>
+        {%- endif -%}
+      </div>
+
+      <div class="t-box" data-account-wishlist>
+        <h2>Saved gear</h2>
+        <div data-account-wishlist-items></div>
+        <p class="t-sub__sub" data-account-wishlist-empty>No saved items yet.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer account",
+  "tag": "section",
+  "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "My account" }],
+  "presets": [{ "name": "Customer account" }]
+}
+{% endschema %}

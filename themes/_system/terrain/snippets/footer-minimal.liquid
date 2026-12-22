@@ -1,0 +1,14 @@
+{%- assign footer_minimal_menu = minimal_menu | default: linklists.footer -%}
+<div class="t-footer-minimal" data-footer-minimal data-variant="{{ footer_variant | default: 'minimal' }}">
+  <div class="t-container t-footer-minimal__inner">
+    <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</span>
+    <nav class="t-footer-minimal__links" aria-label="Footer">
+      <a href="{{ routes.root_url }}">Home</a>
+      <a href="{{ routes.all_products_collection_url }}">Shop all</a>
+      <a href="{{ routes.search_url }}">Search</a>
+      {%- for link in footer_minimal_menu.links -%}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {%- endfor -%}
+    </nav>
+  </div>
+</div>

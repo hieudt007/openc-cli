@@ -1,0 +1,74 @@
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign list_col = collections.all
+  assign pf = collection.filters.first
+  assign has_price_filter = false
+  if pf != blank
+    assign has_price_filter = true
+  endif
+-%}
+
+<div class="t-section t-col" data-section-id="{{ section.id }}" data-reveal data-reveal-group data-reveal-override>
+  <div class="t-container">
+    <div class="t-col__head">
+      <nav class="t-col__crumbs"><a href="{{ routes.root_url }}">Home</a> / <span>{{ section.settings.heading | default: 'All products' }}</span></nav>
+      <h1 class="t-col__title">{{ section.settings.heading | default: 'All products' }}</h1>
+    </div>
+
+    <collection-facets class="t-col__layout">
+      {%- if section.settings.enable_price_filter -%}
+        <aside class="t-col__sidebar">
+          <button type="button" class="t-col__filter-toggle" data-filter-toggle data-button-hover-override>Filters</button>
+          <div class="t-col__filter-panel" data-filter-panel data-filter-popover>
+            <h2 class="t-col__filter-heading">Price</h2>
+            <form action="/products" method="get" class="t-col__price-form" data-price-filter-form>
+              <div class="t-col__price-inputs">
+                <input type="number" name="filter.v.price.gte" placeholder="Min" data-price-min>
+                <span>–</span>
+                <input type="number" name="filter.v.price.lte" placeholder="Max" data-price-max>
+              </div>
+              <button type="submit" class="t-btn t-btn--primary t-btn--full">Apply</button>
+            </form>
+            {%- if has_price_filter -%}<p>{{ pf.label }}</p>{%- endif -%}
+          </div>
+        </aside>
+      {%- endif -%}
+
+      <div class="t-col__main">
+        <div class="t-col__toolbar">
+          <span class="t-col__count">{{ list_col.products.size }} products</span>
+          {%- if section.settings.enable_sorting -%}
+            <select id="ProductsListSort" name="sort_by" class="t-col__sort" data-sort-select aria-label="Sort">
+              <option value="manual"{% if collection.sort_by == 'manual' %} selected{% endif %}>Featured</option>
+              <option value="price-ascending"{% if collection.sort_by == 'price-ascending' %} selected{% endif %}>Price: Low to High</option>
+              <option value="price-descending"{% if collection.sort_by == 'price-descending' %} selected{% endif %}>Price: High to Low</option>
+            </select>
+          {%- endif -%}
+        </div>
+
+        {%- paginate list_col.products by 12 -%}
+          <div class="t-col__grid" data-paginated-grid data-stagger>
+            {%- for product in list_col.products -%}
+              {%- render 'product-card', product: product, show_quick_add: true, show_quick_view: false -%}
+            {%- endfor -%}
+          </div>
+          {%- render 'pagination', paginate: paginate -%}
+        {%- endpaginate -%}
+      </div>
+    </collection-facets>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Products list",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "All products" },
+    { "type": "checkbox", "id": "enable_sorting", "label": "Enable sort selector", "default": true },
+    { "type": "checkbox", "id": "enable_price_filter", "label": "Enable price range filter", "default": true }
+  ],
+  "presets": [{ "name": "Products list" }]
+}
+{% endschema %}

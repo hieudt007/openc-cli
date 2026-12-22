@@ -1,0 +1,37 @@
+<div
+  id="ProductZoomModal"
+  class="t-zoom-modal"
+  data-product-zoom-modal
+  data-overlay="zoom"
+  aria-hidden="true"
+>
+  <div class="t-zoom-modal__backdrop" data-close-overlay></div>
+  <div class="t-zoom-modal__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="Product image zoom">
+    <div class="t-zoom-modal__top">
+      <span class="t-zoom-modal__counter" data-zoom-counter>1 / 1</span>
+      <div class="t-zoom-modal__tools">
+        <button type="button" class="t-zoom-modal__btn" data-zoom-toggle aria-label="Toggle zoom">
+          <span data-zoom-in-icon>{%- render 'icon', name: 'plus', size: 18 -%}</span>
+          <span data-zoom-out-icon hidden>{%- render 'icon', name: 'minus', size: 18 -%}</span>
+        </button>
+        <button type="button" class="t-zoom-modal__btn" data-close-overlay aria-label="Close">
+          {%- render 'icon', name: 'close', size: 18 -%}
+        </button>
+      </div>
+    </div>
+
+    <div class="t-zoom-modal__stage">
+      <button type="button" class="t-zoom-modal__nav t-zoom-modal__nav--prev" data-zoom-prev aria-label="Previous">
+        {%- render 'icon', name: 'chevron-left', size: 20 -%}
+      </button>
+      <div class="t-zoom-modal__swiper swiper" data-zoom-swiper>
+        <div class="swiper-wrapper" data-zoom-wrapper></div>
+      </div>
+      <button type="button" class="t-zoom-modal__nav t-zoom-modal__nav--next" data-zoom-next aria-label="Next">
+        {%- render 'icon', name: 'chevron-right', size: 20 -%}
+      </button>
+    </div>
+
+    <div class="t-zoom-modal__thumbs" data-zoom-thumbs></div>
+  </div>
+</div>

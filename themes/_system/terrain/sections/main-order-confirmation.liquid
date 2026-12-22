@@ -1,0 +1,84 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-layout-mode="checkout" data-reveal data-reveal-override>
+  <div class="t-container">
+    <div class="t-center">
+      <h1 class="t-sub__title">{{ section.settings.heading | default: 'Order confirmed' }}</h1>
+      <p class="t-sub__sub">{{ section.settings.subheading | default: 'Thank you for your purchase. We have received your order.' }}</p>
+      <p><strong>{{ order.name | default: order.order_number }}</strong> — {{ order.financial_status }}</p>
+      <button type="button" class="t-btn t-btn--secondary" data-copy-text="{{ order.order_number }}" data-button-hover-override>
+        Copy order number
+      </button>
+    </div>
+
+    <div class="t-sub__split" style="margin-top: var(--space-10);">
+      <div class="t-box">
+        <h2>Items</h2>
+        {%- for item in order.line_items -%}
+          <div class="t-row-between">
+            <span>{{ item.title }} × {{ item.quantity }}</span>
+            <span>{{ item.final_line_price | money }}</span>
+          </div>
+        {%- endfor -%}
+
+        {%- if order.shipping_address != blank -%}
+          <h3>Shipping to</h3>
+          <p>{{ order.shipping_address.name }} — {{ order.shipping_address.phone }}</p>
+          <p>{{ order.shipping_address.address1 }} {{ order.shipping_address.province }}</p>
+        {%- endif -%}
+
+        {%- if pickupStore != blank -%}
+          <p>Pickup: {{ pickupStore.name }}</p>
+        {%- endif -%}
+
+        {%- if paymentInstructionHtml != blank -%}
+          <div data-order-payment-instructions>{{ paymentInstructionHtml }}</div>
+        {%- endif -%}
+
+        {%- if downloadableItems.size > 0 -%}
+          <div data-order-downloads>
+            {%- for dl in downloadableItems -%}
+              {%- assign dl_href = dl.url | default: '#' -%}
+              <a href="{{ dl_href }}" class="t-btn t-btn--secondary">{{ dl.title | default: 'Download' }}</a>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="t-box">
+        <div class="t-row-between"><span>Subtotal</span><span>{{ order.subtotal_price | money }}</span></div>
+        <div class="t-row-between"><span>Shipping</span><span>{{ order.total_shipping_price | money }}</span></div>
+        {%- if order.total_discounts > 0 -%}
+          <div class="t-row-between"><span>Discount</span><span>-{{ order.total_discounts | money }}</span></div>
+        {%- endif -%}
+        <div class="t-row-between"><strong>Total</strong><strong>{{ order.total_price | money }}</strong></div>
+        <a href="{{ routes.account_url }}" class="t-btn t-btn--primary t-btn--full">View order in account</a>
+        <a href="{{ routes.all_products_collection_url }}" class="t-btn t-btn--secondary t-btn--full">Continue shopping</a>
+      </div>
+    </div>
+
+    {%- if section.settings.show_upsells and upsellProducts.size > 0 -%}
+      <div class="t-sub" data-card-hover-override>
+        <h2 class="t-section-title">Recommended gear</h2>
+        <div class="t-grid-auto">
+          {%- for product in upsellProducts limit: 3 -%}
+            {%- render 'product-card', product: product, show_quick_add: true, show_quick_view: false -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Order confirmation",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Order confirmed" },
+    { "type": "text", "id": "subheading", "label": "Message", "default": "Thank you for your purchase. We have received your order and will prepare it shortly." },
+    { "type": "checkbox", "id": "show_upsells", "label": "Show recommended products", "default": true }
+  ],
+  "presets": [{ "name": "Order confirmation" }]
+}
+{% endschema %}

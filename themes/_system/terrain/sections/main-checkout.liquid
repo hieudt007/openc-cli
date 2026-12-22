@@ -1,0 +1,174 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-layout-mode="checkout" data-reveal data-reveal-override>
+  <div class="t-container">
+    <div class="t-sub__head">
+      <h1 class="t-sub__title">{{ section.settings.heading | default: 'Checkout' }}</h1>
+    </div>
+
+    <checkout-flow class="t-sub__split">
+      <form class="t-box" data-checkout-form>
+        <div class="t-field">
+          <label for="CheckoutName">Full name</label>
+          <input id="CheckoutName" name="customerName" type="text" class="t-input" value="{{ customer.name }}" required>
+        </div>
+        <div class="t-field">
+          <label for="CheckoutPhone">Phone</label>
+          <input id="CheckoutPhone" name="customerPhone" type="tel" class="t-input" value="{{ customer.phone }}" required>
+        </div>
+        {%- unless section.settings.email_field == 'hidden' -%}
+          <div class="t-field">
+            <label for="CheckoutEmail">Email</label>
+            <input id="CheckoutEmail" name="customerEmail" type="email" class="t-input" value="{{ customer.email }}"{% if section.settings.email_field == 'required' %} required{% endif %}>
+          </div>
+        {%- endunless -%}
+
+        {%- if section.settings.show_store_pickup -%}
+          <div class="t-field" data-fulfillment-options>
+            <label>Fulfillment</label>
+            <div class="t-row-between">
+              <label><input type="radio" name="fulfillmentMethod" value="delivery" checked> Delivery</label>
+              <label><input type="radio" name="fulfillmentMethod" value="pickup"> Store pickup</label>
+            </div>
+          </div>
+          <div class="t-field" data-pickup-fields hidden>
+            <label for="CheckoutStore">Pickup store</label>
+            <select id="CheckoutStore" name="pickupStoreId" class="t-select" data-checkout-store></select>
+          </div>
+        {%- endif -%}
+
+        <div data-delivery-fields>
+          <div class="t-field">
+            <label for="CheckoutAddress">Address</label>
+            <div class="t-row-between">
+              <input id="CheckoutAddress" name="customerAddress" type="text" class="t-input" value="{{ customer.default_address.address1 }}" data-checkout-address>
+              <button type="button" class="t-btn t-btn--secondary" data-address-clear hidden>Clear</button>
+            </div>
+            <div data-address-suggestions hidden></div>
+            <template data-address-pin-tpl><span>•</span></template>
+          </div>
+          {%- unless section.settings.address2_field == 'hidden' -%}
+            <div class="t-field">
+              <label for="CheckoutAddress2">Apartment, suite</label>
+              <input id="CheckoutAddress2" name="customerAddress2" type="text" class="t-input" value="{{ customer.default_address.address2 }}">
+            </div>
+          {%- endunless -%}
+          {%- if section.settings.show_province -%}
+            <div class="t-field">
+              <label for="CheckoutProvince">Province / Region</label>
+              <select id="CheckoutProvince" name="customerProvince" class="t-select" data-checkout-province>
+                <option value="{{ customer.default_address.province }}">{{ customer.default_address.province }}</option>
+              </select>
+            </div>
+          {%- endif -%}
+          {%- unless section.settings.city_field == 'hidden' -%}
+            <div class="t-field">
+              <label for="CheckoutCity">City</label>
+              <input id="CheckoutCity" type="text" class="t-input" value="{{ customer.default_address.city }}">
+            </div>
+          {%- endunless -%}
+          {%- unless section.settings.state_field == 'hidden' -%}
+            <div class="t-field">
+              <label for="CheckoutState">State</label>
+              <input id="CheckoutState" type="text" class="t-input">
+            </div>
+          {%- endunless -%}
+          {%- unless section.settings.zip_code_field == 'hidden' -%}
+            <div class="t-field">
+              <label for="CheckoutZipCode">ZIP / Postal code</label>
+              <input id="CheckoutZipCode" type="text" class="t-input" value="{{ customer.default_address.zip }}">
+            </div>
+          {%- endunless -%}
+          {%- unless section.settings.country_field == 'hidden' -%}
+            <div class="t-field">
+              <label for="CheckoutCountry">Country</label>
+              <input id="CheckoutCountry" type="text" class="t-input" value="{{ customer.default_address.country }}">
+            </div>
+          {%- endunless -%}
+        </div>
+
+        {%- if section.settings.show_order_note -%}
+          <div class="t-field">
+            <label for="CheckoutNote">Order note</label>
+            <textarea id="CheckoutNote" class="t-textarea" rows="2">{{ cart.note }}</textarea>
+          </div>
+        {%- endif -%}
+
+        <div data-payment-methods></div>
+        {%- if shop.turnstileSiteKey != blank -%}
+          <div data-checkout-turnstile data-sitekey="{{ shop.turnstileSiteKey }}" data-appearance="interaction-only"></div>
+        {%- endif -%}
+        <p data-checkout-error hidden></p>
+        <button type="submit" class="t-btn t-btn--primary t-btn--full" data-checkout-submit data-button-hover-override>
+          Complete order
+        </button>
+      </form>
+
+      <aside class="t-box" data-checkout-summary-items>
+        <div data-checkout-items>
+          {%- for item in cart.items -%}
+            <div class="t-row-between" style="padding-block: var(--space-2);">
+              <div style="display: flex; align-items: center; gap: var(--space-3);">
+                {%- if item.image != blank -%}
+                  <img src="{{ item.image | image_url: width: 120 }}" alt="{{ item.title | escape }}" width="48" height="48" style="border-radius: var(--token-radius); object-fit: cover;">
+                {%- endif -%}
+                <span>{{ item.product.title | default: item.title }} × {{ item.quantity }}</span>
+              </div>
+              <span>{{ item.final_line_price | money }}</span>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="t-field">
+          <div class="t-row-between">
+            <input type="text" class="t-input" value="{{ cart.coupon_code }}" data-checkout-coupon-input placeholder="Promo code">
+            <button type="button" class="t-btn t-btn--secondary" data-checkout-coupon-apply>Apply</button>
+          </div>
+          <p data-checkout-coupon-status></p>
+          {%- if section.settings.show_coupon_list -%}
+            <div data-checkout-coupon-list></div>
+          {%- endif -%}
+        </div>
+
+        <div class="t-row-between">
+          <span>Subtotal</span>
+          <span data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price }}">{{ cart.items_subtotal_price | money }}</span>
+        </div>
+        <div class="t-row-between" data-checkout-discount-row{% if cart.total_discount == 0 %} hidden{% endif %}>
+          <span>Discount</span>
+          <span data-checkout-discount data-raw-discount="{{ cart.total_discount }}">-{{ cart.total_discount | money }}</span>
+        </div>
+        <div class="t-row-between">
+          <span>Shipping</span>
+          <span data-checkout-shipping>Calculated</span>
+        </div>
+        <div class="t-row-between">
+          <strong>Total</strong>
+          <strong data-checkout-total>{{ cart.total_price | money }}</strong>
+        </div>
+        <a href="{{ routes.cart_url }}" class="t-sub__sub">Return to bag</a>
+      </aside>
+    </checkout-flow>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Checkout",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Checkout" },
+    { "type": "checkbox", "id": "show_coupon_list", "label": "Show available coupon codes", "default": true },
+    { "type": "checkbox", "id": "show_store_pickup", "label": "Show store pickup option", "default": true },
+    { "type": "checkbox", "id": "show_province", "label": "Show province/region selector", "default": true },
+    { "type": "checkbox", "id": "show_order_note", "label": "Show order note", "default": true },
+    { "type": "select", "id": "email_field", "label": "Email field", "options": [{ "value": "optional", "label": "Optional" }, { "value": "required", "label": "Required" }, { "value": "hidden", "label": "Hidden" }], "default": "optional" },
+    { "type": "select", "id": "address2_field", "label": "Address line 2", "options": [{ "value": "optional", "label": "Optional" }, { "value": "required", "label": "Required" }, { "value": "hidden", "label": "Hidden" }], "default": "hidden" },
+    { "type": "select", "id": "city_field", "label": "City", "options": [{ "value": "optional", "label": "Optional" }, { "value": "required", "label": "Required" }, { "value": "hidden", "label": "Hidden" }], "default": "hidden" },
+    { "type": "select", "id": "state_field", "label": "State", "options": [{ "value": "optional", "label": "Optional" }, { "value": "required", "label": "Required" }, { "value": "hidden", "label": "Hidden" }], "default": "hidden" },
+    { "type": "select", "id": "zip_code_field", "label": "ZIP", "options": [{ "value": "optional", "label": "Optional" }, { "value": "required", "label": "Required" }, { "value": "hidden", "label": "Hidden" }], "default": "hidden" },
+    { "type": "select", "id": "country_field", "label": "Country", "options": [{ "value": "optional", "label": "Optional" }, { "value": "required", "label": "Required" }, { "value": "hidden", "label": "Hidden" }], "default": "hidden" }
+  ],
+  "presets": [{ "name": "Checkout" }]
+}
+{% endschema %}

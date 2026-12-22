@@ -1,0 +1,147 @@
+{{ 'sections/overlays.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign threshold = section.settings.free_shipping_threshold | default: 250
+  assign fs_remaining = threshold | minus: cart.total_price
+  if fs_remaining < 0
+    assign fs_remaining = 0
+  endif
+  assign fs_pct = cart.total_price | times: 100 | divided_by: threshold
+  if fs_pct > 100
+    assign fs_pct = 100
+  endif
+-%}
+
+<div
+  id="CartDrawer"
+  class="t-overlay"
+  data-overlay="cart"
+  data-cart-type="{{ section.settings.cart_type | default: 'drawer' }}"
+  aria-hidden="true"
+>
+  <div class="t-overlay__backdrop" data-close-overlay></div>
+  <div class="t-overlay__panel t-cart-panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="Cart">
+    <div class="t-cart-head">
+      <h2 class="t-cart-title">{{ section.settings.heading | default: 'Your bag' }}</h2>
+      <button type="button" class="t-overlay__close" data-close-overlay data-button-hover-override aria-label="Close">
+        {%- render 'icon', name: 'close', size: 18 -%}
+      </button>
+    </div>
+
+    {%- if section.settings.show_shipping_bar -%}
+      <div class="t-cart-shipping" data-cart-shipping-bar data-threshold="{{ threshold }}" data-pct="{{ fs_pct }}">
+        <p class="t-cart-shipping__msg" data-shipping-msg>
+          {%- if fs_remaining > 0 -%}
+            Add {{ fs_remaining | money }} more for free shipping
+          {%- else -%}
+            You unlocked free shipping
+          {%- endif -%}
+        </p>
+        <div class="t-cart-shipping__bar">
+          <div class="t-cart-shipping__fill" data-shipping-fill></div>
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="t-cart-body">
+      <div class="t-cart-empty{% if cart.item_count > 0 %} hidden{% endif %}" data-cart-empty>
+        <p class="t-cart-empty__title">{{ section.settings.empty_heading | default: 'Your bag is empty' }}</p>
+        <p class="t-cart-empty__text">{{ section.settings.empty_text | default: 'Explore overland, charging, and lifestyle essentials.' }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="t-btn t-btn--primary" data-close-overlay>
+          {{ section.settings.empty_button_label | default: 'Shop gear' }}
+        </a>
+      </div>
+
+      <div class="t-cart-items" data-cart-items>
+        {%- for item in cart.items -%}
+          <div class="t-cart-line" data-cart-line="{{ item.key }}">
+            {%- if item.image != blank -%}
+              <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.title | escape }}" class="t-cart-line__img" width="72" height="72">
+            {%- endif -%}
+            <div class="t-cart-line__info">
+              <a href="{{ item.url }}" class="t-cart-line__title">{{ item.product.title | default: item.title }}</a>
+              <span class="t-cart-line__price">{{ item.final_line_price | money }}</span>
+              <div class="t-cart-line__actions">
+                <button type="button" class="t-qty__btn" data-cart-qty="{{ forloop.index }}:{{ item.quantity | minus: 1 }}" aria-label="Decrease">−</button>
+                <span>{{ item.quantity }}</span>
+                <button type="button" class="t-qty__btn" data-cart-qty="{{ forloop.index }}:{{ item.quantity | plus: 1 }}" aria-label="Increase">+</button>
+                <button type="button" class="t-cart-line__remove" data-cart-remove="{{ forloop.index }}">Remove</button>
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.show_recommendations -%}
+        <div class="t-cart-recs" data-cart-recommendations>
+          <p class="t-cart-recs__title">{{ section.settings.recommendations_heading | default: 'Complete your kit' }}</p>
+          <div class="t-cart-recs__list" data-cart-rec-list></div>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="t-cart-footer{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-footer>
+      <div class="t-cart-coupon hidden" data-cart-drawer-coupon>
+        <span>Promo: {{ cart.coupon_code }}</span>
+      </div>
+      <div class="t-cart-discount-row{% if cart.total_discount == 0 %} hidden{% endif %}" data-cart-drawer-discount-row>
+        <span>Discount</span>
+        <span data-cart-drawer-discount>-{{ cart.total_discount | money }}</span>
+      </div>
+      <div class="t-cart-subtotal-row">
+        <span>Subtotal ({{ shop.currency }})</span>
+        <strong data-cart-subtotal>{{ cart.total_price | money }}</strong>
+      </div>
+      {%- if section.settings.show_checkout_note and section.settings.checkout_note != blank -%}
+        <p class="t-cart-note">{{ section.settings.checkout_note }}</p>
+      {%- endif -%}
+      <div class="t-cart-cta-stack">
+        <a href="{{ routes.checkout_url }}" class="t-btn t-btn--primary t-btn--full">
+          {{ section.settings.checkout_button_label | default: 'Checkout' }}
+        </a>
+        {%- if section.settings.show_view_cart_button -%}
+          <a href="{{ routes.cart_url }}" class="t-btn t-btn--secondary t-btn--full">
+            {{ section.settings.view_cart_button_label | default: 'View bag' }}
+          </a>
+        {%- endif -%}
+      </div>
+      <div class="t-cart-icons" data-cart-icons>
+        <span data-cart-icon>{%- render 'icon', name: 'shield-check', size: 16 -%}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "select",
+      "id": "cart_type",
+      "label": "Cart behavior",
+      "options": [
+        { "value": "drawer", "label": "Slide-out drawer" },
+        { "value": "page", "label": "Dedicated cart page" }
+      ],
+      "default": "drawer"
+    },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your bag" },
+    { "type": "checkbox", "id": "show_shipping_bar", "label": "Show free shipping bar", "default": true },
+    { "type": "number", "id": "free_shipping_threshold", "label": "Free shipping threshold" },
+    { "type": "checkbox", "id": "show_recommendations", "label": "Show cart recommendations", "default": true },
+    { "type": "text", "id": "recommendations_heading", "label": "Recommendations heading", "default": "Complete your kit" },
+    { "type": "text", "id": "empty_heading", "label": "Empty heading", "default": "Your bag is empty" },
+    { "type": "textarea", "id": "empty_text", "label": "Empty text", "default": "Explore overland, charging, and lifestyle essentials." },
+    { "type": "text", "id": "empty_button_label", "label": "Empty button label", "default": "Shop gear" },
+    { "type": "checkbox", "id": "show_checkout_note", "label": "Show checkout note", "default": true },
+    { "type": "text", "id": "checkout_note", "label": "Checkout note", "default": "Taxes and shipping calculated at checkout." },
+    { "type": "text", "id": "checkout_button_label", "label": "Checkout button label", "default": "Checkout" },
+    { "type": "checkbox", "id": "show_view_cart_button", "label": "Show view cart button", "default": true },
+    { "type": "text", "id": "view_cart_button_label", "label": "View cart button label", "default": "View bag" }
+  ],
+  "enabled_on": { "groups": ["custom.overlay"] },
+  "presets": [{ "name": "Cart drawer" }]
+}
+{% endschema %}

@@ -1,0 +1,51 @@
+{{ 'sections/overlays.css' | asset_url | stylesheet_tag }}
+
+<cookie-consent
+  class="t-cookie"
+  data-cookie-consent
+  data-layout="card"
+  data-position="bottom-left"
+  data-delay="800"
+  {% unless section.settings.enable %}data-disabled="true" hidden{% endunless %}
+  data-reveal
+  data-reveal-override
+>
+  <div class="t-cookie__card" data-cookie-card>
+    <p class="t-cookie__title">We respect your privacy</p>
+    <p class="t-cookie__text">
+      {{ section.settings.text | default: 'We use cookies to improve your browsing experience and analyze traffic.' }}
+      {%- if section.settings.policy_text != blank -%}
+        <a href="{{ section.settings.policy_link | default: '/pages/faq' }}" class="t-cookie__link">{{ section.settings.policy_text }}</a>
+      {%- endif -%}
+    </p>
+    <div class="t-cookie__prefs" data-cookie-prefs hidden>
+      <label><input type="checkbox" data-cookie-analytics checked> Analytics</label>
+      <label><input type="checkbox" data-cookie-marketing> Marketing</label>
+    </div>
+    <div class="t-cookie__actions">
+      <button type="button" class="t-btn t-btn--primary t-btn--full" data-cookie-action="accept" data-button-hover-override>
+        {{ section.settings.accept_text | default: 'Accept All' }}
+      </button>
+      <button type="button" class="t-btn t-btn--primary t-btn--full" data-cookie-action="decline" data-button-hover-override>
+        {{ section.settings.decline_text | default: 'Reject All' }}
+      </button>
+    </div>
+  </div>
+</cookie-consent>
+
+{% schema %}
+{
+  "name": "Cookie consent",
+  "tag": "aside",
+  "settings": [
+    { "type": "checkbox", "id": "enable", "label": "Enable cookie consent banner", "default": true },
+    { "type": "textarea", "id": "text", "label": "Message", "default": "We use cookies to improve your browsing experience and analyze traffic." },
+    { "type": "text", "id": "policy_text", "label": "Policy link text", "default": "Privacy Policy" },
+    { "type": "url", "id": "policy_link", "label": "Privacy policy URL" },
+    { "type": "text", "id": "accept_text", "label": "Accept button label", "default": "Accept All" },
+    { "type": "text", "id": "decline_text", "label": "Decline button label", "default": "Reject All" }
+  ],
+  "enabled_on": { "groups": ["custom.overlay"] },
+  "presets": [{ "name": "Cookie consent" }]
+}
+{% endschema %}

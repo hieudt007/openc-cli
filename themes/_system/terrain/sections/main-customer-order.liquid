@@ -1,0 +1,49 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-override>
+  <div class="t-container">
+    <div class="t-sub__head t-row-between">
+      <div>
+        <h1 class="t-sub__title">{{ section.settings.heading | default: 'Order' }} {{ order.name | default: order.order_number }}</h1>
+        <p class="t-sub__sub">{{ order.created_at | date: '%b %d, %Y' }} · {{ order.financial_status }} · {{ order.fulfillment_status }}</p>
+      </div>
+      <a href="{{ routes.account_url }}" class="t-btn t-btn--secondary" data-button-hover-override>Back to account</a>
+    </div>
+
+    <div class="t-sub__split">
+      <div class="t-box">
+        <h2>Items</h2>
+        {%- for item in order.line_items -%}
+          <div class="t-row-between">
+            <span>{{ item.title }} × {{ item.quantity }}</span>
+            <span>{{ item.final_line_price | money }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <div class="t-box">
+        {%- if order.shipping_address != blank -%}
+          <h2>Shipping address</h2>
+          <p>{{ order.shipping_address.name }} · {{ order.shipping_address.phone }}</p>
+          <p>{{ order.shipping_address.address1 }} {{ order.shipping_address.province }}</p>
+        {%- endif -%}
+        <p>Payment: {{ order.payment_method }}</p>
+        <div class="t-row-between"><span>Subtotal</span><span>{{ order.subtotal_price | money }}</span></div>
+        <div class="t-row-between"><span>Shipping</span><span>{{ order.total_shipping_price | money }}</span></div>
+        {%- if order.total_discounts > 0 -%}
+          <div class="t-row-between"><span>Discount</span><span>-{{ order.total_discounts | money }}</span></div>
+        {%- endif -%}
+        <div class="t-row-between"><strong>Total</strong><strong>{{ order.total_price | money }}</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer order",
+  "tag": "section",
+  "settings": [{ "type": "text", "id": "heading", "label": "Title prefix", "default": "Order" }],
+  "presets": [{ "name": "Customer order" }]
+}
+{% endschema %}

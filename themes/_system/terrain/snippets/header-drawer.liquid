@@ -1,0 +1,42 @@
+<div
+  id="MobileNavDrawer"
+  class="t-overlay"
+  data-overlay="nav-drawer"
+  data-nav-drawer=""
+  aria-hidden="true"
+  aria-modal="true"
+  role="dialog"
+  aria-label="{{ shop.name | escape }}"
+>
+  <div data-close-overlay=""></div>
+  <div data-overlay-panel="" style="position: fixed; inset: var(--space-3); z-index: var(--z-drawer); background: var(--token-surface-glass); backdrop-filter: blur(1rem); border-radius: var(--token-radius); padding: var(--space-5); overflow-y: auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5);">
+      <strong>{{ shop.name }}</strong>
+      <button type="button" data-close-overlay="" aria-label="{{ 'Close' | t }}">
+        {% render 'icon', name: 'close', size: 20 %}
+      </button>
+    </div>
+
+    <div data-drawer-accordion="" style="display: flex; flex-direction: column; gap: var(--space-4); font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold);">
+      {%- if menu != blank -%}
+        {%- for link in menu.links -%}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {%- endfor -%}
+      {%- endif -%}
+      <a href="{{ routes.account_url }}">{{ 'Account' | t }}</a>
+    </div>
+
+    {%- if localization.available_languages.size > 1 -%}
+      <div style="margin-top: var(--space-6);">
+        <label for="MobileDrawerLocale" class="sr-only">{{ 'Language' | t }}</label>
+        <select id="MobileDrawerLocale" data-locale-select="" style="padding: var(--space-2); border-radius: var(--token-radius);">
+          {%- for lang in localization.available_languages -%}
+            <option value="{{ lang.iso_code }}" {% if lang.iso_code == localization.language.iso_code %}selected{% endif %}>
+              {{ lang.iso_code | upcase }}
+            </option>
+          {%- endfor -%}
+        </select>
+      </div>
+    {%- endif -%}
+  </div>
+</div>

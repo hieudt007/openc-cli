@@ -1,0 +1,61 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign rp_blog = blog | default: section.settings.blog
+  assign rendered_count = 0
+-%}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-group data-reveal-override>
+  <div class="t-container">
+    <div class="t-sub__head t-row-between">
+      <h2 class="t-section-title">{{ section.settings.heading | default: 'Related articles' }}</h2>
+      {%- if section.settings.show_view_all -%}
+        <a href="{{ rp_blog.url | default: routes.blogs_url }}" class="t-btn t-btn--secondary" data-button-hover-override>View all</a>
+      {%- endif -%}
+    </div>
+
+    <div class="t-grid-auto" data-stagger data-card-hover-override>
+      {%- for post in rp_blog.articles limit: 4 -%}
+        {%- if post.id != article.id and rendered_count < 3 -%}
+          {%- assign rendered_count = rendered_count | plus: 1 -%}
+          <article class="t-card" data-product-card data-hover="lift">
+            {%- if section.settings.show_image -%}
+              <a href="{{ post.url }}" class="t-card__media" data-card-media>
+                {%- if post.image != blank -%}
+                  <img src="{{ post.image | image_url: width: 900 }}" alt="{{ post.title | escape }}" loading="lazy" width="800" height="600">
+                {%- endif -%}
+              </a>
+            {%- endif -%}
+            <h3 class="t-card__title"><a href="{{ post.url }}">{{ post.title }}</a></h3>
+            {%- if section.settings.show_date or section.settings.show_author -%}
+              <p class="t-sub__sub">
+                {%- if section.settings.show_author and post.author != blank -%}{{ post.author }} · {%- endif -%}
+                {%- if section.settings.show_date -%}{{ post.published_at | date: '%b %d, %Y' }}{%- endif -%}
+              </p>
+            {%- endif -%}
+            {%- if section.settings.show_excerpt and post.excerpt != blank -%}
+              <p class="t-sub__sub">{{ post.excerpt | strip_html | truncate: 100 }}</p>
+            {%- endif -%}
+          </article>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Related articles",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Related articles" },
+    { "type": "blog", "id": "blog", "label": "Fallback blog category" },
+    { "type": "checkbox", "id": "show_image", "label": "Show featured image", "default": true },
+    { "type": "checkbox", "id": "show_date", "label": "Show publish date", "default": true },
+    { "type": "checkbox", "id": "show_author", "label": "Show author", "default": false },
+    { "type": "checkbox", "id": "show_excerpt", "label": "Show excerpt", "default": true },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show view all", "default": true }
+  ],
+  "presets": [{ "name": "Related articles" }]
+}
+{% endschema %}

@@ -1,0 +1,10 @@
+{{ 'sections/header.css' | asset_url | stylesheet_tag }}
+<div class="t-header-minimal" data-header-minimal="" data-variant="{{ header_variant | default: 'minimal' }}">
+  <div class="t-container t-header-minimal__inner">
+    <a href="{{ routes.root_url }}" style="font-weight: var(--font-weight-bold); letter-spacing: 0.12em;">{{ shop.name }}</a>
+    <a href="{{ routes.cart_url }}" class="t-header-minimal__cart" data-drawer-open="CartDrawer" aria-label="{{ 'Cart' | t }}">
+      {% render 'icon', name: 'bag', size: 18 %}
+      <span data-cart-count="">{{ cart.item_count }}</span>
+    </a>
+  </div>
+</div>

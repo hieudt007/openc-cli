@@ -1,0 +1,179 @@
+{{ 'sections/overlays.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign toggle_icon = section.settings.toggle_icon | default: 'message-circle'
+  assign toggle_label = section.settings.toggle_label | default: 'Chat'
+-%}
+
+<customer-chat
+  data-marked-url=""
+  data-panel-style="{{ ai_panel_style | default: 'drawer' }}"
+  data-require-contact="{{ ai_require_contact | default: 'never' }}"
+  data-lead-name-mode="{{ lead_name_mode | default: 'optional' }}"
+  data-lead-phone-mode="{{ lead_phone_mode | default: 'optional' }}"
+  data-lead-email-mode="{{ lead_email_mode | default: 'optional' }}"
+  data-lead-allow-skip="{{ lead_allow_skip | default: true }}"
+>
+<floating-contact
+  class="t-fab"
+  data-mode="drawer"
+  data-position="bottom-right"
+  data-reveal
+  data-reveal-override
+>
+  <button
+    type="button"
+    class="t-btn t-btn--primary"
+    data-fab-toggle
+    data-chat-toggle
+    data-button-hover-override
+    aria-label="{{ toggle_label | escape }}"
+  >
+    {%- render 'icon', name: toggle_icon, size: 18 -%}
+    <span>{{ toggle_label }}</span>
+  </button>
+
+  <div class="t-fab__menu" data-fab-menu hidden>
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'contact_link' -%}
+          {%- assign link_icon = block.settings.icon | default: 'message-circle' -%}
+          {%- assign item_label = block.settings.label | default: 'Contact' -%}
+          {%- assign link_url = block.settings.url | default: '/pages/contact' -%}
+          {%- assign tone = block.settings.button_tone | default: 'neutral' -%}
+          <a
+            href="{{ link_url }}"
+            class="t-btn t-btn--secondary"
+            data-fab-action
+            data-tone="{{ tone }}"
+            {% if block.settings.open_new_tab %}target="_blank" rel="noopener"{% endif %}
+            {{ block.shopify_attributes }}
+          >
+            {%- if block.settings.icon_image != blank -%}
+              <img src="{{ block.settings.icon_image | image_url: width: 48 }}" alt="{{ item_label | escape }}" width="16" height="16">
+            {%- else -%}
+              {%- render 'icon', name: link_icon, size: 16 -%}
+            {%- endif -%}
+            <span>{{ item_label }}</span>
+          </a>
+        {%- when 'ai_chat' -%}
+          {%- assign chat_icon = block.settings.icon | default: 'message-circle' -%}
+          {%- assign ai_panel_style = 'drawer' -%}
+          {%- assign ai_require_contact = block.settings.require_contact | default: 'never' -%}
+          {%- assign lead_enabled = false -%}
+          {%- assign lead_name_mode = block.settings.lead_collect_name | default: 'optional' -%}
+          {%- assign lead_phone_mode = block.settings.lead_collect_phone | default: 'optional' -%}
+          {%- assign lead_email_mode = block.settings.lead_collect_email | default: 'optional' -%}
+          {%- assign lead_allow_skip = block.settings.lead_allow_skip | default: true -%}
+          {%- assign _chat_title = block.settings.chat_title -%}
+          {%- assign _lead_heading = block.settings.lead_heading -%}
+          {%- assign _contact_prompt = block.settings.contact_prompt -%}
+          {%- assign _lead_submit_label = block.settings.lead_submit_label -%}
+          <button type="button" class="t-btn t-btn--primary" data-chat-toggle data-chat-title="{{ _chat_title | escape }}" data-lead-heading="{{ _lead_heading | escape }}" data-contact-prompt="{{ _contact_prompt | escape }}" data-lead-submit-label="{{ _lead_submit_label | escape }}" {{ block.shopify_attributes }}>
+            {%- render 'icon', name: chat_icon, size: 16 -%}
+            <span>{{ block.settings.label | default: 'AI Assistant' }}</span>
+          </button>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</floating-contact>
+
+<div
+  id="CustomerChatDrawer"
+  class="t-overlay"
+  data-overlay="chat"
+  data-chat-drawer
+  aria-hidden="true"
+>
+  <div class="t-overlay__backdrop" data-close-overlay></div>
+  <div class="t-overlay__panel t-cart-panel" data-overlay-panel data-chat-hero role="dialog" aria-modal="true" aria-label="Chat">
+    <div class="t-cart-head" data-chat-header>
+      <span data-chat-icon>{%- render 'icon', name: 'message-circle', size: 18 -%}</span>
+      <strong class="t-cart-title">Terrain Support</strong>
+      <button type="button" class="t-overlay__close" data-close-overlay aria-label="Close">{%- render 'icon', name: 'close', size: 18 -%}</button>
+    </div>
+
+    <div data-chat-lead-gate hidden>
+      <form data-chat-lead-form>
+        <p data-chat-lead-prompt>Share your contact details</p>
+        <input id="ChatLeadName" type="text" data-chat-lead-name placeholder="Name">
+        <input id="ChatLeadPhone" type="tel" data-chat-lead-phone placeholder="Phone">
+        <input id="ChatLeadEmail" type="email" data-chat-lead-email placeholder="Email">
+        <p data-chat-lead-error hidden></p>
+        <button type="submit" data-chat-lead-submit>Start chat</button>
+        <button type="button" data-chat-lead-skip>Skip</button>
+      </form>
+    </div>
+
+    <div class="t-cart-body" data-chat-scroll>
+      <div data-chat-messages></div>
+      <div data-chat-quick>
+        <button type="button" data-chat-quick-btn="Shipping info">Shipping info</button>
+      </div>
+    </div>
+
+    <div class="t-cart-footer" data-chat-footer>
+      <div data-chat-preview hidden>
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Attachment" data-chat-preview-img>
+        <button type="button" data-chat-preview-remove aria-label="Remove">×</button>
+      </div>
+      <form data-chat-form class="t-row-between">
+        <div data-chat-action-icons>
+          <input type="file" data-chat-file hidden>
+          <button type="button" data-chat-attach aria-label="Attach">+</button>
+        </div>
+        <input type="text" data-chat-input placeholder="Ask about gear..." class="t-search-input">
+        {%- if shop.turnstileSiteKey != blank -%}
+          <div data-chat-turnstile data-sitekey="{{ shop.turnstileSiteKey }}" data-appearance="interaction-only"></div>
+        {%- endif -%}
+        <button type="submit" class="t-btn t-btn--primary" data-chat-submit>Send</button>
+      </form>
+    </div>
+  </div>
+</div>
+</customer-chat>
+
+{% schema %}
+{
+  "name": "Floating contact & chat",
+  "tag": "div",
+  "settings": [
+    { "type": "icon", "id": "toggle_icon", "label": "Main button icon", "default": "message-circle" },
+    { "type": "text", "id": "toggle_label", "label": "Main button label", "default": "Chat" }
+  ],
+  "blocks": [
+    {
+      "type": "contact_link",
+      "name": "Contact link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Contact" },
+        { "type": "url", "id": "url", "label": "URL" },
+        { "type": "icon", "id": "icon", "label": "Icon", "default": "message-circle" },
+        { "type": "image_picker", "id": "icon_image", "label": "Icon image" },
+        { "type": "select", "id": "button_tone", "label": "Tone", "options": [{ "value": "neutral", "label": "Neutral" }], "default": "neutral" },
+        { "type": "checkbox", "id": "open_new_tab", "label": "Open in new tab", "default": false }
+      ]
+    },
+    {
+      "type": "ai_chat",
+      "name": "AI Chat",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Ask Gear Expert" },
+        { "type": "text", "id": "chat_title", "label": "Chat title", "default": "Terrain Support" },
+        { "type": "icon", "id": "icon", "label": "Icon", "default": "message-circle" },
+        { "type": "select", "id": "button_tone", "label": "Tone", "options": [{ "value": "neutral", "label": "Neutral" }], "default": "neutral" },
+        { "type": "select", "id": "require_contact", "label": "Require contact", "options": [{ "value": "never", "label": "Never" }], "default": "never" },
+        { "type": "text", "id": "lead_heading", "label": "Lead heading", "default": "Contact info" },
+        { "type": "text", "id": "contact_prompt", "label": "Contact prompt", "default": "Enter details" },
+        { "type": "select", "id": "lead_collect_name", "label": "Collect name", "options": [{ "value": "optional", "label": "Optional" }], "default": "optional" },
+        { "type": "select", "id": "lead_collect_phone", "label": "Collect phone", "options": [{ "value": "optional", "label": "Optional" }], "default": "optional" },
+        { "type": "select", "id": "lead_collect_email", "label": "Collect email", "options": [{ "value": "optional", "label": "Optional" }], "default": "optional" },
+        { "type": "text", "id": "lead_submit_label", "label": "Submit label", "default": "Start" },
+        { "type": "checkbox", "id": "lead_allow_skip", "label": "Allow skip", "default": true }
+      ]
+    }
+  ],
+  "enabled_on": { "groups": ["custom.overlay"] },
+  "presets": [{ "name": "Floating contact & chat" }]
+}
+{% endschema %}

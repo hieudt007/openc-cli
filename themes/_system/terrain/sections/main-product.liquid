@@ -1,0 +1,420 @@
+{{ 'sections/main-product.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign main_media = current_variant.featured_image | default: product.featured_image | default: product.images.first
+  assign product_form_id = 'ProductForm-' | append: section.id
+  assign zoom_mode = section.settings.image_zoom | default: 'lightbox'
+-%}
+
+<div
+  class="t-pdp"
+  data-pdp-section
+  data-section-id="{{ section.id }}"
+  data-product-root
+  data-product-id="{{ product.id }}"
+  data-reveal
+  data-reveal-override
+>
+  <div class="t-pdp__split">
+    <product-gallery
+      class="t-pdp__gallery"
+      data-gallery-images="{{ product.images | json | escape }}"
+      data-zoom-mode="{{ zoom_mode }}"
+    >
+      <div class="t-pdp__stage" data-gallery-main data-banner data-banner-hover-override>
+        {%- if main_media != blank -%}
+          <img
+            src="{{ main_media | image_url: width: 1400 }}"
+            alt="{{ product.title | escape }}"
+            class="t-pdp__main-img"
+            data-banner-media
+            data-src="{{ main_media | image_url: width: 1800 }}"
+            data-zoom-src="{{ main_media | image_url: width: 1800 }}"
+            width="1000"
+            height="1000"
+          >
+        {%- endif -%}
+        <button
+          type="button"
+          class="t-pdp__zoom-btn"
+          data-gallery-zoom-btn
+          data-zoom-src="{{ main_media | image_url: width: 1800 }}"
+          data-button-hover-override
+          aria-label="Zoom image"
+        >
+          {%- render 'icon', name: 'search', size: 18 -%}
+        </button>
+      </div>
+
+      {%- if product.images.size > 1 -%}
+        <div class="t-pdp__thumbs">
+          {%- for img in product.images -%}
+            <button
+              type="button"
+              class="t-pdp__thumb{% if forloop.first %} is-active{% endif %}"
+              data-gallery-thumb="{{ img | image_url: width: 1400 }}"
+              data-src="{{ img | image_url: width: 1400 }}"
+              data-zoom-src="{{ img | image_url: width: 1800 }}"
+              aria-label="Image {{ forloop.index }}"
+            >
+              <img src="{{ img | image_url: width: 200 }}" alt="{{ product.title | escape }}" width="64" height="64">
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </product-gallery>
+
+    <div class="t-pdp__info{% if section.settings.enable_sticky_info %} t-pdp__info--sticky{% endif %}">
+      <nav class="t-pdp__crumbs" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a>
+        <span>/</span>
+        {%- if product.collections.size > 0 and product.collections.first != blank -%}
+          <a href="{{ product.collections.first.url }}">{{ product.collections.first.title }}</a>
+          <span>/</span>
+        {%- endif -%}
+        <span>{{ product.title }}</span>
+      </nav>
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'vendor' -%}
+            {%- if product.brand.title != blank or product.vendor != blank -%}
+              <p class="t-pdp__vendor" {{ block.shopify_attributes }}>
+                {%- if block.settings.show_label -%}Brand: {%- endif -%}
+                {%- if product.brand.url != blank -%}
+                  <a href="{{ product.brand.url }}">{{ product.brand.title | default: product.vendor }}</a>
+                {%- else -%}
+                  {{ product.brand.title | default: product.vendor }}
+                {%- endif -%}
+              </p>
+            {%- endif -%}
+
+          {%- when 'category' -%}
+            {%- if product.type != blank -%}
+              <p class="t-pdp__eyebrow" {{ block.shopify_attributes }}>{{ product.type }}</p>
+            {%- endif -%}
+
+          {%- when 'title' -%}
+            <div class="t-pdp__title-wrap" {{ block.shopify_attributes }}>
+              {%- if block.settings.show_vendor and product.vendor != blank -%}
+                <span class="t-pdp__vendor">{{ product.vendor }}</span>
+              {%- endif -%}
+              <h1 class="t-pdp__title">{{ product.title }}</h1>
+            </div>
+
+          {%- when 'rating' -%}
+            {%- assign rating_val = product.metafields.reviews.rating.value | default: product.avgRating -%}
+            {%- assign rating_cnt = product.metafields.reviews.rating_count | default: product.reviews.size -%}
+            {%- if rating_val > 0 or block.settings.show_zero_rating -%}
+              <div class="t-pdp__rating" {{ block.shopify_attributes }}>
+                <span>★ {{ rating_val | default: 0 }}</span>
+                <span>({{ rating_cnt | default: 0 }})</span>
+              </div>
+            {%- endif -%}
+
+          {%- when 'price' -%}
+            <div class="t-pdp__price-row" {{ block.shopify_attributes }}>
+              <span class="t-pdp__price" data-pdp-price>{{ current_variant.price | default: product.price | money }}</span>
+              <s class="t-pdp__compare" data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>
+                {{ product.compare_at_price | money }}
+              </s>
+              {%- if product.isFlashSale and product.flashSaleEndTime != blank -%}
+                <span class="t-pdp__flash" data-flash-countdown="{{ product.flashSaleEndTime }}">
+                  Flash sale ({{ product.flashSaleItem.soldQuantity | default: 0 }}/{{ product.flashSaleItem.quantityLimit | default: 0 }})
+                </span>
+              {%- endif -%}
+              {%- if block.settings.show_tax_note -%}
+                <span class="t-pdp__tax">Taxes included</span>
+              {%- endif -%}
+            </div>
+
+          {%- when 'sku' -%}
+            {%- assign active_sku = current_variant.sku | default: product.sku -%}
+            {%- if active_sku != blank or block.settings.show_when_empty -%}
+              <p class="t-pdp__sku" data-pdp-sku {{ block.shopify_attributes }}>SKU: {{ active_sku | default: '—' }}</p>
+            {%- endif -%}
+
+          {%- when 'inventory' -%}
+            <p
+              class="t-pdp__stock"
+              data-pdp-stock
+              data-stock-state="{% if product.available == false %}sold_out{% else %}in_stock{% endif %}"
+              data-instock-label="In stock"
+              data-low-label="Low stock"
+              data-low-threshold="5"
+              data-soldout-label="Sold out"
+              {{ block.shopify_attributes }}
+            >
+              {%- if product.available == false -%}Sold out{%- else -%}In stock{%- endif -%}
+            </p>
+
+          {%- when 'short_description' -%}
+            {%- if product.excerpt != blank -%}
+              <p class="t-pdp__excerpt" {{ block.shopify_attributes }}>{{ product.excerpt }}</p>
+            {%- endif -%}
+
+          {%- when 'variant_picker' -%}
+            {%- unless product.has_only_default_variant -%}
+              <variant-picker class="t-pdp__variants" {{ block.shopify_attributes }}>
+                {%- for option in product.options_with_values -%}
+                  {%- assign opt_id = 'Option-' | append: section.id | append: '-' | append: forloop.index -%}
+                  <div class="t-pdp__opt-group" data-option-group>
+                    <label for="{{ opt_id }}" class="t-pdp__opt-label">{{ option.name }}</label>
+                    <div class="t-pdp__opt-pills" id="{{ opt_id }}">
+                      {%- for value in option.values -%}
+                        <button
+                          type="button"
+                          class="t-pdp__opt-pill{% if option.selected_value == value %} is-selected{% endif %}"
+                          data-option-value="{{ value | escape }}"
+                        >
+                          {{ value }}
+                        </button>
+                      {%- endfor -%}
+                    </div>
+                  </div>
+                {%- endfor -%}
+              </variant-picker>
+            {%- endunless -%}
+
+          {%- when 'quantity_selector' -%}
+            <div class="t-pdp__qty-row" {{ block.shopify_attributes }}>
+              <span class="t-pdp__opt-label">Quantity</span>
+              <quantity-input class="t-qty">
+                <button type="button" class="t-qty__btn" data-qty-step="-1" aria-label="Decrease">−</button>
+                <input type="number" name="quantity" value="1" min="1" form="{{ product_form_id }}" class="t-qty__input" aria-label="Quantity">
+                <button type="button" class="t-qty__btn" data-qty-step="1" aria-label="Increase">+</button>
+              </quantity-input>
+            </div>
+
+          {%- when 'buy_buttons' -%}
+            <div class="t-pdp__buy" {{ block.shopify_attributes }}>
+              <product-form>
+                <form id="{{ product_form_id }}" action="/cart/add" method="post">
+                  <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+                  <button
+                    type="submit"
+                    class="t-btn t-btn--primary t-btn--full t-pdp__atc"
+                    data-add-text="Add to Cart"
+                    data-soldout-text="Sold out"
+                    data-button-hover-override
+                    {% if product.available == false %}disabled{% endif %}
+                  >
+                    {%- if product.available == false -%}Sold out{%- else -%}Add to Cart{%- endif -%}
+                  </button>
+                </form>
+              </product-form>
+
+              {%- if block.settings.show_wishlist -%}
+                <button type="button" class="t-btn t-btn--secondary t-pdp__wish" data-wishlist-toggle data-product-id="{{ product.id | default: product.url }}" aria-label="Save to wishlist">
+                  {%- render 'icon', name: 'heart', size: 18 -%}
+                </button>
+              {%- endif -%}
+            </div>
+
+            {%- if block.settings.show_stock_notify -%}
+              <stock-notify class="t-pdp__notify" data-stock-status="{% if product.available == false %}out{% else %}in{% endif %}"{% unless product.available == false %} hidden{% endunless %}>
+                <form data-stock-notify-form class="t-row-between">
+                  <input type="email" class="t-input" placeholder="Notify me when back in stock" data-stock-email required>
+                  <button type="submit" class="t-btn t-btn--secondary" data-stock-submit>Notify</button>
+                </form>
+              </stock-notify>
+            {%- endif -%}
+
+          {%- when 'description' -%}
+            {%- if product.description != blank -%}
+              {%- if block.settings.collapsible -%}
+                <details class="t-pdp__accordion" open {{ block.shopify_attributes }}>
+                  <summary>{{ block.settings.heading | default: 'Description' }}</summary>
+                  <div class="t-pdp__acc-body">{{ product.description }}</div>
+                </details>
+              {%- else -%}
+                <div class="t-pdp__desc" {{ block.shopify_attributes }}>
+                  {%- if block.settings.heading != blank -%}<h3>{{ block.settings.heading }}</h3>{%- endif -%}
+                  {{ product.description }}
+                </div>
+              {%- endif -%}
+            {%- endif -%}
+
+          {%- when 'specs' -%}
+            {%- assign specs_val = product.metafields.custom.specs.value | default: product.metafields.custom.specs -%}
+            {%- if specs_val != blank -%}
+              <details class="t-pdp__accordion" {{ block.shopify_attributes }}>
+                <summary>{{ block.settings.heading | default: 'Specifications' }}</summary>
+                <div class="t-pdp__acc-body">
+                  {%- for spec in specs_val -%}
+                    {%- assign spec_label = spec.label | default: spec[0] -%}
+                    {%- assign spec_value = spec.value | default: spec[1] -%}
+                    <div class="t-pdp__spec-row"><span>{{ spec_label }}</span><span>{{ spec_value }}</span></div>
+                  {%- endfor -%}
+                </div>
+              </details>
+            {%- endif -%}
+
+          {%- when 'faq' -%}
+            {%- assign faq_val = product.metafields.custom.faq.value | default: product.metafields.custom.faq -%}
+            {%- if faq_val != blank -%}
+              <details class="t-pdp__accordion" {{ block.shopify_attributes }}>
+                <summary>FAQs</summary>
+                <div class="t-pdp__acc-body">{{ faq_val }}</div>
+              </details>
+            {%- endif -%}
+
+          {%- when 'collapsible_tab' -%}
+            <details class="t-pdp__accordion"{% if block.settings.open_by_default %} open{% endif %} {{ block.shopify_attributes }}>
+              <summary>
+                <span style="display: inline-flex; align-items: center; gap: var(--space-2);">
+                  {%- if block.settings.icon != blank -%}{%- render 'icon', name: block.settings.icon, size: 16 -%}{%- endif -%}
+                  <span>{{ block.settings.heading | default: 'Details' }}</span>
+                </span>
+                {%- render 'icon', name: 'chevron-down', size: 16 -%}
+              </summary>
+              <div class="t-pdp__acc-body">{{ block.settings.content }}</div>
+            </details>
+
+          {%- when 'popup' -%}
+            {%- assign modal_id = 'PopupModal-' | append: block.id -%}
+            {%- assign popup_label = block.settings.text | default: 'Size & Fit Guide' -%}
+            {%- assign popup_heading = block.settings.heading | default: popup_label -%}
+            <div class="t-pdp__popup-wrap" {{ block.shopify_attributes }}>
+              <button type="button" class="t-pdp__popup-btn" data-modal-open="{{ modal_id }}">{{ popup_label }}</button>
+              <ui-modal id="{{ modal_id }}" class="t-overlay" data-overlay="modal" hidden>
+                <div class="t-overlay__backdrop" data-close-overlay></div>
+                <div class="t-overlay__panel t-pdp__modal-panel" data-overlay-panel>
+                  <h3>{{ popup_heading }}</h3>
+                  <div>{{ block.settings.content }}</div>
+                  <button type="button" class="t-btn t-btn--primary" data-close-overlay>Close</button>
+                </div>
+              </ui-modal>
+            </div>
+
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}
+              <p class="t-pdp__note" {{ block.shopify_attributes }}>{%- if block.settings.icon != blank -%}{%- render 'icon', name: block.settings.icon, size: 16 -%} {%- endif -%}{{ block.settings.text }}</p>
+            {%- endif -%}
+
+          {%- when 'tags' -%}
+            {%- if product.tags.size > 0 -%}
+              <div class="t-pdp__tags" {{ block.shopify_attributes }}>
+                {%- for tag in product.tags -%}
+                  <a href="{{ routes.search_url }}?q={{ tag | url_encode }}" class="t-pdp__tag">{{ tag }}</a>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+          {%- when 'complementary' -%}
+            {%- assign cross = product.metafields.custom.cross_sell | default: recommendations.products -%}
+            {%- assign gift_handle = product.metafields.custom.giftproduct.value | default: product.metafields.custom.giftproduct -%}
+            {%- assign gift_label = gift_handle.title | default: gift_handle -%}
+            {%- if cross.size > 0 or gift_label != blank -%}
+              <div class="t-pdp__comp" {{ block.shopify_attributes }}>
+                <h3>{{ block.settings.heading | default: 'Pair with' }}</h3>
+                {%- if gift_label != blank -%}<p>{{ gift_label }}</p>{%- endif -%}
+              </div>
+            {%- endif -%}
+
+          {%- when 'share' -%}
+            <button
+              type="button"
+              class="t-pdp__share"
+              data-share-trigger
+              data-share-title="{{ product.title | escape }}"
+              data-share-url="{{ request.path }}"
+              {{ block.shopify_attributes }}
+            >
+              {{ block.settings.share_label | default: 'Share' }}
+            </button>
+
+          {%- when 'custom_liquid' -%}
+            {%- if block.settings.custom_liquid != blank -%}
+              <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- render 'product-zoom-modal' -%}
+</div>
+
+{% schema %}
+{
+  "name": "Product details",
+  "tag": "section",
+  "settings": [
+    { "type": "checkbox", "id": "enable_sticky_info", "label": "Sticky product info", "default": true },
+    {
+      "type": "select",
+      "id": "image_zoom",
+      "label": "Image zoom",
+      "options": [
+        { "value": "lightbox", "label": "Lightbox" },
+        { "value": "hover", "label": "Hover" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "lightbox"
+    }
+  ],
+  "blocks": [
+    { "type": "vendor", "name": "Vendor", "settings": [{ "type": "checkbox", "id": "show_label", "label": "Show label", "default": false }] },
+    { "type": "category", "name": "Category", "settings": [] },
+    { "type": "title", "name": "Title", "settings": [{ "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false }] },
+    { "type": "rating", "name": "Rating", "settings": [{ "type": "checkbox", "id": "show_zero_rating", "label": "Show zero rating", "default": false }] },
+    { "type": "price", "name": "Price", "settings": [{ "type": "checkbox", "id": "show_tax_note", "label": "Show tax note", "default": false }] },
+    { "type": "sku", "name": "SKU", "settings": [{ "type": "checkbox", "id": "show_when_empty", "label": "Show when empty", "default": false }] },
+    { "type": "inventory", "name": "Inventory", "settings": [] },
+    { "type": "short_description", "name": "Short description", "settings": [] },
+    { "type": "variant_picker", "name": "Variant picker", "settings": [] },
+    { "type": "quantity_selector", "name": "Quantity selector", "settings": [] },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "settings": [
+        { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist", "default": true },
+        { "type": "checkbox", "id": "show_stock_notify", "label": "Show stock notify", "default": true }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Overview" },
+        { "type": "checkbox", "id": "collapsible", "label": "Collapsible", "default": true }
+      ]
+    },
+    { "type": "specs", "name": "Specs", "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Specifications" }] },
+    { "type": "faq", "name": "FAQ", "settings": [] },
+    {
+      "type": "collapsible_tab",
+      "name": "Collapsible tab",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shipping & Warranty" },
+        { "type": "select", "id": "icon", "label": "Icon", "options": [{ "value": "truck", "label": "Truck" }], "default": "truck" },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>2-year adventure warranty and 30-day returns.</p>" },
+        { "type": "checkbox", "id": "open_by_default", "label": "Open by default", "default": false }
+      ]
+    },
+    {
+      "type": "popup",
+      "name": "Popup",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Link label", "default": "Fitment Guide" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Vehicle Fitment" },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Compatible with R1S, R1T, and R2.</p>" }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "options": [{ "value": "check-circle", "label": "Check" }], "default": "check-circle" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Free shipping over $250" }
+      ]
+    },
+    { "type": "tags", "name": "Tags", "settings": [] },
+    { "type": "complementary", "name": "Complementary", "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Pair with" }] },
+    { "type": "share", "name": "Share", "settings": [{ "type": "text", "id": "share_label", "label": "Share label", "default": "Share" }] },
+    { "type": "custom_liquid", "name": "Custom Liquid", "settings": [{ "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }] }
+  ]
+}
+{% endschema %}

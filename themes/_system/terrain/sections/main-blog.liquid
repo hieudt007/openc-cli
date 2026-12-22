@@ -1,0 +1,50 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-override>
+  <div class="t-container">
+    <div class="t-sub__head">
+      <nav class="t-col__crumbs"><a href="{{ routes.root_url }}">Home</a> / <span>{{ blog.title | default: section.settings.heading | default: 'Journal' }}</span></nav>
+      <h1 class="t-sub__title">{{ blog.title | default: section.settings.heading | default: 'Journal' }}</h1>
+    </div>
+
+    {%- assign active_blog = blog | default: blogs.journal | default: blogs.news -%}
+    {%- if active_blog.articles == blank or active_blog.articles.size == 0 -%}
+      {%- assign active_blog = blogs.journal | default: blogs.news -%}
+    {%- endif -%}
+    {%- paginate active_blog.articles by 9 -%}
+      {%- if active_blog.articles.size > 0 -%}
+        <div class="t-grid-auto" data-paginated-grid data-card-hover-override>
+          {%- for article in active_blog.articles -%}
+            <article class="t-card" data-product-card>
+              <a href="{{ article.url }}" class="t-card__media" data-card-media>
+                {%- if article.image != blank -%}
+                  <img src="{{ article.image | image_url: width: 900 }}" alt="{{ article.title | escape }}" loading="lazy" width="800" height="600">
+                {%- endif -%}
+              </a>
+              {%- if article.published_at != blank -%}
+                <time class="t-sub__sub">{{ article.published_at | date: '%b %d, %Y' }}</time>
+              {%- endif -%}
+              <h2 class="t-card__title"><a href="{{ article.url }}">{{ article.title }}</a></h2>
+              {%- if article.excerpt != blank -%}
+                <p class="t-sub__sub">{{ article.excerpt | strip_html | truncate: 120 }}</p>
+              {%- endif -%}
+            </article>
+          {%- endfor -%}
+        </div>
+        {%- render 'pagination', paginate: paginate -%}
+      {%- else -%}
+        <p class="t-sub__sub">No stories published yet.</p>
+        <a href="{{ routes.root_url }}" class="t-btn t-btn--primary" data-button-hover-override>Back home</a>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "tag": "section",
+  "settings": [{ "type": "text", "id": "heading", "label": "Fallback heading", "default": "Journal" }],
+  "presets": [{ "name": "Blog posts" }]
+}
+{% endschema %}

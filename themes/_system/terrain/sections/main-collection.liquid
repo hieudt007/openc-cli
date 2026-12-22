@@ -1,0 +1,110 @@
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign pf = collection.filters.first
+  assign has_price_filter = false
+  if pf != blank
+    assign has_price_filter = true
+  endif
+-%}
+
+<div
+  class="t-section t-col"
+  data-section-id="{{ section.id }}"
+  data-reveal
+  data-reveal-group
+  data-reveal-override
+>
+  <div class="t-container">
+    <div class="t-col__head">
+      <nav class="t-col__crumbs" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a>
+        <span>/</span>
+        <span>{{ collection.title | default: 'All gear' }}</span>
+      </nav>
+      <h1 class="t-col__title">{{ collection.title | default: 'All gear' }}</h1>
+      {%- if collection.description != blank -%}
+        <div class="t-col__desc">{{ collection.description }}</div>
+      {%- endif -%}
+    </div>
+
+    <div class="t-col__pills">
+      <a href="{{ routes.all_products_collection_url }}" class="t-col__pill{% if collection.url == routes.all_products_collection_url %} is-active{% endif %}">All</a>
+      <a href="/collections/best-sellers" class="t-col__pill">Best sellers</a>
+      <a href="/collections/adventure-gear" class="t-col__pill">Adventure Gear</a>
+      <a href="/collections/charging" class="t-col__pill">Charging</a>
+      <a href="/collections/lifestyle" class="t-col__pill">Lifestyle</a>
+    </div>
+
+    <collection-facets class="t-col__layout">
+      {%- if section.settings.enable_price_filter -%}
+        <aside class="t-col__sidebar">
+          <button type="button" class="t-col__filter-toggle" data-filter-toggle data-button-hover-override>
+            Filters
+          </button>
+          <div class="t-col__filter-panel" data-filter-panel data-filter-popover>
+            <h2 class="t-col__filter-heading">Price</h2>
+            <form action="{{ collection.url }}" method="get" class="t-col__price-form" data-price-filter-form>
+              <div class="t-col__price-inputs">
+                <input type="number" name="filter.v.price.gte" placeholder="Min" data-price-min aria-label="Minimum price">
+                <span>–</span>
+                <input type="number" name="filter.v.price.lte" placeholder="Max" data-price-max aria-label="Maximum price">
+              </div>
+              <button type="submit" class="t-btn t-btn--primary t-btn--full" data-button-hover-override>Apply</button>
+            </form>
+            {%- if has_price_filter -%}
+              <p class="t-col__filter-note">{{ pf.label }}</p>
+            {%- endif -%}
+          </div>
+        </aside>
+      {%- endif -%}
+
+      <div class="t-col__main">
+        <div class="t-col__toolbar">
+          <span class="t-col__count">{{ collection.products_count | default: collection.products.size }} products</span>
+          {%- if section.settings.enable_sorting -%}
+            <select id="CollectionSort" name="sort_by" class="t-col__sort" data-sort-select aria-label="Sort by">
+              <option value="manual"{% if collection.sort_by == 'manual' %} selected{% endif %}>Featured</option>
+              <option value="best-selling"{% if collection.sort_by == 'best-selling' %} selected{% endif %}>Best selling</option>
+              <option value="price-ascending"{% if collection.sort_by == 'price-ascending' %} selected{% endif %}>Price: Low to High</option>
+              <option value="price-descending"{% if collection.sort_by == 'price-descending' %} selected{% endif %}>Price: High to Low</option>
+            </select>
+          {%- endif -%}
+        </div>
+
+        {%- paginate collection.products by 4 -%}
+          {%- if collection.products.size > 0 -%}
+            <div class="t-col__grid" data-paginated-grid data-stagger data-card-hover-override>
+              {%- for product in collection.products -%}
+                {%- render 'product-card', product: product, show_quick_add: true, show_quick_view: true -%}
+              {%- endfor -%}
+            </div>
+            {%- render 'pagination', paginate: paginate -%}
+          {%- else -%}
+            <div class="t-col__empty">
+              <p>No gear found in this collection.</p>
+              <a href="{{ routes.all_products_collection_url }}" class="t-btn t-btn--primary">View all gear</a>
+            </div>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </div>
+    </collection-facets>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    { "type": "checkbox", "id": "enable_sorting", "label": "Enable sort selector", "default": true },
+    { "type": "checkbox", "id": "enable_price_filter", "label": "Enable price range filter", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": { "enable_sorting": true, "enable_price_filter": true }
+    }
+  ]
+}
+{% endschema %}

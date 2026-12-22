@@ -1,0 +1,138 @@
+{{ 'sections/featured-collection.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign fc_collection = section.settings.collection | default: collections.all
+  assign fc_products = fc_collection.products
+  if fc_products == blank or fc_products.size == 0
+    assign fc_products = collections.all.products
+  endif
+  assign fc_view_all_url = fc_collection.url | default: routes.all_products_collection_url
+-%}
+
+<div
+  class="t-section t-fc"
+  data-section-id="{{ section.id }}"
+  data-section-type="featured-collection"
+  data-reveal
+  data-reveal-group
+  data-reveal-override
+>
+  <div class="t-container">
+    <div class="t-fc__head">
+      <div class="t-fc__head-copy">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="t-fc__eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="t-section-title">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="t-fc__subheading">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.show_view_all -%}
+        <a href="{{ fc_view_all_url }}" class="t-btn t-btn--secondary t-fc__view-all" data-hover="pill">
+          {{ 'sections.featured_collection.view_all' | t | default: 'Shop all' }}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <ui-slider
+      class="t-fc__slider"
+      data-slider-engine="{{ section.settings.slider_engine | default: 'swiper' }}"
+      data-slider-per-view="3"
+      data-slider-gap="20"
+    >
+      <div class="t-fc__track" data-slider-track data-stagger>
+        {%- for product in fc_products limit: 9 -%}
+          <div class="t-fc__slide">
+            {%- render 'product-card', product: product, show_quick_add: true, show_quick_view: true -%}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <div class="t-fc__controls">
+        <div class="t-fc__pager">
+          <button
+            type="button"
+            class="t-fc__arrow"
+            data-slider-prev
+            aria-label="{{ 'general.slider.previous_slide' | t | default: 'Previous' }}"
+          >
+            {%- render 'icon', name: 'chevron-left', size: 16 -%}
+          </button>
+          <div class="t-fc__dots" data-slider-pagination>
+            <span class="t-fc__dot is-active"></span>
+            <span class="t-fc__dot"></span>
+          </div>
+          <button
+            type="button"
+            class="t-fc__arrow"
+            data-slider-next
+            aria-label="{{ 'general.slider.next_slide' | t | default: 'Next' }}"
+          >
+            {%- render 'icon', name: 'chevron-right', size: 16 -%}
+          </button>
+        </div>
+      </div>
+    </ui-slider>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Badge",
+      "default": "Curated"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured collection"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "slider_engine",
+      "label": "Carousel slider engine",
+      "options": [
+        { "value": "swiper", "label": "Swiper carousel (touch & drag)" },
+        { "value": "native", "label": "Native CSS scroll snap" }
+      ],
+      "default": "swiper"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show view all button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection",
+      "settings": {
+        "eyebrow": "Curated",
+        "heading": "Featured collection",
+        "slider_engine": "swiper",
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

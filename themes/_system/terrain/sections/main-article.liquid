@@ -1,0 +1,125 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-override>
+  <div class="t-container" style="max-width: 52rem;">
+    <nav class="t-col__crumbs" style="margin-bottom: var(--space-4);">
+      <a href="{{ routes.root_url }}">Home</a> / <a href="{{ blog.url | default: routes.blogs_url }}">{{ blog.title | default: 'Journal' }}</a> / <span>{{ article.title }}</span>
+    </nav>
+
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'title' -%}
+          <div class="t-sub__head" {{ block.shopify_attributes }}>
+            {%- if block.settings.show_categories and article.categories.size > 0 -%}
+              {%- assign cat_limit = 3 -%}
+              <p class="t-sub__sub">{%- for cat in article.categories limit: cat_limit -%}{{ cat.title }}{% unless forloop.last %}, {% endunless %}{%- endfor -%}</p>
+            {%- endif -%}
+            <h1 class="t-sub__title">{{ article.title }}</h1>
+            {%- if block.settings.show_date or section.settings.show_date or block.settings.show_author -%}
+              <p class="t-sub__sub">
+                {%- if block.settings.show_author and article.author != blank -%}{{ article.author }} · {%- endif -%}
+                {{ article.published_at | date: '%b %d, %Y' }}
+              </p>
+            {%- endif -%}
+          </div>
+
+        {%- when 'category' -%}
+          {%- if article.categories.size > 0 -%}
+            <p class="t-sub__sub" {{ block.shopify_attributes }}>{{ block.settings.label }} {{ article.categories.first.title }}</p>
+          {%- endif -%}
+
+        {%- when 'topic' -%}
+          {%- if article.topic.title != blank -%}
+            <p class="t-sub__sub" {{ block.shopify_attributes }}>{{ block.settings.label }} <a href="{{ article.topic.url }}">{{ article.topic.title }}</a></p>
+          {%- endif -%}
+
+        {%- when 'author' -%}
+          {%- assign author_initial = article.author | slice: 0, 1 | upcase -%}
+          <p class="t-sub__sub" {{ block.shopify_attributes }}>
+            {{ block.settings.label }} {{ author_initial }} · {{ article.author }}
+            {%- if block.settings.show_date -%} · {{ article.published_at | date: '%b %d, %Y' }}{%- endif -%}
+          </p>
+
+        {%- when 'featured_image' -%}
+          {%- if article.image != blank -%}
+            <div style="border-radius: var(--token-radius); overflow: hidden; margin-bottom: var(--space-8);" data-banner data-banner-hover-override {{ block.shopify_attributes }}>
+              <img src="{{ article.image | image_url: width: 1400 }}" alt="{{ article.image.alt | default: article.title | escape }}" data-banner-media width="1200" height="800">
+            </div>
+          {%- endif -%}
+
+        {%- when 'excerpt' -%}
+          {%- if article.excerpt != blank -%}
+            <p class="t-sub__sub" style="margin-bottom: var(--space-6);" {{ block.shopify_attributes }}>{{ article.excerpt }}</p>
+          {%- endif -%}
+
+        {%- when 'content' -%}
+          <div style="margin-bottom: var(--space-8);" {{ block.shopify_attributes }}>{{ article.content }}</div>
+
+        {%- when 'faq' -%}
+          {%- assign art_faq = article.metafields.custom.faq.value | default: article.metafields.custom.faq -%}
+          {%- if art_faq != blank -%}<div {{ block.shopify_attributes }}>{{ art_faq }}</div>{%- endif -%}
+
+        {%- when 'tags' -%}
+          {%- if article.tags.size > 0 -%}
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6);" {{ block.shopify_attributes }}>
+              {%- for tag in article.tags -%}<span class="t-col__pill">{{ tag }}</span>{%- endfor -%}
+            </div>
+          {%- endif -%}
+
+        {%- when 'share' -%}
+          <button
+            type="button"
+            class="t-btn t-btn--secondary"
+            data-share-trigger
+            data-share-title="{{ article.title | escape }}"
+            data-share-url="{{ request.path | default: article.url }}"
+            data-button-hover-override
+            {{ block.shopify_attributes }}
+          >
+            {{ block.settings.share_label | default: 'Share' }}
+          </button>
+
+        {%- when 'prev_next' -%}
+          <div class="t-row-between" style="margin-top: var(--space-8);" {{ block.shopify_attributes }}>
+            {%- if blog.previous_article -%}<a href="{{ blog.previous_article.url }}" class="t-btn t-btn--secondary">Previous</a>{%- endif -%}
+            {%- if blog.next_article -%}<a href="{{ blog.next_article.url }}" class="t-btn t-btn--secondary">Next</a>{%- endif -%}
+          </div>
+
+        {%- when 'comments' -%}
+          {%- if blog.comments_enabled -%}
+            <div id="comments" class="t-box" style="margin-top: var(--space-8);" {{ block.shopify_attributes }}>
+              <h2>Comments ({{ article.comments_count | default: 0 }})</h2>
+              {%- if form.posted_successfully -%}<p>Comment submitted.</p>{%- endif -%}
+              {%- for comment in article.comments -%}<p>{{ comment.content }}</p>{%- endfor -%}
+            </div>
+          {%- endif -%}
+
+        {%- when 'custom_liquid' -%}
+          {%- if block.settings.custom_liquid != blank -%}<div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>{%- endif -%}
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog article",
+  "tag": "section",
+  "settings": [{ "type": "checkbox", "id": "show_date", "label": "Show publish date", "default": true }],
+  "blocks": [
+    { "type": "title", "name": "Title", "settings": [{ "type": "checkbox", "id": "show_categories", "label": "Show categories", "default": true }, { "type": "checkbox", "id": "show_date", "label": "Show date", "default": true }, { "type": "checkbox", "id": "show_author", "label": "Show author", "default": true }] },
+    { "type": "category", "name": "Category", "settings": [{ "type": "text", "id": "label", "label": "Label" }] },
+    { "type": "topic", "name": "Topic", "settings": [{ "type": "text", "id": "label", "label": "Label" }] },
+    { "type": "author", "name": "Author", "settings": [{ "type": "text", "id": "label", "label": "Label" }, { "type": "checkbox", "id": "show_date", "label": "Show date", "default": true }] },
+    { "type": "featured_image", "name": "Featured image", "settings": [] },
+    { "type": "excerpt", "name": "Excerpt", "settings": [] },
+    { "type": "content", "name": "Content", "settings": [] },
+    { "type": "faq", "name": "FAQ", "settings": [] },
+    { "type": "tags", "name": "Tags", "settings": [] },
+    { "type": "share", "name": "Share", "settings": [{ "type": "text", "id": "share_label", "label": "Label", "default": "Share" }] },
+    { "type": "prev_next", "name": "Prev/Next", "settings": [] },
+    { "type": "comments", "name": "Comments", "settings": [] },
+    { "type": "custom_liquid", "name": "Custom Liquid", "settings": [{ "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }] }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,81 @@
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign sf = search.filters.first
+  assign has_search_price_filter = false
+  if sf != blank
+    assign has_search_price_filter = true
+  endif
+-%}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-override>
+  <div class="t-container">
+    <div class="t-sub__head">
+      <h1 class="t-sub__title">
+        {%- if search.performed -%}
+          Results for "{{ search.terms }}" ({{ search.results_count }})
+        {%- else -%}
+          Search gear
+        {%- endif -%}
+      </h1>
+      <form action="{{ routes.search_url }}" method="get" class="t-row-between" style="margin-top: var(--space-4); max-width: 34rem;">
+        <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search gear..." class="t-input">
+        <button type="submit" class="t-btn t-btn--primary" data-button-hover-override>Search</button>
+      </form>
+    </div>
+
+    <collection-facets class="t-col__layout">
+      <aside class="t-col__sidebar">
+        <button type="button" class="t-col__filter-toggle" data-filter-toggle>Filters</button>
+        <div class="t-col__filter-panel" data-filter-panel data-filter-popover>
+          <h2 class="t-col__filter-heading">Price</h2>
+          <form action="{{ routes.search_url }}" method="get" class="t-col__price-form" data-price-filter-form>
+            <input type="hidden" name="q" value="{{ search.terms | escape }}">
+            <div class="t-col__price-inputs">
+              <input type="number" name="filter.v.price.gte" placeholder="Min" data-price-min>
+              <span>–</span>
+              <input type="number" name="filter.v.price.lte" placeholder="Max" data-price-max>
+            </div>
+            <button type="submit" class="t-btn t-btn--primary t-btn--full">Apply</button>
+          </form>
+          {%- if has_search_price_filter -%}<p>{{ sf.label }}</p>{%- endif -%}
+        </div>
+      </aside>
+
+      <div class="t-col__main">
+        <div class="t-col__toolbar">
+          <span>{{ search.results_count }} results{% if pages.size > 0 %} · {{ pages.size }} pages{% endif %}</span>
+          <select name="sort_by" class="t-col__sort" data-sort-select aria-label="Sort">
+            <option value="relevance">Relevance</option>
+            <option value="price-ascending">Price: Low to High</option>
+            <option value="price-descending">Price: High to Low</option>
+          </select>
+        </div>
+
+        {%- paginate search.results by 12 -%}
+          {%- if search.results.size > 0 -%}
+            <div class="t-col__grid" data-paginated-grid data-card-hover-override>
+              {%- for item in search.results -%}
+                {%- render 'product-card', product: item, show_quick_add: true, show_quick_view: false -%}
+              {%- endfor -%}
+            </div>
+            {%- render 'pagination', paginate: paginate -%}
+          {%- else -%}
+            <p class="t-sub__sub">No matching gear found.</p>
+            <a href="{{ routes.all_products_collection_url }}" class="t-btn t-btn--primary">Browse all gear</a>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </div>
+    </collection-facets>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [{ "name": "Search results" }]
+}
+{% endschema %}

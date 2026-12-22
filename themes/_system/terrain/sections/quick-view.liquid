@@ -1,0 +1,114 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign main_media = current_variant.featured_image | default: product.featured_image | default: product.images.first
+  assign product_form_id = 'QuickViewForm-' | append: section.id
+-%}
+
+<div
+  class="t-pdp__split"
+  data-pdp-section
+  data-product-root
+  data-product-id="{{ product.id }}"
+  data-reveal
+  data-reveal-override
+>
+  <product-gallery class="t-pdp__gallery" data-hover="none">
+    <div class="t-pdp__stage" data-gallery-main data-banner>
+      {%- if main_media != blank -%}
+        <img
+          src="{{ main_media | image_url: width: 900 }}"
+          alt="{{ product.title | escape }}"
+          class="t-pdp__main-img"
+          data-banner-media
+          data-src="{{ main_media | image_url: width: 1200 }}"
+          width="600"
+          height="600"
+        >
+      {%- endif -%}
+    </div>
+    {%- if product.images.size > 1 -%}
+      <div class="t-pdp__thumbs">
+        {%- for img in product.images -%}
+          <button type="button" class="t-pdp__thumb" data-gallery-thumb="{{ img | image_url: width: 900 }}">
+            <img src="{{ img | image_url: width: 120 }}" alt="{{ product.title | escape }}" width="48" height="48">
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </product-gallery>
+
+  <div class="t-pdp__info">
+    {%- if section.settings.show_vendor and product.vendor != blank -%}
+      <p class="t-pdp__vendor">{{ product.vendor }}</p>
+    {%- endif -%}
+    <h2 class="t-pdp__title"><a href="{{ product.url }}">{{ product.title }}</a></h2>
+    <div class="t-pdp__price-row">
+      <span class="t-pdp__price" data-pdp-price>{{ current_variant.price | default: product.price | money }}</span>
+      <s class="t-pdp__compare" data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s>
+      {%- if product.isFlashSale and product.flashSaleEndTime != blank -%}
+        <span data-flash-countdown="{{ product.flashSaleEndTime }}"></span>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_sku -%}
+      <p class="t-pdp__sku" data-pdp-sku>{{ current_variant.sku | default: product.sku }}</p>
+    {%- endif -%}
+    <p data-pdp-stock data-stock-state="{% if product.available == false %}sold_out{% else %}in_stock{% endif %}" data-instock-label="In stock" data-soldout-label="Sold out">
+      {%- if product.available == false -%}Sold out{%- else -%}In stock{%- endif -%}
+    </p>
+
+    {%- if section.settings.show_short_description and product.excerpt != blank -%}
+      <p class="t-pdp__excerpt">{{ product.excerpt }}</p>
+    {%- endif -%}
+
+    {%- unless product.has_only_default_variant -%}
+      <variant-picker class="t-pdp__variants">
+        {%- for option in product.options_with_values -%}
+          {%- assign opt_id = 'QVOpt-' | append: section.id | append: '-' | append: forloop.index -%}
+          <div class="t-pdp__opt-group" data-option-group>
+            <label for="{{ opt_id }}" class="t-pdp__opt-label">{{ option.name }}</label>
+            <div class="t-pdp__opt-pills" id="{{ opt_id }}">
+              {%- for value in option.values -%}
+                <button type="button" class="t-pdp__opt-pill{% if option.selected_value == value %} is-selected{% endif %}" data-option-value="{{ value | escape }}">{{ value }}</button>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </variant-picker>
+    {%- endunless -%}
+
+    <div class="t-pdp__qty-row">
+      <quantity-input class="t-qty">
+        <button type="button" class="t-qty__btn" data-qty-step="-1">−</button>
+        <input type="number" name="quantity" value="1" min="1" form="{{ product_form_id }}" class="t-qty__input">
+        <button type="button" class="t-qty__btn" data-qty-step="1">+</button>
+      </quantity-input>
+    </div>
+
+    <div class="t-pdp__buy">
+      <product-form>
+        <form id="{{ product_form_id }}" action="/cart/add" method="post" data-quick-view-form>
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+          <button type="submit" class="t-btn t-btn--primary t-btn--full" data-add-text="Add to Cart" data-soldout-text="Sold out" data-button-hover-override {% if product.available == false %}disabled{% endif %}>
+            {%- if product.available == false -%}Sold out{%- else -%}Add to Cart{%- endif -%}
+          </button>
+        </form>
+      </product-form>
+      {%- if section.settings.show_wishlist -%}
+        <button type="button" class="t-btn t-btn--secondary" data-wishlist-toggle data-product-id="{{ product.id | default: product.url }}">{%- render 'icon', name: 'heart', size: 18 -%}</button>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Quick view product",
+  "settings": [
+    { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": true },
+    { "type": "checkbox", "id": "show_sku", "label": "Show SKU", "default": true },
+    { "type": "checkbox", "id": "show_short_description", "label": "Show short description", "default": true },
+    { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist", "default": true }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,101 @@
+{{ 'sections/featured-blog.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign fb_blog = blogs[section.settings.blog] | default: blogs.journal | default: blogs.news
+  assign fb_articles = fb_blog.articles
+  assign fb_lead = fb_articles[1] | default: fb_articles.first
+  assign _fb_date = fb_lead.published_at
+  assign _fb_excerpt = fb_lead.excerpt
+-%}
+
+<div
+  class="t-fb"
+  data-section-id="{{ section.id }}"
+  data-reveal
+  data-reveal-group
+  data-reveal-override
+>
+  <div class="t-fb__hero">
+    {%- if fb_lead != blank and fb_lead.image != blank -%}
+      <img
+        src="{{ fb_lead.image | image_url: width: 1600 }}"
+        alt="{{ section.settings.heading | escape }}"
+        class="t-fb__hero-bg"
+        loading="lazy"
+        width="1440"
+        height="900"
+      >
+    {%- endif -%}
+    <div class="t-fb__hero-scrim"></div>
+    <div class="t-container t-fb__hero-content">
+      <div class="t-fb__hero-copy">
+        <div class="t-fb__hero-text">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="t-fb__hero-title">{{ section.settings.heading }}</h2>
+          {%- endif -%}
+          {%- if section.settings.subheading != blank -%}
+            <p class="t-fb__subheading">{{ section.settings.subheading }}</p>
+          {%- endif -%}
+        </div>
+        {%- if section.settings.show_view_all and fb_blog != blank -%}
+          <a
+            href="{{ fb_blog.url }}"
+            class="t-btn t-btn--accent t-fb__hero-cta"
+            data-hover="pill"
+            data-button-hover-override
+          >
+            Read stories
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <div class="t-fb__cards-wrap">
+    <div class="t-container">
+      <div class="t-fb__grid" data-stagger>
+        {%- for article in fb_articles limit: 3 -%}
+          <article class="t-fb__card" data-product-card data-hover="lift">
+            <a href="{{ article.url }}" class="t-fb__media" data-card-media>
+              {%- if article.image != blank -%}
+                <img
+                  src="{{ article.image | image_url: width: 960 }}"
+                  alt="{{ article.title | escape }}"
+                  loading="lazy"
+                  width="720"
+                  height="960"
+                >
+              {%- endif -%}
+              <div class="t-fb__card-scrim"></div>
+            </a>
+            <div class="t-fb__body">
+              <h3 class="t-fb__title">
+                <a href="{{ article.url }}">{{ article.title }}</a>
+              </h3>
+              <a href="{{ article.url }}" class="t-btn t-btn--secondary t-fb__card-btn">Read more</a>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured blog",
+  "tag": "section",
+  "settings": [
+    { "type": "blog", "id": "blog", "label": "Blog" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Editorial notes" },
+    { "type": "text", "id": "subheading", "label": "Subheading" },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show read all button", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "Featured blog",
+      "settings": { "heading": "Editorial notes", "show_view_all": true }
+    }
+  ]
+}
+{% endschema %}

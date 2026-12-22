@@ -1,0 +1,49 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-override>
+  <div class="t-container" style="max-width: var(--max-w-2xl);">
+    <div class="t-sub__head">
+      <h2 class="t-section-title">{{ section.settings.heading | default: 'Contact us' }}</h2>
+      {%- if section.settings.subheading != blank -%}
+        <p class="t-sub__sub">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+
+    <storefront-form>
+      <form action="/contact" method="post" class="t-box">
+        <div class="t-field">
+          <label for="ContactName">Name</label>
+          <input id="ContactName" type="text" name="contact[name]" class="t-input" required>
+        </div>
+        <div class="t-field">
+          <label for="ContactEmail">Email</label>
+          <input id="ContactEmail" type="email" name="contact[email]" class="t-input" required>
+        </div>
+        <div class="t-field">
+          <label for="ContactPhone">Phone</label>
+          <input id="ContactPhone" type="tel" name="contact[phone]" class="t-input">
+        </div>
+        <div class="t-field">
+          <label for="ContactBody">Message</label>
+          <textarea id="ContactBody" name="contact[body]" class="t-textarea" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="t-btn t-btn--primary" data-button-hover-override>Send message</button>
+        <div data-form-status hidden>
+          <span data-success-msg>Thanks for reaching out. We will reply shortly.</span>
+        </div>
+      </form>
+    </storefront-form>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Contact us" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Have a question? Send us a message and our team will respond promptly." }
+  ],
+  "presets": [{ "name": "Contact form" }]
+}
+{% endschema %}

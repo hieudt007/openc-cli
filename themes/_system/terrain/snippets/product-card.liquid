@@ -1,0 +1,88 @@
+{%- liquid
+  assign first_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign card_rating = product.metafields.reviews.rating.value | default: product.avgRating
+  assign card_rev_count = product.metafields.reviews.rating_count | default: product.reviewCount
+-%}
+<article class="t-card" data-product-card data-hover="lift">
+  <div class="t-card__surface">
+    <div class="t-card__media" data-card-media>
+      <a href="{{ product.url | default: '#' }}" class="t-card__link" aria-label="{{ product.title | escape }}">
+        {%- if product.featured_image != blank -%}
+          <img
+            src="{{ product.featured_image | image_url: width: 900 }}"
+            alt="{{ product.title | escape }}"
+            loading="lazy"
+            width="900"
+            height="900"
+          >
+        {%- endif -%}
+        {%- if product.images.size > 1 -%}
+          <img
+            class="t-card__media-alt"
+            data-media-secondary
+            src="{{ product.images[1] | image_url: width: 900 }}"
+            alt="{{ product.title | escape }}"
+            loading="lazy"
+            width="900"
+            height="900"
+          >
+        {%- endif -%}
+      </a>
+
+      {%- if product.isFlashSale or product.compare_at_price > product.price -%}
+        <span class="t-card__badge">{{ 'products.product.on_sale' | t | default: 'Sale' }}</span>
+      {%- elsif product.available == false -%}
+        <span class="t-card__badge">{{ 'products.product.sold_out' | t | default: 'Sold out' }}</span>
+      {%- endif -%}
+
+      {%- if show_quick_add or show_quick_view -%}
+        <div class="t-card__quick" data-card-quick>
+          {%- if show_quick_add and product.available and first_variant -%}
+            <button
+              type="button"
+              class="t-card__quick-btn"
+              data-quick-add="{{ first_variant.id }}"
+              aria-label="{{ 'products.product.add_to_cart' | t | default: 'Quick add' }}"
+            >
+              {%- render 'icon', name: 'plus', size: 16 -%}
+            </button>
+          {%- endif -%}
+          {%- if show_quick_view -%}
+            <button
+              type="button"
+              class="t-card__quick-btn"
+              data-quick-view-trigger
+              data-quick-view-url="{{ product.url }}"
+              aria-label="{{ 'products.product.quick_view' | t | default: 'Quick view' }}"
+            >
+              {%- render 'icon', name: 'eye', size: 16 -%}
+            </button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="t-card__info">
+      {%- if product.vendor != blank and show_vendor -%}
+        <span class="t-card__vendor">{{ product.vendor }}</span>
+      {%- endif -%}
+      <h3 class="t-card__title">
+        <a href="{{ product.url | default: '#' }}">{{ product.title }}</a>
+      </h3>
+      {%- if card_rating != blank and card_rating > 0 -%}
+        <div class="t-card__rating" data-card-rating>
+          <span>★ {{ card_rating }}</span>
+          {%- if card_rev_count != blank and card_rev_count > 0 -%}
+            <span>({{ card_rev_count }})</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      <div class="t-card__price">
+        <span class="t-card__price-current">{{ product.price | money }}</span>
+        {%- if product.compare_at_price > product.price -%}
+          <s class="t-card__price-compare">{{ product.compare_at_price | money }}</s>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</article>

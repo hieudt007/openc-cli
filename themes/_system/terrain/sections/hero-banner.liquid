@@ -1,0 +1,105 @@
+{{ 'sections/hero-banner.css' | asset_url | stylesheet_tag }}
+
+<div class="t-hero" data-reveal-override="">
+  <ui-slider
+    data-slider-engine="{{ section.settings.slider_engine | default: 'swiper' }}"
+    data-slider-per-view="1"
+    data-slider-gap="0"
+    data-slider-loop="{{ section.settings.loop }}"
+    data-slider-autoplay="{{ section.settings.enable_autoplay }}"
+  >
+    <div data-slider-track="">
+      {%- for block in section.blocks -%}
+        {%- assign slide_idx = forloop.index -%}
+        {%- if block.type == 'slide' -%}
+          {% render 'hero-slide',
+            block: block,
+            slide_idx: slide_idx,
+            overlay_strength: section.settings.overlay_strength
+          %}
+        {%- elsif block.type == 'custom_liquid' -%}
+          <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.show_arrows and section.blocks.size > 1 -%}
+      <button type="button" class="sr-only" data-slider-prev="" data-button-hover-override="">{{ 'Previous' | t }}</button>
+      <button type="button" class="sr-only" data-slider-next="" data-button-hover-override="">{{ 'Next' | t }}</button>
+    {%- endif -%}
+    {%- if section.settings.show_dots and section.blocks.size > 1 -%}
+      <div class="sr-only" data-slider-pagination=""></div>
+    {%- endif -%}
+  </ui-slider>
+</div>
+
+{% schema %}
+{
+  "name": "Hero banner",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "overlay_strength",
+      "label": "Text contrast scrim (overlay layout)",
+      "options": [
+        { "value": "light", "label": "Light" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "slider_engine",
+      "label": "Slider engine",
+      "options": [
+        { "value": "swiper", "label": "Swiper carousel (touch & drag)" },
+        { "value": "native", "label": "Native CSS scroll snap" }
+      ],
+      "default": "swiper"
+    },
+    { "type": "checkbox", "id": "loop", "label": "Infinite loop", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Show pagination pills", "default": true },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show prev/next arrows", "default": true },
+    { "type": "checkbox", "id": "enable_autoplay", "label": "Auto-advance slides", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Hero slide (Image + Text)",
+      "settings": [
+        { "type": "text", "id": "eyebrow", "label": "Badge", "default": "New Release" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Thoughtful essentials for everyday work" },
+        { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Clean utility, calm surfaces, and dependable craftsmanship built to elevate your routine." },
+        { "type": "image_picker", "id": "image", "label": "Slide image (Desktop)" },
+        { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (Optional)" },
+        { "type": "text", "id": "primary_label", "label": "Primary button label", "default": "Shop collection" },
+        { "type": "url", "id": "primary_link", "label": "Primary button link" },
+        { "type": "text", "id": "secondary_label", "label": "Secondary button label", "default": "Browse catalog" },
+        { "type": "url", "id": "secondary_link", "label": "Secondary button link" }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero banner",
+      "settings": {
+        "overlay_strength": "medium",
+        "slider_engine": "swiper",
+        "loop": true,
+        "show_dots": true,
+        "show_arrows": true,
+        "enable_autoplay": true
+      }
+    }
+  ]
+}
+{% endschema %}

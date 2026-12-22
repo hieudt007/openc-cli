@@ -1,0 +1,69 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+<div id="ProductReviews" class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-group data-reveal-override>
+  <div class="t-container">
+    <product-reviews data-product-id="{{ product.id }}"{% unless section.settings.always_show %} data-conditional="true"{% endunless %}>
+      <div class="t-sub__head t-row-between">
+        <div>
+          <h2 class="t-section-title">{{ section.settings.heading | default: 'Customer reviews' }}</h2>
+          <p class="t-sub__sub">★ {{ product.avgRating | default: 0 }} ({{ product.reviews.size | default: 0 }})</p>
+        </div>
+        <button type="button" class="t-btn t-btn--primary" data-review-toggle data-button-hover-override>Write a review</button>
+      </div>
+
+      <div class="t-box" data-review-form-wrap hidden style="margin-bottom: var(--space-8);">
+        <form data-review-form class="t-field">
+          <label for="RevName-{{ section.id }}">Name</label>
+          <input id="RevName-{{ section.id }}" type="text" class="t-input" data-review-name required>
+          <label for="RevComment-{{ section.id }}">Review</label>
+          <textarea id="RevComment-{{ section.id }}" class="t-textarea" rows="3" data-review-comment required></textarea>
+          <div style="display: flex; gap: var(--space-2);">
+            {%- for s in (1..5) -%}
+              {%- assign star_id = 'Star-' | append: section.id | append: '-' | append: s -%}
+              <label for="{{ star_id }}"><input id="{{ star_id }}" type="radio" name="rating" value="{{ s }}"{% if s == 5 %} checked{% endif %}> {{ s }}★</label>
+            {%- endfor -%}
+          </div>
+          {%- if section.settings.enable_upload -%}
+            <div data-upload-cta>
+              <input type="file" multiple accept="image/*,video/*" data-review-files>
+              <p class="t-sub__sub" data-upload-hint>Attach photos or short clips</p>
+            </div>
+          {%- endif -%}
+          <button type="submit" class="t-btn t-btn--primary" data-review-submit data-button-hover-override>Submit review</button>
+          <p data-review-status></p>
+        </form>
+      </div>
+
+      <div class="t-grid-auto" data-stagger data-card-hover-override>
+        {%- for rev in product.reviews -%}
+          <article class="t-box" data-review-card data-product-card>
+            <strong>{{ rev.customer_name | default: rev.customerName | default: rev.author | default: 'Verified buyer' }}</strong>
+            <p>{{ rev.comment }}</p>
+            {%- assign rev_media = rev.attachmentUrls | default: rev.media -%}
+            {%- for m in rev_media -%}
+              {%- assign media_lower = m | downcase -%}
+              {%- assign is_video = false -%}
+              {%- if media_lower contains '.mp4' or media_lower contains '.webm' -%}{%- assign is_video = true -%}{%- endif -%}
+              <button type="button" data-review-media-trigger data-src="{{ m }}" data-zoom-src="{{ m }}" aria-label="View review photo">
+                {%- if is_video -%}Video{%- else -%}<img src="{{ m }}" alt="Review media" width="120" height="120">{%- endif -%}
+              </button>
+            {%- endfor -%}
+          </article>
+        {%- endfor -%}
+      </div>
+    </product-reviews>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product reviews",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Customer reviews" },
+    { "type": "checkbox", "id": "enable_upload", "label": "Allow media attachments", "default": true },
+    { "type": "checkbox", "id": "always_show", "label": "Show even when review addon is inactive", "default": false }
+  ],
+  "presets": [{ "name": "Product reviews" }]
+}
+{% endschema %}

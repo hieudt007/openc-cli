@@ -1,0 +1,119 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign threshold = section.settings.free_shipping_threshold | default: 250
+  assign fs_remaining = threshold | minus: cart.total_price
+  if fs_remaining < 0
+    assign fs_remaining = 0
+  endif
+  assign fs_pct = cart.total_price | times: 100 | divided_by: threshold
+  if fs_pct > 100
+    assign fs_pct = 100
+  endif
+-%}
+
+<div class="t-sub" data-cart-page-root data-section-id="{{ section.id }}" data-reveal data-reveal-override>
+  <div class="t-container">
+    <div class="t-sub__head t-row-between">
+      <h1 class="t-sub__title">Your bag</h1>
+      {%- if cart.item_count > 0 -%}
+        <button type="button" class="t-btn t-btn--secondary" data-cart-clear data-button-hover-override>Clear bag</button>
+      {%- endif -%}
+    </div>
+
+    {%- if cart.item_count == 0 -%}
+      <div class="t-center">
+        <p class="t-sub__sub">Your bag is currently empty.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="t-btn t-btn--primary" data-button-hover-override>Shop all gear</a>
+      </div>
+    {%- else -%}
+      <div class="t-sub__split">
+        <div>
+          <div class="t-box" data-cart-shipping-bar data-threshold="{{ threshold }}" data-pct="{{ fs_pct }}">
+            <p data-shipping-msg>
+              {%- if fs_remaining > 0 -%}Add {{ fs_remaining | money }} more for free shipping{%- else -%}You unlocked free shipping{%- endif -%}
+            </p>
+            <div class="t-cart-shipping__bar"><div class="t-cart-shipping__fill" data-shipping-fill></div></div>
+          </div>
+
+          <div class="t-cart-items">
+            {%- for item in cart.items -%}
+              <div class="t-cart-line" data-cart-line="{{ item.key }}">
+                {%- if item.image != blank -%}
+                  <img src="{{ item.image | image_url: width: 240 }}" alt="{{ item.title | escape }}" class="t-cart-line__img" width="80" height="80">
+                {%- endif -%}
+                <div class="t-cart-line__info">
+                  <a href="{{ item.url }}" class="t-cart-line__title">{{ item.product.title | default: item.title }}</a>
+                  <span>{{ item.final_line_price | money }}</span>
+                  <div class="t-cart-line__actions">
+                    <input type="number" min="1" value="{{ item.quantity }}" class="t-cart-line__qty" data-cart-qty="{{ item.key }}" aria-label="Quantity">
+                    <button type="button" class="t-cart-line__remove" data-cart-remove="{{ item.key }}">Remove</button>
+                  </div>
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <aside class="t-box">
+          <div class="t-field">
+            <label for="CartNote">Order note</label>
+            <textarea id="CartNote" class="t-textarea" data-cart-note-input rows="3">{{ cart.note }}</textarea>
+          </div>
+
+          <form class="t-field" data-cart-coupon-form>
+            <label for="CartCoupon">Promo code</label>
+            <div class="t-row-between">
+              <input id="CartCoupon" type="text" class="t-input" value="{{ cart.coupon_code }}" data-cart-coupon-input placeholder="Enter code">
+              <button type="submit" class="t-btn t-btn--secondary" data-button-hover-override>Apply</button>
+              <button type="button" class="t-btn t-btn--secondary" data-cart-coupon-clear{% if cart.coupon_code == blank %} hidden{% endif %}>Clear</button>
+            </div>
+            <p data-cart-coupon-status></p>
+          </form>
+
+          <div class="t-row-between">
+            <span>Subtotal ({{ shop.currency }})</span>
+            <span>{{ cart.items_subtotal_price | money }}</span>
+          </div>
+          {%- if cart.total_discount > 0 -%}
+            <div class="t-row-between">
+              <span>Discount</span>
+              <span>-{{ cart.total_discount | money }}</span>
+            </div>
+          {%- endif -%}
+          <div class="t-row-between">
+            <strong>Total</strong>
+            <strong>{{ cart.total_price | money }}</strong>
+          </div>
+          {%- if section.settings.cart_legal_note != blank -%}
+            <p class="t-sub__sub">{{ section.settings.cart_legal_note }}</p>
+          {%- endif -%}
+          <a href="{{ routes.checkout_url }}" class="t-btn t-btn--primary t-btn--full" data-button-hover-override>Checkout</a>
+        </aside>
+      </div>
+
+      {%- if cart.cross_sells.size > 0 -%}
+        <div class="t-sub" data-card-hover-override>
+          <h2 class="t-section-title">Pair with your kit</h2>
+          <div class="t-grid-auto">
+            {%- for product in cart.cross_sells limit: 3 -%}
+              {%- render 'product-card', product: product, show_quick_add: true, show_quick_view: false -%}
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "section",
+  "settings": [
+    { "type": "number", "id": "free_shipping_threshold", "label": "Free shipping threshold" },
+    { "type": "text", "id": "cart_legal_note", "label": "Checkout summary note", "default": "Taxes and shipping calculated at checkout." }
+  ],
+  "presets": [{ "name": "Cart page" }]
+}
+{% endschema %}

@@ -1,0 +1,34 @@
+{%- if paginate.pages > 1 -%}
+  <nav class="t-pagination pagination" aria-label="Pagination">
+    <pagination-loader
+      data-pagination-loader
+      data-pagination-mode="pages"
+      data-current-page="{{ paginate.current_page }}"
+      data-total-pages="{{ paginate.pages }}"
+      data-next-url="{{ paginate.next.url }}"
+      data-lazy-steps="0"
+      data-load-label="Load more"
+      data-loading-label="Loading..."
+    >
+      <div class="t-pagination__row">
+        {%- if paginate.previous -%}
+          <a href="{{ paginate.previous.url }}" class="t-btn t-btn--secondary" data-pagination-trigger>Previous</a>
+        {%- endif -%}
+
+        <div class="t-pagination__parts" data-pagination-progress>
+          {%- for part in paginate.parts -%}
+            {%- if part.is_link -%}
+              <a href="{{ part.url }}" class="t-pagination__link">{{ part.title }}</a>
+            {%- else -%}
+              <span class="t-pagination__link is-active" data-pagination-label>{{ part.title }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- if paginate.next -%}
+          <a href="{{ paginate.next.url }}" class="t-btn t-btn--secondary" data-pagination-trigger>Next</a>
+        {%- endif -%}
+      </div>
+    </pagination-loader>
+  </nav>
+{%- endif -%}

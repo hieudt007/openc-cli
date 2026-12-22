@@ -1,0 +1,130 @@
+{{ 'sections/header.css' | asset_url | stylesheet_tag }}
+
+{%- assign header_menu = section.settings.menu | default: linklists.main_menu -%}
+{%- assign header_logo = section.settings.logo -%}
+{%- assign left_controls = false -%}
+{%- assign desktop_search_on_left = false -%}
+{%- assign show_left_search_desktop = false -%}
+{%- assign header_actions = true -%}
+
+{%- if header_variant == 'minimal' -%}
+  {% render 'header-minimal' %}
+{%- else -%}
+  <div
+    class="t-header-wrap{% if section.settings.show_line_separator %} t-header--bordered{% endif %}"
+    data-header-root=""
+    data-sticky-header="{{ section.settings.enable_sticky }}"
+    data-predictive="{{ section.settings.enable_predictive_search }}"
+    data-layout-mode="{{ layout_mode | default: is_focused_layout }}"
+    data-logo-position="left"
+    data-menu-type="dropdown"
+    data-reveal-override=""
+  >
+    <div class="t-header">
+      <a href="{{ routes.root_url }}" class="t-header__brand" data-header-logo="">
+        {%- if header_logo != blank -%}
+          <img src="{{ header_logo | image_url: width: 320 }}" alt="{{ shop.name | escape }}">
+        {%- elsif request.page_type == 'index' and section.settings.enable_homepage_h1 -%}
+          <h1 style="font-size: inherit; font-weight: inherit; margin: 0;">
+            <span>{{ section.settings.heading_seo_text | default: shop.name }}</span>
+            <span class="t-header__sub">{{ 'GEAR SHOP' | t }}</span>
+          </h1>
+        {%- else -%}
+          <span>{{ section.settings.heading_seo_text | default: shop.name }}</span>
+          <span class="t-header__sub">{{ 'GEAR SHOP' | t }}</span>
+        {%- endif -%}
+      </a>
+
+      {% render 'header-nav', menu: header_menu %}
+
+      {%- if header_actions -%}
+        <div class="t-header__actions">
+          <a href="{{ routes.all_products_collection_url }}" class="t-header__pill-btn">
+            <span>{{ 'Fit your vehicle' | t }}</span>
+          </a>
+
+          {%- if section.settings.enable_search -%}
+            <button
+              type="button"
+              class="t-header__icon-btn"
+              data-modal-open="SearchModal"
+              data-button-hover-override=""
+              aria-label="{{ 'Search' | t }}"
+            >
+              {% render 'icon', name: 'search', size: 18 %}
+            </button>
+          {%- endif -%}
+
+          {%- if section.settings.enable_account -%}
+            <a href="{{ routes.account_url }}" class="t-header__icon-btn" aria-label="{{ 'Account' | t }}">
+              {% render 'icon', name: 'user', size: 18 %}
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.enable_cart -%}
+            <a
+              href="{{ routes.cart_url }}"
+              class="t-header__icon-btn"
+              data-drawer-open="CartDrawer"
+              aria-label="{{ 'Cart' | t }}"
+            >
+              {% render 'icon', name: 'bag', size: 18 %}
+              {%- if section.settings.show_cart_count -%}
+                <span class="t-header__badge" data-cart-count="" {% if cart.item_count == 0 %}hidden{% endif %}>
+                  {{ cart.item_count }}
+                </span>
+              {%- endif -%}
+            </a>
+          {%- endif -%}
+
+          <button
+            type="button"
+            class="t-header__icon-btn t-header__mobile-toggle"
+            data-drawer-open="MobileNavDrawer"
+            aria-label="{{ 'Menu' | t }}"
+          >
+            {% render 'icon', name: 'menu', size: 18 %}
+          </button>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {% render 'header-drawer', menu: header_menu %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "header",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo image" },
+    { "type": "link_list", "id": "menu", "label": "Navigation menu", "default": "main-menu" },
+    { "type": "checkbox", "id": "show_line_separator", "label": "Show bottom border", "default": true },
+    { "type": "checkbox", "id": "enable_sticky", "label": "Sticky header on scroll", "default": true },
+    { "type": "checkbox", "id": "enable_search", "label": "Show search icon", "default": true },
+    { "type": "checkbox", "id": "enable_predictive_search", "label": "Enable spotlight search", "default": true },
+    { "type": "checkbox", "id": "enable_account", "label": "Show account icon", "default": true },
+    { "type": "checkbox", "id": "enable_cart", "label": "Show cart icon", "default": true },
+    { "type": "checkbox", "id": "show_cart_count", "label": "Show cart item count badge", "default": true },
+    { "type": "checkbox", "id": "enable_homepage_h1", "label": "Wrap homepage logo in H1", "default": true },
+    { "type": "text", "id": "heading_seo_text", "label": "Custom SEO logo text" }
+  ],
+  "presets": [
+    {
+      "name": "Header",
+      "settings": {
+        "menu": "main-menu",
+        "show_line_separator": true,
+        "enable_sticky": true,
+        "enable_search": true,
+        "enable_predictive_search": true,
+        "enable_account": true,
+        "enable_cart": true,
+        "show_cart_count": true,
+        "enable_homepage_h1": true
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,30 @@
+<nav class="t-header__nav" data-header-nav="" data-menu-mode="dropdown" aria-label="{{ 'Main navigation' | t }}">
+  {%- if menu != blank and menu.links.size > 0 -%}
+    {%- for link in menu.links -%}
+      <div data-header-menu="">
+        <a href="{{ link.url }}" class="t-header__link" data-header-menu-trigger="">
+          {{ link.title }}
+          {%- if link.links.size > 0 -%}
+            <span data-header-chevron="">{% render 'icon', name: 'chevron-down', size: 12 %}</span>
+          {%- endif -%}
+        </a>
+        {%- if link.links.size > 0 -%}
+          <div data-header-menu-panel="" hidden>
+            {%- for child in link.links -%}
+              <div data-header-submenu="">
+                <a href="{{ child.url }}" data-header-submenu-trigger="">{{ child.title }}</a>
+                {%- if child.links.size > 0 -%}
+                  <div data-header-submenu-panel="" hidden>
+                    {%- for grand in child.links -%}
+                      <a href="{{ grand.url }}">{{ grand.title }}</a>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  {%- endif -%}
+</nav>

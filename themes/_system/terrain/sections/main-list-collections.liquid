@@ -1,0 +1,38 @@
+{{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
+
+<div class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-override>
+  <div class="t-container">
+    <div class="t-sub__head">
+      <nav class="t-col__crumbs" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a> / <span>Collections</span>
+      </nav>
+      <h1 class="t-sub__title">{{ section.settings.heading | default: 'Collections' }}</h1>
+    </div>
+
+    {%- if collections.size > 0 -%}
+      <div class="t-grid-auto" data-card-hover-override>
+        {%- for col in collections -%}
+          <a href="{{ col.url }}" class="t-card" data-product-card>
+            <div class="t-card__media" data-card-media>
+              {%- if col.image != blank -%}
+                <img src="{{ col.image | image_url: width: 900 }}" alt="{{ col.title | escape }}" loading="lazy" width="720" height="720">
+              {%- endif -%}
+            </div>
+            <h2 class="t-card__title">{{ col.title }}</h2>
+          </a>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <a href="{{ routes.all_products_collection_url }}" class="t-btn t-btn--primary" data-button-hover-override>Shop all gear</a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "tag": "section",
+  "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Collections" }],
+  "presets": [{ "name": "Collections list" }]
+}
+{% endschema %}
