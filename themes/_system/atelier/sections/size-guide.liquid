@@ -1,0 +1,124 @@
+{% comment %}
+  SPECIAL SECTION: size-guide.liquid (Size guide modal)
+  Farfetch PDP pattern: "Size guide" text link beside the size selector
+  (main-product variant_picker, data-modal-open="SizeGuideModal") opens
+  this white modal. Settings carry content only; layout lives in code.
+  Hooks: data-overlay / data-overlay-panel / data-close-overlay (plugin-ui).
+{% endcomment %}
+{{ 'sections/size-guide.css' | asset_url | stylesheet_tag }}
+<div
+  id="SizeGuideModal"
+  class="at-size-guide"
+  data-overlay="modal"
+  data-size-guide-modal
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ section.settings.heading | default: 'Size guide' | escape }}"
+  aria-hidden="true"
+>
+  <div class="at-size-guide__backdrop" data-close-overlay></div>
+  <div class="at-size-guide__panel" data-overlay-panel>
+    <div class="at-size-guide__head">
+      <h2>{{ section.settings.heading | default: 'Size guide' | escape }}</h2>
+      <button type="button" class="at-size-guide__close" aria-label="Close" data-close-overlay>
+        <span class="at-icon">{% icon 'close' %}</span>
+      </button>
+    </div>
+    {%- if section.settings.intro != blank -%}
+      <div class="at-size-guide__intro">{{ section.settings.intro }}</div>
+    {%- endif -%}
+    {%- if section.blocks.size > 0 -%}
+      <table class="at-size-guide__table">
+        <thead>
+          <tr>
+            <th scope="col">Size</th>
+            <th scope="col">Measurement</th>
+            <th scope="col">Fit note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'size_row' -%}
+              <tr {{ block.shopify_attributes }}>
+                <th scope="row">{{ block.settings.label | escape }}</th>
+                <td>{{ block.settings.measurement | escape }}</td>
+                <td>{{ block.settings.fit_note | escape }}</td>
+              </tr>
+            {%- endif -%}
+          {%- endfor -%}
+        </tbody>
+      </table>
+    {%- endif -%}
+    {%- if section.settings.footer_note != blank -%}
+      <div class="at-size-guide__note">{{ section.settings.footer_note }}</div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Size guide",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Size guide"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Intro",
+      "default": "<p>Measurements are shown in centimetres. If you are between sizes, we recommend sizing up for a relaxed fit.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "footer_note",
+      "label": "Footer note",
+      "default": "<p>Still unsure? Our client services team can advise on the fit of each piece before you order.</p>"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "size_row",
+      "name": "Size row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Size",
+          "default": "M"
+        },
+        {
+          "type": "text",
+          "id": "measurement",
+          "label": "Measurement",
+          "default": "Chest 96-101 cm"
+        },
+        {
+          "type": "text",
+          "id": "fit_note",
+          "label": "Fit note",
+          "default": "True to size"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Size guide",
+      "settings": {
+        "heading": "Size guide"
+      },
+      "blocks": [
+        { "type": "size_row", "settings": { "label": "XS", "measurement": "Chest 84-89 cm", "fit_note": "Slim fit" } },
+        { "type": "size_row", "settings": { "label": "S", "measurement": "Chest 90-95 cm", "fit_note": "True to size" } },
+        { "type": "size_row", "settings": { "label": "M", "measurement": "Chest 96-101 cm", "fit_note": "True to size" } },
+        { "type": "size_row", "settings": { "label": "L", "measurement": "Chest 102-107 cm", "fit_note": "Relaxed fit" } },
+        { "type": "size_row", "settings": { "label": "XL", "measurement": "Chest 108-113 cm", "fit_note": "Relaxed fit" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

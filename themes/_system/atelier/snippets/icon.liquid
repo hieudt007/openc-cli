@@ -1,0 +1,10 @@
+{%- comment -%} Atelier icon: thin-stroke set in assets/icons (Lucide-style, ISC-compatible paths, recorded in design DNA). Usage: render 'icon', name: 'search' {%- endcomment -%}
+{%- assign at_icon_name = name | default: icon | default: 'search' -%}
+{%- assign at_icon_class = class | default: 'at-icon' -%}
+{%- if at_icon_name == 'play' -%}
+  <svg class="{{ at_icon_class | escape }}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>
+{%- elsif at_icon_name == 'bag' -%}
+  <svg class="{{ at_icon_class | escape }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+{%- else -%}
+  {%- icon at_icon_name, class: at_icon_class -%}
+{%- endif -%}

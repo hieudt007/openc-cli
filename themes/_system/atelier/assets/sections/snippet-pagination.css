@@ -1,0 +1,17 @@
+/* Atelier pagination — plain numbers, outline step buttons 36px. */
+.at-pagination{display:flex;align-items:center;justify-content:center;gap:var(--space-4,16px);margin-top:var(--space-12,48px);font-size:var(--font-size-sm,14px)}
+.at-pagination__pages{display:inline-flex;align-items:center;gap:var(--space-1,4px)}
+.at-pagination__page{display:inline-grid;place-items:center;min-width:2.25rem;height:2.25rem;padding:0 var(--space-2,8px);color:var(--token-text-secondary)}
+.at-pagination__page:hover{color:var(--token-text);text-decoration:underline;text-underline-offset:3px}
+.at-pagination__page.is-current{color:var(--token-text);font-weight:var(--font-weight-semibold,600);text-decoration:underline;text-underline-offset:4px}
+.at-pagination__page.is-gap{pointer-events:none}
+.at-pagination__step{display:inline-flex;align-items:center;gap:var(--space-1-5,6px);height:2.25rem;padding:0 var(--space-3-5,14px);border:var(--border-hairline,1px) solid var(--token-text);border-radius:var(--token-radius);font-weight:var(--font-weight-medium,500);transition:background var(--motion-duration),color var(--motion-duration)}
+.at-pagination__step:hover{background:var(--token-text);color:var(--token-bg)}
+.at-pagination__step .at-icon{width:0.875rem;height:0.875rem;display:inline-flex}
+.at-pagination__step .at-icon svg{width:0.875rem;height:0.875rem}
+.at-pagination--loader{flex-direction:column;gap:var(--space-3,12px)}
+.at-pagination__load{height:2.5rem;padding:0 var(--space-7,28px);border:var(--border-hairline,1px) solid var(--token-text);border-radius:var(--token-radius);background:var(--token-bg);font-size:var(--font-size-sm,14px);font-weight:var(--font-weight-medium,500);transition:background var(--motion-duration),color var(--motion-duration)}
+.at-pagination__load:hover:not(:disabled){background:var(--token-text);color:var(--token-bg)}
+.at-pagination__load:disabled{opacity:var(--opacity-muted,.55);cursor:wait}
+.at-pagination__progress{font-size:var(--font-size-xs,12px);color:var(--token-text-secondary)}
+@media(max-width:47.9375rem){.at-pagination{margin-top:var(--space-9,36px);gap:var(--space-2,8px)}.at-pagination__step{padding:0 var(--space-2-5,10px)}}

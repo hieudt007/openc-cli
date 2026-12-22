@@ -1,0 +1,23 @@
+.at-pcard{min-width:0}
+.at-pcard__media{position:relative;background:var(--token-surface);aspect-ratio:var(--aspect-product,4/5);overflow:hidden}
+.at-pcard__media-link{display:block;width:100%;height:100%}
+.at-pcard__img{width:100%;height:100%;object-fit:cover;transition:opacity var(--ease-smooth,ease) var(--motion-duration,.3s),transform var(--ease-smooth,ease) var(--motion-duration,.4s)}
+.at-pcard__img--second{position:absolute;inset:0;opacity:0}
+.at-pcard:hover .at-pcard__img--second{opacity:1}
+.at-pcard__badge{position:absolute;left:var(--space-3,12px);top:var(--space-3,12px);font-size:var(--font-size-xs,12px);font-weight:var(--font-weight-semibold,600);color:var(--token-sale);z-index:var(--z-layer-2,2)}
+.at-pcard__badge--muted{color:var(--token-text-secondary)}
+.at-pcard__wish{position:absolute;right:var(--space-2,8px);top:var(--space-2,8px);width:2rem;height:2rem;display:grid;place-items:center;z-index:var(--z-layer-2,2)}
+.at-pcard__wish[data-wishlisted="true"] svg{fill:var(--token-text)}
+.at-pcard__quick{position:absolute;left:var(--space-3,12px);right:var(--space-3,12px);bottom:var(--space-3,12px);display:flex;gap:var(--space-2,8px);opacity:0;transform:translateY(var(--space-1-5,6px));transition:opacity var(--ease-smooth,ease) var(--motion-duration,.2s),transform var(--ease-smooth,ease) var(--motion-duration,.2s);z-index:var(--z-layer-2,2)}
+.at-pcard:hover .at-pcard__quick,.at-pcard:focus-within .at-pcard__quick{opacity:1;transform:none}
+.at-pcard__quick-btn{flex:1;background:var(--token-bg)}
+.at-pcard__body{padding-top:var(--space-3,12px);font-size:var(--font-size-sm,14px);line-height:1.35}
+.at-pcard__brand{font-weight:var(--font-weight-bold,700)}
+.at-pcard__name{font-size:var(--font-size-sm,14px);font-weight:var(--font-weight-normal,400)}
+.at-pcard__name a:hover{text-decoration:underline;text-underline-offset:3px}
+.at-pcard__price{margin-top:var(--space-1,4px);display:flex;gap:var(--space-2,8px);flex-wrap:wrap}
+.at-pcard__price-sale{color:var(--token-sale)}
+.at-pcard__price-compare{color:var(--token-text-secondary)}
+.at-pcard__rating{margin-top:var(--space-1,4px);font-size:var(--font-size-xs,12px);color:var(--token-text-secondary)}
+@media(hover:none){.at-pcard__quick{display:none}}
+@media(prefers-reduced-motion:reduce){.at-pcard__img,.at-pcard__quick{transition:none}}

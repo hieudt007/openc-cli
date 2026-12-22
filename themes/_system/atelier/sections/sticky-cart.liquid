@@ -1,0 +1,235 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: sticky-cart.liquid (Sticky Add to Cart)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: openc plugin hooks (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (17): product.available, product.avgRating, product.compare_at_price, product.featured_image, product.has_only_default_variant, product.id, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviews.size, product.selected_or_first_available_variant, product.title, product.variants, product.variants.first, product.variants.size, routes.checkout_url, section.id
+  Local assigns in source (1): v_img
+  Content settings (9): show_on_desktop[checkbox], show_on_mobile[checkbox], always_visible[checkbox], show_product_info[checkbox], show_variant_picker[checkbox], show_quantity[checkbox], show_add_to_cart[checkbox], show_buy_now[checkbox], show_rating[checkbox]
+  data-* hooks (27): data-add-text, data-always-visible, data-available, data-button-hover-override, data-buy-text, data-checkout-url, data-compare-raw, data-image-src, data-options, data-price-raw, data-product-id, data-qty-step, data-reveal, data-reveal-override, data-soldout-text, data-sticky-add, data-sticky-add-label, data-sticky-buy-label, data-sticky-buy-now, data-sticky-cart, data-sticky-compare, data-sticky-img, data-sticky-price, data-sticky-qty, data-sticky-variant, data-variant-id, data-visible
+  Custom elements (1): quantity-input
+  IDs to emit (0): -
+  API endpoints (1): /checkout
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/sticky-cart.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign main_media = current_variant.featured_image | default: product.featured_image
+  assign rating_val = product.metafields.reviews.rating.value | default: product.avgRating
+  assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size | default: 0
+  assign always_visible = false
+  if section.settings.always_visible == true
+    assign always_visible = true
+  endif
+  assign show_desktop = true
+  if section.settings.show_on_desktop == false
+    assign show_desktop = false
+  endif
+  assign show_mobile = true
+  if section.settings.show_on_mobile == false
+    assign show_mobile = false
+  endif
+  assign show_info = true
+  if section.settings.show_product_info == false
+    assign show_info = false
+  endif
+  assign show_variants = true
+  if section.settings.show_variant_picker == false
+    assign show_variants = false
+  endif
+  assign show_qty = false
+  if section.settings.show_quantity == true
+    assign show_qty = true
+  endif
+  assign show_add = true
+  if section.settings.show_add_to_cart == false
+    assign show_add = false
+  endif
+  assign show_buy_now = true
+  if section.settings.show_buy_now == false
+    assign show_buy_now = false
+  endif
+  assign show_rating = false
+  if section.settings.show_rating == true
+    assign show_rating = true
+  endif
+  assign is_available = true
+  if current_variant.available == false or product.available == false
+    assign is_available = false
+  endif
+  assign vis_cls = ''
+  if show_desktop == false and show_mobile == false
+    assign vis_cls = 'at-sticky--hidden'
+  elsif show_desktop == false
+    assign vis_cls = 'at-sticky--mobile-only'
+  elsif show_mobile == false
+    assign vis_cls = 'at-sticky--desktop-only'
+  endif
+-%}
+<div
+  class="at-sticky {{ vis_cls }}"
+  data-sticky-cart
+  data-product-id="{{ product.id | escape }}"
+  data-always-visible="{% if always_visible %}true{% else %}false{% endif %}"
+  data-checkout-url="{{ routes.checkout_url | default: '/checkout' | escape }}"
+  {% if always_visible %}data-visible="true" aria-hidden="false"{% else %}aria-hidden="true"{% endif %}
+  {% if product == blank %}hidden{% endif %}
+>
+  {%- if product != blank -%}
+    <div class="at-wrap at-sticky__inner" data-reveal="visible" data-reveal-override="" data-button-hover-override="">
+      {%- if show_info -%}
+        <div class="at-sticky__info">
+          {%- if main_media != blank -%}
+            <span class="at-sticky__media">
+              <img src="{{ main_media | image_url: width: 160 | escape }}" alt="{{ main_media.alt | default: product.title | escape }}" loading="lazy" data-sticky-img>
+            </span>
+          {%- endif -%}
+          <span class="at-sticky__meta">
+            <span class="at-sticky__title">{{ product.title | escape }}</span>
+            <span class="at-sticky__price-row">
+              {%- liquid
+                assign active_price = current_variant.price | default: product.price
+                assign active_compare = current_variant.compare_at_price | default: product.compare_at_price
+              -%}
+              <span class="at-sticky__price" data-sticky-price>{{ active_price | money | escape }}</span>
+              <s class="at-sticky__compare" data-sticky-compare {% unless active_compare > active_price %}hidden{% endunless %}>{{ active_compare | money | escape }}</s>
+              {%- if show_rating and rating_val != blank and rating_val > 0 -%}
+                <span class="at-sticky__rating">
+                  <span class="at-icon">{% icon 'star' %}</span>
+                  <span>{{ rating_val | round: 1 | escape }}{% if rating_count > 0 %} ({{ rating_count | escape }}){% endif %}</span>
+                </span>
+              {%- endif -%}
+            </span>
+          </span>
+        </div>
+      {%- endif -%}
+
+      <div class="at-sticky__actions">
+        {%- if show_variants and product.has_only_default_variant != true and product.variants.size > 1 -%}
+          <span class="at-sticky__variant">
+            <label for="StickyVariant-{{ section.id }}" class="at-sticky__sr">Variant</label>
+            <select id="StickyVariant-{{ section.id }}" data-sticky-variant>
+              {%- for variant in product.variants -%}
+                {%- assign v_img = variant.featured_image | default: main_media -%}
+                <option
+                  value="{{ variant.id | escape }}"
+                  {% if variant.id == current_variant.id %}selected{% endif %}
+                  {% if variant.available == false %}disabled{% endif %}
+                  data-price-raw="{{ variant.price | escape }}"
+                  data-compare-raw="{{ variant.compare_at_price | default: 0 | escape }}"
+                  {% if v_img != blank %}data-image-src="{{ v_img | image_url: width: 160 | escape }}"{% endif %}
+                  data-available="{% if variant.available %}true{% else %}false{% endif %}"
+                  data-options="{{ variant.options | join: '||' | escape }}"
+                >
+                  {{ variant.title | escape }}{% if variant.available == false %} — Sold out{% endif %}
+                </option>
+              {%- endfor -%}
+            </select>
+          </span>
+        {%- endif -%}
+
+        {%- if show_qty -%}
+          <span class="at-sticky__qty-shell"><quantity-input class="at-sticky__qty">
+            <button type="button" aria-label="Decrease quantity" data-qty-step="-1"><span class="at-icon">{% icon 'minus' %}</span></button>
+            <input type="number" value="1" min="1" aria-label="Quantity" data-sticky-qty>
+            <button type="button" aria-label="Increase quantity" data-qty-step="1"><span class="at-icon">{% icon 'plus' %}</span></button>
+          </quantity-input></span>
+        {%- endif -%}
+
+        {%- if show_add -%}
+          <button type="button" class="at-sticky__add" data-sticky-add data-variant-id="{{ current_variant.id | escape }}" data-add-text="Add to Bag" data-soldout-text="Sold out" {% unless is_available %}disabled{% endunless %}>
+            <span data-sticky-add-label>{%- if is_available -%}Add to Bag{%- else -%}Sold out{%- endif -%}</span>
+          </button>
+        {%- endif -%}
+        {%- if show_buy_now -%}
+          <button type="button" class="at-sticky__buy" data-sticky-buy-now data-variant-id="{{ current_variant.id | escape }}" data-buy-text="Buy now" data-soldout-text="Sold out" {% unless is_available %}disabled{% endunless %}>
+            <span data-sticky-buy-label>{%- if is_available -%}Buy now{%- else -%}Sold out{%- endif -%}</span>
+          </button>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Sticky Add to Cart",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_on_desktop",
+      "label": "Show on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_visible",
+      "label": "Always visible",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_info",
+      "label": "Show product info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_picker",
+      "label": "Show variant selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show Add to cart button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buy_now",
+      "label": "Show Buy now button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star rating",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sticky Add to Cart",
+      "settings": {
+        "show_on_desktop": true,
+        "show_on_mobile": true,
+        "always_visible": false,
+        "show_product_info": true,
+        "show_variant_picker": true,
+        "show_quantity": false,
+        "show_add_to_cart": true,
+        "show_buy_now": true,
+        "show_rating": false
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,23 @@
+/* Atelier recommendations — heading 24, grid 4 desktop / 2 mobile. */
+.at-related{background:var(--token-bg);color:var(--token-text);border-top:var(--border-hairline,var(--space-0-2,1px)) solid var(--token-border)}
+.at-related__wrap{padding-top:var(--space-12,48px);padding-bottom:var(--space-16,64px)}
+.at-related[data-reveal="pending"]{opacity:1;transform:none}
+.at-related[data-reveal]{transition:opacity var(--motion-duration) var(--ease-smooth),transform var(--motion-duration) var(--ease-smooth)}
+.at-related h2{font-size:var(--font-size-2xl,24px);font-weight:var(--font-weight-medium,500);margin-bottom:var(--space-7,28px)}
+.at-related__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-10,40px) var(--space-6,24px)}
+.at-related__grid>*{min-width:0}
+.at-related__loader{display:flex;flex-direction:column;align-items:center;gap:var(--space-3,12px);margin-top:var(--space-10,40px)}
+.at-related__load{height:2.5rem;padding:0 var(--space-7,28px);border:var(--border-hairline,1px) solid var(--token-text);border-radius:var(--token-radius);background:var(--token-bg);font-size:var(--font-size-sm,14px);font-weight:var(--font-weight-medium,500);transition:background var(--motion-duration),color var(--motion-duration)}
+.at-related__load:hover:not(:disabled){background:var(--token-text);color:var(--token-bg)}
+.at-related__load:disabled{opacity:var(--opacity-muted,.55);cursor:wait}
+.at-related__progress{font-size:var(--font-size-xs,12px);color:var(--token-text-secondary)}
+@media(max-width:63.9375rem){.at-related__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:47.9375rem){
+  .at-related__wrap{padding-top:var(--space-9,2.25rem);padding-bottom:var(--space-10,40px)}
+  .at-related h2{font-size:var(--font-size-xl,20px);margin-bottom:var(--space-5,20px)}
+  .at-related__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8,32px) var(--space-3,12px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .at-related[data-reveal]{transition:none}
+  .at-related[data-reveal="pending"]{opacity:1;transform:none}
+}
