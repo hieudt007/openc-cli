@@ -5,7 +5,10 @@
     <div class="t-sub__head t-row-between">
       <div>
         <h1 class="t-sub__title">{{ section.settings.heading | default: 'My account' }}</h1>
-        <p class="t-sub__sub">{{ customer.name }} · {{ customer.email | default: customer.phone }}</p>
+        <p class="t-sub__sub" style="display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4);">
+          <span>{{ customer.name }}</span>
+          <span>{{ customer.email | default: customer.phone }}</span>
+        </p>
       </div>
       <button type="button" class="t-btn t-btn--secondary" data-customer-logout data-button-hover-override>Sign out</button>
     </div>
@@ -15,9 +18,12 @@
         <h2>Order history ({{ customer.orders.size | default: 0 }})</h2>
         {%- if customer.orders.size > 0 -%}
           {%- for order in customer.orders -%}
-            <a href="{{ order.customer_url }}" class="t-row-between">
+            <a href="{{ order.customer_url }}" class="t-row-between" style="flex-wrap: wrap; gap: var(--space-1) var(--space-3);">
               <span><strong>{{ order.name | default: order.order_number }}</strong> · {{ order.created_at | date: '%b %d, %Y' }}</span>
-              <span>{{ order.financial_status_label }} · {{ order.total_price | money }}</span>
+              <span style="display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap;">
+                <span>{{ order.financial_status_label }}</span>
+                <strong class="t-price-val">{{ order.total_price | money }}</strong>
+              </span>
             </a>
           {%- endfor -%}
         {%- else -%}
@@ -29,7 +35,10 @@
       <div class="t-box" data-account-wishlist>
         <h2>Saved gear</h2>
         <div data-account-wishlist-items></div>
-        <p class="t-sub__sub" data-account-wishlist-empty>No saved items yet.</p>
+        <div data-account-wishlist-empty>
+          <p class="t-sub__sub">No saved items yet.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="t-btn t-btn--secondary" style="margin-top: var(--space-3);">Browse gear</a>
+        </div>
       </div>
     </div>
   </div>

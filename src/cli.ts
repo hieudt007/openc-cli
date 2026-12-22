@@ -520,6 +520,8 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
       all_products_collection_url: "/collections/all",
       collections_url: "/collections",
       cart_url: "/cart",
+      checkout_url: "/checkout",
+      blogs_url: "/blogs",
       search_url: "/search",
       account_url: "/account",
       account_login_url: "/account/login",

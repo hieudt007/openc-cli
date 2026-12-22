@@ -86,41 +86,44 @@
   aria-hidden="true"
 >
   <div class="t-overlay__backdrop" data-close-overlay></div>
-  <div class="t-overlay__panel t-cart-panel" data-overlay-panel data-chat-hero role="dialog" aria-modal="true" aria-label="Chat">
+  <div class="t-overlay__panel t-cart-panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="Chat">
     <div class="t-cart-head" data-chat-header>
       <span data-chat-icon>{%- render 'icon', name: 'message-circle', size: 18 -%}</span>
       <strong class="t-cart-title">Terrain Support</strong>
       <button type="button" class="t-overlay__close" data-close-overlay aria-label="Close">{%- render 'icon', name: 'close', size: 18 -%}</button>
     </div>
 
-    <div data-chat-lead-gate hidden>
-      <form data-chat-lead-form>
-        <p data-chat-lead-prompt>Share your contact details</p>
-        <input id="ChatLeadName" type="text" data-chat-lead-name placeholder="Name">
-        <input id="ChatLeadPhone" type="tel" data-chat-lead-phone placeholder="Phone">
-        <input id="ChatLeadEmail" type="email" data-chat-lead-email placeholder="Email">
-        <p data-chat-lead-error hidden></p>
-        <button type="submit" data-chat-lead-submit>Start chat</button>
-        <button type="button" data-chat-lead-skip>Skip</button>
+    <div class="t-chat-lead" data-chat-lead-gate hidden>
+      <form class="t-chat-lead__form" data-chat-lead-form>
+        <p class="t-chat-lead__prompt" data-chat-lead-prompt>Share your contact details</p>
+        <input id="ChatLeadName" type="text" class="t-input" data-chat-lead-name placeholder="Name">
+        <input id="ChatLeadPhone" type="tel" class="t-input" data-chat-lead-phone placeholder="Phone">
+        <input id="ChatLeadEmail" type="email" class="t-input" data-chat-lead-email placeholder="Email">
+        <p class="t-chat-lead__error" data-chat-lead-error hidden></p>
+        <div class="t-chat-lead__actions">
+          <button type="submit" class="t-btn t-btn--primary" data-chat-lead-submit>Start chat</button>
+          <button type="button" class="t-btn t-btn--secondary" data-chat-lead-skip>Skip</button>
+        </div>
       </form>
     </div>
 
-    <div class="t-cart-body" data-chat-scroll>
-      <div data-chat-messages></div>
-      <div data-chat-quick>
-        <button type="button" data-chat-quick-btn="Shipping info">Shipping info</button>
+    <div class="t-cart-body t-chat-body" data-chat-scroll>
+      <div data-chat-hero hidden></div>
+      <div class="t-chat-messages" data-chat-messages></div>
+      <div class="t-chat-quick" data-chat-quick>
+        <button type="button" class="t-chat-quick__btn" data-chat-quick-btn="Shipping info">Shipping info</button>
       </div>
     </div>
 
     <div class="t-cart-footer" data-chat-footer>
-      <div data-chat-preview hidden>
+      <div class="t-chat-preview" data-chat-preview hidden>
         <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Attachment" data-chat-preview-img>
         <button type="button" data-chat-preview-remove aria-label="Remove">×</button>
       </div>
-      <form data-chat-form class="t-row-between">
+      <form data-chat-form class="t-chat-composer">
         <div data-chat-action-icons>
           <input type="file" data-chat-file hidden>
-          <button type="button" data-chat-attach aria-label="Attach">+</button>
+          <button type="button" class="t-chat-attach" data-chat-attach aria-label="Attach">+</button>
         </div>
         <input type="text" data-chat-input placeholder="Ask about gear..." class="t-search-input">
         {%- if shop.turnstileSiteKey != blank -%}

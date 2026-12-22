@@ -6,6 +6,12 @@
       <h1 class="t-sub__title">{{ section.settings.heading | default: 'Checkout' }}</h1>
     </div>
 
+    {%- if cart.item_count == 0 -%}
+      <div class="t-box t-center">
+        <p class="t-sub__sub">Your bag is empty. Add gear before checking out.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="t-btn t-btn--primary" data-button-hover-override>Shop all gear</a>
+      </div>
+    {%- else -%}
     <checkout-flow class="t-sub__split">
       <form class="t-box" data-checkout-form>
         <div class="t-field">
@@ -26,9 +32,9 @@
         {%- if section.settings.show_store_pickup -%}
           <div class="t-field" data-fulfillment-options>
             <label>Fulfillment</label>
-            <div class="t-row-between">
-              <label><input type="radio" name="fulfillmentMethod" value="delivery" checked> Delivery</label>
-              <label><input type="radio" name="fulfillmentMethod" value="pickup"> Store pickup</label>
+            <div class="t-radio-group">
+              <label class="t-radio-pill"><input type="radio" name="fulfillmentMethod" value="delivery" checked><span>Delivery</span></label>
+              <label class="t-radio-pill"><input type="radio" name="fulfillmentMethod" value="pickup"><span>Store pickup</span></label>
             </div>
           </div>
           <div class="t-field" data-pickup-fields hidden>
@@ -114,7 +120,7 @@
                 {%- endif -%}
                 <span>{{ item.product.title | default: item.title }} × {{ item.quantity }}</span>
               </div>
-              <span>{{ item.final_line_price | money }}</span>
+              <span class="t-price-val">{{ item.final_line_price | money }}</span>
             </div>
           {%- endfor -%}
         </div>
@@ -132,23 +138,24 @@
 
         <div class="t-row-between">
           <span>Subtotal</span>
-          <span data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price }}">{{ cart.items_subtotal_price | money }}</span>
+          <span class="t-price-val" data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price }}">{{ cart.items_subtotal_price | money }}</span>
         </div>
         <div class="t-row-between" data-checkout-discount-row{% if cart.total_discount == 0 %} hidden{% endif %}>
           <span>Discount</span>
-          <span data-checkout-discount data-raw-discount="{{ cart.total_discount }}">-{{ cart.total_discount | money }}</span>
+          <span class="t-price-val" data-checkout-discount data-raw-discount="{{ cart.total_discount }}">-{{ cart.total_discount | money }}</span>
         </div>
         <div class="t-row-between">
           <span>Shipping</span>
-          <span data-checkout-shipping>Calculated</span>
+          <span class="t-price-val" data-checkout-shipping>Calculated</span>
         </div>
         <div class="t-row-between">
           <strong>Total</strong>
-          <strong data-checkout-total>{{ cart.total_price | money }}</strong>
+          <strong class="t-price-val" data-checkout-total>{{ cart.total_price | money }}</strong>
         </div>
         <a href="{{ routes.cart_url }}" class="t-sub__sub">Return to bag</a>
       </aside>
     </checkout-flow>
+    {%- endif -%}
   </div>
 </div>
 

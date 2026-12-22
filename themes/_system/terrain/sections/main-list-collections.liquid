@@ -11,7 +11,7 @@
 
     {%- if collections.size > 0 -%}
       <div class="t-grid-auto" data-card-hover-override>
-        {%- for col in collections -%}
+        {%- for col in collections limit: 6 -%}
           <a href="{{ col.url }}" class="t-card" data-product-card>
             <div class="t-card__media" data-card-media>
               {%- if col.image != blank -%}

@@ -69,14 +69,14 @@
       <h3 class="t-card__title">
         <a href="{{ product.url | default: '#' }}">{{ product.title }}</a>
       </h3>
-      {%- if card_rating != blank and card_rating > 0 -%}
-        <div class="t-card__rating" data-card-rating>
+      <div class="t-card__rating" data-card-rating>
+        {%- if card_rating != blank and card_rating > 0 -%}
           <span>★ {{ card_rating }}</span>
           {%- if card_rev_count != blank and card_rev_count > 0 -%}
             <span>({{ card_rev_count }})</span>
           {%- endif -%}
-        </div>
-      {%- endif -%}
+        {%- endif -%}
+      </div>
       <div class="t-card__price">
         <span class="t-card__price-current">{{ product.price | money }}</span>
         {%- if product.compare_at_price > product.price -%}

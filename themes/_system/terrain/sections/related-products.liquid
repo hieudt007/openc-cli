@@ -6,7 +6,7 @@
     assign rec_col = product.collections.first | default: collections.all
     assign rec_list = rec_col.products
   endif
-  assign visible_count = 4
+  assign visible_count = 3
   assign overflow_index = visible_count | minus: 1
 -%}
 
@@ -26,9 +26,11 @@
       data-loading-label="Loading..."
     >
       <div class="t-grid-auto" data-paginated-grid data-card-hover-override data-lazy-batch-items>
+        {%- assign shown_count = 0 -%}
         {%- for item in rec_list limit: 8 -%}
-          {%- if item.id != product.id -%}
+          {%- if item.id != product.id and shown_count < 3 -%}
             {%- render 'product-card', product: item, show_quick_add: true, show_quick_view: false -%}
+            {%- assign shown_count = shown_count | plus: 1 -%}
           {%- endif -%}
           {%- if forloop.index0 == overflow_index -%}
             <span data-pagination-progress hidden></span>

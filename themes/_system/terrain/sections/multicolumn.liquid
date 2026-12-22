@@ -19,10 +19,15 @@
       </div>
     {%- endif -%}
 
-    <div class="t-mc__grid{% if section.blocks.size >= 4 %} t-mc__grid--carousel{% endif %}">
+    {%- assign first_block = section.blocks.first -%}
+    {%- assign is_icon_grid = false -%}
+    {%- if section.blocks.size == 3 and first_block.settings.image == blank and first_block.settings.icon != blank -%}
+      {%- assign is_icon_grid = true -%}
+    {%- endif -%}
+    <div class="t-mc__grid{% if section.blocks.size >= 4 %} t-mc__grid--carousel{% elsif is_icon_grid %} t-mc__grid--3{% endif %}">
       {%- for block in section.blocks -%}
         {%- assign is_wide = false -%}
-        {%- if section.blocks.size == 3 and forloop.last -%}
+        {%- if section.blocks.size == 3 and forloop.last and is_icon_grid == false -%}
           {%- assign is_wide = true -%}
         {%- endif -%}
         {%- assign is_split_card = false -%}
@@ -30,7 +35,7 @@
           {%- assign is_split_card = true -%}
         {%- endif -%}
         <div
-          class="t-mc__card{% if is_wide %} t-mc__card--wide{% endif %}{% if is_split_card %} t-mc__card--split{% endif %}"
+          class="t-mc__card{% if is_wide %} t-mc__card--wide{% endif %}{% if is_split_card %} t-mc__card--split{% endif %}{% if is_icon_grid %} t-mc__card--icon{% endif %}"
           data-product-card
           data-card-hover-override
           {{ block.shopify_attributes }}

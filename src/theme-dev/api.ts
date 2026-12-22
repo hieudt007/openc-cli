@@ -380,7 +380,7 @@ const MOCK_PROVINCES = [
   "Binh Duong", "Dong Nai", "Khanh Hoa", "Lam Dong", "Quang Ninh",
 ];
 const MOCK_PICKUP_STORES = [
-  { id: "store-1", name: "Muse Atelier — Flagship", address: "123 Demo Street, District 1, Ho Chi Minh City" },
+  { id: "store-1", name: "Terrain Gear Shop — Flagship", address: "123 Demo Street, District 1, Ho Chi Minh City" },
 ];
 
 function isValidEmail(value: unknown): value is string {

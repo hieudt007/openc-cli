@@ -12,21 +12,29 @@
       </div>
 
       <div class="t-box" data-review-form-wrap hidden style="margin-bottom: var(--space-8);">
-        <form data-review-form class="t-field">
-          <label for="RevName-{{ section.id }}">Name</label>
-          <input id="RevName-{{ section.id }}" type="text" class="t-input" data-review-name required>
-          <label for="RevComment-{{ section.id }}">Review</label>
-          <textarea id="RevComment-{{ section.id }}" class="t-textarea" rows="3" data-review-comment required></textarea>
-          <div style="display: flex; gap: var(--space-2);">
-            {%- for s in (1..5) -%}
-              {%- assign star_id = 'Star-' | append: section.id | append: '-' | append: s -%}
-              <label for="{{ star_id }}"><input id="{{ star_id }}" type="radio" name="rating" value="{{ s }}"{% if s == 5 %} checked{% endif %}> {{ s }}★</label>
-            {%- endfor -%}
+        <form data-review-form class="t-review-form">
+          <div class="t-field">
+            <label for="RevName-{{ section.id }}">Name</label>
+            <input id="RevName-{{ section.id }}" type="text" class="t-input" data-review-name placeholder="Your name" required>
+          </div>
+          <div class="t-field">
+            <label for="RevComment-{{ section.id }}">Review</label>
+            <textarea id="RevComment-{{ section.id }}" class="t-textarea" rows="3" data-review-comment placeholder="Share your experience with this gear..." required></textarea>
+          </div>
+          <div class="t-field">
+            <label>Rating</label>
+            <div class="t-review-stars">
+              {%- for s in (1..5) -%}
+                {%- assign star_id = 'Star-' | append: section.id | append: '-' | append: s -%}
+                <label for="{{ star_id }}" class="t-review-star"><input id="{{ star_id }}" type="radio" name="rating" value="{{ s }}"{% if s == 5 %} checked{% endif %}><span>{{ s }} ★</span></label>
+              {%- endfor -%}
+            </div>
           </div>
           {%- if section.settings.enable_upload -%}
-            <div data-upload-cta>
+            <div class="t-field">
+              <span data-upload-cta hidden>Choose files</span>
+              <span data-upload-hint hidden>Attach photos or short clips (max 5)</span>
               <input type="file" multiple accept="image/*,video/*" data-review-files>
-              <p class="t-sub__sub" data-upload-hint>Attach photos or short clips</p>
             </div>
           {%- endif -%}
           <button type="submit" class="t-btn t-btn--primary" data-review-submit data-button-hover-override>Submit review</button>

@@ -11,11 +11,16 @@
   data-reveal-override
 >
   <div class="t-cookie__card" data-cookie-card>
-    <p class="t-cookie__title">We respect your privacy</p>
+    <div class="t-row-between">
+      <p class="t-cookie__title">We respect your privacy</p>
+      <button type="button" class="t-overlay__close" data-cookie-action="decline" aria-label="Close">
+        {%- render 'icon', name: 'close', size: 16 -%}
+      </button>
+    </div>
     <p class="t-cookie__text">
       {{ section.settings.text | default: 'We use cookies to improve your browsing experience and analyze traffic.' }}
       {%- if section.settings.policy_text != blank -%}
-        <a href="{{ section.settings.policy_link | default: '/pages/faq' }}" class="t-cookie__link">{{ section.settings.policy_text }}</a>
+        {{ ' ' }}<a href="{{ section.settings.policy_link | default: '/pages/faq' }}" class="t-cookie__link">{{ section.settings.policy_text }}</a>
       {%- endif -%}
     </p>
     <div class="t-cookie__prefs" data-cookie-prefs hidden>
