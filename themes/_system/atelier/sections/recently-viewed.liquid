@@ -1,11 +1,12 @@
 {% comment %} Recently viewed: localStorage keeps only the ids; product data is fetched fresh. {% endcomment %}
 {{ 'sections/recently-viewed.css' | asset_url | stylesheet_tag }}
-<recently-viewed class="a-recent a-wrap" hidden data-id="{{ product.id }}" data-new="{{ 'New season' | t }}" data-sale="{{ 'Sale' | t }}" data-sold-out="{{ 'Sold out' | t }}" data-wish-label="{{ 'Add to wishlist' | t }}">
+<recently-viewed class="a-recent a-wrap" hidden data-id="{{ product.id }}" data-handle="{{ product.handle }}" data-root="{{ routes.root_url }}" data-new="{{ 'New season' | t }}" data-sale="{{ 'Sale' | t }}" data-sold-out="{{ 'Sold out' | t }}" data-wish-label="{{ 'Add to wishlist' | t }}">
   <template>{% render 'icon', name: 'heart' %}</template>
   <h2 class="a-title">{{ section.settings.heading | escape }}</h2>
   <div class="a-recent__track"></div>
 </recently-viewed>
-<script src="{{ 'recently-viewed.js' | asset_url }}" defer></script>
+{% assign rv_src = 'recently-viewed.js' | asset_url %}
+<script src="{% if rv_src contains '?' %}{{ rv_src }}&rv=2{% else %}{{ rv_src }}?rv=2{% endif %}" defer></script>
 
 {% schema %}
 {"name":"Recently viewed","settings":[{"type":"text","id":"heading","label":"Heading","default":"Recently viewed"}],"presets":[{"name":"Recently viewed"}]}
