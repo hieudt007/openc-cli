@@ -56,16 +56,18 @@
               </p>
               {%- if review.title != blank -%}<h3 class="review-card__title">{{ review.title | escape }}</h3>{%- endif -%}
               <p class="review-card__comment">{{ review.comment | escape }}</p>
-              {%- if review.attachmentUrls.size > 0 -%}
-                <div class="review-card__media">
-                  {%- for url in review.attachmentUrls -%}
-                    <button type="button" class="review-card__thumb" data-review-media-trigger data-zoom-src="{{ url | escape }}" aria-label="View review photo">
-                      <img src="{{ url | escape }}" alt="Review photo" loading="lazy">
-                    </button>
-                  {%- endfor -%}
-                </div>
-              {%- endif -%}
-              <p class="review-card__author">{{ review.customerName | default: 'Verified customer' | escape }}</p>
+              <div class="review-card__footer">
+                <p class="review-card__author">{{ review.customerName | default: 'Verified customer' | escape }}</p>
+                {%- if review.attachmentUrls.size > 0 -%}
+                  <div class="review-card__media">
+                    {%- for url in review.attachmentUrls -%}
+                      <button type="button" class="review-card__thumb" data-review-media-trigger data-zoom-src="{{ url | escape }}" aria-label="View review photo">
+                        <img src="{{ url | escape }}" alt="Review photo" loading="lazy">
+                      </button>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
             </article>
           {%- endfor -%}
         </div>
