@@ -54,7 +54,7 @@
 {%- endif -%}
 {%- if product.variants.size > 1 and is_available -%}{%- assign needs_choice = true -%}{%- endif -%}
 {%- assign variant_id = current_variant.id | default: product.id -%}
-{%- assign vendor_name = product.vendor | default: product.brand.title | default: product.brand | default: product.metafields.custom.vendor -%}
+{%- assign vendor_name = product.vendor | default: product.brand.title | default: product.brand -%}
 {%- assign show_wishlist = false -%}
 {%- assign has_vendor_block = false -%}
 {%- for block in section.blocks -%}
