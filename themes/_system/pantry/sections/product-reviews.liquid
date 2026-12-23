@@ -36,7 +36,7 @@
           {%- if product.reviews.size > 0 -%}
             <p class="pn-reviews__summary">
               <span class="stars" aria-hidden="true">{%- assign avg_rounded = product.avgRating | round -%}{%- for i in (1..5) -%}<span{% if i > avg_rounded %} class="is-off"{% endif %}>{% icon 'star' %}</span>{%- endfor -%}</span>
-              <span class="tabular-nums">{{ product.avgRating }}</span>
+              <span class="tabular-nums">{{ product.avgRating | round: 1 }}</span>
               <span>from {{ product.reviews.size }} {% if product.reviews.size == 1 %}review{% else %}reviews{% endif %}</span>
             </p>
           {%- endif -%}
@@ -66,7 +66,6 @@
         </div>
       {%- else -%}
         <div class="pn-reviews__empty">
-          <p class="pn-reviews__empty-mark" aria-hidden="true">_</p>
           <h3>no reviews yet</h3>
           <p>Be the first to tell other refillers how this one tastes, stores and cooks.</p>
         </div>
@@ -84,7 +83,7 @@
                 <p class="pn-reviews__step-title">How would you rate it?</p>
                 <div class="pn-reviews__stars" role="radiogroup" aria-label="Rating">
                   {%- for i in (1..5) -%}
-                    <button type="button" data-review-star="{{ i }}" aria-checked="false" aria-label="{{ i }} stars">{% icon 'star' %}</button>
+                    <button type="button" value="{{ i }}" data-review-star="{{ i }}" aria-checked="false" aria-label="{{ i }} stars">{% icon 'star' %}</button>
                   {%- endfor -%}
                 </div>
                 <input type="hidden" name="rating" value="0" data-review-rating-input>

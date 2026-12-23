@@ -50,10 +50,10 @@
                 <div class="pn-list__panel" data-filter-panel hidden>
                   <form class="pn-list__price-form" data-price-filter-form method="get" action="{{ collection.url | escape }}">
                     <div class="pn-list__price-row">
-                      <label class="field"><span class="field__label">Min price</span>
+                      <label class="field"><span class="field__label">Min price (₫)</span>
                         <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.gte" data-price-min placeholder="0"></label>
-                      <label class="field"><span class="field__label">Max price</span>
-                        <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.lte" data-price-max placeholder="50"></label>
+                      <label class="field"><span class="field__label">Max price (₫)</span>
+                        <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.lte" data-price-max placeholder="500000"></label>
                     </div>
                     <button type="submit" class="button button--sm">Apply</button>
                     <a class="button button--outline button--sm" href="{{ collection.url | escape }}">Clear filters</a>
@@ -85,7 +85,6 @@
           {% paginate collection.products by 24 %}{% render 'pagination', paginate: paginate %}{% endpaginate %}
         {%- else -%}
           <div class="pn-empty">
-            <p class="pn-empty__mark" aria-hidden="true">_</p>
             <h2>nothing on this shelf yet</h2>
             <p>No products found in this collection. It may be between deliveries — browse the rest of the store meanwhile.</p>
             <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>

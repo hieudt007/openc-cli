@@ -48,6 +48,7 @@
         }
         if (back) { e.preventDefault(); show(Math.max(1, current - 1)); }
         if (next) {
+          if (current >= 3) return;
           var msg = wrap.querySelector('[data-review-step-msg]');
           var ok = true;
           if (current === 1) ok = Number(wrap.querySelector('input[data-review-rating-input]')?.value || 0) > 0;
@@ -124,7 +125,8 @@
       var nearFooter = footer && footer.getBoundingClientRect().top < viewH - 40;
       var cookie = document.querySelector('cookie-consent');
       var cookieOpen = cookie && !cookie.hidden && cookie.offsetParent !== null;
-      var show = !cookieOpen;
+      var overlayOpen = document.querySelector('[data-overlay][data-open="true"]');
+      var show = window.scrollY > 240 && !cookieOpen && !overlayOpen;
       if (show) document.body.setAttribute('data-fab-show', 'true');
       else document.body.removeAttribute('data-fab-show');
     };
@@ -179,6 +181,20 @@
     sync();
     setTimeout(sync, 400);
     setTimeout(sync, 1200);
+    var tries = 0;
+    var preselect = setInterval(function () {
+      tries += 1;
+      if (!province || tries > 20) { clearInterval(preselect); return; }
+      if (province.value) { clearInterval(preselect); return; }
+      var opt = [...province.options].find(function (o) { return /ho chi minh/i.test(o.value); });
+      if (opt) {
+        province.value = opt.value;
+        province.dispatchEvent(new Event('change', { bubbles: true }));
+        clearInterval(preselect);
+      }
+    }, 300);
+    var summary = form.querySelector('.pn-checkout__details');
+    if (summary && window.innerWidth < 750) summary.removeAttribute('open');
   }
 
   /* Sticky bar must not duplicate the buy button while it is on screen. */
@@ -188,7 +204,7 @@
     if (!bar || !buy) return;
     var sync = function () {
       var r = buy.getBoundingClientRect();
-      var inView = r.bottom > 0 && r.top < window.innerHeight;
+      var inView = window.scrollY < 600 || (r.bottom > 0 && r.top < window.innerHeight);
       document.body.dataset.buyInView = inView ? 'true' : 'false';
       if (inView && bar.getAttribute('data-visible') === 'true') {
         bar.removeAttribute('data-visible');
@@ -198,6 +214,7 @@
     };
     window.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('resize', sync, { passive: true });
+    setInterval(sync, 400);
     new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ['data-visible'] });
     sync();
   }

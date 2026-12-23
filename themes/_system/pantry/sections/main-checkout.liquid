@@ -30,7 +30,6 @@
     <h1 class="pn-checkout__title">/{{ section.settings.heading | default: 'checkout' | downcase | escape }}</h1>
     {%- if cart.items.size == 0 -%}
       <div class="pn-empty">
-        <p class="pn-empty__mark" aria-hidden="true">_</p>
         <h2>your basket is empty</h2>
         <p>Add something from the shelves first, then come back to check out.</p>
         <a class="button button--lg" href="{{ routes.all_products_collection_url | escape }}">Continue shopping</a>
@@ -101,7 +100,7 @@
                     <label class="field"><span class="field__label">Province</span>
                       <select id="CheckoutProvince" class="field__input" name="customerProvince" data-checkout-province>
                         <option value="">Select province</option>
-                        <option value="Ho Chi Minh">Ho Chi Minh</option>
+                        <option value="Ho Chi Minh" selected>Ho Chi Minh</option>
                         <option value="Ha Noi">Ha Noi</option>
                         <option value="Da Nang">Da Nang</option>
                         <option value="Can Tho">Can Tho</option>
@@ -152,8 +151,8 @@
               {%- if shop.turnstileSiteKey -%}
                 <div data-checkout-turnstile data-sitekey="{{ shop.turnstileSiteKey | escape }}" data-appearance="light"></div>
               {%- endif -%}
-              <button type="submit" class="button button--lg button--full" data-checkout-submit disabled>Place order</button>
-              <p class="pn-checkout__hint" data-checkout-hint>Select a province to see the delivery fee and your total.</p>
+              <button type="submit" class="button button--lg button--full" data-checkout-submit>Place order</button>
+              <p class="pn-checkout__hint" data-checkout-hint hidden>Select a province to see the delivery fee and your total.</p>
               <a class="pn-checkout__return" href="{{ routes.cart_url | escape }}">Return to basket</a>
             </section>
           </div>
@@ -161,7 +160,7 @@
             <details class="pn-checkout__details" open>
               <summary class="pn-checkout__toggle">
                 <span>Order summary {% icon 'chevron-down' %}</span>
-                <span class="price" data-checkout-total>—</span>
+                <span class="price" data-checkout-total>{{ cart.total_price | money }}</span>
               </summary>
               <div class="pn-checkout__summary-body">
                 <ul class="pn-checkout__items" data-checkout-summary-items>
@@ -197,9 +196,9 @@
                   <div data-checkout-discount-row {% unless cart.total_discount > 0 %}hidden{% endunless %}>
                     <dt>Discount</dt>
                     <dd class="price" data-checkout-discount data-raw-discount="{{ cart.total_discount }}">-{{ cart.total_discount | money }}</dd></div>
-                  <div><dt>Shipping</dt><dd data-checkout-shipping>Select province</dd></div>
+                  <div><dt>Shipping</dt><dd data-checkout-shipping>Calculated below</dd></div>
                   <div class="pn-checkout__grand"><dt>Total</dt>
-                    <dd class="price" data-checkout-total>—</dd></div>
+                    <dd class="price" data-checkout-total>{{ cart.total_price | money }}</dd></div>
                 </dl>
               </div>
             </details>

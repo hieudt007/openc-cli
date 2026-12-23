@@ -19,7 +19,6 @@
 <div class="pn-login" data-layout-mode="full" data-appearance="light" data-reveal data-reveal-override=""
   data-button-hover-override="">
   <div class="container pn-login__inner">
-    <p class="pn-login__mark" aria-hidden="true">pantry_</p>
     <h1 class="pn-login__title">{{ section.settings.heading | default: 'sign in' | escape }}</h1>
     {%- if section.settings.subheading != blank -%}<p class="pn-login__sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
     <customer-login class="pn-login__card">
@@ -27,7 +26,7 @@
       <form class="pn-login__form" data-otp-request-form>
         <label class="field"><span class="field__label">Email or phone number</span>
           <input id="LoginIdentifier" class="field__input field__input--lg" type="text" name="identifier"
-            autocomplete="username" placeholder="you@example.com" required></label>
+            autocomplete="username" placeholder="Email or phone" required></label>
         {%- if shop.turnstileSiteKey -%}
           <div data-auth-turnstile data-sitekey="{{ shop.turnstileSiteKey | escape }}" data-appearance="light"></div>
         {%- endif -%}

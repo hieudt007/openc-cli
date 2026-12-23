@@ -23,7 +23,7 @@
       {%- if section.settings.image != blank -%}
         <img src="{{ section.settings.image | image_url: width: 1200 }}" alt="{{ section.settings.heading | escape }}" width="1200" height="1500" loading="lazy">
       {%- else -%}
-        <span class="pn-iwt__placeholder" aria-hidden="true">{{ section.settings.heading | slice: 0 | downcase | escape }}</span>
+        <span class="pn-iwt__placeholder" aria-hidden="true">{% icon 'package' %}</span>
       {%- endif -%}
     </div>
     <div class="pn-iwt__copy" data-banner-content>

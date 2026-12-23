@@ -47,10 +47,10 @@
                 <div class="pn-list__panel" data-filter-panel hidden>
                   <form class="pn-list__price-form" data-price-filter-form method="get" action="/products">
                     <div class="pn-list__price-row">
-                      <label class="field"><span class="field__label">Min price</span>
+                      <label class="field"><span class="field__label">Min price (₫)</span>
                         <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.gte" data-price-min placeholder="0"></label>
-                      <label class="field"><span class="field__label">Max price</span>
-                        <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.lte" data-price-max placeholder="50"></label>
+                      <label class="field"><span class="field__label">Max price (₫)</span>
+                        <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.lte" data-price-max placeholder="500000"></label>
                     </div>
                     <button type="submit" class="button button--sm">Apply</button>
                     <a class="button button--outline button--sm" href="/products">Clear filters</a>
@@ -82,7 +82,6 @@
           {% paginate list_col.products by 24 %}{% render 'pagination', paginate: paginate %}{% endpaginate %}
         {%- else -%}
           <div class="pn-empty">
-            <p class="pn-empty__mark" aria-hidden="true">_</p>
             <h2>the shelves are empty</h2>
             <p>No products are listed right now. Check back after the next delivery.</p>
             <a class="button" href="/collections">Browse collections</a>

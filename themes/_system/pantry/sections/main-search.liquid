@@ -33,17 +33,17 @@
       </p>
       {%- if search.results.size > 0 -%}
         <collection-facets>
-          <div class="pn-search__bar">
+          {%- if search.results_count > 1 -%}<div class="pn-search__bar">
             <div class="filter-popover" data-filter-popover>
               <button type="button" class="button button--outline button--sm" data-filter-toggle aria-expanded="false">{% icon 'filter' %} Filter</button>
               <div class="pn-search__panel" data-filter-panel hidden>
                 <form class="pn-search__price-form" data-price-filter-form method="get" action="{{ routes.search_url | escape }}">
                   <input type="hidden" name="q" value="{{ search.terms | escape }}">
                   <div class="pn-search__price-row">
-                    <label class="field"><span class="field__label">Min price</span>
+                    <label class="field"><span class="field__label">Min price (₫)</span>
                       <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.gte" data-price-min placeholder="0"></label>
-                    <label class="field"><span class="field__label">Max price</span>
-                      <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.lte" data-price-max placeholder="50"></label>
+                    <label class="field"><span class="field__label">Max price (₫)</span>
+                      <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.lte" data-price-max placeholder="500000"></label>
                   </div>
                   <button type="submit" class="button button--sm">Apply</button>
                 </form>
@@ -56,7 +56,7 @@
               <option value="price-descending">Price: High to Low</option>
             </select>
           </div>
-          <div class="pn-search__grid" data-paginated-grid>
+          {%- endif -%}<div class="pn-search__grid{% if search.results_count == 1 %} pn-search__grid--single{% endif %}" data-paginated-grid>
             {%- for item in search.results -%}
               {%- if item.object_type == 'product' or item.price -%}
                 {% render 'product-card', product: item, show_quick_add: true, show_quick_view: true %}
@@ -73,7 +73,6 @@
         </collection-facets>
       {%- else -%}
         <div class="pn-empty">
-          <p class="pn-empty__mark" aria-hidden="true">_</p>
           <h2>nothing matched that</h2>
           <p>Try a shorter word, check the spelling, or browse the shelves instead.</p>
           <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>
@@ -81,7 +80,6 @@
       {%- endif -%}
     {%- else -%}
       <div class="pn-empty">
-        <p class="pn-empty__mark" aria-hidden="true">_</p>
         <h2>what are you refilling?</h2>
         <p>Search for a staple, a fruit, or anything else on the shelves.</p>
         <a class="button button--outline" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>

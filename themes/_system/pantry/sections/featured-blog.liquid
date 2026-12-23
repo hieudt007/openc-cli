@@ -16,7 +16,7 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-{%- assign blog_obj = section.settings.blog -%}
+{%- assign blog_obj = blogs[section.settings.blog] -%}
 <div class="pn-fblog section-pad" data-reveal data-reveal-override="" data-button-hover-override="">
   <div class="container">
     <div class="pn-fblog__head">
@@ -29,7 +29,7 @@
       {%- endif -%}
     </div>
     <div class="pn-fblog__grid" data-reveal-group data-stagger>
-      {%- for article in blog_obj.articles limit: 4 -%}
+      {%- for article in blog_obj.articles limit: 3 -%}
         <article class="pn-fblog__card" data-product-card data-hover>
           <a class="pn-fblog__media" href="{{ article.url | escape }}" data-card-media aria-label="{{ article.title | escape }}">
             {%- if article.image -%}

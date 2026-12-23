@@ -117,11 +117,7 @@
                 {%- endif -%}
               {%- when 'category' -%}
                 {%- if product.collections.size > 0 -%}
-                  <p class="pn-pdp__cats">
-                    {%- for coll in product.collections -%}
-                      <a class="badge" href="{{ coll.url | escape }}">{{ coll.title | escape }}</a>
-                    {%- endfor -%}
-                  </p>
+                  <p class="pn-pdp__cats">{%- for coll in product.collections -%}<a class="pn-pdp__cat" href="{{ coll.url | escape }}">{{ coll.title | escape }}</a>{%- endfor -%}</p>
                 {%- endif -%}
               {%- when 'title' -%}
                 {%- if block.settings.show_vendor and product.vendor != blank -%}<p class="eyebrow">{{ product.vendor | escape }}</p>{%- endif -%}
@@ -133,7 +129,7 @@
                 {%- if rating_value > 0 or block.settings.show_zero_rating -%}
                   <p class="pn-pdp__rating">
                     <span class="stars" aria-hidden="true">{%- assign rating_rounded = rating_value | round -%}{%- for i in (1..5) -%}<span{% if i > rating_rounded %} class="is-off"{% endif %}>{% icon 'star' %}</span>{%- endfor -%}</span>
-                    <span class="tabular-nums">{{ rating_value }}</span>
+                    <span class="tabular-nums">{{ rating_value | round: 1 }}</span>
                     <a href="#ProductReviews">Customer reviews ({{ rating_count }})</a>
                   </p>
                 {%- endif -%}
@@ -142,11 +138,7 @@
                   <span class="price price--compare" data-pdp-compare {% unless product.compare_at_price > product.price %}hidden{% endunless %}>{{ product.compare_at_price | money }}</span>
                   <span class="price" data-pdp-price>{{ product.price | money }}</span>
                 </p>
-                <div class="pn-pdp__attrs">
-                  <span class="pn-pdp__attr">Refillable</span>
-                  <span class="pn-pdp__attr">Plastic-free</span>
-                  {%- if product.vendor != blank -%}<span class="pn-pdp__attr">{{ product.vendor | escape }}</span>{%- endif -%}
-                </div>
+                <p class="pn-pdp__attrs">Refillable · Plastic-free{%- if product.vendor != blank %} · {{ product.vendor | escape }}{%- endif -%}</p>
                 {%- if block.settings.show_tax_note -%}<p class="pn-pdp__tax">Taxes and shipping calculated at checkout.</p>{%- endif -%}
               {%- when 'sku' -%}
                 {%- assign active_sku = current_variant.sku | default: product.sku -%}

@@ -67,11 +67,7 @@
         {%- if card_rev_count > 0 -%}<span class="pn-card__rev-count">({{ card_rev_count }})</span>{%- endif -%}
       </p>
     {%- endif -%}
-    <div class="pn-card__attrs">
-      {%- if product.vendor != blank -%}<span class="pn-card__attr">{{ product.vendor | escape }}</span>{%- endif -%}
-      <span class="pn-card__attr">Refillable</span>
-      {%- if product.available -%}<span class="pn-card__attr">In stock</span>{%- endif -%}
-    </div>
+    {%- if product.vendor != blank -%}<p class="pn-card__vendor">{{ product.vendor | escape }}</p>{%- endif -%}
   </div>
   <span class="sr-only">{{ first_variant.id | escape }}</span>
 </article>

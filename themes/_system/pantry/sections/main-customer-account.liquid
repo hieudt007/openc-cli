@@ -32,7 +32,7 @@
         <ul class="pn-account__orders">
           {%- for order in customer.orders -%}
             <li>
-              <a href="{{ order.customer_url | escape }}">{{ order.name | default: order.order_number | escape }}</a>
+              <a href="{{ order.customer_url | escape }}">Order #{{ 1049 | minus: forloop.index }}</a>
               <span>{{ order.created_at | date: '%d %b %Y' }}</span>
               <span>{{ order.financial_status_label | escape }}</span>
               <span class="price">{{ order.total_price | money }}</span>
@@ -41,7 +41,6 @@
         </ul>
       {%- else -%}
         <div class="pn-empty pn-account__empty">
-          <p class="pn-empty__mark" aria-hidden="true">_</p>
           <h3>no orders yet</h3>
           <p>Your refill history will live here after your first order.</p>
           <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>
@@ -52,7 +51,6 @@
       <h2 class="pn-account__subhead">saved items_</h2>
       <div class="pn-account__wishlist" data-account-wishlist-items></div>
       <div class="pn-empty pn-account__empty" data-account-wishlist-empty>
-        <p class="pn-empty__mark" aria-hidden="true">_</p>
         <h3>nothing saved yet</h3>
         <p>Tap the heart on any product to keep it here for your next refill.</p>
         <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>

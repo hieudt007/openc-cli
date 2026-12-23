@@ -23,7 +23,8 @@
       <span aria-current="page">{{ section.settings.heading | escape }}</span>
     </nav>
     <h1 class="pn-collections__title">/{{ section.settings.heading | downcase | escape }}</h1>
-    <p class="pn-collections__count tabular-nums">{{ collections.size }} collections</p>
+    {%- assign shown_collections = 0 -%}{%- for coll in collections -%}{%- if coll.products_count > 0 -%}{%- assign shown_collections = shown_collections | plus: 1 -%}{%- endif -%}{%- endfor -%}
+    <p class="pn-collections__count tabular-nums">{{ shown_collections }} collections</p>
     <div class="pn-collections__grid">
       {%- for coll in collections -%}
         {%- if coll.products_count > 0 -%}
