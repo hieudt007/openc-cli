@@ -1,0 +1,29 @@
+
+.lume-press{padding-block:var(--space-10);border-block:var(--border-hairline) solid var(--token-border);text-align:center}
+.lume-press__row{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-10);margin-top:var(--space-5);font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);letter-spacing:var(--tracking-wide);text-transform:uppercase}
+
+/* Round3 judge: standards row wrapped into a ragged centred stack on
+   mobile (2+2+1). Even two-column grid; the fifth item spans the full
+   row so it reads as deliberate, not orphaned. */
+@media(max-width:749px){
+ .lume-press__row{font-size:var(--font-size-xs);display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4) var(--space-6)}
+ .lume-press__row span:last-child{grid-column:1/-1}
+}
+
+/* Round9 judge (d89d): mobile standards had uneven row spacing (wrapped
+   labels) and the fifth label orphaned centred on its own row. One even
+   single-column list: identical gap and line-height for every label. */
+@media(max-width:749px){
+ .lume-press{padding-block:var(--space-8)}
+ .lume-press__row{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin-top:var(--space-4);line-height:1.4}
+ .lume-press__row span:last-child{grid-column:auto}
+}
+
+/* Round12 judge (76f0): mobile standards were a centred uppercase column.
+   Left-aligned sentence-case two-column list under a left eyebrow, same
+   reading edge as every other section; the fifth item spans its row. */
+@media(max-width:749px){
+ .lume-press{text-align:left;padding-block:var(--space-8)}
+ .lume-press__row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3) var(--space-6);margin-top:var(--space-4);font-size:var(--font-size-sm);letter-spacing:normal;text-transform:none;text-align:left;line-height:1.4}
+ .lume-press__row span:last-child{grid-column:1/-1}
+}

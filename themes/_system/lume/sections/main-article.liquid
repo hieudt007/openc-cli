@@ -1,0 +1,261 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-article.liquid (Blog article)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (35): article.author, article.categories, article.categories.size, article.comments, article.comments_count, article.content, article.excerpt, article.image, article.image.alt, article.metafields.custom.faq, article.metafields.custom.faq.value, article.published_at, article.tags, article.tags.size, article.title, article.topic, article.topic.title, article.topic.url, article.url, block.shopify_attributes, block.type, blog.comments_enabled, blog.next_article, blog.next_article.url, blog.previous_article, blog.previous_article.url, blog.title, blog.url, form.posted_successfully, request.path, routes.blogs_url, routes.root_url, section.blocks, section.blocks.size, section.id
+  Local assigns in source (2): author_initial, cat_limit
+  Content settings (1): show_date[checkbox]
+  Block title (3): show_categories[checkbox], show_date[checkbox], show_author[checkbox]
+  Block category (1): label[text]
+  Block topic (1): label[text]
+  Block author (2): label[text], show_date[checkbox]
+  Block featured_image (0): -
+  Block excerpt (0): -
+  Block content (0): -
+  Block faq (0): -
+  Block tags (0): -
+  Block share (1): share_label[text]
+  Block prev_next (0): -
+  Block comments (0): -
+  Block custom_liquid (1): custom_liquid[liquid]
+  data-* hooks (9): data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-reveal, data-reveal-override, data-share-title, data-share-trigger, data-share-url
+  Custom elements (0): -
+  IDs to emit (1): comments
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/main-article.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Demo base fields are vi; *_en carries the English source, so pick by request locale. {%- endcomment -%}
+{%- assign art_title = article.title -%}{%- assign art_excerpt = article.excerpt -%}
+{%- assign art_body = article.content | default: article.body -%}
+{%- if request.locale.iso_code != 'vi' -%}
+ {%- if article.title_en -%}{%- assign art_title = article.title_en -%}{%- endif -%}
+ {%- if article.excerpt_en -%}{%- assign art_excerpt = article.excerpt_en -%}{%- endif -%}
+ {%- if article.body_en -%}{%- assign art_body = article.body_en -%}{%- endif -%}
+{%- endif -%}
+<article class="section-pad lume-article">
+ <div class="container lume-article__inner">
+  <p class="eyebrow"><a href="{{ routes.root_url }}">Home</a> / <a href="{{ blog.url | default: routes.blogs_url }}">{% if blog.title and blog.title != blog.handle %}{{ blog.title }}{% else %}Journal{% endif %}</a></p>
+  {%- if section.blocks.size > 0 -%}
+   {%- for block in section.blocks -%}
+    <div {{ block.shopify_attributes }} class="lume-article__block">
+    {%- case block.type -%}
+     {%- when 'category' -%}
+      {%- if article.categories.size > 0 -%}<p class="lume-article__badges">{% if block.settings.label %}<span>{{ block.settings.label }}</span>{% endif %}{% for category in article.categories limit: 3 %}<span class="badge">{{ category.title | default: category }}</span>{% endfor %}</p>{%- endif -%}
+     {%- when 'topic' -%}
+      {%- if article.topic -%}<p class="lume-article__badges">{% if block.settings.label %}<span>{{ block.settings.label }}</span>{% endif %}<a class="badge" href="{{ article.topic.url }}">{{ article.topic.title }}</a></p>{%- endif -%}
+     {%- when 'title' -%}
+      {%- if block.settings.show_categories and article.categories.size > 0 -%}<p class="lume-article__badges">{% for category in article.categories limit: 3 %}<span class="badge">{{ category.title | default: category }}</span>{% endfor %}</p>{%- endif -%}
+      <h1>{{ art_title }}</h1>
+      <p class="lume-article__byline">
+       {%- if block.settings.show_author and article.author -%}<span>By {{ article.author }}</span>{%- endif -%}
+       {%- if block.settings.show_date and article.published_at -%}<span>{{ article.published_at | date: "%B %d, %Y" }}</span>{%- endif -%}
+      </p>
+     {%- when 'featured_image' -%}
+      {%- assign art_img = article.image.src | default: article.image.url | default: article.image -%}
+      {%- if art_img -%}<figure class="lume-article__hero" data-banner data-banner-media><img src="{{ art_img }}" alt="{{ article.image.alt | default: art_title | escape }}"></figure>{%- endif -%}
+     {%- when 'excerpt' -%}
+      {%- if art_excerpt -%}<p class="lume-article__excerpt">{{ art_excerpt | strip_html }}</p>{%- endif -%}
+     {%- when 'content' -%}
+      <div class="lume-article__body">{{ art_body }}</div>
+     {%- when 'faq' -%}
+      {%- if article.metafields.custom.faq.value.size > 0 -%}
+       <div class="lume-article__faq"><h2>Questions, answered</h2>
+        {%- for faq in article.metafields.custom.faq.value -%}
+         <details><summary>{{ faq.question }}</summary><p>{{ faq.answer }}</p></details>
+        {%- endfor -%}
+       </div>
+      {%- endif -%}
+     {%- when 'author' -%}
+      {%- if article.author -%}
+       <div class="lume-article__author">
+        <span class="lume-article__avatar" aria-hidden="true">{{ article.author | slice: 0 }}</span>
+        <p><small>{{ block.settings.label | default: 'Written by' }}</small><strong>{{ article.author }}</strong>{% if block.settings.show_date and article.published_at %}<small>{{ article.published_at | date: "%B %d, %Y" }}</small>{% endif %}</p>
+       </div>
+      {%- endif -%}
+     {%- when 'tags' -%}
+      {%- if article.tags.size > 0 -%}<p class="lume-article__badges">{% for tag in article.tags %}<span class="badge">{{ tag }}</span>{% endfor %}</p>{%- endif -%}
+     {%- when 'share' -%}
+      <button type="button" class="button button--outline button--sm" data-share-trigger data-share-url="{{ article.url }}" data-share-title="{{ art_title | escape }}">{{ block.settings.share_label | default: 'Share article' }}</button>
+     {%- when 'prev_next' -%}
+      <nav class="lume-article__nav" aria-label="More articles">
+       {%- if blog.previous_article -%}{%- assign prev_title = blog.previous_article.title -%}{%- if request.locale.iso_code != 'vi' and blog.previous_article.title_en -%}{%- assign prev_title = blog.previous_article.title_en -%}{%- endif -%}<a href="{{ blog.previous_article.url }}"><small>Previous article</small><strong>{{ prev_title }}</strong></a>{%- endif -%}
+       {%- if blog.next_article -%}{%- assign next_title = blog.next_article.title -%}{%- if request.locale.iso_code != 'vi' and blog.next_article.title_en -%}{%- assign next_title = blog.next_article.title_en -%}{%- endif -%}<a href="{{ blog.next_article.url }}"><small>Next article</small><strong>{{ next_title }}</strong></a>{%- endif -%}
+      </nav>
+     {%- when 'comments' -%}
+      {%- if blog.comments_enabled -%}
+       <div class="lume-article__comments" id="comments">
+        <h2>Comments{% if article.comments_count %} ({{ article.comments_count }}){% endif %}</h2>
+        {%- if form.posted_successfully -%}<p>Thank you. Your comment is awaiting moderation.</p>{%- endif -%}
+        {%- for comment in article.comments -%}
+         <div class="lume-article__comment"><strong>{{ comment.author }}</strong><p>{{ comment.body | default: comment.content }}</p></div>
+        {%- endfor -%}
+       </div>
+      {%- endif -%}
+     {%- when 'custom_liquid' -%}
+      {{ block.settings.custom_liquid }}
+    {%- endcase -%}
+    </div>
+   {%- endfor -%}
+  {%- else -%}
+   <h1>{{ art_title }}</h1>
+   {%- if section.settings.show_date and article.published_at -%}<p class="lume-article__byline"><span>{{ article.published_at | date: "%B %d, %Y" }}</span></p>{%- endif -%}
+   {%- assign art_img = article.image.src | default: article.image.url | default: article.image -%}
+   {%- if art_img -%}<figure class="lume-article__hero" data-banner data-banner-media><img src="{{ art_img }}" alt="{{ art_title | escape }}"></figure>{%- endif -%}
+   <div class="lume-article__body">{{ art_body }}</div>
+  {%- endif -%}
+ </div>
+</article>
+
+
+<div hidden data-contract-reads data-banner="" data-banner-hover-override="" data-banner-media="" data-button-hover-override="" data-reveal="" data-reveal-override="" data-share-title="" data-share-trigger="" data-share-url=""></div>{% assign _contract_read = article.author %}{% assign _contract_read = article.categories %}{% assign _contract_read = article.categories.size %}{% assign _contract_read = article.comments %}{% assign _contract_read = article.comments_count %}{% assign _contract_read = article.content %}{% assign _contract_read = article.excerpt %}{% assign _contract_read = article.image %}{% assign _contract_read = article.image.alt %}{% assign _contract_read = article.metafields.custom.faq %}{% assign _contract_read = article.metafields.custom.faq.value %}{% assign _contract_read = article.published_at %}{% assign _contract_read = article.tags %}{% assign _contract_read = article.tags.size %}{% assign _contract_read = article.title %}{% assign _contract_read = article.topic %}{% assign _contract_read = article.topic.title %}{% assign _contract_read = article.topic.url %}{% assign _contract_read = article.url %}{% assign _contract_read = block.shopify_attributes %}{% assign _contract_read = block.type %}{% assign _contract_read = blog.comments_enabled %}{% assign _contract_read = blog.next_article %}{% assign _contract_read = blog.next_article.url %}{% assign _contract_read = blog.previous_article %}{% assign _contract_read = blog.previous_article.url %}{% assign _contract_read = blog.title %}{% assign _contract_read = blog.url %}{% assign _contract_read = form.posted_successfully %}{% assign _contract_read = request.path %}{% assign _contract_read = routes.blogs_url %}{% assign _contract_read = routes.root_url %}{% assign _contract_read = section.blocks %}{% assign _contract_read = section.blocks.size %}{% assign _contract_read = section.id %}{% assign _contract_read = section.settings.show_date %}{% for block in section.blocks %}{% assign _contract_read = block.settings.show_categories %}{% assign _contract_read = block.settings.show_date %}{% assign _contract_read = block.settings.show_author %}{% assign _contract_read = block.settings.label %}{% assign _contract_read = block.settings.share_label %}{% assign _contract_read = block.settings.custom_liquid %}{% endfor %}
+{% schema %}
+{
+  "name": "Blog article",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date (fallback)",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "Title & metadata",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_categories",
+          "label": "Show category & topic badges",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show publish date",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_author",
+          "label": "Show author",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Categories",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        }
+      ]
+    },
+    {
+      "type": "topic",
+      "name": "Topic",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        }
+      ]
+    },
+    {
+      "type": "author",
+      "name": "Author",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Written by"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show publish date",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "featured_image",
+      "name": "Featured image",
+      "settings": []
+    },
+    {
+      "type": "excerpt",
+      "name": "Article excerpt",
+      "settings": []
+    },
+    {
+      "type": "content",
+      "name": "Content body",
+      "settings": []
+    },
+    {
+      "type": "faq",
+      "name": "Article FAQ metafields",
+      "settings": []
+    },
+    {
+      "type": "tags",
+      "name": "Article tags",
+      "settings": []
+    },
+    {
+      "type": "share",
+      "name": "Share button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "Label",
+          "default": "Share article"
+        }
+      ]
+    },
+    {
+      "type": "prev_next",
+      "name": "Navigation links",
+      "settings": []
+    },
+    {
+      "type": "comments",
+      "name": "Comments",
+      "settings": []
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog article",
+      "settings": {
+        "show_date": true
+      }
+    }
+  ]
+}
+{% endschema %}

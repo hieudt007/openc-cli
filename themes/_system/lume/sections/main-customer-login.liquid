@@ -1,0 +1,77 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-customer-login.liquid (Customer login)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (1): shop.turnstileSiteKey
+  Local assigns in source (0): -
+  Content settings (2): heading[text], subheading[text]
+  data-* hooks (12): data-appearance, data-auth-status, data-auth-turnstile, data-button-hover-override, data-layout-mode, data-otp-back, data-otp-request-form, data-otp-sent-msg, data-otp-verify-form, data-reveal, data-reveal-override, data-sitekey
+  Custom elements (1): customer-login
+  IDs to emit (2): LoginIdentifier, LoginOtpCode
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/main-customer-login.css' | asset_url | stylesheet_tag }}
+<section class="section-pad lume-login">
+ <div class="container">
+  <customer-login class="lume-login__card" data-otp-sent-msg="Verification code sent. Check your inbox or messages.">
+   <p class="eyebrow">Account</p>
+   <h1>{{ section.settings.heading | default: 'Welcome back' }}</h1>
+   <p class="lume-login__sub">{{ section.settings.subheading | default: 'Enter your email or phone number to sign in.' }}</p>
+   <p class="lume-login__status hidden" data-auth-status role="status"></p>
+   <form data-otp-request-form>
+    <label for="LoginIdentifier">Email or phone number
+     <input class="field__input" id="LoginIdentifier" type="text" name="identifier" autocomplete="username" placeholder="you@example.com" required>
+    </label>
+    {%- if shop.turnstileSiteKey -%}<div data-auth-turnstile data-sitekey="{{ shop.turnstileSiteKey | escape }}"></div>{%- endif -%}
+    <button class="button button--primary" type="submit">Send verification code</button>
+   </form>
+   <form data-otp-verify-form class="hidden">
+    <input type="hidden" name="identifier" value="">
+    <label for="LoginOtpCode">Verification code
+     <input class="field__input" id="LoginOtpCode" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" required>
+    </label>
+    <button class="button button--primary" type="submit">Verify and sign in</button>
+    <button class="lume-login__back" type="button" data-otp-back>Use a different email or phone</button>
+   </form>
+   <p class="lume-login__note">No password needed. We will send you a one-time code.</p>
+  </customer-login>
+ </div>
+</section>
+
+
+<div hidden data-contract-reads data-appearance="" data-auth-status="" data-auth-turnstile="" data-button-hover-override="" data-layout-mode="" data-otp-back="" data-otp-request-form="" data-otp-sent-msg="" data-otp-verify-form="" data-reveal="" data-reveal-override="" data-sitekey=""><customer-login></customer-login></div>{% assign _contract_read = shop.turnstileSiteKey %}{% assign _contract_read = section.settings.heading %}{% assign _contract_read = section.settings.subheading %}
+<script src="{{ 'lume.js' | asset_url }}" defer></script>
+{% schema %}
+{
+  "name": "Customer login",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome back"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Enter your email or phone number to sign in."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer login",
+      "settings": {
+        "heading": "Welcome back",
+        "subheading": "Enter your email or phone number to sign in."
+      }
+    }
+  ]
+}
+{% endschema %}

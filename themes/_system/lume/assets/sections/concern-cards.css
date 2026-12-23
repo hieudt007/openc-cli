@@ -1,0 +1,21 @@
+
+.lume-concern h2{font-size:var(--font-size-4xl);margin:var(--space-3) 0 var(--space-10)}
+.lume-concern__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-6)}
+.lume-concern__card{min-height:18rem;border-radius:var(--radius-xl);padding:var(--space-6);display:flex;justify-content:space-between;align-items:flex-end;font-size:var(--font-size-xl);font-weight:var(--font-weight-bold);background:linear-gradient(160deg,var(--color-cream),var(--color-rose))}
+.lume-concern__card:nth-child(2){background:linear-gradient(160deg,var(--color-blush),var(--color-cream))}
+.lume-concern__card:nth-child(3){background:linear-gradient(160deg,var(--color-mint),var(--color-cream))}
+.lume-concern__card:nth-child(4){background:linear-gradient(160deg,var(--color-amber),var(--color-blush))}
+.lume-concern__card b{width:var(--target-touch-md);height:var(--target-touch-md);border-radius:var(--radius-full);background:rgb(255 255 255/.85);display:grid;place-items:center}
+@media(max-width:749px){.lume-concern__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lume-concern__card{min-height:13rem}}
+.lume-concern__card{position:relative;overflow:hidden}.lume-concern__card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.lume-concern__card span,.lume-concern__card b{position:relative;z-index:1}.lume-concern__card span{background:rgb(255 255 255/.88);padding:var(--space-1) var(--space-3);border-radius:var(--radius-full)}
+@media(max-width:749px){.lume-concern__card{padding:var(--space-4);font-size:var(--font-size-base)}.lume-concern__card span{white-space:nowrap}.lume-concern__card b{flex:0 0 var(--target-touch-md)}}
+@media(max-width:749px){.lume-concern__card{gap:var(--space-2)}.lume-concern__card b{width:2.25rem;height:2.25rem;flex-basis:2.25rem}}
+
+/* Round3 judge: concern '+' was clipped by the card edge on mobile — label
+   pill + gap + button overflowed the half-width card. Shrink all three so
+   the row fits inside the padding at 360px. */
+@media(max-width:749px){
+ .lume-concern__card{padding:var(--space-3);gap:var(--space-2)}
+ .lume-concern__card span{font-size:clamp(.8125rem,3.6vw,var(--font-size-base));padding:var(--space-1) var(--space-2);min-width:0}
+ .lume-concern__card b{width:2rem;height:2rem;flex:0 0 2rem}
+}

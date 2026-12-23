@@ -388,7 +388,7 @@ CREATE TABLE IF NOT EXISTS menu_links (
 CREATE TABLE IF NOT EXISTS product_reviews (
   id TEXT PRIMARY KEY, product_slug TEXT NOT NULL,
   customer_name TEXT, rating INTEGER NOT NULL DEFAULT 5,
-  comment TEXT, comment_en TEXT, title TEXT, status TEXT NOT NULL DEFAULT 'approved',
+  comment TEXT, comment_en TEXT, title TEXT, title_en TEXT, status TEXT NOT NULL DEFAULT 'approved',
   attachments TEXT
 );
 CREATE TABLE IF NOT EXISTS metafields (
@@ -456,6 +456,13 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
   for (const c of readJsonIfExists<DemoCategory[]>(path.join(demoDir, "content", "categories.json"), [])) enCatBySlug.set(`${c.type}:${c.slug}`, replaceMediaTokens(c));
   const enPostBySlug = new Map<string, DemoPost>();
   for (const p of readJsonIfExists<DemoPost[]>(path.join(demoDir, "content", "posts.json"), [])) enPostBySlug.set(`${p.type}:${p.slug}`, replaceMediaTokens(p));
+  // English review copy for comment_en/title_en (base rows carry the vi overlay,
+  // same split as products/categories/posts above; without this the PDP showed
+  // Vietnamese reviews inside an English UI because comment_en was seeded null).
+  const enReviewById = new Map<string, Record<string, unknown>>();
+  for (const r of readJsonIfExists<DemoRecord[]>(path.join(demoDir, "content", "records", "product_reviews.json"), [])) {
+    enReviewById.set(r.entityId, (r.data ?? {}) as Record<string, unknown>);
+  }
 
   const db = new DatabaseSync(options.dbPath ?? ":memory:");
   db.exec("DROP TABLE IF EXISTS product_reviews; DROP TABLE IF EXISTS menu_links; DROP TABLE IF EXISTS menus; DROP TABLE IF EXISTS posts; DROP TABLE IF EXISTS pages; DROP TABLE IF EXISTS metafields; DROP TABLE IF EXISTS product_collections; DROP TABLE IF EXISTS variants; DROP TABLE IF EXISTS collections; DROP TABLE IF EXISTS products; DROP TABLE IF EXISTS meta;");
@@ -478,7 +485,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
   const insertMenu = db.prepare(`INSERT INTO menus (handle, entity_id, name) VALUES (?, ?, ?)`);
   const insertMenuLink = db.prepare(`INSERT INTO menu_links (id, menu_handle, label, url, sort_order, parent_id) VALUES (?, ?, ?, ?, ?, ?)`);
   const insertReview = db.prepare(
-    `INSERT INTO product_reviews (id, product_slug, customer_name, rating, comment, comment_en, title, status, attachments) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO product_reviews (id, product_slug, customer_name, rating, comment, comment_en, title, title_en, status, attachments) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   const insertMetafield = db.prepare(
     `INSERT OR REPLACE INTO metafields (owner_type, owner_slug, namespace, key, value_json) VALUES (?, ?, ?, ?, ?)`,
@@ -559,10 +566,14 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       const attachmentUrls = Array.isArray(data.attachmentUrls)
         ? (data.attachmentUrls as unknown[]).map(String)
         : [];
+      const enReview = enReviewById.get(r.entityId);
       insertReview.run(
         r.entityId, productSlug, data.customerName != null ? String(data.customerName) : null,
         Number(data.rating ?? 5), data.comment != null ? String(data.comment) : null,
-        null, data.title != null ? String(data.title) : null, String(data.status ?? "approved"),
+        enReview?.comment != null ? String(enReview.comment) : null,
+        data.title != null ? String(data.title) : null,
+        enReview?.title != null ? String(enReview.title) : null,
+        String(data.status ?? "approved"),
         JSON.stringify(attachmentUrls),
       );
     }
@@ -610,7 +621,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     // below); the snake_case field stays for APIs.
     customerName: r.customer_name ?? null, rating: Number(r.rating ?? 5),
     comment: r.comment ?? null, comment_en: r.comment_en ?? null,
-    title: r.title ?? null, status: String(r.status),
+    title: r.title ?? null, title_en: r.title_en ?? null, status: String(r.status),
     attachmentUrls: parseJson<string[]>(typeof r.attachments === "string" ? r.attachments : null, []),
   });
 
@@ -633,9 +644,14 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     // `recommendations.products` first, so its fallback does not need
     // products on these objects either.
     const collectionViews = collections.map((s) => {
-      const cRow = db.prepare(`SELECT name FROM collections WHERE slug = ?`).get(s) as { name?: unknown } | undefined;
+      const cRow = db.prepare(`SELECT name, name_en, excerpt, excerpt_en FROM collections WHERE slug = ?`).get(s) as
+        { name?: unknown; name_en?: unknown; excerpt?: unknown; excerpt_en?: unknown } | undefined;
       const title = String(cRow?.name ?? s);
-      return { id: s, slug: s, handle: s, title, name: title, url: `/collections/${s}` };
+      return {
+        id: s, slug: s, handle: s, title, name: title,
+        name_en: cRow?.name_en ?? null, excerpt: cRow?.excerpt ?? null, excerpt_en: cRow?.excerpt_en ?? null,
+        url: `/collections/${s}`,
+      };
     });
     const images = parseJson<string[]>(String(row.image_urls ?? "[]"), []);
     const variantViews = variants.map((v) => {
@@ -872,7 +888,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       insertReview.run(
         id, productSlug,
         data.customerName, Math.max(1, Math.min(5, Math.round(data.rating))),
-        data.comment ?? null, null, null, "pending",
+        data.comment ?? null, null, null, null, "pending",
         JSON.stringify(attachmentUrls),
       );
       return {

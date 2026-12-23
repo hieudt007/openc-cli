@@ -1,0 +1,22 @@
+{{ 'sections/clinical-stats.css' | asset_url | stylesheet_tag }}
+
+<section class="lume-stats"><div class="container"><p class="eyebrow">How we formulate</p><h2>{{ section.settings.heading | default: 'From brief to bottle' }}</h2><div class="lume-stats__grid"><div><strong class="lume-stats__word">1. Start with the concern</strong><p>Each brief begins with one job — dryness, dullness, breakouts — not a trend to chase.</p></div><div><strong class="lume-stats__word">2. Dose for daily use</strong><p>Actives are set at levels skin can use every day, then checked for layering with the rest of the range.</p></div><div><strong class="lume-stats__word">3. Test in real routines</strong><p>Formulas spend four weeks in morning and night routines before they are allowed to launch.</p></div></div><p class="lume-stats__note">No miracle claims and no borrowed numbers — just what is in the formula, and why it is there.</p></div></section>
+
+{% schema %}
+{
+  "name": "Formulation standards",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How we formulate"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Clinical stats"
+    }
+  ]
+}
+{% endschema %}

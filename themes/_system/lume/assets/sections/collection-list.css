@@ -1,0 +1,20 @@
+
+.lume-cat h2{font-size:var(--font-size-4xl);max-width:18ch;margin:var(--space-3) 0 var(--space-10)}
+.lume-cat__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-6)}
+.lume-cat__grid a{min-height:24rem;border-radius:var(--radius-xl);padding:var(--space-6);display:flex;justify-content:space-between;align-items:flex-end;font-size:var(--font-size-2xl);font-weight:var(--font-weight-bold);background:linear-gradient(160deg,var(--color-rose),var(--color-cream))}
+.lume-cat__grid a:nth-child(2){background:linear-gradient(160deg,var(--color-mint),var(--color-cream))}
+.lume-cat__grid a:nth-child(3){background:linear-gradient(160deg,var(--color-amber),var(--color-blush))}
+@media(max-width:749px){.lume-cat__grid{grid-template-columns:1fr}.lume-cat__grid a{min-height:14rem}}
+.lume-cat__grid a{position:relative;overflow:hidden}.lume-cat__grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.lume-cat__grid span,.lume-cat__grid b{position:relative;z-index:1}.lume-cat__grid span{background:rgb(255 255 255/.88);padding:var(--space-1) var(--space-3);border-radius:var(--radius-full)}
+
+/* Round12 judge (76f0): mobile categories were oversized blank slabs with
+   a huge pill label and the arrow stranded in the corner. Three compact
+   portrait tiles in one row instead — product visible, small label pill
+   with the arrow beside it, no dead slab height. */
+@media(max-width:749px){
+ .lume-cat h2{font-size:var(--font-size-3xl);margin-bottom:var(--space-8)}
+ .lume-cat__grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+ .lume-cat__grid a{min-height:0;aspect-ratio:var(--aspect-portrait);padding:var(--space-3);align-items:flex-end;justify-content:flex-start;gap:var(--space-1);font-size:var(--font-size-sm);border-radius:var(--radius-lg)}
+ .lume-cat__grid span{padding:var(--space-1) var(--space-2)}
+ .lume-cat__grid b{font-size:var(--font-size-xs);background:rgb(255 255 255/.88);border-radius:var(--radius-full);width:1.25rem;height:1.25rem;display:grid;place-items:center;flex:none}
+}

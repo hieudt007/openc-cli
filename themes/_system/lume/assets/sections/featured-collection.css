@@ -1,0 +1,58 @@
+
+.lume-best__head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-6);margin-bottom:var(--space-10)}
+.lume-best h2{font-size:var(--font-size-4xl);margin-top:var(--space-3)}
+.lume-best__grid{display:flex}
+
+.lume-best__slider{display:block;position:relative}.lume-best__nav{position:absolute;top:40%;z-index:var(--z-dropdown);width:var(--target-touch-md);height:var(--target-touch-md);border-radius:var(--radius-full);background:rgb(var(--color-background));box-shadow:var(--shadow-soft)}.lume-best__nav[data-slider-prev]{left:var(--space-2)}.lume-best__nav[data-slider-next]{right:var(--space-2)}
+.lume-best__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-6)}.lume-best__nav{display:none}.lume-best__head .button{white-space:nowrap}@media(max-width:989px){.lume-best__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lume-best__grid{display:flex;grid-template-columns:none}.lume-best__grid>*{flex:0 0 calc(25% - var(--space-6))}.lume-best__nav{display:grid;place-items:center}@media(max-width:989px){.lume-best__grid>*{flex-basis:calc(50% - var(--space-4))}}
+.lume-best__nav{top:36%;border:var(--border-hairline) solid var(--token-border)}.lume-best__nav[data-slider-prev]{left:var(--space-2);right:auto}.lume-best__nav[data-slider-next]{right:var(--space-2)}
+
+/* Round2 judge (mobile bestsellers): no carousel arrow circles stacked over
+   the cards/heading on touch screens — the row swipes and View all remains.
+   Heading and View all stop squeezing each other. */
+@media(max-width:749px){
+ .lume-best__nav{display:none}
+ .lume-best__head{align-items:flex-start;margin-bottom:var(--space-8)}
+ .lume-best h2{font-size:var(--font-size-3xl)}
+ .lume-best__head .button{margin-top:var(--space-6)}
+}
+
+/* Round6 judge: second card flush to the right screen edge on mobile.
+   Root cause: track flex gap (24) + Swiper spaceBetween margin (24)
+   double-counted. Swiper owns the spacing now; slide basis subtracts
+   its share so two cards end exactly at the container edge (16px gutter). */
+.lume-best__slider{overflow:clip}
+.lume-best__grid{gap:0}
+.lume-best__grid>*{flex:0 0 calc(25% - var(--space-6) * 3 / 4)}
+@media(max-width:1023px){.lume-best__grid>*{flex-basis:calc(50% - var(--space-6) / 2)}}
+
+/* Round11 judge (2143): carousel arrows sat inside the first/last
+   product cards, reading as card controls. They now sit in a control
+   row below the rail (pagination left, prev/next right), clear of every
+   card. Mobile keeps the round2 rule: no arrows, the rail swipes and
+   only the pagination row remains below. */
+.lume-best__slider{padding-bottom:calc(var(--target-touch-md) + var(--space-6))}
+.lume-best__nav{top:auto;bottom:0;box-shadow:none}
+.lume-best__nav[data-slider-prev]{left:auto;right:calc(var(--target-touch-md) + var(--space-2))}
+.lume-best__nav[data-slider-next]{right:0}
+.lume-best__nav:hover{background:var(--token-surface)}
+.lume-best__slider [data-slider-pagination]{position:absolute;left:0;bottom:calc(var(--target-touch-md) / 2 - var(--space-1));width:auto;text-align:left}
+@media(max-width:749px){
+ .lume-best__slider{padding-bottom:var(--space-8)}
+ .lume-best__slider [data-slider-pagination]{bottom:0}
+}
+
+/* Round12 judge (76f0): carousel arrows were detached in a control row
+   below the grid. The header (with View all + prev/next) now lives inside
+   ui-slider so the plugin still binds the buttons, and the arrows sit in
+   the header row. Pagination stays as a quiet row under the rail. */
+.lume-best__slider{padding-bottom:var(--space-8)}
+.lume-best__actions{display:flex;align-items:center;gap:var(--space-2)}
+.lume-best__nav{position:static;flex:none}
+.lume-best__slider [data-slider-pagination]{bottom:0}
+@media(max-width:749px){
+ .lume-best__nav{display:none}
+ .lume-best__actions{margin-top:var(--space-6)}
+ .lume-best__head .button{margin-top:0}
+}

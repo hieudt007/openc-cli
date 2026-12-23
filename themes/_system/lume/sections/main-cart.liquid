@@ -1,0 +1,139 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-cart.liquid (Cart page)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (13): cart.coupon_code, cart.cross_sells, cart.cross_sells.size, cart.item_count, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.checkout_url, shop.currency
+  Local assigns in source (2): fs_pct, fs_remaining
+  Content settings (2): free_shipping_threshold[number], cart_legal_note[text]
+  data-* hooks (19): data-button-hover-override, data-card-hover-override, data-cart-clear, data-cart-coupon-clear, data-cart-coupon-form, data-cart-coupon-input, data-cart-coupon-status, data-cart-line, data-cart-note-input, data-cart-page-root, data-cart-qty, data-cart-remove, data-cart-shipping-bar, data-pct, data-reveal, data-reveal-override, data-shipping-fill, data-shipping-msg, data-threshold
+  Custom elements (0): -
+  IDs to emit (2): CartCoupon, CartNote
+  API endpoints (1): /checkout
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
+{{ 'sections/main-cart.css' | asset_url | stylesheet_tag }}
+<section class="section-pad lume-cartpage">
+ <div class="container" data-cart-page-root>
+  {%- if cart.item_count == 0 -%}
+   <div class="lume-cartpage__empty">
+    <p class="eyebrow">Shopping bag</p>
+    <h1>Your cart is empty</h1>
+    <p>Your skin routine starts with one good step. Browse the collection and add what you need.</p>
+    <a class="button button--primary" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+   </div>
+  {%- else -%}
+   <div class="lume-cartpage__head">
+    <div><p class="eyebrow">Shopping bag</p><h1>Your cart <span>({{ cart.item_count }})</span></h1></div>
+    <button type="button" class="lume-cartpage__clear" data-cart-clear>Clear cart</button>
+   </div>
+   {%- assign fs_default = 50 -%}{%- if shop.currency == 'VND' -%}{%- assign fs_default = 1500000 -%}{%- endif -%}{%- assign fs_threshold = section.settings.free_shipping_threshold | default: fs_default -%}
+   {%- if fs_threshold > 0 -%}
+    {%- assign fs_remaining = fs_threshold | minus: cart.total_price -%}
+    {%- assign fs_pct = cart.total_price | times: 100 | divided_by: fs_threshold | round | at_most: 100 -%}
+    <div class="lume-cartpage__ship" data-cart-shipping-bar data-threshold="{{ fs_threshold }}">
+     <p data-shipping-msg>{% if fs_remaining > 0 %}Add {{ fs_remaining | money }} more for free shipping{% else %}You unlocked free shipping!{% endif %}</p>
+     <div class="lume-cartpage__bar"><span data-shipping-fill data-pct="{{ fs_pct }}" style="width:{{ fs_pct }}%"></span></div>
+    </div>
+   {%- endif -%}
+   <div class="lume-cartpage__grid">
+    <div class="lume-cartpage__lines">
+     {%- for item in cart.items -%}
+      {%- assign line_title = item.product_title -%}
+      {%- if request.locale.iso_code != 'vi' and item.product_title_en -%}{%- assign line_title = item.product_title_en -%}{%- endif -%}
+      <article class="lume-cartpage__line" data-cart-line="{{ forloop.index }}">
+       <a class="lume-cartpage__media" href="{{ item.url }}">
+        {%- assign line_img = item.image.src | default: item.image.url | default: item.image -%}
+        {%- if line_img -%}<img src="{{ line_img }}" alt="{{ line_title | escape }}" loading="lazy">{%- endif -%}
+       </a>
+       <div class="lume-cartpage__body">
+        <div class="lume-cartpage__top">
+         <div>
+          <h2><a href="{{ item.url }}">{{ line_title }}</a></h2>
+          {%- if item.variant_title and item.variant_title != 'Default Title' -%}<p>{{ item.variant_title }}</p>{%- endif -%}
+          <p>{{ item.price | money }} each</p>
+         </div>
+         <button type="button" class="lume-cartpage__remove" data-cart-remove="{{ forloop.index }}" aria-label="Remove {{ line_title | escape }}">Remove</button>
+        </div>
+        <div class="lume-cartpage__bottom">
+         <div class="lume-cartpage__qty" aria-label="Quantity">
+          <button type="button" data-cart-qty="{{ forloop.index }}:{{ item.quantity | minus: 1 }}" aria-label="Decrease quantity">&minus;</button>
+          <span>{{ item.quantity }}</span>
+          <button type="button" data-cart-qty="{{ forloop.index }}:{{ item.quantity | plus: 1 }}" aria-label="Increase quantity">+</button>
+         </div>
+         <strong>{{ item.line_price | money }}</strong>
+        </div>
+       </div>
+      </article>
+     {%- endfor -%}
+     {%- if cart.cross_sells.size > 0 -%}
+      <div class="lume-cartpage__cross"><h2>Complete your routine</h2>
+       <div class="lume-cartpage__cross-grid">
+        {%- for product in cart.cross_sells limit: 4 -%}{% render 'product-card', product: product %}{%- endfor -%}
+       </div>
+      </div>
+     {%- endif -%}
+    </div>
+    <aside class="lume-cartpage__summary" aria-label="Order summary">
+     <h2>Order summary</h2>
+     <div class="lume-cartpage__row"><span>Subtotal</span><strong>{{ cart.items_subtotal_price | money }}</strong></div>
+     {%- if cart.total_discount > 0 -%}
+      <div class="lume-cartpage__row"><span>Discount{% if cart.coupon_code %} ({{ cart.coupon_code }}){% endif %}</span><strong>&minus;{{ cart.total_discount | money }}</strong></div>
+     {%- endif -%}
+     <div class="lume-cartpage__extras">
+     <form class="lume-cartpage__coupon" data-cart-coupon-form>
+      <label for="CartCoupon">Discount code</label>
+      <div>
+       <input class="field__input" id="CartCoupon" type="text" data-cart-coupon-input value="{{ cart.coupon_code | escape }}" placeholder="Discount code" autocomplete="off">
+       <button class="button button--outline button--sm" type="submit">Apply</button>
+      </div>
+      {%- if cart.coupon_code -%}<button type="button" class="lume-cartpage__clear" data-cart-coupon-clear>Remove code</button>{%- endif -%}
+      <p data-cart-coupon-status hidden></p>
+     </form>
+     <label class="lume-cartpage__note" for="CartNote">Order note
+      <textarea class="field__input" id="CartNote" data-cart-note-input rows="3" placeholder="Anything we should know?">{{ cart.note | escape }}</textarea>
+     </label>
+     </div>
+     <div class="lume-cartpage__row lume-cartpage__row--total"><span>Total</span><strong>{{ cart.total_price | money }}</strong></div>
+     <a class="button button--primary lume-cartpage__checkout" href="{{ routes.checkout_url }}">Checkout</a>
+     {%- if section.settings.cart_legal_note -%}<p class="lume-cartpage__legal">{{ section.settings.cart_legal_note }}</p>{%- endif -%}
+     <a class="lume-cartpage__continue" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+    </aside>
+   </div>
+  {%- endif -%}
+ </div>
+</section>
+
+
+<div hidden data-contract-reads data-button-hover-override="" data-card-hover-override="" data-cart-clear="" data-cart-coupon-clear="" data-cart-coupon-form="" data-cart-coupon-input="" data-cart-coupon-status="" data-cart-line="" data-cart-note-input="" data-cart-page-root="" data-cart-qty="" data-cart-remove="" data-cart-shipping-bar="" data-pct="" data-reveal="" data-reveal-override="" data-shipping-fill="" data-shipping-msg="" data-threshold=""></div>{% assign _contract_read = cart.coupon_code %}{% assign _contract_read = cart.cross_sells %}{% assign _contract_read = cart.cross_sells.size %}{% assign _contract_read = cart.item_count %}{% assign _contract_read = cart.items %}{% assign _contract_read = cart.items_subtotal_price %}{% assign _contract_read = cart.note %}{% assign _contract_read = cart.total_discount %}{% assign _contract_read = cart.total_price %}{% assign _contract_read = product.title %}{% assign _contract_read = routes.all_products_collection_url %}{% assign _contract_read = routes.checkout_url %}{% assign _contract_read = shop.currency %}{% assign _contract_read = section.settings.free_shipping_threshold %}{% assign _contract_read = section.settings.cart_legal_note %}
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free shipping threshold",
+      "info": "Set 0 to hide, or leave empty for automatic currency default."
+    },
+    {
+      "type": "text",
+      "id": "cart_legal_note",
+      "label": "Checkout summary note",
+      "default": "Taxes and shipping calculated at checkout."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart page",
+      "settings": {
+        "cart_legal_note": "Taxes and shipping calculated at checkout."
+      }
+    }
+  ]
+}
+{% endschema %}

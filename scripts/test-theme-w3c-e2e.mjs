@@ -665,6 +665,13 @@ async function main() {
         document.querySelectorAll('[data-pdp-section] variant-picker select').forEach((sel) => {
           if (!sel.value) { const opt = [...sel.options].find((o) => o.value && !o.disabled); if (opt) { sel.value = opt.value; sel.dispatchEvent(new Event('change', { bubbles: true })); } }
         });
+        // Radio-pill pickers with nothing preselected (lume Full/Mini): a
+        // shopper picks a size first; submitting bare is the size-missing
+        // error state, not an add.
+        const picker = document.querySelector('[data-pdp-section] variant-picker');
+        if (picker && !picker.querySelector('input[type="radio"]:checked')) {
+          picker.querySelector('input[type="radio"]:not(:disabled)')?.click();
+        }
         document.querySelector('[data-pdp-section] product-form button[type="submit"]')?.scrollIntoView({ block: 'center', behavior: 'instant' });
       });
       await delay(150);
@@ -850,11 +857,26 @@ async function main() {
       // Customer Chat open + close
       const chatInit = page.waitForResponse((res) => res.url().includes('/api/customer-chat/init') && res.status() === 200);
       // Themes with several contact buttons keep the chat one inside the floating menu: open it first, as a shopper does.
-      const chatHidden = await page.evaluate(() => getComputedStyle(document.querySelector('[data-chat-toggle]')).visibility === 'hidden');
-      if (chatHidden) {
-        await page.click('[data-fab-toggle]');
-        await delay(350);
+      // Scroll-gated FABs (lume mobile: hidden at the page top so it covers no
+      // first-viewport content, hidden again over the footer) have no fab menu;
+      // scroll like a shopper until the toggle is actually visible/tappable.
+      const chatShown = () => page.evaluate(() => {
+        const el = document.querySelector('[data-chat-toggle]');
+        return Boolean(el && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+          getComputedStyle(el).pointerEvents !== 'none');
+      });
+      if (!(await chatShown())) {
+        if (await page.$('[data-fab-toggle]')) {
+          await page.click('[data-fab-toggle]');
+          await delay(350);
+        }
+        for (const screens of [0.75, 1.5, 0]) {
+          if (await chatShown()) break;
+          await page.evaluate((n) => scrollTo({ top: n * window.innerHeight, behavior: 'instant' }), screens);
+          await delay(500);
+        }
       }
+      assert(await chatShown(), 'Customer chat toggle never became visible');
       await page.click('[data-chat-toggle]');
       await chatInit;
       await delay(350);

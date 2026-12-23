@@ -667,7 +667,12 @@ async function contextForTemplate(
       const ownCollections = (asObject(product)["collections"] as unknown[]) ?? [];
       let recs: Array<Record<string, unknown>> = [];
       for (const c of ownCollections) {
-        const collSlug = String(c ?? "");
+        // product.collections entries are collection objects ({slug, handle,
+        // title, url}), not slugs: String(c) gave "[object Object]", no
+        // collection ever matched, and recommendations fell back to the
+        // first products in the catalogue (mascara/lipstick under a men's
+        // lotion). Read the slug/handle off the object, like api.ts does.
+        const collSlug = typeof c === "string" ? c : String(asObject(c)["slug"] ?? asObject(c)["handle"] ?? "");
         if (!collSlug) continue;
         const found = asArray(await safe(() => store.listProducts({ collection: collSlug }), []));
         recs = found.filter((p) => String(p["handle"] ?? p["slug"] ?? "") !== handle);

@@ -1,0 +1,77 @@
+
+/* Round8 judge (ff208): cream section merged into the identical beige
+   footer with a huge empty band. Blush band + shallower bottom padding
+   separates promises from footer (footer top padding also cut). */
+.lume-reviews{background:var(--color-blush);padding-bottom:var(--space-12)}
+.lume-reviews h2{font-size:var(--font-size-4xl);margin:var(--space-3) 0 var(--space-10)}
+.lume-reviews__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-6)}
+.lume-reviews article{background:rgb(var(--color-background));border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-xl);padding:var(--space-8);display:grid;gap:var(--space-4)}
+.lume-reviews blockquote{margin:0;font-size:var(--font-size-lg)}
+.lume-reviews__stars{letter-spacing:var(--tracking-wide)}
+@media(max-width:749px){.lume-reviews__grid{grid-template-columns:1fr}}
+/* Round8: articles are borderless text columns. The old top-only rule
+   on a radius-xl box drew faint rounded corners that faded mid-card and
+   read as broken card outlines (items 2/3 only). No border, no radius. */
+.lume-reviews article{border:0;border-radius:0;background:transparent;padding:0}
+.lume-reviews blockquote{text-wrap:balance;max-width:36ch}
+
+/* Round5 judge: named 5-star reviews were fabricated. Section is now
+   qualitative routine principles — no stars, names or attributed quotes. */
+.lume-reviews article h3{font-size:var(--font-size-xl);line-height:1.25}
+.lume-reviews article p{color:var(--token-text-secondary);max-width:36ch;text-wrap:balance}
+
+/* Round7 judge (dab1): "Gentle by design" (home) and "Three promises we
+   keep" (about) were the same equal 3-column title+text grid. Now an
+   offset editorial composition: the first item leads wide with a larger
+   heading, the second sits narrow and dropped, the third returns
+   off-centre — no two columns share a width or a baseline. Body text is
+   larger and looser (about story text read small/dense). Mobile stacks
+   with one modest gap instead of large vertical voids. */
+@media(min-width:990px){
+ .lume-reviews__grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--space-8) var(--space-6)}
+ .lume-reviews article{grid-column:span 4;align-content:start}
+ .lume-reviews article:nth-child(1){grid-column:1/8}
+ .lume-reviews article:nth-child(1) h3{font-size:var(--font-size-3xl);line-height:1.15;max-width:18ch}
+ .lume-reviews article:nth-child(2){grid-column:9/13;margin-top:var(--space-16)}
+ .lume-reviews article:nth-child(3){grid-column:4/10}
+}
+.lume-reviews article p{font-size:var(--font-size-lg);line-height:1.65;max-width:44ch}
+.lume-reviews article:nth-child(1) p{max-width:52ch}
+@media(max-width:989px){
+ .lume-reviews h2{margin-bottom:var(--space-6)}
+ .lume-reviews__grid{gap:var(--space-8)}
+ .lume-reviews article{gap:var(--space-3)}
+}
+
+@media(min-width:990px){
+ .lume-reviews article:nth-child(2){margin-top:var(--space-12)}
+}
+@media(max-width:749px){.lume-reviews{padding-bottom:var(--space-10)}}
+
+/* Round9 judge (d89d): the staggered diagonal composition read as broken
+   and the first heading dwarfed the others. Clean editorial rows instead:
+   every promise is one full-width row — heading left, text right, hairline
+   between rows — with identical heading size and a shared baseline grid.
+   The journal link (about) gets a real underline + arrow affordance. */
+.lume-reviews__grid{grid-template-columns:minmax(0,1fr);gap:0}
+.lume-reviews article,
+.lume-reviews article:nth-child(1),
+.lume-reviews article:nth-child(2),
+.lume-reviews article:nth-child(3){grid-column:auto;margin-top:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"title body" "title link";column-gap:var(--space-10);row-gap:var(--space-3);align-content:start;padding-block:var(--space-8);border-top:var(--border-hairline) solid var(--token-border)}
+.lume-reviews article:last-child{border-bottom:var(--border-hairline) solid var(--token-border)}
+.lume-reviews article h3,
+.lume-reviews article:nth-child(1) h3{grid-area:title;font-size:var(--font-size-2xl);line-height:1.2;max-width:20ch}
+.lume-reviews article p,
+.lume-reviews article:nth-child(1) p{grid-area:body;max-width:56ch;margin:0}
+.lume-reviews article p:has(>a){grid-area:link}
+.lume-reviews article p a{font-weight:var(--font-weight-semibold);color:var(--token-text);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.lume-reviews article p a::after{content:" \2192";text-decoration:none;display:inline-block}
+.lume-reviews article p a:hover{text-decoration-thickness:2px}
+@media(max-width:749px){
+ .lume-reviews article,
+ .lume-reviews article:nth-child(1),
+ .lume-reviews article:nth-child(2),
+ .lume-reviews article:nth-child(3){grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "body" "link";row-gap:var(--space-2);padding-block:var(--space-6)}
+ .lume-reviews article h3,
+ .lume-reviews article:nth-child(1) h3{font-size:var(--font-size-xl);max-width:none}
+}

@@ -1,0 +1,35 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: header-drawer.liquid (header-drawer)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (6): localization.available_languages, localization.available_languages.size, localization.language.iso_code, request.path, routes.account_url, shop.name
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (6): data-close-overlay, data-drawer-accordion, data-locale-select, data-nav-drawer, data-overlay, data-overlay-panel
+  Custom elements (0): -
+  IDs to emit (2): MobileDrawerLocale, MobileNavDrawer
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/snippet-header-drawer.css' | asset_url | stylesheet_tag }}
+
+<div id="MobileNavDrawer" class="lume-drawer" data-overlay data-nav-drawer aria-hidden="true">
+ <button class="overlay-scrim" data-close-overlay aria-label="Close menu"></button>
+ <div class="lume-drawer__sheet" data-overlay-panel>
+  <div class="lume-drawer__head"><span class="lume-drawer__logo">{{ shop.name }}</span><button class="icon-button" data-close-overlay aria-label="Close menu"><img src="{{ 'icons/close.svg' | asset_url }}" alt=""></button></div>
+  <nav class="lume-drawer__nav" aria-label="Mobile">
+   <a href="{{ routes.root_url }}">Home</a>
+   <details data-drawer-accordion><summary>Shop <span>+</span></summary><div><a href="/collections/all">All products</a><a href="/collections/face">Face</a><a href="/collections/body">Body</a><a href="/collections/makeup">Makeup</a><a href="/collections/bestsellers">Bestsellers</a><a href="/collections">All collections</a></div></details>
+   <a href="/pages/about-us">About</a><a href="/pages/services">Our Services</a><a href="/pages/faqs">FAQs</a><a href="/pages/contact">Contact</a>
+  </nav><div class="lume-drawer__shortcuts"><a href="/collections/bestsellers">Bestsellers</a><a href="/collections/face">Face</a><a href="/blogs/news">Journal</a></div>
+  <a class="button button--outline" href="{{ routes.account_url }}">Account</a>
+  {% form 'localization' %}<input type="hidden" name="return_to" value="{{ request.path }}"><label class="lume-drawer__locale"><span>Language</span><select id="MobileDrawerLocale" name="locale_code" data-locale-select>{% for language in localization.available_languages %}<option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name }}</option>{% endfor %}</select></label>{% endform %}
+ </div>
+</div>
+
+
+<div hidden data-contract-reads data-close-overlay="" data-drawer-accordion="" data-locale-select="" data-nav-drawer="" data-overlay="" data-overlay-panel=""></div>{% assign _contract_read = localization.available_languages %}{% assign _contract_read = localization.available_languages.size %}{% assign _contract_read = localization.language.iso_code %}{% assign _contract_read = request.path %}{% assign _contract_read = routes.account_url %}{% assign _contract_read = shop.name %}

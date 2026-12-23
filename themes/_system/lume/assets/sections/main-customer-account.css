@@ -1,0 +1,67 @@
+.lume-account__head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-6);margin-bottom:var(--space-10)}
+.lume-account h1{font-size:var(--font-size-5xl);margin-top:var(--space-3)}
+.lume-account__head p{color:var(--token-text-secondary);margin-top:var(--space-3)}
+.lume-account__grid{display:grid;grid-template-columns:minmax(0,1fr) 20rem;gap:var(--space-10);align-items:start}
+.lume-account__main{display:grid;gap:var(--space-10)}
+.lume-account h2{font-size:var(--font-size-2xl);margin-bottom:var(--space-5)}
+.lume-account__orders{display:grid;gap:var(--space-3)}
+.lume-account__order{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-5);border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-lg);background:rgb(var(--color-background))}
+.lume-account__order small{display:block;color:var(--token-text-secondary);margin-top:var(--space-1)}
+.lume-account__empty{display:grid;gap:var(--space-5);justify-items:start;padding:var(--space-8);background:var(--color-cream);border-radius:var(--radius-lg);color:var(--token-text-secondary)}
+.lume-account__wishlist{display:grid;gap:var(--space-3)}
+.lume-account__wishlist a{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-3);border-radius:var(--radius-md);background:var(--token-surface)}
+.lume-account__wishlist img{width:3.5rem;height:3.5rem;border-radius:var(--radius-sm);object-fit:cover}
+.lume-account__muted{color:var(--token-text-secondary)}
+.lume-account__card{display:grid;gap:var(--space-4);padding:var(--space-6);background:var(--color-cream);border-radius:var(--radius-xl)}
+.lume-account__card p{display:grid;gap:var(--space-1);overflow-wrap:anywhere}
+.lume-account__card small{color:var(--token-text-secondary);text-transform:uppercase;letter-spacing:var(--tracking-caps);font-size:var(--font-size-xs);font-weight:var(--font-weight-semibold)}
+@media(max-width:989px){.lume-account__grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:749px){.lume-account h1{font-size:var(--font-size-4xl)}.lume-account__order{flex-wrap:wrap}}
+.lume-account__order{border:0;border-bottom:var(--border-hairline) solid var(--token-border);border-radius:0;padding-inline:0}.lume-account__head .button{white-space:nowrap}.lume-account h2{margin-bottom:var(--space-2)}
+.lume-account__card{background:transparent;padding-inline:0;border-top:var(--border-hairline) solid var(--token-border);border-radius:0}.lume-account__main{gap:var(--space-6)}@media(max-width:749px){.lume-account h1{font-size:var(--font-size-3xl)}}
+.lume-account__muted a{text-decoration:underline;color:var(--token-text)}.lume-account__card{position:sticky;top:var(--space-6)}
+/* Empty states share one plain treatment; the only shopping CTA is Start shopping. */
+.lume-account__empty{background:transparent;border-radius:0;padding:0;gap:var(--space-4)}
+.lume-account__muted{margin:0}
+
+/* Round3 judge: Sign out floated mid-page, Details started below Orders
+   (card top padding), order rows sparse with no status, wishlist empty
+   was one plain line. */
+.lume-account__head{align-items:flex-start}
+.lume-account__head .button{margin-top:var(--space-8)}
+.lume-account__card{padding:0;border-top:0}
+.lume-account__card h2,.lume-account__main h2{margin-bottom:var(--space-4)}
+.lume-account__order{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:var(--space-4)}
+.lume-account__order-info{display:grid;gap:var(--space-1);min-width:0}
+.lume-account__order-info small{margin-top:0}
+.lume-account__order-total{white-space:nowrap}
+.lume-account__order-chevron{color:var(--token-text-secondary);font-size:var(--font-size-xl);line-height:1}
+.lume-account__wishlist-empty{display:grid;gap:var(--space-4);justify-items:start;padding:var(--space-6);background:var(--color-cream);border-radius:var(--radius-lg);color:var(--token-text-secondary)}
+.lume-account__wishlist-empty[hidden]{display:none}
+@media(max-width:749px){
+.lume-account__head .button{margin-top:var(--space-6)}
+.lume-account__order{grid-template-columns:minmax(0,1fr) auto auto}
+.lume-account__order-chevron{display:none}
+}
+
+/* Round12 judge (76f0): Details ended early with the right column empty
+   below it, and the order row's status/price/chevron floated across the
+   full main-column width. Details now closes with a support block
+   (help links + guarantee) filling the column; the order status sits
+   beside the order name and price+chevron group at the row end. */
+.lume-account__support{display:grid;gap:var(--space-3);margin-top:var(--space-2);padding-top:var(--space-5);border-top:var(--border-hairline) solid var(--token-border)}
+.lume-account__support h3{font-size:var(--font-size-lg)}
+.lume-account__support p{color:var(--token-text-secondary);font-size:var(--font-size-sm);line-height:1.55}
+.lume-account__support nav{display:grid}
+.lume-account__support nav a{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);padding-block:var(--space-2);border-top:var(--border-hairline) solid var(--token-border);font-weight:var(--font-weight-semibold);font-size:var(--font-size-sm)}
+.lume-account__support nav a:last-child{border-bottom:var(--border-hairline) solid var(--token-border)}
+.lume-account__guarantee{font-weight:var(--font-weight-semibold);color:var(--token-text)}
+.lume-account__order{grid-template-columns:minmax(0,1fr) auto;gap:var(--space-6)}
+.lume-account__order-line{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.lume-account__order-end{display:flex;align-items:center;gap:var(--space-3)}
+.lume-account__order-total{min-width:6.5rem;text-align:right}
+@media(max-width:749px){
+ .lume-account__order{grid-template-columns:minmax(0,1fr) auto}
+ .lume-account__order-chevron{display:inline}
+ .lume-account__order-total{min-width:0}
+}

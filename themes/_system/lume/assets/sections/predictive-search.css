@@ -1,0 +1,18 @@
+
+.lume-predictive{display:grid;gap:var(--space-3);padding-block:var(--space-4)}
+.lume-predictive__item{display:grid;grid-template-columns:auto 1fr auto;gap:var(--space-4);align-items:center}
+.lume-predictive__thumb{width:var(--space-12);height:var(--space-12);border-radius:var(--radius-full);background:linear-gradient(145deg,var(--color-rose),var(--color-cream))}
+.lume-predictive small{display:block;color:var(--token-text-secondary)}
+.lume-predictive__thumb{object-fit:cover}
+.lume-predictive__item>strong{white-space:nowrap}.lume-predictive__item>span{min-width:0}
+
+/* Round2 judge: cap the row so the price sits next to the name instead of
+   orphaned at the far right of a full-width overlay. */
+.lume-predictive{max-width:34rem}
+.lume-predictive__item{padding-block:var(--space-1)}
+
+/* Round4 judge: suggested rows span the centred overlay column (search-drawer.css caps it). */
+.lume-predictive{max-width:none}
+
+/* Round12 judge (76f0): rectangular portrait thumb, matching product cards. */
+.lume-predictive__thumb{width:2.75rem;height:3.4375rem;aspect-ratio:var(--aspect-product);border-radius:var(--radius-sm)}

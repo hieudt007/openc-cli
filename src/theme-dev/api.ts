@@ -235,12 +235,17 @@ export function buildCartJson(store: DemoStore, cart: CartState): AnyRecord {
       line_price: linePrice, original_line_price: linePrice,
       final_line_price: linePrice, final_price: unit,
       title: variantTitle ? `${product.title} - ${variantTitle}` : String(product.title),
-      product_title: String(product.title), variant_title: variantTitle,
+      // Base title carries the vi demo overlay; *_en is the English source
+      // name so themes can render locale-aware cart lines (same split as
+      // product.name_en on the PDP) instead of Vietnamese names in an EN UI.
+      title_en: product.name_en ? (variantTitle ? `${product.name_en} - ${variantTitle}` : String(product.name_en)) : null,
+      product_title: String(product.title), product_title_en: product.name_en ?? null,
+      name_en: product.name_en ?? null, variant_title: variantTitle,
       sku: variant ? (variant.sku ?? product.sku ?? null) : (product.sku ?? null),
       vendor: null, url: `/products/${product.slug}`,
       url_to_remove: `/cart/change?id=${encodeURIComponent(key)}&quantity=0`,
       image, featured_image: image,
-      product: { id: product.slug, title: String(product.title), handle: product.slug, url: `/products/${product.slug}`, vendor: null, has_only_default_variant: product.variants.length <= 1 },
+      product: { id: product.slug, title: String(product.title), name_en: product.name_en ?? null, handle: product.slug, url: `/products/${product.slug}`, vendor: null, has_only_default_variant: product.variants.length <= 1 },
       variant: variant ? { id: String(variant.id), available: Boolean(variant.available), price: unit, compare_at_price: compareAt, quantity_rule: { min: 1, max: null, increment: 1 }, quantity_price_breaks: [] } : null,
       options_with_values: optionsWithValues, requires_shipping: true, taxable: false,
       properties: line.properties ?? {}, discounts: [], line_level_discount_allocations: [],
@@ -290,7 +295,7 @@ function shopifyProductJson(product: ProductView, shopName: string): AnyRecord {
       }))
     : [{ name: "Title", position: 1, values: ["Default Title"] }];
   return {
-    id: product.slug, title: String(product.title), handle: product.slug,
+    id: product.slug, title: String(product.title), name_en: product.name_en ?? null, handle: product.slug,
     description: String(product.description ?? ""), vendor: shopName,
     type: Array.isArray(product.collections) && product.collections.length > 0 ? collectionSlug(product.collections[0]) : "",
     tags: [], price: Math.round(base * 100), price_min: Math.round(base * 100), price_max: Math.round(base * 100),
@@ -820,7 +825,7 @@ export async function handleMockApi(
     // the cart drawer JS reads p.title, p.url, p.featured_image, p.price and
     // p.variants[0].id (quick-add) from it.
     const toRecommendationProduct = (p: ProductView) => ({
-      id: p.slug, title: String(p.title), handle: p.slug,
+      id: p.slug, title: String(p.title), name_en: p.name_en ?? null, handle: p.slug,
       price: Number(p.effective_price ?? 0), compare_at_price: p.compare_at_price ?? null,
       featured_image: (p.images as string[])[0] ?? null, url: `/products/${p.slug}`,
       variants: (p.variants as Array<AnyRecord>).map((v) => ({ id: v.id, price: v.price, available: v.available })),
@@ -1227,6 +1232,7 @@ export async function handleMockApi(
         subtotal += unit * qty;
         lines.push({
           productSlug: resolved.product.slug, title: String(resolved.product.title),
+          title_en: resolved.product.name_en ?? null, name_en: resolved.product.name_en ?? null,
           quantity: qty, price: unit, line_price: unit * qty,
           image: Array.isArray(resolved.product.images) ? String(resolved.product.images[0] ?? "") : "",
         });
