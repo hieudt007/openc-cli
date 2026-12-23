@@ -35,7 +35,7 @@
               <li class="account-page__order">
                 <div>
                   <a class="account-page__order-name link-underline" href="{{ order.customer_url | escape }}">Order {{ order.name | escape }}</a>
-                  <p class="account-page__order-meta">{{ order.created_at | date: '%B %d, %Y' }} · {{ order.line_items.size }} items</p>
+                  <p class="account-page__order-meta">{{ order.created_at | date: '%B %d, %Y' }} · {{ order.line_items.size }} {% if order.line_items.size == 1 %}item{% else %}items{% endif %}</p>
                 </div>
                 <div class="account-page__order-side">
                   <span class="badge badge--cream">{{ order.financial_status_label | default: order.financial_status | escape }}</span>

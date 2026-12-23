@@ -30,12 +30,13 @@
         <button type="submit" class="button">Search</button>
       </form>
       {%- if search.performed -%}
-        <p class="listing__count"><span class="badge badge--sky">{{ search.results_count }} results</span></p>
+        <p class="listing__count"><span class="badge badge--sky">{{ search.results_count }} {% if search.results_count == 1 %}result{% else %}results{% endif %}</span></p>
       {%- endif -%}
       <p class="sr-only">{{ section.id | escape }} {{ pages.size }} pages</p>
     </div>
   </div>
   <div class="container">
+    {%- if search.performed and search.results.size > 0 -%}
     <div class="listing__toolbar">
 
       <collection-facets class="listing__facets">
@@ -44,6 +45,7 @@
             {% icon 'filter', class: 'icon listing__filter-icon' %} Filter
           </button>
           <div class="listing__filter-panel" data-filter-panel hidden>
+            <div class="listing__filter-head"><p class="field__label">Filter</p><button type="button" class="icon-button icon-button--sm" data-filter-close aria-label="Close filters">{% icon 'close' %}</button></div>
             {%- if true -%}
               <form data-price-filter-form>
                 <p class="field__label">Price</p>
@@ -79,6 +81,7 @@
       </collection-facets>
 
     </div>
+    {%- endif -%}
     {%- if search.performed and search.results.size > 0 -%}
       <div class="listing__grid" data-paginated-grid>
         {%- for product in search.results -%}

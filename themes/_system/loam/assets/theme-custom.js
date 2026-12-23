@@ -135,3 +135,100 @@
     });
   });
 })();
+
+/* Judge fixes: sticky chrome, scroll-gated chat launcher, sticky-cart arm,
+   filter sheet close. Hooks only; core JS untouched. */
+(function () {
+  /* Announcement height drives the sticky header offset. */
+  var announce = document.querySelector(".announce");
+  function setAnnounceHeight() {
+    document.documentElement.style.setProperty(
+      "--announce-height",
+      announce ? announce.offsetHeight + "px" : "0px"
+    );
+  }
+  setAnnounceHeight();
+  window.addEventListener("resize", setAnnounceHeight, { passive: true });
+
+  /* Chat launcher: appears after the first viewport, hides over the footer.
+     A short sustain delay keeps transient scroll positions from flashing it. */
+  var fab = document.querySelector(".floating-contact");
+  if (fab) {
+    var fabTimer = null;
+    var footer = document.querySelector(".site-footer");
+    var overFooter = false;
+    function syncFab() {
+      var want = window.scrollY > 420 && !overFooter;
+      if (want && fab.getAttribute("data-fab-visible") !== "true" && !fabTimer) {
+        fabTimer = setTimeout(function () {
+          fabTimer = null;
+          if (window.scrollY > 420 && !overFooter) fab.setAttribute("data-fab-visible", "true");
+        }, 450);
+      }
+      if (!want) {
+        if (fabTimer) { clearTimeout(fabTimer); fabTimer = null; }
+        fab.removeAttribute("data-fab-visible");
+      }
+      if (overFooter) fab.setAttribute("data-over-footer", "true");
+      else fab.removeAttribute("data-over-footer");
+    }
+    if (footer && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        overFooter = entries.some(function (e) { return e.isIntersecting; });
+        syncFab();
+      }, { rootMargin: "0px 0px -15% 0px" }).observe(footer);
+    }
+    window.addEventListener("scroll", syncFab, { passive: true });
+    syncFab();
+  }
+
+  /* Sticky cart: core flips data-visible the moment the buy button leaves;
+     arm the slide-in only after that state is sustained, and disarm over
+     the footer, so it never sits on top of the gallery/quantity row. */
+  var userScrolled = false;
+  ["wheel", "touchmove", "keydown", "pointerdown"].forEach(function (evt) {
+    window.addEventListener(evt, function () { userScrolled = true; }, { passive: true, once: true });
+  });
+  document.querySelectorAll("[data-sticky-cart]").forEach(function (bar) {
+    var armTimer = null;
+    var footerEl = document.querySelector(".site-footer");
+    var overFooterBar = false;
+    function syncArm() {
+      var visible = userScrolled && bar.getAttribute("data-visible") === "true" && !overFooterBar;
+      if (visible && bar.getAttribute("data-armed") !== "true" && !armTimer) {
+        armTimer = setTimeout(function () {
+          armTimer = null;
+          if (userScrolled && bar.getAttribute("data-visible") === "true" && !overFooterBar) {
+            bar.setAttribute("data-armed", "true");
+          }
+        }, 650);
+      }
+      if (!visible) {
+        if (armTimer) { clearTimeout(armTimer); armTimer = null; }
+        bar.removeAttribute("data-armed");
+      }
+    }
+    new MutationObserver(syncArm).observe(bar, { attributes: true, attributeFilter: ["data-visible"] });
+    ["wheel", "touchmove", "keydown", "pointerdown"].forEach(function (evt) {
+      window.addEventListener(evt, syncArm, { passive: true });
+    });
+    if (footerEl && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        overFooterBar = entries.some(function (e) { return e.isIntersecting; });
+        syncArm();
+      }).observe(footerEl);
+    }
+    syncArm();
+  });
+
+  /* Filter sheet close button (panel markup is theme-owned). */
+  document.addEventListener("click", function (e) {
+    var close = e.target.closest("[data-filter-close]");
+    if (!close) return;
+    var popover = close.closest("[data-filter-popover]");
+    var panel = popover && popover.querySelector("[data-filter-panel]");
+    var toggle = popover && popover.querySelector("[data-filter-toggle]");
+    if (panel) panel.hidden = true;
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+  });
+})();

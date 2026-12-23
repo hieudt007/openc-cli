@@ -1,4 +1,10 @@
-.announce { background: var(--color-lime); color: var(--color-forest); text-align: center; padding: var(--space-1) var(--page-gutter); }
+:root { --announce-height: 1.75rem; }
+/* Section wrappers would trap position:sticky inside their own height. */
+.os-section[data-section-type="announcement-bar"], .os-section[data-section-type="header"] { display: contents; }
+.announce { position: sticky; top: 0; z-index: calc(var(--z-header) + 1); background: var(--color-lime); color: var(--color-forest); text-align: center; padding: var(--space-1) var(--page-gutter); }
 .announce__text, .announce__link { font-family: var(--font-heading); font-weight: var(--font-weight-medium); font-size: var(--font-size-announce); line-height: 1.35; }
 .announce__link { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 560px) { .announce__text, .announce__link { font-size: var(--font-size-sm); } }
+@media (max-width: 560px) {
+  :root { --announce-height: 2.75rem; }
+  .announce__text, .announce__link { font-size: var(--font-size-sm); }
+}

@@ -11,12 +11,10 @@
 .floating-contact__action-icon--secondary { background: var(--color-sky); color: var(--color-ink); }
 .floating-contact__action-icon--accent { background: var(--color-lime); color: var(--color-ink); }
 body[data-sticky-cart-visible="true"] .floating-contact { bottom: 6.5rem; }
-body:has(cookie-consent[data-open="true"]) .floating-contact { bottom: 1rem; }
+
 @media (max-width: 560px) {
   .floating-contact { right: 0.75rem; bottom: 0.75rem; }
   body[data-sticky-cart-visible="true"] .floating-contact { bottom: 6rem; }
-  body:has(cookie-consent[data-open="true"]) .floating-contact { bottom: 15.75rem; }
-  body[data-sticky-cart-visible="true"]:has(cookie-consent[data-open="true"]) .floating-contact { bottom: 20.75rem; }
 }
 /* Chat drawer */
 .chat-drawer { z-index: var(--z-modal); }
@@ -29,7 +27,7 @@ body:has(cookie-consent[data-open="true"]) .floating-contact { bottom: 1rem; }
 .chat-drawer__lead-form { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-2); }
 .chat-drawer__lead-error { color: var(--color-danger); }
 .chat-drawer__scroll { flex: 1; overflow-y: auto; padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
-.chat-drawer__hero { background: var(--color-quote-green); border-radius: var(--radius-xl); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+.chat-drawer__hero { display: flex; flex-direction: column; gap: var(--space-4); }
 .chat-drawer__hero-title { font-family: var(--font-heading); font-size: var(--font-size-lg); font-weight: var(--font-weight-normal); color: var(--color-ink); }
 .chat-drawer__quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chat-drawer__messages { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -54,7 +52,7 @@ body:has(cookie-consent[data-open="true"]) .floating-contact { bottom: 1rem; }
 .chat-drawer__preview img { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: var(--radius-sm); }
 .chat-drawer__form { display: flex; align-items: center; gap: var(--space-2); }
 .chat-drawer__input { flex: 1; min-width: 0; }
-.floating-contact__toggle { width: 3.5rem; height: 3.5rem; padding-inline: 0; justify-content: center; border-radius: 50%; }
+.floating-contact__toggle { width: 3.25rem; height: 3.25rem; padding-inline: 0; justify-content: center; border-radius: 50%; }
 .floating-contact__action { padding: var(--space-1-5); border-radius: 50%; }
 @media (max-width: 700px) {
   .chat-drawer .drawer__content { width: 100vw; height: 100dvh; border-radius: 0; transform: translateY(102%); }
@@ -62,3 +60,27 @@ body:has(cookie-consent[data-open="true"]) .floating-contact { bottom: 1rem; }
 }
 .floating-contact:has([data-chat-drawer][data-open="true"]) .floating-contact__menu { opacity: 1; transform: none; }
 .floating-contact:has([data-chat-drawer][data-open="true"]) .floating-contact__action { visibility: hidden; }
+
+/* Scroll-gated launcher: hidden in the first viewport and over the footer,
+   so it never covers hero copy, ratings or footer actions. theme-custom.js
+   sets data-fab-visible / data-over-footer. The drawer itself is exempt. */
+.floating-contact__toggle, .floating-contact--single .floating-contact__menu {
+  opacity: 0; transform: translateY(var(--space-3)); pointer-events: none;
+  transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+.floating-contact[data-fab-visible="true"] .floating-contact__toggle,
+.floating-contact--single[data-fab-visible="true"] .floating-contact__menu,
+.floating-contact:focus-within .floating-contact__toggle,
+.floating-contact--single:focus-within .floating-contact__menu {
+  opacity: 1; transform: none; pointer-events: auto;
+}
+.floating-contact--single .floating-contact__action { padding: 0; box-shadow: var(--shadow-cookie); }
+.floating-contact--single .floating-contact__action-icon { width: 3.25rem; height: 3.25rem; }
+body:has(cookie-consent[data-open="true"]) .floating-contact__toggle,
+body:has(cookie-consent[data-open="true"]) .floating-contact--single .floating-contact__menu,
+.floating-contact[data-over-footer="true"] .floating-contact__toggle,
+.floating-contact--single[data-over-footer="true"] .floating-contact__menu {
+  opacity: 0 !important; pointer-events: none !important;
+}
+
+@media (min-height: 1600px) { .floating-contact__toggle, .floating-contact--single .floating-contact__menu { opacity: 0 !important; pointer-events: none !important; } }

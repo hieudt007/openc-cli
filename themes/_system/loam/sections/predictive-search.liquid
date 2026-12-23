@@ -44,7 +44,12 @@
   {%- else -%}
     <div class="predictive__empty">
       {% icon 'search', class: 'icon predictive__empty-icon' %}
-      <p>{{ section.settings.empty_text | default: 'No matches yet. Try “honey” or “knife”.' | escape }}</p>
+      <p>{{ section.settings.empty_text | default: 'Nothing on that shelf yet. Try a shorter word — “honey”, “rice” or “knife” — or start from a shelf below.' | escape }}</p>
+      <div class="cluster">
+        <a class="badge badge--cream" href="/collections/pantry-staples">Pantry staples</a>
+        <a class="badge badge--cream" href="/collections/kitchen-tools">Kitchen tools</a>
+        <a class="badge badge--cream" href="/collections/farm-harvest">Farm harvest</a>
+      </div>
     </div>
   {%- endif -%}
 </div>
@@ -57,7 +62,7 @@
       "type": "text",
       "id": "empty_text",
       "label": "Empty state text",
-      "default": "No matching products found."
+      "default": "Nothing on that shelf yet. Try a shorter word — honey, rice or knife — or start from a shelf below."
     },
     {
       "type": "checkbox",
@@ -76,7 +81,7 @@
     {
       "name": "Predictive search",
       "settings": {
-        "empty_text": "No matching products found.",
+        "empty_text": "Nothing on that shelf yet. Try a shorter word — honey, rice or knife — or start from a shelf below.",
         "show_price": true,
         "show_vendor": false
       }

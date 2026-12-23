@@ -39,8 +39,12 @@
   assign lead_phone_mode = ai_block.settings.lead_collect_phone | default: 'optional'
   assign lead_email_mode = ai_block.settings.lead_collect_email | default: 'optional'
   assign lead_allow_skip = ai_block.settings.lead_allow_skip
+  assign single_chat = false
+  if section.blocks.size == 1 and ai_block != nil
+    assign single_chat = true
+  endif
 -%}
-<floating-contact class="floating-contact" data-reveal data-reveal-override="" data-button-hover-override="">
+<floating-contact class="floating-contact{% if single_chat %} floating-contact--single{% endif %}" data-reveal data-reveal-override="" data-button-hover-override="">
   <div class="floating-contact__menu" data-fab-menu>
     {%- for block in section.blocks -%}
       {%- case block.type -%}
@@ -105,9 +109,9 @@
                   <div class="chat-drawer__hero" data-chat-hero>
                     <p class="chat-drawer__hero-title">Ask about products, harvest dates, stock or shipping.</p>
                     <div class="chat-drawer__quick">
-                      <button type="button" class="badge badge--cream badge--sentence" data-chat-quick-btn>Best-selling products right now</button>
-                      <button type="button" class="badge badge--cream badge--sentence" data-chat-quick-btn>Shipping time and return policy</button>
-                      <button type="button" class="badge badge--cream badge--sentence" data-chat-quick-btn>Help me choose the right option</button>
+                      <button type="button" class="badge badge--outline badge--sentence" data-chat-quick-btn>Best-selling products right now</button>
+                      <button type="button" class="badge badge--outline badge--sentence" data-chat-quick-btn>Shipping time and return policy</button>
+                      <button type="button" class="badge badge--outline badge--sentence" data-chat-quick-btn>Help me choose the right option</button>
                     </div>
                   </div>
                   <div class="chat-drawer__messages" data-chat-messages></div>
@@ -140,10 +144,12 @@
       {%- endcase -%}
     {%- endfor -%}
   </div>
+  {%- unless single_chat -%}
   <button type="button" class="floating-contact__toggle" data-fab-toggle aria-expanded="false"
     aria-label="{{ section.settings.toggle_label | default: 'Contact' | escape }}">
     {% icon section.settings.toggle_icon | default: 'message-circle' %}
   </button>
+  {%- endunless -%}
   <p class="sr-only">{{ section.blocks.size }} contact options</p>
 </floating-contact>
 

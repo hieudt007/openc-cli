@@ -27,11 +27,12 @@
       </nav>
       <h1 class="listing__title">{{ collection.title | escape }}</h1>
       {%- if collection.description != blank -%}<div class="listing__desc rte">{{ collection.description }}</div>{%- endif -%}
-      <p class="listing__count"><span class="badge badge--sky">{{ collection.products_count }} products</span></p>
+      <p class="listing__count"><span class="badge badge--sky">{{ collection.products_count }} {% if collection.products_count == 1 %}product{% else %}products{% endif %}</span></p>
       <p class="sr-only">{{ section.id | escape }} {{ collection.url | escape }} {{ collection.filters.first.label | escape }}</p>
     </div>
   </div>
   <div class="container">
+    {%- if collection.products.size > 0 -%}
     <div class="listing__toolbar">
 
       <collection-facets class="listing__facets">
@@ -40,6 +41,7 @@
             {% icon 'filter', class: 'icon listing__filter-icon' %} Filter
           </button>
           <div class="listing__filter-panel" data-filter-panel hidden>
+            <div class="listing__filter-head"><p class="field__label">Filter</p><button type="button" class="icon-button icon-button--sm" data-filter-close aria-label="Close filters">{% icon 'close' %}</button></div>
             {%- if section.settings.enable_price_filter -%}
               <form data-price-filter-form>
                 <p class="field__label">Price</p>
@@ -76,6 +78,7 @@
 
       <p class="muted text-sm">{{ collection.products.size }} of {{ collection.products_count }} shown</p>
     </div>
+    {%- endif -%}
     {%- if collection.products.size > 0 -%}
       <div class="listing__grid" data-paginated-grid data-reveal-group data-stagger="">
         {%- for product in collection.products -%}

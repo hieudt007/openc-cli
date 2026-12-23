@@ -46,10 +46,10 @@
     </div>
     <div class="product-card__quick" data-card-quick>
       {%- if show_quick_view -%}
-        <button type="button" class="button button--white button--sm button--pad-sm" data-quick-view-trigger data-quick-view-url="{{ product.url | escape }}">Quick view</button>
+        <button type="button" class="button button--white button--sm button--pad-sm" data-quick-view-trigger data-quick-view-url="{{ product.url | escape }}" aria-label="Quick view {{ product.title | escape }}"><span class="product-card__quick-full">Quick view</span><span class="product-card__quick-short" aria-hidden="true">View</span></button>
       {%- endif -%}
       {%- if show_quick_add and product.available and first_variant != blank -%}
-        <button type="button" class="button button--sm button--pad-sm" data-quick-add="{{ first_variant.id | escape }}">Quick add</button>
+        <button type="button" class="button button--sm button--pad-sm" data-quick-add="{{ first_variant.id | escape }}" aria-label="Quick add {{ product.title | escape }}"><span class="product-card__quick-full">Quick add</span><span class="product-card__quick-short" aria-hidden="true">Add</span></button>
       {%- endif -%}
     </div>
   </div>

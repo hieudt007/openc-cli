@@ -30,6 +30,9 @@
 <footer class="site-footer" data-reveal data-reveal-override="" data-button-hover-override=""
   data-variant="{{ footer_variant | escape }}" data-layout="{{ layout_mode | escape }}" data-focused="{{ is_focused_layout }}" data-minimal-menu="{{ section.settings.minimal_menu.handle | default: section.settings.minimal_menu | escape }}">
   <div class="container">
+    {%- assign has_newsletter = false -%}
+    {%- for block in section.blocks -%}{%- if block.type == 'newsletter' -%}{%- assign has_newsletter = true -%}{%- endif -%}{%- endfor -%}
+    {%- if has_newsletter -%}
     <div class="site-footer__top">
       <div class="site-footer__newsletter">
         {%- for block in section.blocks -%}
@@ -50,19 +53,9 @@
               </div>
           {%- endcase -%}
         {%- endfor -%}
-        <p class="site-footer__belief">Good soil,<br>honest food,<br><em>for a better world.</em></p>
-      </div>
-      <div class="site-footer__map" aria-hidden="true">
-        <span class="site-footer__contour site-footer__contour--1"></span>
-        <span class="site-footer__contour site-footer__contour--2"></span>
-        <span class="site-footer__contour site-footer__contour--3"></span>
-        <span class="site-footer__river"></span>
-        <span class="site-footer__marker" style="--x: 22%; --y: 34%"></span>
-        <span class="site-footer__marker" style="--x: 54%; --y: 58%"></span>
-        <span class="site-footer__marker" style="--x: 78%; --y: 28%"></span>
-        <span class="site-footer__marker" style="--x: 66%; --y: 80%"></span>
       </div>
     </div>
+    {%- endif -%}
     <div class="site-footer__grid">
       {%- for block in section.blocks -%}
         {%- case block.type -%}

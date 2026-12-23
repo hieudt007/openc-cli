@@ -16,7 +16,7 @@
   Snippets rendered by source (0): -
 {% endcomment %}
 {{ 'sections/main-page.css' | asset_url | stylesheet_tag }}
-<div class="page-content section-pad" data-reveal data-reveal-override="">
+<div class="page-content section-pad{% if page.content == blank %} page-content--empty{% endif %}" data-reveal data-reveal-override="">
   <div class="container container--narrow">
     {%- if section.settings.show_title -%}
       <h1 class="page-content__title">{{ page.title | escape }}</h1>

@@ -31,6 +31,7 @@
           {%- elsif block.settings.icon != blank -%}
             <span class="pillar__icon">{% icon block.settings.icon %}</span>
           {%- endif -%}
+          <p class="pillar__index" aria-hidden="true">0{{ forloop.index }}</p>
           <h3 class="pillar__heading">{{ block.settings.heading | escape }}</h3>
           {%- if block.settings.text != blank -%}<div class="pillar__text rte">{{ block.settings.text }}</div>{%- endif -%}
           {%- if block.settings.link_label != blank -%}
@@ -93,6 +94,10 @@
             {
               "value": "star",
               "label": "Star"
+            },
+            {
+              "value": "sparkles",
+              "label": "Sparkles"
             }
           ],
           "default": "truck"
