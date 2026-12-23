@@ -451,3 +451,80 @@
 
   window.ThemeAutoMount?.register(initOverlays);
 })();
+
+/**
+ * Accordion motion for every <details>: a click on its <summary> animates the
+ * height instead of snapping. Skipped when the theme already transitions
+ * ::details-content, when the body floats (dropdown, popover, mega menu)
+ * and under reduced motion.
+ */
+(function () {
+  const running = new WeakMap();
+
+  function token(el, name, fallback) {
+    return getComputedStyle(el).getPropertyValue(name).trim() || fallback;
+  }
+
+  function cssAnimates(details) {
+    try {
+      const s = getComputedStyle(details, '::details-content');
+      return /height|block-size/.test(s.transitionProperty) && parseFloat(s.transitionDuration) > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  function floats(details) {
+    const body = [...details.children].filter((c) => c.tagName !== 'SUMMARY');
+    return body.length > 0 && body.every((c) => /absolute|fixed/.test(getComputedStyle(c).position));
+  }
+
+  function slide(details, open) {
+    const state = running.get(details);
+    const from = details.offsetHeight;
+    state?.animation.cancel();
+    // Measure the target height; nothing paints between these lines.
+    details.open = open;
+    const to = details.offsetHeight;
+    if (floats(details) && open) return;
+    details.open = true;
+    const style = details.style;
+    const before = [style.overflow, style.boxSizing];
+    style.overflow = 'hidden';
+    style.boxSizing = 'border-box';
+    const ms = parseFloat(token(details, '--motion-panel', '')) || 260;
+    const animation = details.animate(
+      { height: [`${from}px`, `${to}px`] },
+      { duration: ms < 10 ? ms * 1000 : ms, easing: 'cubic-bezier(.32,.72,0,1)' }
+    );
+    running.set(details, { animation, open });
+    const done = () => {
+      [style.overflow, style.boxSizing] = before;
+    };
+    animation.oncancel = done;
+    animation.onfinish = () => {
+      details.open = open;
+      running.delete(details);
+      done();
+    };
+  }
+
+  document.addEventListener('click', (e) => {
+    const summary = e.target.closest?.('summary');
+    const details = summary?.parentElement;
+    if (!details || details.tagName !== 'DETAILS' || e.defaultPrevented) return;
+    if (e.target.closest('a, button, input, select, textarea')) return;
+    if (!details.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (cssAnimates(details)) return;
+    if (details.open && floats(details)) return;
+    e.preventDefault();
+    const open = running.has(details) ? !running.get(details).open : !details.open;
+    const name = details.getAttribute('name');
+    if (open && name) {
+      document.querySelectorAll(`details[name="${CSS.escape(name)}"][open]`).forEach((other) => {
+        if (other !== details) slide(other, false);
+      });
+    }
+    slide(details, open);
+  });
+})();
