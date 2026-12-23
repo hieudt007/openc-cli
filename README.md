@@ -58,8 +58,8 @@ openc render muse --template index
 # Quét chuỗi text để dịch (chỉ báo cáo, không ghi file)
 openc extract muse
 
-# Quét rồi ghi chuỗi mới của riêng theme vào locales/lingui.vi.json
-openc extract muse --write
+# Xuất chuỗi chưa dịch ra .cache/translate.todo.json; dịch xong chạy --merge (ghi vào locales/vi.json)
+openc extract muse --todo
 
 # Tạo theme mới fork từ templates/skeleton (contract header, không DOM mẫu)
 openc new copper
@@ -129,7 +129,7 @@ npm install -g git+https://github.com/hieudt007/openc-cli.git
 openc serve muse            # open http://muse.localhost:3100
 openc serve ./my-theme      # or pass a theme directory path
 openc build muse
-openc extract muse --write
+openc extract muse --todo
 openc new copper            # fork templates/skeleton (contract headers, no sample DOM)
 openc check muse            # run every validation gate on a theme
 ```

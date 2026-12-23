@@ -157,19 +157,17 @@
           {%- when 'variant_picker' -%}
             {%- unless product.has_only_default_variant -%}
               <variant-picker class="t-pdp__variants" {{ block.shopify_attributes }}>
+                <script type="application/json">{{ product.variants | json }}</script>
                 {%- for option in product.options_with_values -%}
                   {%- assign opt_id = 'Option-' | append: section.id | append: '-' | append: forloop.index -%}
                   <div class="t-pdp__opt-group" data-option-group>
-                    <label for="{{ opt_id }}" class="t-pdp__opt-label">{{ option.name }}</label>
-                    <div class="t-pdp__opt-pills" id="{{ opt_id }}">
+                    <span class="t-pdp__opt-label" id="{{ opt_id }}-label">{{ option.name }}</span>
+                    <div class="t-pdp__opt-pills" id="{{ opt_id }}" role="radiogroup" aria-labelledby="{{ opt_id }}-label">
                       {%- for value in option.values -%}
-                        <button
-                          type="button"
-                          class="t-pdp__opt-pill{% if option.selected_value == value %} is-selected{% endif %}"
-                          data-option-value="{{ value | escape }}"
-                        >
-                          {{ value }}
-                        </button>
+                        <label class="t-pdp__opt-pill">
+                          <input type="radio" class="sr-only" name="{{ opt_id }}" value="{{ value | escape }}" data-option-value="{{ value | escape }}"{% if option.selected_value == value %} checked{% endif %}>
+                          <span>{{ value | escape }}</span>
+                        </label>
                       {%- endfor -%}
                     </div>
                   </div>

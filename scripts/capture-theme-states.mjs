@@ -99,7 +99,7 @@ const click = (selector) => ({ click: selector });
 const hover = (selector) => ({ hover: selector });
 const type = (selector, text) => ({ type: selector, text });
 const pause = (ms) => ({ pause: ms });
-const openSearch = click('[data-drawer-open="SearchModal"], header input[type="search"]');
+const openSearch = click('[data-drawer-open="SearchModal"], [data-modal-open="SearchModal"], header input[type="search"]');
 const searchInput = '#SearchModal input[type="search"]';
 
 // data: "empty" = a new guest; "filled" = item in cart, product in wishlist, products already viewed.
@@ -122,22 +122,22 @@ const states = [
   { name: "search-overlay-idle", from: "home", data: "empty", on: BOTH, steps: [openSearch] },
   { name: "search-overlay-results", from: "home", data: "filled", on: BOTH, steps: [openSearch, type(searchInput, query)] },
   { name: "search-overlay-nothing", from: "home", data: "empty", on: BOTH, steps: [openSearch, type(searchInput, "zzqxj")] },
-  { name: "chat", from: "home", data: "empty", on: BOTH, needs: "[data-chat-drawer]", steps: [click("[data-fab-toggle]?"), click("[data-chat-toggle]")] },
-  { name: "filters", from: "collection", data: "empty", on: BOTH, steps: [click('[data-drawer-open^="ListingFilters"]')] },
+  { name: "chat", from: "home", data: "empty", on: BOTH, needs: "[data-chat-drawer]", steps: [click("[data-fab-toggle]?"), click("[data-chat-toggle]"), pause(3000)] },
+  { name: "filters", from: "collection", data: "empty", on: BOTH, steps: [click('[data-drawer-open^="ListingFilters"], .filter-popover [data-filter-toggle]')] },
   // phones sort from inside the filter drawer
-  { name: "sort", from: "collection", data: "empty", on: DESKTOP, steps: [click("[data-filter-toggle]")] },
+  { name: "sort", from: "collection", data: "empty", on: DESKTOP, needs: ".a-list__sortbtn", steps: [click("[data-filter-toggle]")] },
   { name: "quick-view", from: "collection", data: "empty", on: DESKTOP, needs: "[data-quick-view-trigger]", steps: [hover("[data-product-card]"), click("[data-quick-view-trigger]")] },
   { name: "card-hover", from: "collection", data: "empty", on: DESKTOP, steps: [hover("[data-product-card]")] },
   { name: "rail-hover", from: "product", data: "empty", on: DESKTOP, needs: "ui-slider", steps: [hover("ui-slider [data-slider-track]")] },
-  { name: "size-select", from: "product", data: "empty", on: DESKTOP, steps: [click(".a-pdp ui-select .ui-select__trigger")] },
-  { name: "size-sheet", from: "product", data: "empty", on: MOBILE, steps: [click(".a-pdp__sizetrigger")] },
-  { name: "size-missing", from: "product", data: "empty", on: DESKTOP, steps: [click('form[action="/cart/add"] [type="submit"]')] },
+  { name: "size-select", from: "product", data: "empty", on: DESKTOP, needs: ".a-pdp", steps: [click(".a-pdp ui-select .ui-select__trigger")] },
+  { name: "size-sheet", from: "product", data: "empty", on: MOBILE, needs: ".a-pdp", steps: [click(".a-pdp__sizetrigger")] },
+  { name: "size-missing", from: "product", data: "empty", on: DESKTOP, needs: ".a-pdp", steps: [click('form[action="/cart/add"] [type="submit"]')] },
   { name: "size-guide", from: "product", data: "empty", on: BOTH, needs: ".a-pdp__popup-link", steps: [click(".a-pdp__popup-link button")] },
   { name: "promo-popup", from: "product", data: "empty", on: BOTH, needs: ".a-pdp__promo", steps: [click(".a-pdp__promo button")] },
   { name: "policy-popup", from: "product", data: "empty", on: BOTH, needs: ".a-pdp__policy", steps: [click(".a-pdp__policy")] },
   // on touch screens the gallery has no zoom button; tapping the image opens it
   { name: "zoom", from: "product", data: "empty", on: DESKTOP, steps: [click("[data-gallery-zoom-btn]")] },
-  { name: "zoom", from: "product", data: "empty", on: MOBILE, steps: [click("[data-pdp-swipe] img")] },
+  { name: "zoom", from: "product", data: "empty", on: MOBILE, steps: [click("[data-pdp-swipe] img, [data-gallery-zoom-btn]")] },
 ];
 
 async function visibleElement(page, selector) {
@@ -195,10 +195,13 @@ for (const [vp, width, height, mobile] of [["desktop", 1440, 900, false], ["mobi
         await open(page, state.path || paths[state.from]);
         if (state.needs && !(await page.$(state.needs))) { skipped.push({ state: state.name, viewport: vp, page: state.from, absent: true, reason: `theme has no ${state.needs}` }); continue; }
         if (!state.keepCookie) await page.evaluate(() => document.querySelectorAll("cookie-consent").forEach((e) => e.remove()));
+        // the timed newsletter popup must not cover whatever a slower state is opening
+        if (!state.keepCookie && state.name !== "newsletter-popup") await page.evaluate(() => document.querySelectorAll("[data-newsletter-modal]").forEach((e) => e.remove()));
         if (state.full) {
           await page.evaluate(async () => {
-            for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
-            scrollTo(0, 0);
+            // "instant": a theme with smooth scrolling would otherwise never get down the page.
+            for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 120)); }
+            scrollTo({ top: 0, behavior: "instant" });
           });
           await wait(600);
         }

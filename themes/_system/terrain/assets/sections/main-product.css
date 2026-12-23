@@ -125,13 +125,19 @@
 }
 
 .t-pdp__opt-pill {
+  cursor: pointer;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--token-radius-pill);
   border: var(--border-hairline) solid var(--token-border);
   font-size: var(--font-size-sm);
 }
 
-.t-pdp__opt-pill.is-selected {
+.t-pdp__opt-pill:has(:focus-visible) {
+  outline: var(--border-hairline) solid var(--token-text);
+  outline-offset: var(--space-1);
+}
+
+.t-pdp__opt-pill:has(:checked) {
   background: var(--token-text);
   color: var(--token-text-inverse);
   border-color: var(--token-text);

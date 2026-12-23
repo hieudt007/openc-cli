@@ -5,18 +5,29 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (4): product.avgRating, product.id, product.reviews, section.id
+  Liquid variables (5): product.avgRating, product.id, product.reviews, product_reviews.require_login, section.id
   Local assigns in source (3): is_video, media_lower, star_id
   Content settings (3): heading[text], enable_upload[checkbox], always_show[checkbox]
-  data-* hooks (21): data-button-hover-override, data-card-hover-override, data-product-card, data-product-id, data-reveal, data-reveal-group, data-reveal-override, data-review-card, data-review-comment, data-review-files, data-review-form, data-review-form-wrap, data-review-media-trigger, data-review-name, data-review-status, data-review-submit, data-review-toggle, data-stagger, data-upload-cta, data-upload-hint, data-zoom-src
+  data-* hooks (29): data-button-hover-override, data-card-hover-override, data-close-overlay, data-modal-open, data-overlay, data-overlay-panel, data-product-card, data-product-id, data-require-login, data-reveal, data-reveal-group, data-reveal-override, data-review-back, data-review-card, data-review-comment, data-review-files, data-review-form, data-review-form-wrap, data-review-media-trigger, data-review-name, data-review-next, data-review-status, data-review-step, data-review-submit, data-review-toggle, data-stagger, data-upload-cta, data-upload-hint, data-zoom-src
   Custom elements (1): product-reviews
   IDs to emit (1): ProductReviews
   API endpoints (0): -
   Locale keys (0): -
   Snippets rendered by source (0): -
+  Sign-in: `product_reviews.require_login` (shop setting) puts data-require-login on <product-reviews>;
+  plugin-reviews.js then sends guests to /account/login?return_to=... Do not test `customer` in Liquid (page cache).
+  Required UX (not optional, whatever the reference shows):
+    - The page shows summary + list only. The form is NEVER inline: "Write a review" (data-review-toggle
+      + data-modal-open) opens a popup ([data-overlay] > [data-overlay-panel] role="dialog"; bottom sheet
+      on phones) with [data-review-form-wrap] inside it, never `hidden`.
+    - Three steps, one at a time ([data-review-step="1|2|3|done"], progress bar, Back / Next):
+      1 rating (large stars, none preselected), 2 comment + photos, 3 name + submit, then a thank-you step.
+    - Required fields are visibly marked as such (the design chooses how); Next is blocked with an inline message until they are filled.
+    - The theme script owns the steps only (run in capture phase, preventDefault before the last step);
+      plugin-reviews.js keeps upload and submit. All copy through `| t`.
 {% endcomment %}
-<div data-contract-section="product-reviews" data-button-hover-override="" data-card-hover-override="" data-product-card="" data-product-id="" data-reveal="" data-reveal-group="" data-reveal-override="" data-review-card="" data-review-comment="" data-review-files="" data-review-form="" data-review-form-wrap="" data-review-media-trigger="" data-review-name="" data-review-status="" data-review-submit="" data-review-toggle="" data-stagger="" data-upload-cta="" data-upload-hint="" data-zoom-src="">
-  <product-reviews></product-reviews>
+<div data-contract-section="product-reviews" data-button-hover-override="" data-card-hover-override="" data-product-card="" data-product-id="" data-reveal="" data-reveal-group="" data-reveal-override="" data-review-card="" data-review-comment="" data-review-files="" data-review-form="" data-review-form-wrap="" data-review-media-trigger="" data-review-name="" data-review-status="" data-review-submit="" data-review-toggle="" data-stagger="" data-upload-cta="" data-upload-hint="" data-zoom-src="" data-modal-open="" data-overlay="" data-overlay-panel="" data-close-overlay="" data-review-step="" data-review-next="" data-review-back="">
+  <product-reviews{% if product_reviews.require_login %} data-require-login{% endif %}></product-reviews>
   {%- if section.settings.heading -%}<span data-contract-setting="heading"></span>{%- endif -%}
   {%- if section.settings.enable_upload -%}<span data-contract-setting="enable_upload"></span>{%- endif -%}
   {%- if section.settings.always_show -%}<span data-contract-setting="always_show"></span>{%- endif -%}

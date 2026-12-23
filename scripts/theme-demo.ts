@@ -10,6 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { platformDictionary } from "../src/platformDictionary.js";
 import { demoShopSlug } from "../src/vendor/demo/demoSlug.js";
 import {
   DEMO_DIR_NAME,
@@ -23,7 +24,6 @@ import {
 } from "../src/vendor/demo/demoPackage.js";
 
 const THEMES_ROOT = path.resolve(process.cwd(), "themes", "_system");
-const PLATFORM_VI = path.resolve(process.cwd(), "src/vendor/locales/lingui.vi.json");
 /** Section/template setting keys that carry shopper-facing English text. */
 const TEXT_KEYS = new Set(["heading", "subheading", "title", "text", "description", "button_label", "label", "caption", "content", "subtitle", "eyebrow", "tagline", "cta_label", "button_text", "subtext", "message", "placeholder"]);
 
@@ -38,7 +38,7 @@ function readJson<T>(file: string, fb: T): T {
 }
 
 function themeDictionary(themeDir: string): Set<string> {
-  const keys = new Set(Object.keys(readJson<Record<string, string>>(PLATFORM_VI, {})));
+  const keys = new Set(Object.keys(platformDictionary("vi")));
   const themeVi = readJson<Record<string, unknown>>(path.join(themeDir, "locales", "vi.json"), {});
   for (const [k, v] of Object.entries(themeVi)) if (typeof v === "string" && v.trim()) keys.add(k);
   return keys;

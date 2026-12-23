@@ -1,58 +1,61 @@
 ---
 name: theme-redesign
-description: Quy trình khép kín 5 giai đoạn "Khoác áo mới" (Redesign & Theme Variant) trên nền nhân W3C JS bất biến của theme nền `openc` dựa theo Web mẫu (URL), Ảnh thiết kế, hoặc Phong cách chỉ định — Coordinator chốt `tokens.css` & `base.css` primitives trước, rồi chia Subagents viết song song `<section>.liquid` + `assets/sections/<section>.css` thuần theo Design Tokens (Zero Tailwind, Zero Magic Numbers, CSS nạp theo từng section kiểu Shopify 2.0 — KHÔNG gộp bundle), thành phần dùng chung chỉ định nghĩa một lần trong `base.css` (modifier class, không section nào vẽ lại), khóa bằng `openc build --check` (Contracts) + Spacing Audit + Chrome E2E trên preview cổng 3100 + Visual Critic.
+description: Quy trình khép kín tạo theme mới trong openc-cli từ site mẫu (URL), ảnh thiết kế hoặc mô tả phong cách — fork templates/skeleton, thu thập ADN và ảnh từng section, seed dữ liệu dummy, code từng trang có cổng so sánh ảnh, giám khảo chấm, đóng gói demo, user nghiệm thu rồi phát hành. Chạy liền một mạch, chỉ dừng để user nghiệm thu.
 ---
 
-> Nguồn: web-base `.agents/skills/theme-redesign/SKILL.md` (master, fetch ngày 2026-12-10 qua GitHub API). Đã thích ứng cho openc-cli: lệnh web-base đổi thành lệnh `openc`, preview qua `openc serve` cổng 3100, không cần Postgres/tenant.
+# Theme Redesign — Theme Mới Từ Skeleton
 
+`openc-cli` là nơi DUY NHẤT tạo và sửa theme. `web-base` chỉ nhận một chiều ở giai đoạn 7; không đọc, không sửa theme ở đó.
 
-# Theme Redesign — Tạo Biến Thể Giao Diện Mới Thuần CSS Trên Nền `openc`
+## Quy trình 8 giai đoạn (chạy liền, không hỏi giữa chừng)
 
-> Theme xong cần trang demo: làm gói `demo/` theo skill `theme-demo-package` (nội dung tự viết, ảnh free-licence, EN trước rồi VI).
+| GĐ | Việc | Cổng tự qua |
+|---|---|---|
+| 0. Khởi tạo | đặt tên, fork skeleton, tạo `.cache/progress.json` | `openc check <theme-dir>` đạt |
+| 1. Thu thập | ảnh, ADN, chuyển động của site mẫu | mỗi section có ảnh mẫu hoặc ghi rõ nguồn thay thế |
+| 2. Seed dummy | dữ liệu theo ADN ở GĐ 1 | server mở mọi trang có dữ liệu; bộ rỗng mở được |
+| 3. Code từng trang | token + phần dùng chung, rồi từng trang | so ảnh đạt mới sang trang sau |
+| 4. Toàn theme | so lại, tinh chỉnh, giám khảo chấm | pass |
+| 5. Đóng gói demo | dummy vào `demo/`, tải ảnh, bản VI | `theme-demo.ts validate` đạt |
+| 6. Nghiệm thu | gửi user ảnh so sánh và link chạy thử | **user duyệt** |
+| 7. Phát hành | commit, push, sync, deploy | tenant `<slug>-theme-demo` mở được |
+
+**Luật chạy liền:**
+- Đầu vào duy nhất cần hỏi (nếu thiếu): site mẫu hoặc phong cách. Ngoài ra tự quyết, ghi quyết định vào `progress.json`.
+- `<theme-dir>/.cache/progress.json` ghi giai đoạn, từng trang, từng section, kết quả cổng, việc còn nợ. Mở phiên mới thì đọc file này và làm tiếp, không làm lại.
+- Cổng trượt thì sửa rồi chạy lại. Tối đa 3 vòng cho một trang; vẫn trượt thì ghi vào `progress.json` (ảnh, lý do) và đi tiếp. Báo đủ các mục đó ở GĐ 6, không nói là đạt.
+- Không commit, push, sync, deploy trước khi user duyệt ở GĐ 6.
+
+Mọi ảnh chụp, ADN, tiến độ, file làm việc nằm trong `<theme-dir>/.cache/` (gitignored).
 
 > [!IMPORTANT]
 > **TRIẾT LÝ CỐT LÕI: "PURE DESIGN-TOKEN CSS-FIRST — TỰ DO SÁNG TẠO UI, BẢO TOÀN LÕI JS (CHỈ THÊM, CẤM BỚT)"**
 > - **Viết thẳng `sections/*.liquid` + `assets/sections/<name>.css` thuần ngay từ đầu:** Không viết Tailwind utilities, không chạy `tailwind.js` runtime, không dùng `data-style`, không sinh biến rác `--tw-*`.
 > - **Phân tầng CSS rõ ràng:** `tokens.css` (giá trị thang đo + 4 semantic gap tokens) $\rightarrow$ `base.css` (`:where()` reset thẻ thô + controls dùng chung + layout primitives `.container`, `.stack--*`, `.cluster`, `.grid-*`) $\rightarrow$ `assets/sections/<name>.css` (chỉ style riêng của từng section, **nạp riêng từng file** bằng `{{ 'sections/<name>.css' | asset_url | stylesheet_tag }}` ở dòng đầu section/snippet — **CẤM gộp thành `sections.css`**).
 > - **Thành phần dùng chung = 1 định nghĩa duy nhất:** `.button`, `.icon-button`, `.badge`, `.field__input`, `<quantity-input>`, `.cart-qty`, `.choice-card`... chỉ được định nghĩa kiểu dáng trong `base.css`. Cần biến thể → thêm **modifier class dùng chung** vào `base.css` (`icon-button--overlay`, `button--overlay`, `badge--square`...). Section chỉ được đặt vị trí (margin/flex/grid/position/width) cho chúng. Cổng kiểm: `openc build <theme-dir> --check` (cổng `validate:shared` riêng chạy qua `openc check`).
-- **Bảo toàn xương sống kế thừa từ theme nền `openc`:** giữ nguyên 100% **JS Core (`base-core.js`, `plugin-*.js`, `customer-chat.js`)**, **toàn bộ `section.settings` / `section.blocks` cũ**, và **toàn bộ `data-*` attributes / Custom Elements** — **chỉ được thêm mới, tuyệt đối cấm xóa bớt**.
+- **Skeleton là nền duy nhất:** giữ nguyên **JS Core (`base-core.js`, `plugin-*.js`, `customer-chat.js`)**, toàn bộ `section.settings` / `section.blocks`, `data-*` và Custom Elements trong hợp đồng. Code ĐỦ mọi section và block, kể cả cái site mẫu không dùng tới. Markup và CSS viết từ ảnh mẫu, **không chép từ theme khác**.
 
 ---
 
-## Khi Nào Dùng `theme-redesign` vs `theme-clone`?
+## Giai Đoạn 0: Khởi Tạo
 
-| Tiêu chí | `theme-clone` | `theme-redesign` (Skill này) |
-| :--- | :--- | :--- |
-| **Mục tiêu** | Sao chép gần như 1:1 giao diện + DOM + CSS gốc của 1 website cụ thể | "Khoác áo mới" hoàn toàn dựa trên `openc` theo **Web mẫu (URL)**, **Ảnh mẫu**, hoặc **Mô tả phong cách** |
-| **Tầng JS** | Chuyển hóa/viết lại JS từ site nguồn (`dom_lock` + `css_lock`) | **Đóng băng 100%** `base-core.js`, `plugin-*.js`, `customer-chat.js` |
-| **HTML & CSS** | Giữ nguyên DOM + class BEM của web nguồn | **Viết lại HTML Liquid + `assets/sections/<name>.css` thuần theo Design DNA**, giữ đủ W3C `data-*` hooks trong `section-contracts.json` |
-| **Nghiệm thu** | `css_lock` + `dom_lock` + Pixel diff `<= 0.1%` | `openc build <theme-dir> --check` (contracts + tailwind guard + scheme alias) + kiểm tra spacing + E2E trên Chrome thật qua preview `http://localhost:3100` (suite `test:theme-e2e` 11/11 thuộc web-base) + `ui-review-critic` |
+1. **Tên:** một từ tự đặt (vd `stride`, `atelier`), không chứa `&`, `and`, `và`, không lấy tên, thương hiệu hay tên miền của site mẫu. Kiểm trùng trong `themes/_system/` của openc-cli (chỉ ở đây).
+2. **Fork:** `node scripts/create-skeleton-theme.mjs <slug>` → `themes/_system/<slug>`. Không sửa `templates/skeleton`, không sửa JS core; hiệu ứng riêng viết vào `assets/theme-custom.js` qua `window.ThemeBus`.
+3. Tạo `.cache/progress.json`.
 
 ---
 
-## Giai Đoạn 0: Cấp Phát Theme Mới, Cắt Tailwind & Đóng Băng Nhân JS
+## Giai Đoạn 1: Thu Thập Từ Site Mẫu & Lập `Design DNA`
 
-1. **Đặt tên theme & sao chép từ theme nền `openc`:**
-   - **TÊN THEME và TÊN DANH MỤC SẢN PHẨM CẤM chứa `&`, `and`, `và`** (theme: một từ, vd `copper`, `muse`; danh mục: một khái niệm, vd `Wheels` chứ không `Wheels & Tires`). Áp cho EN, VI, menu và `locales/vi.json`; cổng `validate:demo` đã port sang openc-cli: `npx tsx scripts/theme-demo.ts validate <slug>` (chạy từ thư mục chứa `themes/_system/<slug>`) — kiểm tra tên trước khi đặt.
-   - **TÊN THEME TỰ ĐẶT, ORIGINAL:** `<NEW_SLUG>` và `<Tên Theme>` do agent tự nghĩ ra (từ gợi ý phong cách/ngành, vd `ember-forge`, `quiet-harbor`). **CẤM** dùng tên site mẫu, tên thương hiệu, tên miền hay tên sản phẩm của web nguồn (kể cả viết biến thể/viết tắt). Trước khi đặt: kiểm tra thư mục chứa các theme để không trùng slug, rồi grep tên định đặt trong repo. Tên theme phải hiện ra ở slug, `theme_name`, `demo_url`, shop demo `<slug>.leadbase.vn`, nên đặt sai là lộ tên người khác ra production.
-   - **Dữ liệu từ `--source-url` chỉ để phân tích local:** CẤM đưa sản phẩm/ảnh/chữ cào từ web nguồn vào repo, gói `demo/` hay production. Dữ liệu demo phải do mình tự viết, ảnh lấy từ nguồn giấy phép tự do (Pexels/Unsplash/Wikimedia CC0) kèm `LICENSES.json`.
-   - Nhân bản toàn bộ thư mục theme nền `openc` sang `<theme-dir>/` (bỏ thư mục `.cache/` cũ nếu có).
-   - **Không cấp phát tenant:** openc-cli không có Postgres/tenant. Preview bằng cách seed gói `demo/` của theme vào SQLite:
-     ```bash
-     openc serve <theme-dir> --port 3100
-     ```
-     Mỗi lần chạy server seed lại dữ liệu demo vào SQLite (`:memory:` mặc định; muốn giữ DB giữa các lần chạy thì thêm `--db <file.sqlite>`). Script `provision-theme-tenant.ts` (kể cả `--source-url` kéo sản phẩm mẫu từ web tham chiếu Shopify) chỉ có trong web-base — trong openc-cli, dữ liệu demo phải tự viết trong `demo/` (xem skill `theme-demo-package`).
-   - **Single Source of Truth:** Toàn bộ chỉnh sửa chỉ thực hiện trong `<theme-dir>/`. **CẤM** sửa trực tiếp theme nền `openc` khi đang tạo variant mới.
-2. **Chuyển `layout/theme.liquid` sang chế độ 100% Pure CSS ngay từ đầu:**
-   - Gỡ `<script src="{{ 'tailwind.js' ...">`, `<script src="{{ 'tailwind-config.js' ...">` và `<link / stylesheet_tag 'tailwind.min.css'>` khỏi `layout/theme.liquid`, `templates/gift_card.liquid`, `templates/landing.liquid` (đồng thời xóa `assets/tailwind.js`, `assets/tailwind-config.js`, `assets/tailwind.min.css` trong theme mới nếu còn), rồi tự gỡ các utility class Tailwind cũ khi viết lại HTML semantic BEM cho từng section.
-   - Đảm bảo `layout/theme.liquid` nạp `{{ 'tokens.css' | asset_url | stylesheet_tag }}`, `theme-variables`, `{{ 'base.css' | asset_url | stylesheet_tag }}`, `{{ 'motion-presets.css' | asset_url | stylesheet_tag }}`. **KHÔNG** nạp `sections.css` trong layout: mỗi `sections/<name>.liquid` / `snippets/<name>.liquid` tự nạp file CSS cặp của nó ở dòng đầu tiên (`{{ 'sections/<name>.css' | asset_url | stylesheet_tag }}`, snippet dùng `sections/snippet-<name>.css`). Engine hỗ trợ subpath `asset_url`; thẻ `<link>` nằm trong body vẫn hợp lệ (như Dawn). Sau khi viết xong tự kiểm tra và chèn tay cho file nào còn thiếu (script `inject-section-css-links.mjs` đã port sang openc-cli `scripts/`: `node scripts/inject-section-css-links.mjs <theme-dir>`).
-3. **Đóng Băng 100% JS Core (Readonly Kernel):**
-   - **TUYỆT ĐỐI KHÔNG SỬA** các file: `assets/base-core.js`, `assets/plugin-*.js`, `assets/customer-chat.js`, `assets/swiper-bundle.min.js`.
-   - Nếu giao diện mới có hiệu ứng trang trí đặc thù (ví dụ: parallax cuộn, cursor highlight, tab chuyển động riêng), viết tách vào `assets/theme-custom.js` giao tiếp qua `window.ThemeBus`, **không** đụng vào logic Cart / Checkout / Variant / Auth / Search.
+Site mẫu là nguồn chính; Refero chỉ bù chỗ site mẫu không có; không có site mẫu thì dùng Refero (skill `refero-design`).
 
----
+**Phải chụp** (desktop `1280x900` và mobile `390x844`, lưu `.cache/ref/<trang>/`):
+- mọi trang của theme: index, collection, product, cart, search, checkout, blog, article, page, account;
+- mọi phần ẩn: menu, drawer, popup, modal, accordion, tab, quick view, lightbox, sticky bar;
+- trạng thái rỗng (giỏ trống, tìm không ra, danh mục trống) và trạng thái có dữ liệu;
+- chuyển động: ghi trigger, thuộc tính, thời lượng, easing đọc từ computed style vào `design_dna.md`.
 
-## Giai Đoạn 1: Phân Tích Nguồn Tham Chiếu & Lập Bản Spec `Design DNA`
+Trang bị chặn hoặc cần đăng nhập thì ghi vào `progress.json` và lấy Refero thay, không dừng.
 
 Phân nhánh theo loại đầu vào của người dùng và **bắt buộc ghi ra file nháp thiết kế tại `<theme-dir>/.cache/design_dna.md`** trước khi sửa bất kỳ `.liquid` hay `.css` nào:
 
@@ -84,7 +87,52 @@ Phân nhánh theo loại đầu vào của người dùng và **bắt buộc ghi
 
 ---
 
-## Giai Đoạn 2: Coordinator Chốt `tokens.css`, `base.css` (Primitives) & `product-card`
+## Giai Đoạn 2: Seed Dữ Liệu Dummy
+
+Seed TRƯỚC khi code để trang nào cũng có dữ liệu để so.
+
+```bash
+node scripts/fetch-dummy-data.mjs <slug> --category <nhóm hợp ngành site mẫu> --limit <số sản phẩm>
+openc serve themes/_system/<slug> --data themes/_system/<slug>/.cache/dummy --port 3100
+openc serve themes/_system/<slug> --data themes/_system/<slug>/.cache/empty --port 3101
+```
+
+- Fork skeleton đã có `demo/` thì script dùng ngay; chưa có thì tạo `demo/` tối thiểu (manifest, menu, trang) trước.
+- Chỉnh `.cache/dummy` cho khớp ADN: danh mục, số sản phẩm mỗi lưới, tỉ lệ ảnh, độ dài tên, có hết hàng và giảm giá.
+- Cổng 3100 là trạng thái có dữ liệu, 3101 là trạng thái rỗng.
+
+**Danh sách dữ liệu seed bắt buộc** (script dummy chỉ sinh sản phẩm, danh mục sản phẩm và review; phần còn lại tự viết trong `demo/content/`, số lượng theo lưới của site mẫu):
+
+| Dữ liệu | File | Tối thiểu |
+|---|---|---|
+| Sản phẩm: ảnh, giá, giảm giá, biến thể, hết hàng | `products.json` | đủ hai trang phân trang |
+| Danh mục sản phẩm (có danh mục con, ảnh bìa, mô tả) | `categories.json` `type: product` | mọi danh mục mà menu và section trỏ tới |
+| Review | `records/product_reviews.json` | vài sản phẩm có, vài sản phẩm không |
+| Danh mục bài viết | `categories.json` `type: post` | 2 |
+| Bài viết: ảnh bìa, tóm tắt, thân bài dài | `posts.json` | 6 |
+| Trang tĩnh: about, contact, faq, chính sách vận chuyển, đổi trả, bảo mật, điều khoản | `pages.json` | mọi link trong header và footer |
+| Menu chính (có cấp con), menu footer | `records/menus.json` | không link nào ra 404 |
+| Tên shop, tiền tệ | `options.json` | |
+| Ảnh cho hero, banner, ô danh mục | `theme-overrides.json`, `media/` | mọi setting ảnh trong `templates/*.json` |
+| Bản tiếng Việt của tất cả phần trên | `i18n/vi.json`, `locales/vi.json` | `validate` không báo thiếu |
+
+Cổng GĐ 2: mở từng link trong menu và footer, không link nào 404, không lưới nào trống.
+
+---
+
+## Giai Đoạn 3: Code Từng Trang
+
+Làm tuần tự: token và phần dùng chung trước, rồi index → collection → product → cart → checkout → trang còn lại. Mỗi trang: liệt kê đủ section vào `progress.json`, code theo ảnh mẫu, rồi chạy cổng:
+
+```bash
+openc check themes/_system/<slug>
+node scripts/compare-theme.mjs --ref .cache/ref/<trang>/<ảnh>.png --build <ảnh build>.png
+node scripts/compare-theme.mjs --theme themes/_system/<slug> --url http://localhost:3100 --group <trang>
+```
+
+So ảnh xét bố cục, không xét chữ và ảnh sản phẩm. Đạt mới sang trang sau.
+
+### 3a. Nền dùng chung (làm trước trang đầu tiên)
 
 **Coordinator tự thực hiện trọn vẹn Giai đoạn 2 TRƯỚC KHI gọi Subagent**, để mọi Subagent ở Giai đoạn 3 đều kế thừa đúng 1 hệ Design System CSS thuần thống nhất:
 
@@ -121,7 +169,9 @@ Phân nhánh theo loại đầu vào của người dùng và **bắt buộc ghi
 
 ---
 
-## Giai Đoạn 3: Chia Subagents Song Song Viết `<section>.liquid` + `assets/sections/<section>.css` Thuần
+### 3b. Code section (chỉ chia subagent trong phạm vi MỘT trang)
+
+Bảng nhóm dưới đây dùng để phân quyền sở hữu file, không phải để làm mọi trang cùng lúc.
 
 Để tăng tốc độ mà **không đè file lẫn nhau**, Coordinator đọc `.cache/design_dna.md` + `section-contracts.json`, áp dụng nguyên tắc điều phối gọn token từ 👉 **[cavecrew](../cavecrew/SKILL.md)** & **[caveman](../caveman/SKILL.md)** (mỗi Subagent báo cáo ngắn gọn theo bullet kỹ thuật, tránh tràn context), phân chia rạch ròi theo **4 nhóm không chồng chéo** (mỗi nhóm sở hữu độc quyền cả **file `.liquid`** lẫn **file `assets/sections/<name>.css` tương ứng**), rồi gọi **`invoke_subagent` song song trong cùng 1 lượt**.
 
@@ -180,7 +230,7 @@ Khi `invoke_subagent`, Coordinator **BẮT BUỘC** nhúng đủ 7 luật sau v�
 
 ---
 
-## Giai Đoạn 4: Coordinator Ghép Templates, Nối CSS Theo Section & Cổng Kiểm Định 2 Tầng
+## Giai Đoạn 4: Toàn Theme
 
 Ngay khi tất cả Subagents hoàn tất:
 
@@ -215,10 +265,10 @@ Ngay khi tất cả Subagents hoàn tất:
 
 ---
 
-## Cổng Thẩm Mỹ Bắt Buộc (mỗi trang, và toàn theme trước khi bàn giao)
+### Cổng thẩm mỹ bắt buộc (mỗi trang ở GĐ 3, và toàn theme ở GĐ 4)
 Xong trang nào chụp và chấm ngay trang đó bằng [theme-aesthetic-judge](../theme-aesthetic-judge/SKILL.md) (`capture-theme-states.mjs --page <page>`, agent context sạch, rồi `check-theme.mjs --group <page>`). FAIL thì chưa được sang trang khác. Trước khi bàn giao chấm lại toàn bộ không `--page`.
 
-## Giai Đoạn 5: Kiểm Định Thị Giác & DOM Spacing Đa Trang (`ui-review-critic`)
+### Kiểm định thị giác và spacing đa trang (`ui-review-critic`)
 
 > [!IMPORTANT]
 > **LUẬT SẮT HẬU CHUYỂN ĐỔI:** Mọi tinh chỉnh giao diện (spacing, font-size, grid, alignment, responsive, màu sắc, hover...) **BẮT BUỘC sửa trực tiếp trong file CSS thuần** (`assets/sections/<name>.css` hoặc `assets/base.css`; thành phần dùng chung thì sửa modifier ở `base.css`), **TUYỆT ĐỐI CẤM** đưa Tailwind vào `.liquid`.
@@ -232,10 +282,35 @@ Xong trang nào chụp và chấm ngay trang đó bằng [theme-aesthetic-judge]
    ```
 2. **Chụp màn hình thực tế** ở cả Desktop (`1280x900`) và Mobile (`390x844`) cho: Trang chủ `/` (full-page), `/collections/all`, PDP có nhiều biến thể `/product/...` (mở cả accordion tabs), `#CartDrawer`, `#QuickViewModal`, `/checkout` (chỉ render template với giỏ mock — không có flow thanh toán thật). `/account/login` và các trang tài khoản KHÔNG có route trong openc-cli — kiểm tra trên server web-base thật.
 3. **Đánh giá bằng 7 Trụ cột của 👉 [ui-review-critic](../ui-review-critic/SKILL.md):**
-   - Độ khớp với Design DNA & khác biệt rõ rệt so với `openc`.
+   - Độ khớp với Design DNA & khác biệt rõ rệt so với skeleton.
    - Căn trục, chống nhấp nhô card, nhịp điệu khoảng thở 4 cấp, bo góc lồng nhau, hairline border / anti box-in-box, `tabular-nums`, lề mobile $\ge 16\text{px}$.
    - **Tương phản scheme tối:** footer/overlay đọc được chữ phụ, placeholder, bản quyền (kiểm computed color, không chỉ nhìn).
    - **Một thành phần = một kiểu:** stepper, nút đóng, mũi tên, badge giống nhau ở PDP, drawer, quick view, trang giỏ.
    - **Hiệu ứng:** mọi banner/section có zoom + chữ hiện lần lượt khi cuộn tới; drawer/panel/accordion có hiệu ứng khi mở; không phần tử nào kẹt `opacity: 0` (đo sau khi cuộn chậm; nhớ pane trình duyệt ẩn sẽ làm animation/IntersectionObserver chạy chậm).
    - **Không để chữ "No image" dưới nhãn:** placeholder SVG phải ẩn caption (`svg[class*="placeholder"] text`).
 4. Nếu có điểm nào chưa đạt $\rightarrow$ sửa trực tiếp CSS thuần, chạy lại `openc build <theme-dir> --check`, kiểm tra spacing trên `http://localhost:3100`, và suite E2E (nếu có bản checkout web-base) rồi mới bàn giao.
+
+---
+
+## Giai Đoạn 5: Đóng Gói Demo
+
+Theo skill `theme-demo-package`. Commit trước hoặc để `demo/` sạch, rồi:
+
+```bash
+node scripts/fetch-dummy-data.mjs <slug> --category <nhóm> --limit <n> --package
+npx tsx scripts/theme-demo.ts validate <slug> --todo
+npx tsx scripts/theme-demo.ts rehash <slug>
+npx tsx scripts/theme-demo.ts validate <slug>
+```
+
+Giữa hai lần validate: dịch các mục thiếu vào `demo/i18n/vi.json` và `locales/vi.json`.
+
+## Giai Đoạn 6: Nghiệm Thu (điểm dừng duy nhất)
+
+Gửi user: ảnh so sánh từng trang, verdict của giám khảo, danh sách việc còn nợ trong `progress.json`, link chạy thử. Chờ user duyệt.
+
+## Giai Đoạn 7: Phát Hành (sau khi được duyệt)
+
+1. Commit và push openc-cli.
+2. `node scripts/sync-system-themes.mjs <slug> --dry-run`, xem danh sách rồi chạy không `--dry-run`. Commit và push `web-base` chỉ phần theme đó.
+3. Deploy web-base theo quy trình của repo đó với `THEME_DEMO_AUTO_IMPORT=1`; tenant `<slug>-theme-demo` được tạo từ `demo/`. Mở tenant để xác nhận.

@@ -29,24 +29,61 @@
   Block complementary (1): heading[text]
   Block share (1): share_label[text]
   Block custom_liquid (1): custom_liquid[liquid]
-  data-* hooks (43): data-add-text, data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-close-overlay, data-flash-countdown, data-gallery-images, data-gallery-main, data-gallery-thumb, data-gallery-zoom-btn, data-instock-label, data-low-label, data-low-threshold, data-modal-open, data-option-group, data-overlay, data-overlay-panel, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-reveal, data-reveal-override, data-share-title, data-share-trigger, data-share-url, data-soldout-label, data-soldout-text, data-src, data-stock-email, data-stock-notify-form, data-stock-state, data-stock-status, data-stock-submit, data-variant-id, data-wishlist-toggle, data-zoom-mode, data-zoom-src
+  data-* hooks (38): data-add-text, data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-close-overlay, data-flash-countdown, data-gallery-images, data-instock-label, data-low-label, data-low-threshold, data-modal-open, data-option-group, data-overlay, data-overlay-panel, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-reveal, data-reveal-override, data-share-trigger, data-soldout-label, data-soldout-text, data-src, data-stock-email, data-stock-notify-form, data-stock-state, data-stock-status, data-stock-submit, data-variant-id, data-wishlist-toggle, data-zoom-mode, data-zoom-src
+  Optional hooks (core skips what is absent): data-gallery-main, data-gallery-thumb, data-gallery-zoom-btn, data-share-title, data-share-url
   Custom elements (6): product-form, product-gallery, quantity-input, stock-notify, ui-modal, variant-picker
   IDs to emit (0): -
   API endpoints (1): /search
   Locale keys (0): -
   Snippets rendered by source (0): -
+  Composition (not optional):
+    - CODE every block type and setting above (merchants can add them in the editor).
+    - COMPOSE templates/product.json from the reference only: add a block, or switch on a setting, only when
+      the reference product page shows that element, in the reference's order. The shipped template is the
+      bare minimum, not a checklist to fill.
+  Gallery (not optional):
+    - Look at the reference product page (desktop + phone) first and build ITS gallery: thumbnails on the
+      left or below, a grid of tiles, a vertical stack, a swipe carousel. Never default to big image + strip.
+    - Always: <product-gallery> with <script type="application/json" data-gallery-images> [{src,thumb,alt}].
+    - One large image with thumbnails: data-gallery-main + data-gallery-thumb; the core swaps and zooms.
+    - Grid or stack (no single main image): use neither hook; the theme script opens a tile with
+      window.ThemeZoom.open(images, index) and re-orders tiles on `variant:change`.
+  Blocks (code EVERY type, even ones the reference page does not show): vendor, category, title, rating, price, sku, inventory, short_description, variant_picker, quantity_selector, buy_buttons, description, specs, faq, collapsible_tab, popup, text, tags, complementary, share, custom_liquid
 {% endcomment %}
-<div data-contract-section="main-product" data-add-text="" data-banner="" data-banner-hover-override="" data-banner-media="" data-button-hover-override="" data-close-overlay="" data-flash-countdown="" data-gallery-images="" data-gallery-main="" data-gallery-thumb="" data-gallery-zoom-btn="" data-instock-label="" data-low-label="" data-low-threshold="" data-modal-open="" data-option-group="" data-overlay="" data-overlay-panel="" data-pdp-compare="" data-pdp-price="" data-pdp-section="" data-pdp-sku="" data-pdp-stock="" data-product-id="" data-product-root="" data-qty-step="" data-reveal="" data-reveal-override="" data-share-title="" data-share-trigger="" data-share-url="" data-soldout-label="" data-soldout-text="" data-src="" data-stock-email="" data-stock-notify-form="" data-stock-state="" data-stock-status="" data-stock-submit="" data-variant-id="" data-wishlist-toggle="" data-zoom-mode="" data-zoom-src="">
+<div data-contract-section="main-product" data-add-text="" data-banner="" data-banner-hover-override="" data-banner-media="" data-button-hover-override="" data-close-overlay="" data-flash-countdown="" data-gallery-images="" data-instock-label="" data-low-label="" data-low-threshold="" data-modal-open="" data-option-group="" data-overlay="" data-overlay-panel="" data-pdp-price="" data-pdp-section="" data-product-id="" data-product-root="" data-reveal="" data-reveal-override="" data-soldout-label="" data-soldout-text="" data-src="" data-stock-state="" data-variant-id="" data-zoom-mode="" data-zoom-src="" data-pdp-compare="" data-pdp-sku="" data-pdp-stock="" data-qty-step="" data-share-trigger="" data-stock-email="" data-stock-notify-form="" data-stock-status="" data-stock-submit="" data-wishlist-toggle="">
+  <stock-notify></stock-notify>
+  <quantity-input></quantity-input>
   <product-form></product-form>
   <product-gallery></product-gallery>
-  <quantity-input></quantity-input>
-  <stock-notify></stock-notify>
   <ui-modal></ui-modal>
   <variant-picker></variant-picker>
   {%- if section.settings.enable_sticky_info -%}<span data-contract-setting="enable_sticky_info"></span>{%- endif -%}
   {%- if section.settings.image_zoom -%}<span data-contract-setting="image_zoom"></span>{%- endif -%}
   {%- for block in section.blocks -%}
     <div {{ block.shopify_attributes }}>
+    {%- case block.type -%}
+    {%- when 'vendor' -%}<span data-contract-block="vendor"></span>
+    {%- when 'category' -%}<span data-contract-block="category"></span>
+    {%- when 'title' -%}<span data-contract-block="title"></span>
+    {%- when 'rating' -%}<span data-contract-block="rating"></span>
+    {%- when 'price' -%}<span data-contract-block="price"></span>
+    {%- when 'sku' -%}<span data-contract-block="sku"></span>
+    {%- when 'inventory' -%}<span data-contract-block="inventory"></span>
+    {%- when 'short_description' -%}<span data-contract-block="short_description"></span>
+    {%- when 'variant_picker' -%}<span data-contract-block="variant_picker"></span>
+    {%- when 'quantity_selector' -%}<span data-contract-block="quantity_selector"></span>
+    {%- when 'buy_buttons' -%}<span data-contract-block="buy_buttons"></span>
+    {%- when 'description' -%}<span data-contract-block="description"></span>
+    {%- when 'specs' -%}<span data-contract-block="specs"></span>
+    {%- when 'faq' -%}<span data-contract-block="faq"></span>
+    {%- when 'collapsible_tab' -%}<span data-contract-block="collapsible_tab"></span>
+    {%- when 'popup' -%}<span data-contract-block="popup"></span>
+    {%- when 'text' -%}<span data-contract-block="text"></span>
+    {%- when 'tags' -%}<span data-contract-block="tags"></span>
+    {%- when 'complementary' -%}<span data-contract-block="complementary"></span>
+    {%- when 'share' -%}<span data-contract-block="share"></span>
+    {%- when 'custom_liquid' -%}<span data-contract-block="custom_liquid"></span>
+    {%- endcase -%}
       {%- if block.settings.show_label -%}<span data-contract-block-setting="show_label"></span>{%- endif -%}
       {%- if block.settings.show_vendor -%}<span data-contract-block-setting="show_vendor"></span>{%- endif -%}
       {%- if block.settings.show_zero_rating -%}<span data-contract-block-setting="show_zero_rating"></span>{%- endif -%}

@@ -1,6 +1,5 @@
 {% comment %}
   CONTRACT-HEADER SECTION: newsletter.liquid (Newsletter)
-  DOM/CSS intentionally absent. Code them from the reference site.
   Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
@@ -15,12 +14,24 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-<div data-contract-section="newsletter" data-form-status="" data-hover="" data-reveal="" data-reveal-override="" data-success-msg="">
-  <storefront-form></storefront-form>
-  {%- if section.settings.eyebrow -%}<span data-contract-setting="eyebrow"></span>{%- endif -%}
-  {%- if section.settings.heading -%}<span data-contract-setting="heading"></span>{%- endif -%}
-  {%- if section.settings.subheading -%}<span data-contract-setting="subheading"></span>{%- endif -%}
-  {%- if section.settings.button_label -%}<span data-contract-setting="button_label"></span>{%- endif -%}
+{{ 'sections/newsletter.css' | asset_url | stylesheet_tag }}
+
+<div class="t-section t-news" data-contract-section="newsletter" data-reveal="none" data-reveal-override="true">
+  <div class="t-container t-news__inner">
+    <div class="t-news__copy">
+      {%- if section.settings.eyebrow != blank -%}<p class="t-news__eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="t-section-title">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+      {%- if section.settings.subheading != blank -%}<p class="t-news__text">{{ section.settings.subheading | escape }}</p>{%- endif -%}
+    </div>
+    <storefront-form>
+      <form class="t-news__form" action="/contact" method="post" data-success-msg="{{ 'Thanks for subscribing.' | t }}">
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <input class="t-input" type="email" name="contact[email]" required autocomplete="email" placeholder="Email" aria-label="Email">
+        <button type="submit" class="t-btn t-btn--primary" data-hover="" data-button-hover-override="">{{ section.settings.button_label | default: 'Subscribe' | t }}</button>
+        <p class="t-news__status" data-form-status hidden></p>
+      </form>
+    </storefront-form>
+  </div>
 </div>
 
 {% schema %}

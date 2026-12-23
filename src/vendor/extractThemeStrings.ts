@@ -10,6 +10,7 @@
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import path from "node:path";
+import { platformDictionary } from "../platformDictionary.js";
 
 /**
  * CLI Tool: Quét toàn bộ text hardcoded trong Theme Storefront (Chụp X-quang),
@@ -20,8 +21,10 @@ import path from "node:path";
  * Sử dụng (trong gói openc-cli này, qua lệnh `openc extract`):
  *   - Quét, kiểm tra linter và xem báo cáo phân loại:
  *       openc extract openc
- *   - Quét và tự động ghi các chuỗi theme mới vào locales của theme:
- *       openc extract openc --write
+ *   - Xuất chuỗi chưa dịch ra <theme>/.cache/translate.todo.json:
+ *       openc extract <theme> --todo
+ *   - Gộp bản đã dịch trong file đó vào <theme>/locales/vi.json:
+ *       openc extract <theme> --merge
  * (Trong web-base gốc, lệnh tương đương là
  * `npx tsx scripts/extractThemeStrings.ts templates/skeleton [--write]`.)
  */
@@ -104,6 +107,16 @@ function isNaturalLanguageText(text: string): boolean {
   if (/^&[a-zA-Z0-9#]+;$/.test(trimmed)) return false;
   // Bỏ qua query filters kỹ thuật (filter.v.price.gte, filter.p.tag, v.v.)
   if (/^filter\.[a-z0-9_.]+/i.test(trimmed)) return false;
+  // Not shopper text: anchors, mail/phone links, demo tokens, colours, handles, CSS blocks.
+  if (/^(#|mailto:|tel:|@media\/|@product:|@collection:|shopify:)/i.test(trimmed)) return false;
+  if (/^(rgba?|hsla?|var|calc)\(/i.test(trimmed)) return false;
+  if (/^[a-z0-9]+([-_]+[a-z0-9]+)+$/i.test(trimmed) && !/^[A-Z][a-z]+-[a-z]+$/.test(trimmed)) return false;
+  // Single lowercase or camelCase tokens are setting values; already-Vietnamese text needs no translation.
+  if (/^[a-z][a-zA-Z0-9]*$/.test(trimmed)) return false;
+  if (/[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(trimmed)) return false;
+  if (/^[\s"'=]|="/.test(text)) return false;
+  if (/\{[^}]*:[^}]*;[^}]*\}/.test(trimmed)) return false;
+  if (/^\S+@\S+\.\S+$/.test(trimmed)) return false;
   // Phải chứa ít nhất 1 ký tự chữ cái (Latin hoặc Tiếng Việt)
   if (!/[a-zA-ZÀ-ỹ]/.test(trimmed)) return false;
   // Bỏ qua CSS variables, URLs, file paths
@@ -235,12 +248,13 @@ function extractStringsFromLiquid(filePath: string): Map<string, { file: string;
   let inStyle = false;
 
   function addOccurrence(text: string, line: number, type: string) {
-    const trimmed = text.trim();
-    if (!isNaturalLanguageText(trimmed)) return;
-    if (!results.has(trimmed)) {
-      results.set(trimmed, []);
+    // Rich-text defaults are translated per text node on the storefront.
+    for (const node of text.split(/<\/?[a-zA-Z][^>]*>/)) {
+      const trimmed = node.trim();
+      if (!isNaturalLanguageText(trimmed)) continue;
+      if (!results.has(trimmed)) results.set(trimmed, []);
+      results.get(trimmed)!.push({ file: filePath, line, type });
     }
-    results.get(trimmed)!.push({ file: filePath, line, type });
   }
 
   for (let i = 0; i < lines.length; i++) {
@@ -270,15 +284,16 @@ function extractStringsFromLiquid(filePath: string): Map<string, { file: string;
     }
 
     // 1. Quét các lời gọi | t với text tự nhiên: {{ 'Add to Bag' | t }}
-    const tCallMatches = rawLine.matchAll(/['"]([a-zA-ZÀ-ỹ0-9\s_-]{2,})['"]\s*\|\s*t\b/g);
+    const tCallMatches = rawLine.matchAll(/(['"])((?:(?!\1).){2,}?)\1\s*\|\s*t\b/g);
     for (const m of tCallMatches) {
-      addOccurrence(m[1], lineNum, "filter_t");
+      // Dotted schema keys ("cart.title") are resolved by key, not by text.
+      if (!/^[a-z0-9_]+(\.[a-z0-9_]+)+$/.test(m[2])) addOccurrence(m[2], lineNum, "filter_t");
     }
 
     // 2. Quét Liquid Fallback: | default: 'Some English Text'
-    const defaultMatches = rawLine.matchAll(/\|\s*default:\s*['"]([A-Za-zÀ-ỹ0-9\s_.,!?-]{2,})['"]/g);
+    const defaultMatches = rawLine.matchAll(/\|\s*default:\s*(['"])((?:(?!\1).){2,}?)\1/g);
     for (const m of defaultMatches) {
-      addOccurrence(m[1], lineNum, "liquid_default");
+      if (/^[A-Z]|\s/.test(m[2])) addOccurrence(m[2], lineNum, "liquid_default");
     }
 
     // 3. Quét thuộc tính UI: placeholder, aria-label, title
@@ -286,12 +301,22 @@ function extractStringsFromLiquid(filePath: string): Map<string, { file: string;
     for (const m of attrMatches) {
       addOccurrence(m[2], lineNum, `attr_${m[1].toLowerCase()}`);
     }
+  }
 
-    // 4. Quét Text Nodes HTML nằm giữa >...<
-    const textNodeMatches = rawLine.matchAll(/>([^<>{%]+)</g);
-    for (const m of textNodeMatches) {
-      const cleaned = m[1].replace(/\{\{[\s\S]*?\}\}/g, "").replace(/\{%[\s\S]*?%\}/g, "").trim();
-      addOccurrence(cleaned, lineNum, "html_text_node");
+  // 4. Text nodes HTML, kể cả khi text nằm khác dòng với thẻ. Khối không
+  // hiển thị và mọi thẻ Liquid được thay bằng khoảng trắng (giữ số dòng).
+  const blank = (m: string) => m.replace(/[^\n]/g, " ");
+  const markup = content
+    .replace(/\{%-?\s*(schema|comment|javascript|stylesheet|style)\b[\s\S]*?\{%-?\s*end\1\s*-?%\}/g, blank)
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, blank)
+    // Liquid inside a tag attribute must not break the tag apart: mark, then split.
+    .replace(/\{%[\s\S]*?%\}|\{\{[\s\S]*?\}\}/g, (m) => `\u0001${m.slice(1).replace(/[^\n]/g, " ")}`)
+    .replace(/<\/?[a-zA-Z{\u0001](?:"[^"]*"|'[^']*'|[^'"<>])*>/g, (m) => `<${blank(m.slice(2))}>`);
+  for (const m of markup.matchAll(/>([^<>]+)</g)) {
+    let line = markup.slice(0, m.index).split("\n").length;
+    for (const part of m[1].split("\u0001")) {
+      addOccurrence(part.replace(/\s+/g, " "), line, "html_text_node");
+      line += part.split("\n").length - 1;
     }
   }
 
@@ -303,12 +328,14 @@ function extractStringsFromJson(filePath: string): Map<string, { file: string; l
   const content = fs.readFileSync(filePath, "utf8");
 
   function addOccurrence(text: string, type: string) {
-    const stripped = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    if (!isNaturalLanguageText(stripped)) return;
-    if (!results.has(stripped)) {
-      results.set(stripped, []);
+    // The storefront translates HTML text node by text node, so split the same way.
+    const visible = text.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, " ").replace(/\{%[\s\S]*?%\}|\{\{[\s\S]*?\}\}/g, "<>");
+    for (const node of visible.split(/<[^>]*>/)) {
+      const stripped = node.replace(/\s+/g, " ").trim();
+      if (!isNaturalLanguageText(stripped)) continue;
+      if (!results.has(stripped)) results.set(stripped, []);
+      results.get(stripped)!.push({ file: filePath, line: 1, type });
     }
-    results.get(stripped)!.push({ file: filePath, line: 1, type });
   }
 
   try {
@@ -322,6 +349,7 @@ function extractStringsFromJson(filePath: string): Map<string, { file: string; l
       } else if (typeof obj === "object") {
         for (const [key, val] of Object.entries(obj)) {
           if (["type", "id", "name", "category", "order", "block_order"].includes(key)) continue;
+          if (/(^|_)(url|link|href|image|icon|color|font|family|handle|collection|menu|css|class|layout|position|alignment|ratio|style|scheme|variant|engine|preset)(_|$)|color_schemes/.test(key)) continue;
           traverse(val);
         }
       }
@@ -345,7 +373,8 @@ function loadJson(filePath: string): Record<string, string> {
 // CLI Execution
 // -----------------------------------------------------------------------------
 const args = process.argv.slice(2);
-const shouldWrite = args.includes("--write");
+const writeTodo = args.includes("--todo");
+const mergeTodo = args.includes("--merge");
 const targetArgs = args.filter((a) => !a.startsWith("--"));
 
 const targetTheme = targetArgs[0] || "templates/skeleton";
@@ -356,28 +385,35 @@ if (!fs.existsSync(resolvedThemeDir)) {
   process.exit(1);
 }
 
-// 1. Nạp từ điển Platform Core. Trong checkout web-base thì dùng chính từ
-// điển của repo đó; còn khi chạy standalone thì dùng bản copy kèm theo gói
-// này (src/vendor/locales/lingui.vi.json, copy từ web-base master 09232c20).
-// `loadJson` trả {} khi file không tồn tại nên lệnh vẫn chạy được nếu cả hai
-// đều vắng — chỉ là các chuỗi platform sẽ bị xếp vào "chưa dịch".
-const cwdPlatformPath = path.resolve(process.cwd(), "src", "services", "themes", "locales", "lingui.vi.json");
-const vendorPlatformPath = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "locales",
-  "lingui.vi.json",
-);
-const platformLinguiPath = fs.existsSync(cwdPlatformPath) ? cwdPlatformPath : vendorPlatformPath;
-const platformDict = loadJson(platformLinguiPath);
+// 1. Từ điển platform: cùng lớp fallback mà web-base nạp khi render.
+const platformDict = platformDictionary("vi");
 
-// 2. Nạp từ điển Theme Specific (nếu có)
+// 2. Từ điển riêng của theme: locales/vi.json (file web-base đọc để đè lên platform).
 const themeLocalesDir = path.join(resolvedThemeDir, "locales");
-const themeLinguiPath = path.join(themeLocalesDir, "lingui.vi.json");
-const themeDict = loadJson(themeLinguiPath);
+const themeViPath = path.join(themeLocalesDir, "vi.json");
+const todoPath = path.join(resolvedThemeDir, ".cache", "translate.todo.json");
+const themeDict = loadJson(themeViPath);
+
+if (mergeTodo) {
+  const todo = loadJson(todoPath);
+  const done = Object.entries(todo).filter(([, v]) => typeof v === "string" && v.trim() !== "");
+  if (!done.length) {
+    console.error(`❌ Không có bản dịch nào trong ${path.relative(process.cwd(), todoPath)}`);
+    process.exit(1);
+  }
+  fs.mkdirSync(themeLocalesDir, { recursive: true });
+  fs.writeFileSync(themeViPath, `${JSON.stringify({ ...themeDict, ...Object.fromEntries(done) }, null, 2)}\n`, "utf8");
+  console.log(`💾 Đã gộp ${done.length} bản dịch vào ${path.relative(process.cwd(), themeViPath)}; còn trống: ${Object.keys(todo).length - done.length}`);
+  process.exit(0);
+}
 
 // 3. Thu thập toàn bộ file Liquid và file JSON cấu hình của theme (bỏ qua settings_schema.json nội bộ)
 const liquidFiles = collectFiles(resolvedThemeDir, [".liquid"]);
-const jsonFiles = collectFiles(resolvedThemeDir, [".json"]).filter((f) => !f.includes("locales") && !f.includes("settings_schema.json"));
+const jsonFiles = collectFiles(resolvedThemeDir, [".json"]).filter((f) => {
+  // Only files whose strings the storefront renders; demo/ content is translated through demo/i18n.
+  const rel = path.relative(resolvedThemeDir, f).replace(/\\/g, "/");
+  return /^(templates|sections)\//.test(rel) || rel === "config/settings_data.json";
+});
 
 console.log("\n================================================================================");
 console.log(`🔍 THEME TEXT EXTRACTION & LINTER TOOL (CHỤP X-QUANG & ĐÁNH GIÁ TEXT)`);
@@ -480,7 +516,7 @@ console.log("-------------------------------------------------------------------
 
 // Hiển thị chi tiết các từ chưa dịch kèm đánh giá vai trò
 if (untranslatedPlatform.length > 0) {
-  console.log(`🌐 \x1b[33mCÁC TỪ CHƯA DỊCH CẦN BỔ SUNG VÀO PLATFORM MASTER\x1b[0m (${path.relative(process.cwd(), platformLinguiPath) || platformLinguiPath}):`);
+  console.log(`🌐 \x1b[33mCÁC TỪ CHƯA DỊCH CẦN BỔ SUNG VÀO PLATFORM MASTER\x1b[0m (từ vựng chung, thuộc web-base themes/_locales):`);
   for (const item of untranslatedPlatform) {
     const roleBadge = item.role === "UI_STATIC_LABEL" 
       ? "\x1b[35m[UI_STATIC_LABEL: CẤM LÀM SETTING]\x1b[0m" 
@@ -491,7 +527,7 @@ if (untranslatedPlatform.length > 0) {
 }
 
 if (untranslatedTheme.length > 0) {
-  console.log("🎨 \x1b[35mCÁC TỪ CHƯA DỊCH THUỘC VỀ RIÊNG THEME\x1b[0m (themes/<slug>/locales/lingui.vi.json):");
+  console.log("🎨 \x1b[35mCÁC TỪ CHƯA DỊCH THUỘC VỀ RIÊNG THEME\x1b[0m (themes/<slug>/locales/vi.json):");
   for (const item of untranslatedTheme) {
     const roleBadge = item.role === "UI_STATIC_LABEL" 
       ? "\x1b[35m[UI_STATIC_LABEL: CẤM LÀM SETTING]\x1b[0m" 
@@ -501,17 +537,13 @@ if (untranslatedTheme.length > 0) {
   console.log("");
 }
 
-// Nếu có cờ --write: tự động cập nhật vào theme locales
-if (shouldWrite && untranslatedTheme.length > 0) {
-  fs.mkdirSync(themeLocalesDir, { recursive: true });
-  const updatedThemeDict = { ...themeDict };
-  for (const item of untranslatedTheme) {
-    if (!updatedThemeDict[item.text]) {
-      updatedThemeDict[item.text] = item.text; // Để text tiếng Anh làm placeholder, dev/AI dịch sau
-    }
-  }
-  fs.writeFileSync(themeLinguiPath, JSON.stringify(updatedThemeDict, null, 2), "utf8");
-  console.log(`💾 \x1b[32mĐÃ TỰ ĐỘNG GHI ${untranslatedTheme.length} CHUỖI VÀO: ${path.relative(process.cwd(), themeLinguiPath)}\x1b[0m\n`);
-} else if (!shouldWrite && (untranslatedPlatform.length > 0 || untranslatedTheme.length > 0)) {
-  console.log(`💡 Mẹo: Chạy lại với cờ \x1b[1m--write\x1b[0m để tự động ghi các chuỗi riêng vào locales của theme.`);
+// --todo: một file {"English": ""} gồm mọi chuỗi mà cả platform lẫn theme chưa có.
+if (writeTodo) {
+  const missing = [...untranslatedPlatform, ...untranslatedTheme].map((item) => item.text).sort();
+  const previous = loadJson(todoPath);
+  fs.mkdirSync(path.dirname(todoPath), { recursive: true });
+  fs.writeFileSync(todoPath, `${JSON.stringify(Object.fromEntries(missing.map((t) => [t, previous[t] ?? ""])), null, 2)}\n`, "utf8");
+  console.log(`💾 ${missing.length} chuỗi chưa dịch: ${path.relative(process.cwd(), todoPath)}`);
+} else if (untranslatedPlatform.length > 0 || untranslatedTheme.length > 0) {
+  console.log("💡 Chạy với --todo để xuất file dịch hàng loạt, dịch xong chạy --merge.");
 }

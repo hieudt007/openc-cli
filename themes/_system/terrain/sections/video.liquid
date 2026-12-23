@@ -1,6 +1,5 @@
 {% comment %}
   CONTRACT-HEADER SECTION: video.liquid (Video)
-  DOM/CSS intentionally absent. Code them from the reference site.
   Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
@@ -15,11 +14,40 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-<div data-contract-section="video" data-banner="" data-banner-hover-override="" data-banner-media="" data-reveal="" data-reveal-override="">
-  {%- if section.settings.heading -%}<span data-contract-setting="heading"></span>{%- endif -%}
-  {%- if section.settings.subtitle -%}<span data-contract-setting="subtitle"></span>{%- endif -%}
-  {%- if section.settings.cover_image -%}<span data-contract-setting="cover_image"></span>{%- endif -%}
-  {%- if section.settings.video_url -%}<span data-contract-setting="video_url"></span>{%- endif -%}
+{{ 'sections/video.css' | asset_url | stylesheet_tag }}
+
+{%- assign video_url = section.settings.video_url -%}
+{%- assign embed_src = '' -%}
+{%- if video_url contains 'youtu.be/' -%}
+  {%- assign video_id = video_url | split: 'youtu.be/' | last | split: '?' | first -%}
+  {%- assign embed_src = 'https://www.youtube-nocookie.com/embed/' | append: video_id -%}
+{%- elsif video_url contains 'youtube.com/watch' -%}
+  {%- assign video_id = video_url | split: 'v=' | last | split: '&' | first -%}
+  {%- assign embed_src = 'https://www.youtube-nocookie.com/embed/' | append: video_id -%}
+{%- elsif video_url contains 'vimeo.com/' -%}
+  {%- assign video_id = video_url | split: 'vimeo.com/' | last | split: '?' | first -%}
+  {%- assign embed_src = 'https://player.vimeo.com/video/' | append: video_id -%}
+{%- endif -%}
+
+<div class="t-section" data-contract-section="video" data-reveal="none" data-reveal-override="true">
+  <div class="t-container">
+    {%- if section.settings.heading != blank -%}<h2 class="t-section-title">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    {%- if section.settings.subtitle != blank -%}<p class="t-video__text">{{ section.settings.subtitle | escape }}</p>{%- endif -%}
+    <div class="t-video" data-banner="" data-banner-media="" data-banner-hover-override="">
+      {%- if embed_src != '' and section.settings.cover_image != blank -%}
+        <details class="t-video__facade">
+          <summary aria-label="{{ 'Play video' | t }}"><img src="{{ section.settings.cover_image | image_url: width: 1600 }}" alt="" loading="lazy"><span class="t-btn t-btn--secondary">{{ 'Play video' | t }}</span></summary>
+          <iframe src="{{ embed_src }}?autoplay=1" title="{{ section.settings.heading | escape }}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </details>
+      {%- elsif embed_src != '' -%}
+        <iframe src="{{ embed_src }}" title="{{ section.settings.heading | escape }}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
+      {%- elsif video_url != blank -%}
+        <video src="{{ video_url }}" controls playsinline preload="metadata"{% if section.settings.cover_image != blank %} poster="{{ section.settings.cover_image | image_url: width: 1600 }}"{% endif %}></video>
+      {%- elsif section.settings.cover_image != blank -%}
+        <img src="{{ section.settings.cover_image | image_url: width: 1600 }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
+      {%- endif -%}
+    </div>
+  </div>
 </div>
 
 {% schema %}

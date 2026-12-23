@@ -82,8 +82,8 @@ openc render muse
 # Quét chuỗi text để dịch trong theme muse (chỉ báo cáo, không ghi file)
 openc extract muse
 
-# Quét rồi ghi chuỗi mới của riêng theme vào locales/lingui.vi.json
-openc extract muse --write
+# Xuất chuỗi chưa dịch ra .cache/translate.todo.json; dịch xong chạy --merge (ghi vào locales/vi.json)
+openc extract muse --todo
 
 # Tạo theme mới tên copper từ theme nền đóng gói
 openc new copper
@@ -100,7 +100,7 @@ openc check muse
 | `--data <đường-dẫn>` | `themes/_system/<slug>/demo/` | Thư mục demo JSON dùng làm nguồn dữ liệu. |
 | `--db <đường-dẫn>` | `:memory:` | File SQLite seed từ demo JSON. Không truyền thì dùng bộ nhớ tạm, tắt server là mất. |
 | `--check` | tắt | Chạy kiểm tra contract của theme trước khi serve (xem mục [Kiểm tra tĩnh](#kiểm-tra-tĩnh-validation-gates)). |
-| `--write` | tắt | (Chỉ `extract`) Ghi chuỗi mới của riêng theme vào `themes/_system/<slug>/locales/lingui.vi.json`. Không có cờ này, `extract` chỉ báo cáo và không ghi file nào. |
+| `--todo` / `--merge` | tắt | (Chỉ `extract`) `--todo` xuất chuỗi mà platform và theme đều chưa dịch ra `.cache/translate.todo.json`; `--merge` gộp bản đã điền vào `locales/vi.json`. Không có cờ thì chỉ báo cáo. |
 | `--help` | — | In hướng dẫn sử dụng rồi thoát. |
 
 ### Trích chuỗi dịch (`extract`)
@@ -113,7 +113,7 @@ phải bản copy:
 - **Tái sử dụng, không copy regex.** Script gốc là code top-level
   (đọc `process.argv` và chạy ngay khi import, không export gì), nên
   CLI gọi nó như subprocess (chạy bằng chính `tsx` kèm theo gói, với
-  `src/vendor/extractThemeStrings.ts <theme-dir> [--write]`) thay vì
+  `src/vendor/extractThemeStrings.ts <theme-dir> [--todo|--merge]`) thay vì
   import hay copy-paste regex. Nhờ vậy `extract` của CLI luôn giống hệt
   bản gốc trong web-base và không bao giờ lệch nhau khi script gốc đổi.
 - **Báo cáo gồm:** số chuỗi text tự nhiên tìm được, tỉ lệ đã dịch
@@ -123,11 +123,7 @@ phải bản copy:
   riêng theme" (copy marketing), và cảnh báo anti-pattern khi nhãn UI
   cơ bản (Sign In, Subtotal, Password…) bị đưa vào section settings
   hoặc template JSON.
-- **Mặc định chỉ báo cáo, không ghi file.** Thêm `--write` mới ghi các
-  chuỗi chưa dịch thuộc về riêng theme vào
-  `themes/_system/<slug>/locales/lingui.vi.json` (text tiếng Anh làm
-  placeholder, dịch sau). Chuỗi đề xuất vào Platform chỉ được liệt kê,
-  không tự ghi.
+- **Mặc định chỉ báo cáo, không ghi file.** `--todo` xuất file chuỗi chưa dịch, `--merge` gộp bản dịch vào `themes/_system/<slug>/locales/vi.json`.
 - **Không cần demo data, không chạy server.** `extract` chỉ đọc file
   `.liquid`/`.json` của theme nên chạy được cả với theme không có gói
   `demo/` như `templates/skeleton`.

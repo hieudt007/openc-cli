@@ -19,10 +19,18 @@
   API endpoints (0): -
   Locale keys (0): -
   Snippets rendered by source (0): -
+  Blocks (code EVERY type, even ones the reference page does not show): eyebrow, heading, text, button, custom_liquid
 {% endcomment %}
 <div data-contract-section="rich-text" data-hover="" data-reveal="" data-reveal-override="">
   {%- for block in section.blocks -%}
     <div {{ block.shopify_attributes }}>
+    {%- case block.type -%}
+    {%- when 'eyebrow' -%}<span data-contract-block="eyebrow"></span>
+    {%- when 'heading' -%}<span data-contract-block="heading"></span>
+    {%- when 'text' -%}<span data-contract-block="text"></span>
+    {%- when 'button' -%}<span data-contract-block="button"></span>
+    {%- when 'custom_liquid' -%}<span data-contract-block="custom_liquid"></span>
+    {%- endcase -%}
       {%- if block.settings.text -%}<span data-contract-block-setting="text"></span>{%- endif -%}
       {%- if block.settings.heading -%}<span data-contract-block-setting="heading"></span>{%- endif -%}
       {%- if block.settings.button_label -%}<span data-contract-block-setting="button_label"></span>{%- endif -%}

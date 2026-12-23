@@ -20,11 +20,20 @@
   API endpoints (1): /search
   Locale keys (0): -
   Snippets rendered by source (0): -
+  Blocks (code EVERY type, even ones the reference page does not show): description, specs, faq, collapsible_tab, tags, custom_liquid
 {% endcomment %}
 <div data-contract-section="product-details" data-button-hover-override="" data-reveal="" data-reveal-override="" data-tab-panel="" data-tab-trigger="" data-tabs-root="">
   <product-tabs></product-tabs>
   {%- for block in section.blocks -%}
     <div {{ block.shopify_attributes }}>
+    {%- case block.type -%}
+    {%- when 'description' -%}<span data-contract-block="description"></span>
+    {%- when 'specs' -%}<span data-contract-block="specs"></span>
+    {%- when 'faq' -%}<span data-contract-block="faq"></span>
+    {%- when 'collapsible_tab' -%}<span data-contract-block="collapsible_tab"></span>
+    {%- when 'tags' -%}<span data-contract-block="tags"></span>
+    {%- when 'custom_liquid' -%}<span data-contract-block="custom_liquid"></span>
+    {%- endcase -%}
       {%- if block.settings.heading -%}<span data-contract-block-setting="heading"></span>{%- endif -%}
       {%- if block.settings.content -%}<span data-contract-block-setting="content"></span>{%- endif -%}
       {%- if block.settings.open_by_default -%}<span data-contract-block-setting="open_by_default"></span>{%- endif -%}

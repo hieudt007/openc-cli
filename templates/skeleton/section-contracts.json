@@ -19,6 +19,9 @@
     "requireColorWrapperInMarkup": false
   },
   "runtimeDynamicDataAttrs": [
+    "data-sticky-variant",
+    "data-sticky-buy-now",
+    "data-sticky-buy-label",
     "data-open",
     "data-opening",
     "data-loading",
@@ -98,7 +101,62 @@
     "data-review-media-trigger",
     "data-section-type",
     "data-floating-contact",
-    "data-require-login"
+    "data-require-login",
+    "data-zoom-counter",
+    "data-zoom-toggle",
+    "data-zoom-in-icon",
+    "data-zoom-out-icon",
+    "data-zoom-prev",
+    "data-zoom-next",
+    "data-zoom-thumbs",
+    "data-gallery-main",
+    "data-gallery-thumb",
+    "data-gallery-zoom-btn",
+    "data-card-quick",
+    "data-quick-add",
+    "data-quick-view-trigger",
+    "data-quick-view-url",
+    "data-account-wishlist",
+    "data-account-wishlist-empty",
+    "data-account-wishlist-items",
+    "data-address-clear",
+    "data-address-pin-tpl",
+    "data-address-suggestions",
+    "data-cart-coupon-form",
+    "data-cart-coupon-input",
+    "data-cart-note-input",
+    "data-cart-rec-list",
+    "data-cart-recommendations",
+    "data-chat-attach",
+    "data-chat-file",
+    "data-chat-hero",
+    "data-chat-preview",
+    "data-chat-preview-img",
+    "data-chat-preview-remove",
+    "data-chat-quick-btn",
+    "data-checkout-coupon-apply",
+    "data-checkout-coupon-input",
+    "data-checkout-coupon-status",
+    "data-checkout-store",
+    "data-lead-allow-skip",
+    "data-lead-email-mode",
+    "data-lead-name-mode",
+    "data-lead-phone-mode",
+    "data-locale-select",
+    "data-pickup-fields",
+    "data-price-filter-form",
+    "data-price-max",
+    "data-price-min",
+    "data-require-contact",
+    "data-share-title",
+    "data-share-url",
+    "data-shipping-fill",
+    "data-shipping-msg",
+    "data-slider-autoplay",
+    "data-slider-next",
+    "data-slider-pagination",
+    "data-slider-prev",
+    "data-sort-select"
   ],
   "optionalTriggerDataAttrs": [
     "data-newsletter-popup-open",
@@ -136,19 +194,8 @@
       ],
       "requiredDataAttrs": [
         "data-cart-type",
-        "data-preloader",
         "data-motion-preset",
-        "data-scroll-reveal",
-        "data-reveal-style",
-        "data-card-hover",
-        "data-banner-hover",
-        "data-button-hover",
-        "data-currency-code",
-        "data-currency-symbol",
-        "data-currency-rate",
-        "data-variant",
-        "data-header-variant",
-        "data-footer-variant"
+        "data-scroll-reveal"
       ],
       "requiredVariables": [
         "content_for_header",
@@ -161,7 +208,6 @@
     },
     "sections/header.liquid": {
       "requiredDataAttrs": [
-        "data-header-root",
         "data-sticky-header",
         "data-drawer-open",
         "data-modal-open",
@@ -180,24 +226,16 @@
     },
     "snippets/header-drawer.liquid": {
       "requiredDataAttrs": [
-        "data-nav-drawer",
         "data-overlay",
         "data-overlay-panel",
-        "data-close-overlay",
-        "data-drawer-accordion"
+        "data-close-overlay"
       ]
     },
     "snippets/header-nav.liquid": {
-      "requiredDataAttrs": [
-        "data-header-nav",
-        "data-header-menu",
-        "data-header-menu-trigger",
-        "data-header-menu-panel"
-      ]
+      "requiredDataAttrs": []
     },
     "snippets/header-minimal.liquid": {
       "requiredDataAttrs": [
-        "data-header-minimal",
         "data-cart-count",
         "data-drawer-open"
       ],
@@ -206,9 +244,7 @@
       ]
     },
     "snippets/footer-minimal.liquid": {
-      "requiredDataAttrs": [
-        "data-footer-minimal"
-      ],
+      "requiredDataAttrs": [],
       "requiredVariables": [
         "footer_variant",
         "minimal_menu"
@@ -220,16 +256,20 @@
       ],
       "requiredDataAttrs": [
         "data-form-status",
-        "data-locale-select",
         "data-cookie-consent-reopen"
       ],
-      "requiredSchemaSettings": [
-        "show_locale_selector"
-      ],
+      "requiredSchemaSettings": [],
       "requiredVariables": [
         "footer_variant",
         "is_focused_layout",
         "layout_mode"
+      ],
+      "requiredBlocks": [
+        "brand",
+        "link_list",
+        "newsletter",
+        "social_links",
+        "custom_liquid"
       ]
     },
     "sections/floating-contact.liquid": {
@@ -239,13 +279,6 @@
       ],
       "requiredDataAttrs": [
         "data-marked-url",
-        "data-require-contact",
-        "data-lead-name-mode",
-        "data-lead-phone-mode",
-        "data-lead-email-mode",
-        "data-lead-allow-skip",
-        "data-position",
-        "data-mode",
         "data-chat-toggle",
         "data-fab-action",
         "data-chat-drawer",
@@ -253,26 +286,14 @@
         "data-overlay-panel",
         "data-panel-style",
         "data-close-overlay",
-        "data-chat-header",
         "data-chat-scroll",
-        "data-chat-hero",
-        "data-chat-quick",
-        "data-chat-quick-btn",
         "data-chat-messages",
         "data-chat-footer",
         "data-chat-form",
-        "data-chat-file",
-        "data-chat-preview",
-        "data-chat-preview-img",
-        "data-chat-preview-remove",
-        "data-chat-attach",
         "data-chat-input",
         "data-chat-submit"
       ],
-      "requiredSchemaSettings": [
-        "toggle_icon",
-        "toggle_label"
-      ],
+      "requiredSchemaSettings": [],
       "requiredBlockSettings": {
         "contact_link": [
           "label",
@@ -305,43 +326,43 @@
         "lead_phone_mode",
         "lead_email_mode",
         "lead_allow_skip"
+      ],
+      "requiredBlocks": [
+        "contact_link",
+        "ai_chat"
       ]
     },
     "sections/main-product.liquid": {
       "requiredElements": [
         "product-gallery",
         "variant-picker",
-        "quantity-input",
         "product-form",
+        "quantity-input",
         "stock-notify"
       ],
       "requiredDataAttrs": [
         "data-pdp-section",
         "data-zoom-mode",
         "data-gallery-images",
-        "data-gallery-main",
         "data-zoom-src",
-        "data-gallery-zoom-btn",
-        "data-gallery-thumb",
         "data-src",
         "data-product-root",
         "data-pdp-price",
+        "data-option-group",
+        "data-product-id",
+        "data-variant-id",
         "data-pdp-compare",
         "data-pdp-sku",
         "data-pdp-stock",
-        "data-option-group",
         "data-qty-step",
-        "data-wishlist-toggle",
-        "data-product-id",
-        "data-variant-id",
-        "data-stock-notify-form",
+        "data-share-trigger",
         "data-stock-email",
-        "data-stock-submit",
+        "data-stock-notify-form",
         "data-stock-status",
-        "data-share-trigger"
+        "data-stock-submit",
+        "data-wishlist-toggle"
       ],
       "requiredSchemaSettings": [
-        "enable_sticky_info",
         "image_zoom"
       ],
       "requiredVariables": [
@@ -349,6 +370,29 @@
         "product_form_id",
         "main_media",
         "zoom_mode"
+      ],
+      "requiredBlocks": [
+        "vendor",
+        "category",
+        "title",
+        "rating",
+        "price",
+        "sku",
+        "inventory",
+        "short_description",
+        "variant_picker",
+        "quantity_selector",
+        "buy_buttons",
+        "description",
+        "specs",
+        "faq",
+        "collapsible_tab",
+        "popup",
+        "text",
+        "tags",
+        "complementary",
+        "share",
+        "custom_liquid"
       ]
     },
     "sections/sticky-cart.liquid": {
@@ -359,7 +403,10 @@
         "data-sticky-price",
         "data-sticky-compare",
         "data-sticky-add",
-        "data-sticky-buy-now"
+        "data-overlay",
+        "data-overlay-panel",
+        "data-close-overlay",
+        "data-sticky-sheet-open"
       ],
       "requiredSchemaSettings": [
         "show_on_desktop",
@@ -376,7 +423,15 @@
         "data-tab-trigger",
         "data-tab-panel"
       ],
-      "requiredSchemaSettings": []
+      "requiredSchemaSettings": [],
+      "requiredBlocks": [
+        "description",
+        "specs",
+        "faq",
+        "collapsible_tab",
+        "tags",
+        "custom_liquid"
+      ]
     },
     "sections/product-reviews.liquid": {
       "requiredElements": [
@@ -391,7 +446,15 @@
         "data-review-comment",
         "data-review-files",
         "data-review-status",
-        "data-review-submit"
+        "data-review-submit",
+        "data-require-login",
+        "data-modal-open",
+        "data-overlay",
+        "data-overlay-panel",
+        "data-close-overlay",
+        "data-review-step",
+        "data-review-next",
+        "data-review-back"
       ],
       "requiredSchemaSettings": [
         "heading",
@@ -403,23 +466,21 @@
       "requiredElements": [
         "product-gallery",
         "variant-picker",
-        "quantity-input",
-        "product-form"
+        "product-form",
+        "quantity-input"
       ],
       "requiredDataAttrs": [
         "data-pdp-section",
-        "data-gallery-main",
-        "data-gallery-thumb",
         "data-src",
         "data-product-root",
         "data-pdp-price",
+        "data-option-group",
+        "data-quick-view-form",
+        "data-product-id",
         "data-pdp-compare",
         "data-pdp-stock",
-        "data-option-group",
         "data-qty-step",
-        "data-quick-view-form",
-        "data-wishlist-toggle",
-        "data-product-id"
+        "data-wishlist-toggle"
       ],
       "requiredSchemaSettings": [],
       "requiredVariables": [
@@ -429,88 +490,54 @@
       ]
     },
     "sections/slideshow.liquid": {
-      "requiredElements": [
-        "ui-slider"
-      ],
+      "requiredElements": [],
       "requiredDataAttrs": [
         "data-slider-engine",
         "data-slider-per-view",
         "data-slider-gap",
         "data-slider-loop",
-        "data-slider-autoplay",
-        "data-slider-track",
-        "data-slider-prev",
-        "data-slider-next"
+        "data-slider-track"
       ],
-      "requiredSchemaSettings": [
-        "slider_engine",
-        "loop",
-        "show_dots",
-        "enable_autoplay"
-      ],
+      "requiredSchemaSettings": [],
       "requiredVariables": [
         "slider_engine",
         "autoplay_ms",
         "loop_enabled"
+      ],
+      "requiredBlocks": [
+        "slide"
       ]
     },
     "sections/featured-collection.liquid": {
-      "requiredElements": [
-        "ui-slider"
-      ],
+      "requiredElements": [],
       "requiredDataAttrs": [
         "data-slider-engine",
         "data-slider-per-view",
         "data-slider-gap",
-        "data-slider-track",
-        "data-slider-pagination",
-        "data-slider-prev",
-        "data-slider-next"
+        "data-slider-track"
       ],
       "requiredSchemaSettings": [
-        "collection",
-        "slider_engine"
+        "collection"
       ]
     },
     "sections/main-collection.liquid": {
-      "requiredElements": [
-        "collection-facets"
-      ],
+      "requiredElements": [],
       "requiredDataAttrs": [
-        "data-sort-select",
-        "data-price-filter-form",
-        "data-price-min",
-        "data-price-max",
         "data-paginated-grid"
       ],
-      "requiredSchemaSettings": [
-        "enable_sorting",
-        "enable_price_filter"
-      ]
+      "requiredSchemaSettings": []
     },
     "sections/main-products-list.liquid": {
-      "requiredElements": [
-        "collection-facets"
-      ],
+      "requiredElements": [],
       "requiredDataAttrs": [
-        "data-sort-select",
-        "data-price-filter-form",
-        "data-price-min",
-        "data-price-max",
         "data-paginated-grid"
       ],
       "requiredSchemaSettings": [
-        "heading",
-        "enable_sorting",
-        "enable_price_filter"
+        "heading"
       ]
     },
     "sections/main-search.liquid": {
       "requiredDataAttrs": [
-        "data-price-filter-form",
-        "data-price-min",
-        "data-price-max",
-        "data-sort-select",
         "data-paginated-grid"
       ],
       "requiredSchemaSettings": []
@@ -519,10 +546,7 @@
       "requiredDataAttrs": [
         "data-cart-line",
         "data-cart-remove",
-        "data-cart-qty",
-        "data-cart-note-input",
-        "data-cart-coupon-form",
-        "data-cart-coupon-input"
+        "data-cart-qty"
       ],
       "requiredSchemaSettings": []
     },
@@ -535,17 +559,9 @@
         "data-checkout-form",
         "data-fulfillment-options",
         "data-delivery-fields",
-        "data-pickup-fields",
         "data-checkout-province",
-        "data-checkout-store",
         "data-checkout-address",
-        "data-address-clear",
-        "data-address-suggestions",
-        "data-address-pin-tpl",
         "data-payment-methods",
-        "data-checkout-coupon-input",
-        "data-checkout-coupon-apply",
-        "data-checkout-coupon-status",
         "data-checkout-subtotal",
         "data-checkout-discount-row",
         "data-checkout-discount",
@@ -555,15 +571,13 @@
         "data-checkout-error"
       ],
       "requiredSchemaSettings": [
-        "heading",
-        "show_coupon_list"
+        "heading"
       ]
     },
     "sections/main-order-confirmation.liquid": {
       "requiredSchemaSettings": [
         "heading",
-        "subheading",
-        "show_upsells"
+        "subheading"
       ],
       "requiredVariables": [
         "paymentInstructionHtml",
@@ -574,10 +588,7 @@
     },
     "sections/main-customer-account.liquid": {
       "requiredDataAttrs": [
-        "data-customer-logout",
-        "data-account-wishlist",
-        "data-account-wishlist-items",
-        "data-account-wishlist-empty"
+        "data-customer-logout"
       ],
       "requiredSchemaSettings": []
     },
@@ -594,12 +605,23 @@
       "requiredSchemaSettings": []
     },
     "sections/main-article.liquid": {
-      "requiredDataAttrs": [
-        "data-share-trigger",
-        "data-share-url",
-        "data-share-title"
-      ],
-      "requiredSchemaSettings": []
+      "requiredDataAttrs": [],
+      "requiredSchemaSettings": [],
+      "requiredBlocks": [
+        "title",
+        "category",
+        "topic",
+        "author",
+        "featured_image",
+        "excerpt",
+        "content",
+        "faq",
+        "tags",
+        "share",
+        "prev_next",
+        "comments",
+        "custom_liquid"
+      ]
     },
     "sections/contact-form.liquid": {
       "requiredElements": [
@@ -620,15 +642,7 @@
       "requiredSchemaSettings": []
     },
     "snippets/product-card.liquid": {
-      "requiredDataAttrs": [
-        "data-product-card",
-        "data-card-media",
-        "data-card-quick",
-        "data-quick-view-trigger",
-        "data-quick-view-url",
-        "data-quick-add",
-        "data-card-rating"
-      ],
+      "requiredDataAttrs": [],
       "requiredVariables": [
         "first_variant",
         "show_quick_view",
@@ -646,11 +660,7 @@
         "data-cart-qty",
         "data-cart-empty",
         "data-cart-footer",
-        "data-cart-subtotal",
-        "data-shipping-msg",
-        "data-shipping-fill",
-        "data-cart-recommendations",
-        "data-cart-rec-list"
+        "data-cart-subtotal"
       ]
     },
     "sections/search-drawer.liquid": {
@@ -668,7 +678,6 @@
       "requiredDataAttrs": [
         "data-overlay",
         "data-overlay-panel",
-        "data-quick-view-modal",
         "data-close-overlay",
         "data-quick-view-skeleton",
         "data-quick-view-body"
@@ -678,17 +687,9 @@
       "requiredDataAttrs": [
         "data-overlay",
         "data-overlay-panel",
-        "data-product-zoom-modal",
         "data-close-overlay",
-        "data-zoom-counter",
-        "data-zoom-toggle",
-        "data-zoom-in-icon",
-        "data-zoom-out-icon",
-        "data-zoom-prev",
         "data-zoom-swiper",
-        "data-zoom-wrapper",
-        "data-zoom-next",
-        "data-zoom-thumbs"
+        "data-zoom-wrapper"
       ]
     },
     "sections/newsletter-popup.liquid": {
@@ -703,8 +704,7 @@
         "data-cooldown-days",
         "data-newsletter-modal",
         "data-close-overlay",
-        "data-newsletter-dismiss",
-        "data-newsletter-form"
+        "data-newsletter-dismiss"
       ]
     },
     "sections/cookie-consent.liquid": {
@@ -712,11 +712,7 @@
         "cookie-consent"
       ],
       "requiredDataAttrs": [
-        "data-cookie-consent",
-        "data-layout",
-        "data-position",
         "data-delay",
-        "data-cookie-card",
         "data-cookie-prefs",
         "data-cookie-analytics",
         "data-cookie-marketing",
@@ -733,6 +729,41 @@
         "data-unlock-input",
         "data-unlock-error",
         "data-unlock-submit"
+      ]
+    },
+    "sections/collapsible-content.liquid": {
+      "requiredBlocks": [
+        "collapsible_row"
+      ]
+    },
+    "sections/collection-list.liquid": {
+      "requiredBlocks": [
+        "collection_item"
+      ]
+    },
+    "sections/hero-banner.liquid": {
+      "requiredBlocks": [
+        "slide",
+        "custom_liquid"
+      ]
+    },
+    "sections/image-with-text.liquid": {
+      "requiredBlocks": [
+        "custom_liquid"
+      ]
+    },
+    "sections/multicolumn.liquid": {
+      "requiredBlocks": [
+        "column"
+      ]
+    },
+    "sections/rich-text.liquid": {
+      "requiredBlocks": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button",
+        "custom_liquid"
       ]
     }
   }

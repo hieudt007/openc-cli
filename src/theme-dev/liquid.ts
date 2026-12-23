@@ -69,6 +69,7 @@ import wpautop from "wpautop";
 import { registerShopifyCompatTags } from "../vendor/shopifyLiquidTags.js";
 import { ensureRichContentHtml } from "../vendor/markdownContent.js";
 import { buildFontHeadHtml } from "./fonts.js";
+import { platformDictionary } from "../platformDictionary.js";
 
 /** Same resource limits as production `LIQUID_LIMITS` (liquidEngineFactory.ts). */
 export const DEV_LIQUID_LIMITS = {
@@ -285,6 +286,9 @@ function lookupTranslation(themeDir: string, locale: string, key: string): strin
     }
     translationCache.set(cacheKey, dict);
   }
+  // Message-as-key entries ("Thanks for subscribing.") are flat; dotted keys are nested.
+  const flat = (dict as Record<string, unknown>)[key];
+  if (typeof flat === "string") return flat;
   let node: unknown = dict;
   for (const part of key.split(".")) {
     if (!node || typeof node !== "object") return null;
@@ -378,7 +382,7 @@ function registerDevFilters(engine: Liquid, state: DevEngineState): void {
       (env.active_locale as string) ||
       (globals.active_locale as string) ||
       "en";
-    return lookupTranslation(state.themeDir, locale, key) ?? lookupTranslation(state.themeDir, "en", key) ?? key;
+    return lookupTranslation(state.themeDir, locale, key) ?? platformDictionary(locale)[key] ?? lookupTranslation(state.themeDir, "en", key) ?? key;
   });
 
   engine.registerFilter("money", function (this: unknown, value: unknown) {

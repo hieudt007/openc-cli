@@ -5,7 +5,7 @@
  *   openc serve <theme> [--port 3100] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]
  *   openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]
  *   openc render <theme> --template <name> [--data <demo-dir-or-json>]
- *   openc extract <theme> [--write]
+ *   openc extract <theme> [--todo|--merge]
  *   openc new <slug>
  *   openc check <theme>
  *   openc --help
@@ -58,7 +58,7 @@ Usage:
   openc serve <theme> [--port 3100] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]
   openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]
   openc render <theme> --template <name> [--data <demo-dir-or-json>]
-  openc extract <theme> [--write]
+  openc extract <theme> [--todo|--merge]
   openc new <slug>
   openc check <theme>
   openc ui search <query> [--domains a,b] [--limit 5] [--json]
@@ -77,8 +77,9 @@ Commands:
   extract Scan the theme for hardcoded UI text and lint anti-patterns, by
           running the vendored src/vendor/extractThemeStrings.ts (the same
           tool web-base runs as "npm run theme:extract"). Report only by
-          default; --write adds new theme-only strings to
-          <theme>/locales/lingui.vi.json.
+          default. --todo writes every string that neither the platform
+          fallback nor the theme translates to <theme>/.cache/translate.todo.json;
+          fill it in, then --merge copies it into <theme>/locales/vi.json.
           Needs no demo data and does not start a server.
   new     Scaffold a new theme from templates/skeleton (contract-header
           sections only, no sample DOM). Creates ./themes/_system/<slug> and renames
@@ -104,16 +105,17 @@ Flags:
   --check          Run the vendored contract validator
                    (src/vendor/validateThemeContracts.mjs <themeDir> --strict)
                    and log pass/fail.
-  --write          (extract only) Write new theme-only strings to
-                   <theme>/locales/lingui.vi.json. Without it,
-                   extract only reports and writes nothing.
+  --todo           (extract only) Write untranslated strings to
+                   <theme>/.cache/translate.todo.json.
+  --merge          (extract only) Merge the filled todo file into
+                   <theme>/locales/vi.json.
   --help           Show this help.
 `;
 
 const SERVE_USAGE = `Usage: openc serve <theme> [--port 3100] [--data <demo-dir-or-json>] [--db <sqlite-path> | --db :memory:] [--check]`;
 const BUILD_USAGE = `Usage: openc build <theme> [--out <dir>] [--data <demo-dir-or-json>] [--check]`;
 const RENDER_USAGE = `Usage: openc render <theme> --template <name> [--data <demo-dir-or-json>]`;
-const EXTRACT_USAGE = `Usage: openc extract <theme> [--write]`;
+const EXTRACT_USAGE = `Usage: openc extract <theme> [--todo|--merge]`;
 const NEW_USAGE = `Usage: openc new <slug>`;
 const CHECK_USAGE = `Usage: openc check <theme>`;
 const UI_USAGE = `Usage:
@@ -191,7 +193,7 @@ interface ParsedArgs {
   opts: Map<string, string | true>;
 }
 
-const BOOLEAN_FLAGS = new Set(["check", "help", "write", "json"]);
+const BOOLEAN_FLAGS = new Set(["check", "help", "write", "json", "todo", "merge"]);
 
 function parseArgs(argv: string[]): ParsedArgs {
   const command = argv[0] && !argv[0].startsWith("--") ? argv[0] : undefined;
@@ -927,7 +929,7 @@ function resolveTsxCli(): string {
  * the resolved tsx CLI entrypoint), never with `npx`, so it works offline
  * and in global installs.
  */
-function runStringExtract(themeDir: string, write: boolean): Promise<number> {
+function runStringExtract(themeDir: string, flags: string[]): Promise<number> {
   return new Promise((resolve) => {
     const scriptPath = path.join(VENDOR_DIR, "extractThemeStrings.ts");
     if (!fs.existsSync(scriptPath)) {
@@ -936,7 +938,7 @@ function runStringExtract(themeDir: string, write: boolean): Promise<number> {
       return;
     }
     const args = [resolveTsxCli(), scriptPath, themeDir];
-    if (write) args.push("--write");
+    args.push(...flags);
     const child: ChildProcess = spawn(process.execPath, args, { cwd: process.cwd(), stdio: "inherit" });
     child.on("error", (err) => {
       logError(`String extractor failed to start: ${err.message}`);
@@ -1522,11 +1524,9 @@ async function cmdRender(slug: string, opts: Map<string, string | true>): Promis
 
 async function cmdExtract(slug: string, opts: Map<string, string | true>): Promise<void> {
   const themeDir = resolveThemeDirForExtract(slug);
-  const write = opts.get("write") === true;
-  if (!write) {
-    log("Report only — nothing will be written. Pass --write to add new theme strings to locales/lingui.vi.json.");
-  }
-  const code = await runStringExtract(themeDir, write);
+  const flags = ["todo", "merge"].filter((f) => opts.get(f) === true).map((f) => `--${f}`);
+  if (!flags.length) log("Report only — nothing will be written. Pass --todo to export untranslated strings.");
+  const code = await runStringExtract(themeDir, flags);
   if (code !== 0) {
     fail(`String extraction failed (exit code ${code}).`);
   }
@@ -1792,7 +1792,7 @@ async function main(): Promise<void> {
     requireFlags(opts, ["out", "data", "db", "check", "help"], command);
     await cmdBuild(slug, opts);
   } else if (command === "extract") {
-    requireFlags(opts, ["write", "help"], command);
+    requireFlags(opts, ["todo", "merge", "help"], command);
     await cmdExtract(slug, opts);
   } else if (command === "new") {
     requireFlags(opts, ["from", "help"], command);

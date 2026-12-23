@@ -637,6 +637,15 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
         available: v.stock == null || Number(v.stock) > 0,
       };
     });
+    // Shopify drops the variant picker reads: option names, their values and
+    // the value of the preselected variant.
+    const selectedVariant = variantViews.find((v) => v.available) ?? variantViews[0] ?? null;
+    const optionNames = [...new Set(variantViews.flatMap((v) => Object.keys(v.attributes)))];
+    const optionsWithValues = optionNames.map((name, i) => ({
+      name, position: i + 1,
+      values: [...new Set(variantViews.map((v) => v.attributes[name]).filter(Boolean))],
+      selected_value: selectedVariant?.attributes[name] ?? null,
+    }));
     const reviewCount = Number(row.review_count ?? 0);
     const avgRating = Number(row.avg_rating ?? 0);
     const flat = parseJson<Record<string, unknown>>(String(row.flat ?? "{}"), {});
@@ -667,6 +676,8 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       description: row.description ?? null, description_en: row.description_en ?? null,
       images, image_urls: images, featured_image: images[0] ?? null,
       status: row.status, layout: row.layout ?? null, has_variants: Number(row.has_variants) === 1,
+      options_with_values: optionsWithValues, has_only_default_variant: optionNames.length === 0,
+      selected_or_first_available_variant: selectedVariant,
       variants: variantViews, collections: collectionViews, content_blocks: parseJson(String(row.content_blocks ?? "null"), null),
       flat, tags,
       review_count: reviewCount, avg_rating: avgRating,
@@ -693,7 +704,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       name_en: row.name_en ?? null, parent: row.parent ?? null,
       excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
       body: row.body ?? null, body_en: row.body_en ?? null,
-      cover_image: row.cover_image ?? null, image: row.cover_image ?? null,
+      cover_image: row.cover_image ?? null, image: row.cover_image ?? null, featured_image: row.cover_image ?? null,
       seo: parseJson(String(row.seo ?? "null"), null),
       content_blocks: parseJson(String(row.content_blocks ?? "null"), null),
       metafields: getMetafields("collection", slug),
@@ -706,7 +717,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     title: String(row.title), title_en: row.title_en ?? null,
     body: row.body ?? null, body_en: row.body_en ?? null,
     excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
-    cover_image: row.cover_image ?? null, image: row.cover_image ?? null,
+    cover_image: row.cover_image ?? null, image: row.cover_image ?? null, featured_image: row.cover_image ?? null,
     status: row.status, layout: row.layout ?? null,
     categories: parseJson<string[]>(String(row.categories ?? "[]"), []),
     metafields: getMetafields("article", String(row.slug)),
@@ -717,7 +728,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     id: String(row.slug), slug: String(row.slug), handle: String(row.slug),
     title: String(row.title),
     body: row.body ?? null, excerpt: row.excerpt ?? null,
-    cover_image: row.cover_image ?? null, image: row.cover_image ?? null,
+    cover_image: row.cover_image ?? null, image: row.cover_image ?? null, featured_image: row.cover_image ?? null,
     status: row.status, layout: row.layout ?? null,
     metafields: {},
     url: `/pages/${String(row.slug)}`,

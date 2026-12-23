@@ -555,6 +555,23 @@ for (const [relPath, contract] of Object.entries(fileContracts)) {
   verifiedContractCount++;
   const markup = stripJsonAndComments(entry.content);
 
+  // Every block type is coded, whether or not the shipped template uses it. A fork may not keep the stub.
+  for (const type of contract.requiredBlocks || []) {
+    const schema = entry.content.match(/\{%-?\s*schema\s*-?%\}([\s\S]*?)\{%-?\s*endschema/);
+    if (!schema || !JSON.parse(schema[1]).blocks?.some((b) => b.type === type)) {
+      fail(relPath, `Missing block type "${type}" in {% schema %}.`);
+    }
+    if (contract.requiredBlocks.length < 2) continue;
+    const handled = new RegExp(`(\\{%-?\\s*when\\b[^%]*|block\\.type\\s*==\\s*)['"]${type}['"]`);
+    // One type may be the `else` branch once every other type is tested by name.
+    const viaElse = /\{%-?\s*else\b/.test(markup) && contract.requiredBlocks.length === 2
+      && contract.requiredBlocks.some((t) => t !== type && new RegExp(`(==|when)\\s*['"]${t}['"]`).test(markup));
+    if (!handled.test(markup) && !viaElse) fail(relPath, `Block "${type}" is declared but never rendered (when / block.type ==).`);
+    if (manifest.theme !== 'skeleton' && markup.includes(`data-contract-block="${type}"`)) {
+      fail(relPath, `Block "${type}" is still the skeleton stub: write its markup.`);
+    }
+  }
+
   for (const tag of contract.requiredElements || []) {
     const tagRe = new RegExp(`<${tag}\\b`, 'i');
     if (!tagRe.test(markup)) {
