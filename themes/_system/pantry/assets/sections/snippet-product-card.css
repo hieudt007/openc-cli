@@ -25,6 +25,9 @@
 .pn-card__vendor{font-size:var(--font-size-sm);opacity:var(--opacity-secondary)}
 .pn-card__price{display:flex;flex-wrap:wrap;gap:calc(var(--space-1)*2);align-items:baseline}
 .pn-card__price .price--compare{margin-right:0}
-.pn-card__vendor{font-size:var(--font-size-sm);opacity:var(--opacity-secondary)}
-.pn-card__price{display:flex;flex-wrap:wrap;gap:calc(var(--space-1)*2);align-items:baseline}
-.pn-card__price .price--compare{margin-right:0}
+/* narrow columns: the compare price steps down so the pair stays on one
+   line and rating/vendor rows align across the grid row */
+@media(max-width:749px){
+  .pn-card__price{gap:calc(var(--space-1)*1.5)}
+  .pn-card__price .price--compare{font-size:var(--font-size-sm)}
+}
