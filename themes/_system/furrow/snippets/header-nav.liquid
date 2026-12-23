@@ -1,0 +1,42 @@
+{{ 'sections/snippet-header-nav.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: header-nav.liquid (header-nav)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (5): data-header-chevron, data-header-submenu, data-header-submenu-panel, data-header-submenu-trigger, data-menu-mode
+  Optional hooks (core skips what is absent): data-header-menu, data-header-menu-panel, data-header-menu-trigger
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- comment -%} params: menu (linklist) {%- endcomment -%}
+<nav class="hnav" data-menu-mode="dropdown" aria-label="Primary">
+  <ul class="hnav__list">
+    {%- for link in menu.links -%}
+      <li class="hnav__item" {% if link.links.size > 0 %}data-header-submenu{% endif %}>
+        {%- if link.links.size > 0 -%}
+          <button type="button" class="hnav__link" data-header-submenu-trigger aria-expanded="false">
+            {{ link.title | escape }}<span class="hnav__chev" data-header-chevron>{% icon 'chevron-down' %}</span>
+          </button>
+          <div class="hnav__panel" data-header-submenu-panel data-header-menu-panel>
+            <ul class="hnav__sub">
+              {%- for child in link.links -%}
+                <li><a class="hnav__sublink" href="{{ child.url | escape }}">{{ child.title | escape }}</a></li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- else -%}
+          <a class="hnav__link" href="{{ link.url | escape }}">{{ link.title | escape }}</a>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</nav>

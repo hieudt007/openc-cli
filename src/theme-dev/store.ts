@@ -668,6 +668,18 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     });
     // Shopify drops the variant picker reads: option names, their values and
     // the value of the preselected variant.
+    // Products without variant rows still have Shopify's default variant:
+    // themes put selected_or_first_available_variant.id into the add-to-cart
+    // form, and an empty id makes every add silently fail.
+    if (variantViews.length === 0) {
+      variantViews.push({
+        id: slug, key: slug, sku: row.sku ?? null, attributes: {}, options: [],
+        title: "Default Title", price: effective,
+        compare_at_price: salePrice != null ? price : null, sale_price: salePrice,
+        stock: row.stock ?? null, status: "selling",
+        available: row.stock == null || Number(row.stock) > 0,
+      });
+    }
     const selectedVariant = variantViews.find((v) => v.available) ?? variantViews[0] ?? null;
     const optionNames = [...new Set(variantViews.flatMap((v) => Object.keys(v.attributes)))];
     const optionsWithValues = optionNames.map((name, i) => ({
@@ -701,6 +713,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       // level now matches. `sale_price` keeps the raw sale value.
       price: effective, sale_price: salePrice, effective_price: effective,
       compare_at_price: salePrice != null ? price : null, stock: row.stock ?? null,
+      available: variantViews.length > 0 ? variantViews.some((v) => v.available) : row.stock == null || Number(row.stock) > 0,
       excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
       description: row.description ?? null, description_en: row.description_en ?? null,
       images, image_urls: images, featured_image: images[0] ?? null,
@@ -741,17 +754,24 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     };
   };
 
-  const postRowToView = (row: Record<string, unknown>): Record<string, unknown> => ({
-    id: String(row.slug), slug: String(row.slug), handle: String(row.slug), type: String(row.type),
-    title: String(row.title), title_en: row.title_en ?? null,
-    body: row.body ?? null, body_en: row.body_en ?? null,
-    excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
-    cover_image: row.cover_image ?? null, image: row.cover_image ?? null, featured_image: row.cover_image ?? null,
-    status: row.status, layout: row.layout ?? null,
-    categories: parseJson<string[]>(String(row.categories ?? "[]"), []),
-    metafields: getMetafields("article", String(row.slug)),
-    url: `/blogs/${String(row.slug)}`,
-  });
+  const postRowToView = (row: Record<string, unknown>): Record<string, unknown> => {
+    const categories = parseJson<string[]>(String(row.categories ?? "[]"), []);
+    const blogHandle = categories[0] ?? "news";
+    const day = 1 + ([...String(row.slug)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 27);
+    return {
+      id: String(row.slug), slug: String(row.slug), handle: String(row.slug), type: String(row.type),
+      title: String(row.title), title_en: row.title_en ?? null,
+      body: row.body ?? null, body_en: row.body_en ?? null, content: row.body ?? null,
+      excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
+      cover_image: row.cover_image ?? null, image: row.cover_image ?? null, featured_image: row.cover_image ?? null,
+      status: row.status, layout: row.layout ?? null,
+      categories, tags: categories, blog_handle: blogHandle, blog: blogHandle,
+      author: "Furrow Farms", published_at: `2026-12-${String(day).padStart(2, "0")}T08:00:00Z`,
+      comments: [], comments_count: 0,
+      metafields: getMetafields("article", String(row.slug)),
+      url: `/blogs/${blogHandle}/${String(row.slug)}`,
+    };
+  };
 
   const pageRowToView = (row: Record<string, unknown>): Record<string, unknown> => ({
     id: String(row.slug), slug: String(row.slug), handle: String(row.slug),
@@ -801,11 +821,11 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       const limit = clampInt(opts.limit, 50, 1, 100);
       const offset = clampInt(opts.offset, 0, 0, 100000);
       const term = `%${escapeLike(q.trim().toLowerCase())}%`;
-      const where = `WHERE lower(name) LIKE ? ESCAPE '\\' OR lower(name_en) LIKE ? ESCAPE '\\' OR lower(excerpt) LIKE ? ESCAPE '\\' OR lower(description) LIKE ? ESCAPE '\\'`;
-      const totalRow = db.prepare(`SELECT COUNT(*) AS c FROM products ${where}`).get(term, term, term, term) as { c: number };
+      const where = `WHERE lower(name) LIKE ? ESCAPE '\\' OR lower(name_en) LIKE ? ESCAPE '\\' OR lower(excerpt) LIKE ? ESCAPE '\\' OR lower(excerpt_en) LIKE ? ESCAPE '\\' OR lower(description) LIKE ? ESCAPE '\\' OR lower(description_en) LIKE ? ESCAPE '\\' OR lower(slug) LIKE ? ESCAPE '\\'`;
+      const totalRow = db.prepare(`SELECT COUNT(*) AS c FROM products ${where}`).get(term, term, term, term, term, term, term) as { c: number };
       const rows = db
         .prepare(`SELECT p.*, COALESCE(p.sale_price, p.price) AS effective_price FROM products p ${where} ORDER BY p.rowid LIMIT ? OFFSET ?`)
-        .all(term, term, term, term, limit, offset) as Array<Record<string, unknown>>;
+        .all(term, term, term, term, term, term, term, limit, offset) as Array<Record<string, unknown>>;
       return { results: rows.map(productRowToView), total: Number(totalRow?.c ?? 0) };
     },
 

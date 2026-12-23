@@ -1,0 +1,130 @@
+{{ 'sections/main-order-confirmation.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-order-confirmation.liquid (Order confirmation)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (19): downloadableItems, order.financial_status, order.line_items, order.name, order.order_number, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, paymentInstructionHtml, pickupStore, routes.account_url, routes.all_products_collection_url, upsellProducts
+  Local assigns in source (1): dl_href
+  Content settings (3): heading[text], subheading[text], show_upsells[checkbox]
+  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-copy-text, data-layout-mode, data-order-downloads, data-order-payment-instructions, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
+<div class="confirm" data-layout-mode="full" data-reveal data-reveal-override=""
+  data-button-hover-override="" data-card-hover-override="">
+  <div class="container confirm__inner">
+    <p class="confirm__mark" aria-hidden="true">*</p>
+    <h1 class="confirm__title">{{ section.settings.heading | default: 'order confirmed' | downcase | escape }}</h1>
+    {%- if section.settings.subheading != blank -%}<p class="lede">{{ section.settings.subheading | escape }}</p>{%- endif -%}
+    {%- if order -%}
+      <p class="eyebrow">Order {{ order.name | default: order.order_number | escape }} · {{ order.financial_status | escape }}</p>
+      <div class="confirm__grid">
+        <section class="confirm__card">
+          <h2 class="confirm__head">your harvest</h2>
+          <ul class="confirm__items">
+            {%- for item in order.line_items -%}
+              <li>
+                <span>{{ item.title | downcase | escape }} × {{ item.quantity }}</span>
+                <span class="price">{{ item.line_price | money }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+          <dl class="confirm__totals">
+            <div><dt>Subtotal</dt><dd class="price">{{ order.subtotal_price | money }}</dd></div>
+            {%- if order.total_discounts > 0 -%}<div><dt>Discount</dt><dd class="price">-{{ order.total_discounts | money }}</dd></div>{%- endif -%}
+            <div><dt>Shipping</dt><dd class="price">{{ order.total_shipping_price | money }}</dd></div>
+            <div class="confirm__grand"><dt>Total</dt><dd class="price">{{ order.total_price | money }}</dd></div>
+          </dl>
+        </section>
+        <section class="confirm__card">
+          <h2 class="confirm__head">delivery</h2>
+          {%- if pickupStore -%}
+            <p>Pickup: {{ pickupStore.name | default: pickupStore | escape }}</p>
+          {%- elsif order.shipping_address -%}
+            <p>{{ order.shipping_address.name | escape }}</p>
+            <p>{{ order.shipping_address.address1 | escape }}</p>
+            <p>{{ order.shipping_address.province | escape }}</p>
+            <p>{{ order.shipping_address.phone | escape }}</p>
+          {%- endif -%}
+          {%- if paymentInstructionHtml -%}
+            <div class="confirm__pay" data-order-payment-instructions>{{ paymentInstructionHtml }}</div>
+          {%- endif -%}
+          {%- if downloadableItems.size > 0 -%}
+            <div data-order-downloads>
+              <h3 class="confirm__subhead">Digital downloads</h3>
+              <ul class="confirm__items">
+                {%- for item in downloadableItems -%}
+                  {%- assign dl_href = item.download_url | default: item.url -%}
+                  <li>
+                    <span>{{ item.title | escape }}</span>
+                    <span class="confirm__dl">
+                      <a class="button button--sm" href="{{ dl_href | escape }}">Download</a>
+                      <button type="button" class="button button--ghost" data-copy-text="{{ dl_href | escape }}">Copy</button>
+                    </span>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        </section>
+      </div>
+    {%- else -%}
+      <p class="lede">Thanks for ordering from the farm. A confirmation is on its way to your inbox.</p>
+    {%- endif -%}
+    <p class="confirm__actions">
+      <a class="button button--lg" href="{{ routes.all_products_collection_url | escape }}">Continue shopping</a>
+      <a class="button button--outline button--lg" href="{{ routes.account_url | escape }}">Account</a>
+    </p>
+    {%- if section.settings.show_upsells and upsellProducts.size > 0 -%}
+      <h2 class="h2 confirm__upsell-head">Pairs well with</h2>
+      <div class="confirm__upsells">
+        {%- for rec in upsellProducts limit: 4 -%}
+          {% render 'product-card', product: rec, show_quick_add: true, show_quick_view: true %}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Order confirmation",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Order confirmed"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Message",
+      "default": "Thank you for your purchase. We have received your order and will prepare it shortly."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_upsells",
+      "label": "Show recommended products",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Order confirmation",
+      "settings": {
+        "heading": "Order confirmed",
+        "subheading": "Thank you for your purchase. We have received your order and will prepare it shortly.",
+        "show_upsells": true
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,28 @@
+.sticky-cart{position:fixed;left:var(--space-3);right:var(--space-3);bottom:var(--space-3);
+  z-index:var(--z-sticky);background:var(--color-forest);color:var(--color-cream);
+  border-radius:var(--radius-pill);box-shadow:var(--shadow-lg);
+  transform:translateY(calc(100% + var(--space-6)));transition:transform var(--duration) var(--ease-out)}
+.sticky-cart[data-visible="true"],.sticky-cart[data-always-visible="true"]{transform:none}
+.sticky-cart[data-show-desktop="false"]{display:none}
+@media (max-width:749px){
+  .sticky-cart[data-show-desktop="false"]{display:block}
+  .sticky-cart[data-show-mobile="false"]{display:none}
+}
+.sticky-cart__inner{display:flex;align-items:center;gap:var(--gap-block);padding:var(--space-3) var(--space-5)}
+.sticky-cart__info{display:flex;align-items:center;gap:var(--space-3);min-width:0;flex:1}
+.sticky-cart__img{width:var(--space-12);height:var(--space-12);border-radius:var(--radius-full);object-fit:cover}
+.sticky-cart__title{font-family:var(--font-heading-family);font-weight:var(--font-weight-medium);font-size:var(--font-size-xl);
+  line-height:1;text-transform:lowercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sticky-cart__rating{display:flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-xs)}
+.sticky-cart__price{display:flex;align-items:baseline;gap:var(--space-2);white-space:nowrap}
+.sticky-cart__add{white-space:nowrap}
+@media (max-width:749px){
+  .sticky-cart__img,.sticky-cart__rating,.sticky-cart__qty{display:none}
+  .sticky-cart__title{font-size:var(--font-size-lg)}
+  .sticky-cart__inner{gap:var(--space-3);padding-inline:var(--space-4)}
+}
+.sticky-sheet__list{display:flex;flex-direction:column;padding:var(--space-4) var(--page-gutter) var(--space-8)}
+.sticky-sheet__item{display:flex;justify-content:space-between;gap:var(--gap-block);width:100%;
+  padding-block:var(--space-4);border-bottom:var(--border-hairline) solid var(--color-border-soft);text-align:left}
+.sticky-sheet__item[disabled]{opacity:var(--opacity-disabled)}
+@media (min-width:990px){.sticky-cart{left:var(--page-gutter);right:var(--page-gutter)}}

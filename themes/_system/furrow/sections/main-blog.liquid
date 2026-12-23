@@ -1,0 +1,76 @@
+{{ 'sections/main-blog.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-blog.liquid (Blog posts)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (9): article.excerpt, article.image, article.published_at, article.title, article.url, blog.articles, blog.articles.size, blog.title, routes.root_url
+  Local assigns in source (0): -
+  Content settings (1): heading[text]
+  data-* hooks (7): data-button-hover-override, data-card-hover-override, data-card-media, data-paginated-grid, data-product-card, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (1): pagination
+{% endcomment %}
+<div class="blog" data-reveal data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
+  <div class="container">
+    <nav class="eyebrow blog__crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url | escape }}">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">{{ blog.title | escape }}</span>
+    </nav>
+    <header class="blog__head">
+      <h1 class="blog__title">{{ section.settings.heading | default: blog.title | downcase | escape }}*</h1>
+      <p class="lede">{{ blog.articles.size }} notes from the field and the kitchen.</p>
+    </header>
+    {%- if blog.articles.size > 0 -%}
+      <div class="blog__grid" data-paginated-grid>
+        {%- for article in blog.articles -%}
+          <article class="blog-card" data-product-card>
+            <a class="blog-card__media" data-card-media href="{{ article.url | escape }}">
+              {%- if article.image -%}<img src="{{ article.image | image_url: width: 900 }}" alt="{{ article.title | escape }}" width="900" height="675" loading="lazy">
+              {%- else -%}<span class="blog-card__mark" aria-hidden="true">*</span>{%- endif -%}
+            </a>
+            <p class="eyebrow">{{ article.published_at | date: '%d %b %Y' }}</p>
+            <h2 class="blog-card__title"><a href="{{ article.url | escape }}">{{ article.title | downcase | escape }}</a></h2>
+            <p class="blog-card__excerpt">{{ article.excerpt | strip_html | truncate: 140 | escape }}</p>
+            <a class="blog-card__cta" href="{{ article.url | escape }}">Read more {% icon 'arrow-right' %}</a>
+          </article>
+        {%- endfor -%}
+      </div>
+      {% paginate blog.articles by 12 %}{% render 'pagination', paginate: paginate %}{% endpaginate %}
+    {%- else -%}
+      <div class="empty-state">
+        <p class="empty-state__mark" aria-hidden="true">*</p>
+        <h2 class="h3">notes are growing</h2>
+        <p>No articles yet. The first harvest story is on its way.</p>
+        <a class="button" href="{{ routes.root_url | escape }}">Back to store</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Fallback heading",
+      "default": "Journal"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog posts",
+      "settings": {
+        "heading": "Journal"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -459,12 +459,19 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
     }
   }
 
-  // Blogs: group posts by their blog handle.
+  // Blogs: group posts by their blog handle (first post category in demo
+  // data). Blog title/url come from the matching post category when present.
   const blogs: Record<string, Record<string, unknown>> = {};
   for (const post of postList) {
     const handle = String(post["blog_handle"] ?? post["blog"] ?? "news");
-    const blog = (blogs[handle] ??= { handle, title: handle, articles: [] });
+    const category = collectionList.find((c) => String(c["slug"] ?? "") === handle);
+    const blog = (blogs[handle] ??= {
+      handle, slug: handle, id: handle,
+      title: String(category?.["title"] ?? category?.["name"] ?? handle),
+      url: `/blogs/${handle}`, comments_enabled: true, articles: [],
+    });
     (blog["articles"] as Array<Record<string, unknown>>).push(post);
+    blog["articles_count"] = (blog["articles"] as unknown[]).length;
   }
 
   // `all_products`: handle-keyed product map (the `products` array above is

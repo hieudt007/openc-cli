@@ -738,7 +738,7 @@ export async function handleMockApi(
         queries: q ? [q] : [],
         collections: collections.map((c) => ({ title: c.title, url: `/collections/${c.slug}`, image: c.cover_image ?? null })),
         pages: [],
-        articles: articles.map((p) => ({ title: p.title, url: `/blogs/${p.slug}`, image: p.cover_image ?? null })),
+        articles: articles.map((p) => ({ title: p.title, url: String(p.url ?? `/blogs/${p.slug}`), image: p.cover_image ?? null })),
         products: products.map((p) => ({ id: p.slug, title: String(p.title), handle: p.slug, url: `/products/${p.slug}`, price: Number(p.effective_price ?? 0), featured_image: (p.images as string[])[0] ?? null })),
       };
       if (sectionId === "predictive-search" && deps.renderSection) {

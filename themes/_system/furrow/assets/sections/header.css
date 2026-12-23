@@ -1,0 +1,29 @@
+.site-header{position:sticky;top:0;z-index:var(--z-sticky);background:var(--color-canvas);
+  transition:background var(--duration) var(--ease-out),box-shadow var(--duration) var(--ease-out)}
+.site-header--line{border-bottom:var(--border-hairline) solid var(--color-border-soft)}
+.site-header[data-scrolled="true"]{background:var(--color-surface-2);box-shadow:var(--shadow-sm)}
+.site-header__inner{display:flex;align-items:center;justify-content:space-between;gap:var(--gap-block);
+  min-height:var(--space-20);padding-block:var(--space-3)}
+.site-header__logo-wrap{font-size:inherit}
+.site-header__logo{display:inline-flex;align-items:flex-start;font-family:var(--font-heading-family);
+  font-weight:var(--font-weight-medium);font-size:var(--font-size-3xl);line-height:1;text-transform:lowercase;color:var(--color-ink)}
+.site-header__logo img{max-height:var(--space-12);width:auto}
+.site-header__star{color:var(--color-olive);font-size:var(--font-size-2xl)}
+.site-header__actions{display:flex;align-items:center;gap:var(--space-2)}
+.site-header__cart{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--control-height);
+  padding-inline:var(--space-4);border-radius:var(--radius-pill);background:var(--color-forest);color:var(--color-acid);
+  font-size:var(--font-size-sm);font-weight:var(--font-weight-medium);text-transform:lowercase}
+.site-header__cart:hover{background:var(--color-periwinkle);color:var(--color-forest-deep)}
+.site-header__count{display:inline-flex;align-items:center;justify-content:center;min-width:var(--space-6);
+  height:var(--space-6);padding-inline:var(--space-1);border-radius:var(--radius-pill);
+  background:var(--color-acid);color:var(--color-forest-deep);font-variant-numeric:tabular-nums}
+.site-header__menu{display:none;align-items:center;min-height:var(--control-height);padding-inline:var(--space-6);
+  border-radius:var(--radius-pill);background:var(--color-acid);color:var(--color-forest-deep);
+  font-size:var(--font-size-sm);font-weight:var(--font-weight-medium);text-transform:uppercase;letter-spacing:var(--tracking-wide)}
+.site-header__menu:hover{background:var(--color-periwinkle)}
+@media (max-width:989px){
+  .site-header__nav,.site-header__account,.site-header__cart-label{display:none}
+  .site-header__menu{display:inline-flex}
+  .site-header__inner{min-height:var(--space-16)}
+  .site-header__logo{font-size:var(--font-size-2xl)}
+}

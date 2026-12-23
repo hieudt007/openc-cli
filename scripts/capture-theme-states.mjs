@@ -199,7 +199,12 @@ const open = async (page, path) => {
 // A guest with a product in the cart and wishlist; fails loudly instead of judging empty screens as filled ones.
 async function fill(page) {
   await open(page, product);
-  await (await visibleElement(page, "[data-wishlist-toggle]"))?.click();
+  const wishlistBtn = await visibleElement(page, "[data-wishlist-toggle]");
+  if (wishlistBtn) {
+    await wishlistBtn.evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+    await wait(300);
+    await wishlistBtn.click().catch(() => {});
+  }
   const added = await page.evaluate(async (path) => {
     const data = await (await fetch(path + ".js")).json();
     const variant = data.variants?.find((v) => v.available) || data.variants?.[0];

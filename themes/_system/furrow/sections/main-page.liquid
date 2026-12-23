@@ -1,0 +1,49 @@
+{{ 'sections/main-page.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-page.liquid (Page content)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (2): page.content, page.title
+  Local assigns in source (0): -
+  Content settings (1): show_title[checkbox]
+  data-* hooks (2): data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+<div class="page section-pad" data-reveal data-reveal-override="">
+  <div class="container page__inner">
+    {%- if section.settings.show_title -%}
+      <h1 class="page__title">{{ page.title | downcase | escape }}*</h1>
+    {%- endif -%}
+    <div class="rte page__content">{{ page.content }}</div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page content",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_title",
+      "label": "Show page title",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Page content",
+      "settings": {
+        "show_title": true
+      }
+    }
+  ]
+}
+{% endschema %}

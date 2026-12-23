@@ -1,0 +1,17 @@
+<div class="shell">
+  <div class="container shell__inner">
+    <p class="shell__mark" aria-hidden="true">*</p>
+    <article-unlock class="shell__form" data-slug="{{ slug | escape }}">
+      <p><span class="badge badge--outline">{% icon 'lock' %} Protected article</span></p>
+      <h1 class="h2">{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+      <p>This article is password protected. Enter the password to continue reading.</p>
+      <form class="shell__form" data-unlock-form>
+        <label class="field"><span class="field__label">Password</span>
+          <input id="UnlockPassword" class="field__input field__input--lg" type="password" name="password"
+            required autocomplete="current-password" placeholder="Enter article password" data-unlock-input></label>
+        <p class="shell__error" data-unlock-error role="alert" hidden></p>
+        <button type="submit" class="button button--lg button--full" data-unlock-submit>Unlock article</button>
+      </form>
+    </article-unlock>
+  </div>
+</div>
