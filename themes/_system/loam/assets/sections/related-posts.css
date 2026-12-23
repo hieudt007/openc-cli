@@ -1,5 +1,7 @@
 .related-posts { background: var(--color-mist); }
 .related-posts__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+.related-posts__grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, 1fr); }
+.related-posts__grid:has(> :only-child) { grid-template-columns: minmax(0, 36rem); }
 @media (max-width: 900px) { .related-posts__grid { grid-template-columns: 1fr; } }
 
 .article-card { display: flex; flex-direction: column; gap: var(--space-2); }

@@ -26,8 +26,11 @@
     <predictive-search>
       <form class="search-overlay__form" action="{{ routes.search_url | escape }}" method="get" role="search">
         <label class="sr-only" for="SearchOverlayInput">Search products</label>
-        <input id="SearchOverlayInput" class="field__input field__input--lg search-overlay__input" type="search" name="q"
-          placeholder="{{ section.settings.placeholder | default: 'Search products...' | escape }}" autocomplete="off">
+        <span class="search-overlay__field">
+          <input id="SearchOverlayInput" class="field__input field__input--lg field__input--clearable search-overlay__input" type="search" name="q"
+            placeholder="{{ section.settings.placeholder | default: 'Search products...' | escape }}" autocomplete="off">
+          <button type="button" class="search-overlay__clear" data-search-clear aria-label="Clear search" hidden>{% icon 'close', class: 'icon' %}</button>
+        </span>
         <button type="submit" class="button button--sm">Search</button>
       </form>
       <div class="search-overlay__results" data-predictive-results>

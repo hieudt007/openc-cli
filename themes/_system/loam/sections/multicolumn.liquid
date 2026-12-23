@@ -25,13 +25,10 @@
     </div>
     <div class="pillars__grid">
       {%- for block in section.blocks -%}
-        <article class="pillar" {{ block.shopify_attributes }} data-product-card data-card-media data-card-hover-override="">
+        <article class="pillar" data-icon="{{ block.settings.icon | escape }}" {{ block.shopify_attributes }} data-product-card data-card-media data-card-hover-override="">
           {%- if block.settings.image != blank -%}
             <div class="pillar__media"><img src="{{ block.settings.image | image_url: width: 900 | escape }}" alt="{{ block.settings.heading | escape }}" loading="lazy"></div>
-          {%- elsif block.settings.icon != blank -%}
-            <span class="pillar__icon">{% icon block.settings.icon %}</span>
           {%- endif -%}
-          <p class="pillar__index" aria-hidden="true">0{{ forloop.index }}</p>
           <h3 class="pillar__heading">{{ block.settings.heading | escape }}</h3>
           {%- if block.settings.text != blank -%}<div class="pillar__text rte">{{ block.settings.text }}</div>{%- endif -%}
           {%- if block.settings.link_label != blank -%}

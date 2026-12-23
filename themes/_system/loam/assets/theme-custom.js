@@ -106,15 +106,59 @@
   });
 
   /* Checkout: core updates only the first [data-checkout-total]; mirror it
-     to the summary/pay-button copies so they never go stale. */
+     to the summary/pay-button copies so they never go stale. Until a
+     province is chosen (delivery), shipping is unknown, so no copy may
+     present the subtotal as the final total or a pay amount: totals show
+     an em dash, the grand-total row says why, and the pay button asks for
+     the province instead. Core still owns validation on submit. */
   var totals = document.querySelectorAll("[data-checkout-total]");
-  if (totals.length > 1) {
+  if (totals.length) {
+    var province = document.querySelector("[data-checkout-province]");
+    var payBtn = document.querySelector("[data-checkout-submit]");
+    var payLabel = payBtn && payBtn.querySelector("[data-pay-label]");
+    var paySep = payBtn && payBtn.querySelector("[data-pay-sep]");
+    var totalLabel = document.querySelector("[data-checkout-total-label]");
+    var pending = function () {
+      if (!province || province.disabled || province.value) return false;
+      var method = document.querySelector('input[name="fulfillmentMethod"]:checked');
+      return !method || method.value !== "pickup";
+    };
+    var applying = false;
     var sync = function () {
-      var text = totals[0].textContent;
-      totals.forEach(function (el, i) { if (i > 0) el.textContent = text; });
+      if (applying) return;
+      applying = true;
+      var isPending = pending();
+      var text = isPending ? "—" : totals[0].textContent;
+      totals.forEach(function (el) { if (el.textContent !== text) el.textContent = text; });
+      if (payBtn) payBtn.setAttribute("data-total-pending", isPending ? "true" : "false");
+      if (payLabel) payLabel.textContent = isPending ? "Select province to pay" : "Pay now";
+      if (paySep) paySep.hidden = isPending;
+      var payTotal = payBtn && payBtn.querySelector("[data-checkout-total]");
+      if (payTotal) payTotal.hidden = isPending;
+      if (totalLabel) totalLabel.textContent = isPending ? "Total (before shipping)" : "Total";
+      applying = false;
     };
     new MutationObserver(sync).observe(totals[0], { childList: true, characterData: true, subtree: true });
+    document.addEventListener("change", function (e) {
+      if (e.target === province || e.target.name === "fulfillmentMethod") sync();
+    });
+    sync();
   }
+
+  /* Search overlay: themed clear button replaces the native blue cancel. */
+  document.querySelectorAll("[data-search-clear]").forEach(function (btn) {
+    var input = btn.closest("form") && btn.closest("form").querySelector('input[type="search"]');
+    if (!input) return;
+    var toggle = function () { btn.hidden = !input.value; };
+    input.addEventListener("input", toggle);
+    btn.addEventListener("click", function () {
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      toggle();
+      input.focus();
+    });
+    toggle();
+  });
 })();
 
 /* Rail arrows live in the section head, outside <ui-slider>; wire them to the slider in the same section. */

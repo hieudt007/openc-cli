@@ -4,3 +4,8 @@
 .product-details__tab[aria-selected="true"] { background: var(--color-forest); color: var(--color-white); }
 .product-details__panel { max-width: 46rem; font-size: var(--font-size-md); }
 .product-details__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 700px) {
+  .product-details__tablist { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--page-gutter) * -1); padding-inline: var(--page-gutter); margin-bottom: var(--space-6); }
+  .product-details__tablist::-webkit-scrollbar { display: none; }
+  .product-details__tab { flex: 0 0 auto; white-space: nowrap; padding-inline: var(--space-5); }
+}

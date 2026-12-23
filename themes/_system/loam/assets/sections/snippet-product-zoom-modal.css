@@ -16,3 +16,10 @@
 .zoom-modal__thumbs { display: flex; gap: var(--space-2); justify-content: center; padding: var(--space-4); flex-wrap: wrap; }
 .zoom-lightbox__thumb { width: 3.375rem; height: 4rem; border-radius: var(--radius-sm); overflow: hidden; border: var(--border-emphasis) solid transparent; padding: 0; }
 .zoom-lightbox__thumb img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 700px) {
+  .zoom-modal__bar { position: absolute; top: 0; left: 0; right: 0; z-index: var(--z-raised); }
+  .zoom-modal__stage { flex: 1; }
+  .zoom-modal__wrapper img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+  .zoom-modal__thumbs { position: absolute; left: 0; right: 0; bottom: 0; z-index: var(--z-raised); }
+  .zoom-modal__thumbs[hidden] { display: none; }
+}

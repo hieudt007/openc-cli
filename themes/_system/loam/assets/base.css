@@ -134,6 +134,9 @@ h4, .h4 { font-family: var(--font-heading); font-weight: var(--font-weight-norma
 .icon-button--sm svg { width: 1.0625rem; height: 1.0625rem; }
 .icon-button--outline { border: var(--border-width) solid var(--color-border); }
 .icon-button--solid { background: var(--color-forest); color: var(--color-white); }
+.icon-button--solid:hover { background: var(--color-forest-deep); }
+.icon-button--solid:disabled { background: var(--color-quote-green); color: var(--color-forest); cursor: not-allowed; }
+.icon-button--solid:disabled:hover { background: var(--color-quote-green); }
 .icon-button--white { background: var(--color-white); color: var(--color-ink); }
 .icon-button--overlay { background: rgb(255 255 255 / 0.92); color: var(--color-ink); }
 .icon-button--overlay:hover { background: var(--color-white); }
@@ -373,3 +376,8 @@ html.js [data-reveal]:not([data-revealed="true"]) { opacity: 1; }
   .button--pad-sm { padding-inline: var(--space-2); font-size: var(--font-size-xs); letter-spacing: var(--tracking-normal); min-height: 2.25rem; }
 }
 .pdp__star.is-filled, .reviews__star.is-filled { fill: currentColor; }
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.field__input--clearable { padding-right: var(--space-12); }
+.button[data-total-pending="true"] { background: var(--color-quote-green); color: var(--color-forest); }
+.button[data-total-pending="true"]:hover { background: var(--color-sage); }
