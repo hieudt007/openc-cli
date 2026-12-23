@@ -1,0 +1,63 @@
+.pdp { padding-block: var(--space-6) var(--gap-section); }
+.pdp__crumbs { font-size: var(--font-size-sm); color: var(--color-text-secondary); display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-6); }
+.pdp__crumbs a:hover { color: var(--color-forest); text-decoration: underline; text-underline-offset: 3px; }
+.pdp__grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(var(--space-8), 5vw, var(--space-16)); align-items: start; }
+.pdp__gallery { display: flex; flex-direction: column; gap: var(--space-4); }
+.pdp__main-media { position: relative; border-radius: var(--radius-xl); overflow: hidden; background: var(--color-cream-pale); aspect-ratio: var(--aspect-portrait); cursor: zoom-in; }
+.pdp__main-media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-medium) var(--ease); }
+.pdp__main-media[data-zoom-active="true"] img { transform: scale(1.8); }
+.pdp__placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--color-sage); }
+.pdp__placeholder-icon { width: 3.5rem; height: 3.5rem; }
+.pdp__badges { position: absolute; top: var(--space-4); left: var(--space-4); display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.pdp__zoom-btn { position: absolute; right: var(--space-4); bottom: var(--space-4); }
+.pdp__thumbs { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.pdp__thumb { width: 4.75rem; height: 5.75rem; border-radius: var(--radius-md); overflow: hidden; background: var(--color-cream-pale); border: var(--border-emphasis) solid transparent; padding: 0; }
+.pdp__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pdp__thumb[aria-current="true"] { border-color: var(--color-forest); }
+.pdp__flash { color: var(--color-forest); font-weight: var(--font-weight-medium); }
+.pdp__info { display: flex; flex-direction: column; gap: var(--space-5); }
+.pdp__info--sticky { position: sticky; top: 6.25rem; }
+.pdp__vendor, .pdp__category { font-size: var(--font-size-xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-text-secondary); }
+.pdp__vendor a:hover, .pdp__category a:hover { color: var(--color-forest); text-decoration: underline; text-underline-offset: 3px; }
+.pdp__title { font-size: clamp(2.25rem, 4.4vw, var(--font-size-4xl)); font-weight: var(--font-weight-light); }
+.pdp__rating { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.pdp__stars { display: inline-flex; gap: var(--space-0-5); color: var(--color-forest); }
+.pdp__star { width: 0.9375rem; height: 0.9375rem; }
+.pdp__price { font-size: var(--font-size-xl); display: flex; gap: var(--space-3); align-items: baseline; flex-wrap: wrap; }
+.pdp__tax { font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: var(--space-1); }
+.pdp__sku, .pdp__stock { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.pdp__stock[data-stock-state="in"] { color: var(--color-forest); font-weight: var(--font-weight-medium); }
+.pdp__stock[data-stock-state="out"] { color: var(--color-danger); font-weight: var(--font-weight-medium); }
+.pdp__excerpt { color: var(--color-text-secondary); font-size: var(--font-size-md); }
+.pdp__variants { display: flex; flex-direction: column; gap: var(--space-5); }
+.pdp__options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pdp__option input { position: absolute; opacity: 0; pointer-events: none; }
+.pdp__option span { display: inline-flex; align-items: center; min-height: var(--control-height-sm); padding-inline: var(--space-5); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); cursor: pointer; font-size: var(--font-size-sm); }
+.pdp__option:hover span { border-color: var(--color-forest); }
+.pdp__option input:checked + span { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-white); }
+.pdp__option input:focus-visible + span { outline: var(--border-emphasis) solid var(--color-forest); outline-offset: 2px; }
+.pdp__qty-row { display: flex; align-items: center; gap: var(--space-4); }
+.pdp__buy { display: flex; flex-direction: column; gap: var(--space-3); }
+.pdp__heart { width: 1.0625rem; height: 1.0625rem; }
+[data-wishlist-toggle][data-wishlisted="true"] { background: var(--color-cream); border-color: var(--color-forest); color: var(--color-forest); }
+.pdp__notify { display: flex; flex-direction: column; gap: var(--space-2); background: var(--color-cream-pale); border-radius: var(--radius-lg); padding: var(--space-5); }
+.pdp__notify-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.pdp__notify-row .field__input { flex: 1 1 200px; }
+.pdp__notify-status { font-size: var(--font-size-sm); color: var(--color-forest); }
+.pdp__accordion { border-top: var(--border-hairline); }
+.pdp__note { display: flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.pdp__note-icon { width: 1.125rem; height: 1.125rem; color: var(--color-forest); flex-shrink: 0; }
+.pdp__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pdp__complementary { background: var(--color-quote-green); border-radius: var(--radius-xl); padding: var(--space-6); }
+.pdp__complementary-heading { font-size: var(--font-size-lg); font-weight: var(--font-weight-normal); margin-bottom: var(--space-3); }
+.pdp__complementary-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.pdp__complementary-list a:hover { color: var(--color-forest); text-decoration: underline; text-underline-offset: 3px; }
+.pdp__gift { margin-top: var(--space-3); display: flex; gap: var(--space-2); align-items: center; }
+.pdp__share { display: inline-flex; align-items: center; gap: var(--space-2); align-self: flex-start; }
+.pdp__share-icon { width: 1rem; height: 1rem; }
+.pdp__popup-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
+@media (max-width: 900px) {
+  .pdp__grid { grid-template-columns: 1fr; }
+  .pdp__info--sticky { position: static; }
+  .pdp__main-media { aspect-ratio: var(--aspect-square); }
+}

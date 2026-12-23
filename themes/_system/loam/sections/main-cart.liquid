@@ -1,0 +1,159 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-cart.liquid (Cart page)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (13): cart.coupon_code, cart.cross_sells, cart.cross_sells.size, cart.item_count, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.checkout_url, shop.currency
+  Local assigns in source (2): fs_pct, fs_remaining
+  Content settings (2): free_shipping_threshold[number], cart_legal_note[text]
+  data-* hooks (14): data-button-hover-override, data-card-hover-override, data-cart-clear, data-cart-coupon-clear, data-cart-coupon-status, data-cart-line, data-cart-page-root, data-cart-qty, data-cart-remove, data-cart-shipping-bar, data-pct, data-reveal, data-reveal-override, data-threshold
+  Optional hooks (core skips what is absent): data-cart-coupon-form, data-cart-coupon-input, data-cart-note-input, data-shipping-fill, data-shipping-msg
+  Custom elements (0): -
+  IDs to emit (2): CartCoupon, CartNote
+  API endpoints (1): /checkout
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
+{{ 'sections/main-cart.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign threshold = section.settings.free_shipping_threshold | default: 50000000
+-%}
+<div class="cart-page section-pad" data-cart-page-root data-reveal data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
+  <div class="container">
+    <h1 class="cart-page__title">Your basket</h1>
+    {%- if cart.item_count > 0 -%}
+      <div class="cart-page__grid">
+        <div class="cart-page__lines">
+
+    {%- if true and threshold > 0 -%}
+      {%- liquid
+        assign ship_pct = cart.total_price | times: 100 | divided_by: threshold
+        if ship_pct > 100
+          assign ship_pct = 100
+        endif
+      -%}
+      <div class="shipping-bar" data-cart-shipping-bar data-threshold="{{ threshold }}" {% if cart.item_count == 0 %}hidden{% endif %}>
+        <p class="shipping-bar__msg" data-shipping-msg>
+          {%- if cart.total_price >= threshold -%}You unlocked free shipping!
+          {%- else -%}Add {{ threshold | minus: cart.total_price | money }} more for free shipping{%- endif -%}
+        </p>
+        <div class="shipping-bar__track"><span class="shipping-bar__fill" data-shipping-fill data-pct="{{ ship_pct }}" style="width: {{ ship_pct }}%"></span></div>
+      </div>
+    {%- endif -%}
+
+          {%- for item in cart.items -%}
+            <div class="cart-line cart-page__line" data-cart-line="{{ forloop.index }}">
+              <a class="cart-line__media" href="{{ item.url | escape }}">
+                {%- if item.image != blank -%}<img class="cart-line__img" src="{{ item.image | image_url: width: 320 | escape }}" alt="{{ item.product_title | escape }}">{%- endif -%}
+              </a>
+              <div class="cart-line__body">
+                <div class="cart-line__top">
+                  <div>
+                    <a class="cart-line__title" href="{{ item.url | escape }}">{{ item.product_title | escape }}</a>
+                    {%- if item.variant_title != blank and item.variant_title != 'Default Title' -%}<p class="cart-line__variant">{{ item.variant_title | escape }}</p>{%- endif -%}
+                    <p class="cart-line__variant">{{ item.price | money }} each</p>
+                  </div>
+                  <button type="button" class="cart-remove" data-cart-remove="{{ forloop.index }}">Remove</button>
+                </div>
+                <div class="cart-line__bottom">
+                  <div class="cart-qty">
+                    <button type="button" aria-label="Decrease quantity" data-cart-qty="{{ forloop.index }}:{{ item.quantity | minus: 1 }}">{% icon 'minus', class: 'icon' %}</button>
+                    <span class="cart-qty__val">{{ item.quantity }}</span>
+                    <button type="button" aria-label="Increase quantity" data-cart-qty="{{ forloop.index }}:{{ item.quantity | plus: 1 }}">{% icon 'plus', class: 'icon' %}</button>
+                  </div>
+                  <span class="price">{{ item.line_price | money }}</span>
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+          <button type="button" class="link-underline cart-page__clear" data-cart-clear>Clear basket</button>
+          {%- if cart.cross_sells.size > 0 -%}
+            <div class="cart-page__cross">
+              <h2 class="h3">Pairs well with</h2>
+              <div class="cart-page__cross-grid">
+                {%- for item in cart.cross_sells limit: 4 -%}
+                  {% render 'product-card', product: item, show_quick_view: true, show_quick_add: true %}
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+        <aside class="cart-page__summary">
+          <h2 class="cart-page__summary-title">Order summary</h2>
+          <form class="cart-page__coupon" data-cart-coupon-form>
+            <label class="field__label" for="CartCoupon">Discount code</label>
+            <div class="cart-page__coupon-row">
+              <input id="CartCoupon" class="field__input" type="text" name="coupon" value="{{ cart.coupon_code | escape }}" data-cart-coupon-input placeholder="Discount code" autocomplete="off">
+              <button type="submit" class="button button--sm">Apply</button>
+            </div>
+            <p class="cart-page__coupon-status" data-cart-coupon-status hidden></p>
+            {%- if cart.coupon_code != blank -%}
+              <button type="button" class="link-underline text-sm" data-cart-coupon-clear>Remove code {{ cart.coupon_code | escape }}</button>
+            {%- endif -%}
+          </form>
+          <div class="field">
+            <label class="field__label" for="CartNote">Order note</label>
+            <textarea id="CartNote" class="field__input" name="note" rows="3" data-cart-note-input placeholder="Anything we should know?">{{ cart.note | escape }}</textarea>
+          </div>
+          <dl class="cart-page__totals">
+            <div><dt>Subtotal</dt><dd class="price">{{ cart.items_subtotal_price | money }}</dd></div>
+            {%- if cart.total_discount > 0 -%}
+              <div><dt>Discount</dt><dd class="price">-{{ cart.total_discount | money }}</dd></div>
+            {%- endif -%}
+            <div class="cart-page__grand"><dt>Total</dt><dd class="price">{{ cart.total_price | money }}</dd></div>
+          </dl>
+          <p class="cart-page__note">{{ section.settings.cart_legal_note | escape }} ({{ shop.currency | escape }})</p>
+          <a class="button button--lg button--full" href="{{ routes.checkout_url | default: '/checkout' | escape }}">Checkout<span class="button__disc">{% icon 'arrow-right' %}</span></a>
+          <a class="button button--ghost button--full" href="{{ routes.all_products_collection_url | escape }}">Continue shopping</a>
+        </aside>
+      </div>
+    {%- else -%}
+      <div class="empty-state cart-page__empty">
+        {% icon 'shopping-cart', class: 'icon empty-state__icon' %}
+        <h2>Your basket is empty</h2>
+        <p>The field is full and the shelf is waiting. Start with this season's harvest.</p>
+        <div class="cluster">
+          <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>
+          <a class="button button--sky" href="/collections/farm-harvest">Farm harvest</a>
+        </div>
+      </div>
+      <form data-cart-coupon-form hidden>
+        <input id="CartCoupon" type="text" data-cart-coupon-input>
+        <p data-cart-coupon-status hidden></p>
+      </form>
+      <textarea id="CartNote" data-cart-note-input hidden>{{ cart.note | escape }}</textarea>
+    {%- endif -%}
+    <p class="sr-only">{{ product.title | escape }}</p>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free shipping threshold",
+      "info": "Set 0 to hide, or leave empty for automatic currency default."
+    },
+    {
+      "type": "text",
+      "id": "cart_legal_note",
+      "label": "Checkout summary note",
+      "default": "Taxes and shipping calculated at checkout."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart page",
+      "settings": {
+        "cart_legal_note": "Taxes and shipping calculated at checkout."
+      }
+    }
+  ]
+}
+{% endschema %}

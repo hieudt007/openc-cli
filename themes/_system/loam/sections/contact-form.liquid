@@ -1,0 +1,80 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: contact-form.liquid (Contact form)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (2): heading[text], subheading[text]
+  data-* hooks (5): data-button-hover-override, data-form-status, data-reveal, data-reveal-override, data-success-msg
+  Custom elements (1): storefront-form
+  IDs to emit (4): ContactBody, ContactEmail, ContactName, ContactPhone
+  API endpoints (1): /contact
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/contact-form.css' | asset_url | stylesheet_tag }}
+<div class="contact-form section-pad" data-reveal data-reveal-override="" data-button-hover-override="">
+  <div class="container container--narrow">
+    <div class="section-head">
+      <h2 class="h2">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.subheading != blank -%}<p class="lede">{{ section.settings.subheading | escape }}</p>{%- endif -%}
+    </div>
+    <storefront-form>
+      <form class="contact-form__form" action="/contact" method="post" data-success-msg="Thank you — your message is on its way. We reply within one working day.">
+        <div class="contact-form__row">
+          <div class="field">
+            <label class="field__label" for="ContactName">Full name</label>
+            <input id="ContactName" class="field__input" type="text" name="contact[name]" required autocomplete="name">
+          </div>
+          <div class="field">
+            <label class="field__label" for="ContactEmail">Email address</label>
+            <input id="ContactEmail" class="field__input" type="email" name="contact[email]" required autocomplete="email">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="ContactPhone">Phone number</label>
+          <input id="ContactPhone" class="field__input" type="tel" name="contact[phone]" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label class="field__label" for="ContactBody">Message</label>
+          <textarea id="ContactBody" class="field__input" name="contact[body]" rows="6" required placeholder="How can we help?"></textarea>
+        </div>
+        <p class="contact-form__status" data-form-status hidden></p>
+        <button type="submit" class="button button--lg">Send message<span class="button__disc">{% icon 'arrow-right' %}</span></button>
+      </form>
+    </storefront-form>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact us"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Have a question? Send us a message and our team will respond promptly."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact form",
+      "settings": {
+        "heading": "Contact us",
+        "subheading": "Have a question? Send us a message and our team will respond promptly."
+      }
+    }
+  ]
+}
+{% endschema %}

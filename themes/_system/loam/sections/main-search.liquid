@@ -1,0 +1,125 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-search.liquid (Search results)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (8): pages.size, routes.all_products_collection_url, routes.search_url, search.performed, search.results, search.results_count, search.terms, section.id
+  Local assigns in source (2): has_search_price_filter, sf
+  Content settings (0): -
+  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+<div class="listing search-page" data-reveal data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
+  <div class="listing__head">
+    <div class="container">
+      <p class="eyebrow">Search</p>
+      <h1 class="listing__title">
+        {%- if search.performed -%}Results for “{{ search.terms | escape }}”{%- else -%}Search the pantry{%- endif -%}
+      </h1>
+      <form class="search-page__form" action="{{ routes.search_url | escape }}" method="get" role="search">
+        <label class="sr-only" for="SearchPageInput">Search products</label>
+        <input id="SearchPageInput" class="field__input field__input--plain search-page__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search honey, rice, knives..." autocomplete="off">
+        <button type="submit" class="button">Search</button>
+      </form>
+      {%- if search.performed -%}
+        <p class="listing__count"><span class="badge badge--sky">{{ search.results_count }} results</span></p>
+      {%- endif -%}
+      <p class="sr-only">{{ section.id | escape }} {{ pages.size }} pages</p>
+    </div>
+  </div>
+  <div class="container">
+    <div class="listing__toolbar">
+
+      <collection-facets class="listing__facets">
+        <div class="filter-popover" data-filter-popover>
+          <button type="button" class="button button--outline button--sm" data-filter-toggle aria-expanded="false">
+            {% icon 'filter', class: 'icon listing__filter-icon' %} Filter
+          </button>
+          <div class="listing__filter-panel" data-filter-panel hidden>
+            {%- if true -%}
+              <form data-price-filter-form>
+                <p class="field__label">Price</p>
+                <div class="listing__price-row">
+                  <label class="field"><span class="sr-only">Min price</span><input class="field__input field__input--sm" type="number" min="0" placeholder="Min" data-price-min></label>
+                  <span aria-hidden="true">–</span>
+                  <label class="field"><span class="sr-only">Max price</span><input class="field__input field__input--sm" type="number" min="0" placeholder="Max" data-price-max></label>
+                </div>
+                <button type="submit" class="button button--sm button--full">Apply</button>
+              </form>
+            {%- endif -%}
+            <nav class="listing__filter-links" aria-label="Collections">
+              <a href="/collections/pantry-staples">Pantry staples</a>
+              <a href="/collections/kitchen-tools">Kitchen tools</a>
+              <a href="/collections/farm-harvest">Farm harvest</a>
+              <a href="/collections/all">All products</a>
+            </nav>
+          </div>
+        </div>
+        {%- if true -%}
+          <label class="listing__sort">
+            <span class="sr-only">Sort by</span>
+            <select id="SearchSort" data-sort-select>
+              <option value="featured" {% if '' == 'featured' %}selected{% endif %}>Featured</option>
+              <option value="best-selling" {% if '' == 'best-selling' %}selected{% endif %}>Best selling</option>
+              <option value="title-ascending" {% if '' == 'title-ascending' %}selected{% endif %}>Alphabetically, A to Z</option>
+              <option value="price-ascending" {% if '' == 'price-ascending' %}selected{% endif %}>Price: Low to High</option>
+              <option value="price-descending" {% if '' == 'price-descending' %}selected{% endif %}>Price: High to Low</option>
+              <option value="created-descending" {% if '' == 'created-descending' %}selected{% endif %}>Newest</option>
+            </select>
+          </label>
+        {%- endif -%}
+      </collection-facets>
+
+    </div>
+    {%- if search.performed and search.results.size > 0 -%}
+      <div class="listing__grid" data-paginated-grid>
+        {%- for product in search.results -%}
+          {% render 'product-card', product: product, show_quick_view: true, show_quick_add: true %}
+        {%- endfor -%}
+      </div>
+      {% render 'pagination' %}
+    {%- elsif search.performed -%}
+      <div class="empty-state">
+        {% icon 'search', class: 'icon empty-state__icon' %}
+        <h2>Nothing sprouted for “{{ search.terms | escape }}”</h2>
+        <p>Try a shorter word, or browse the shelves — the harvest changes with the season.</p>
+        <div class="cluster">
+          <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>
+          <a class="button button--sky" href="/collections/farm-harvest">This season's harvest</a>
+        </div>
+      </div>
+    {%- else -%}
+      <div class="empty-state">
+        {% icon 'search', class: 'icon empty-state__icon' %}
+        <h2>What are you cooking?</h2>
+        <p>Search for an ingredient or a tool, or start from a shelf below.</p>
+        <div class="cluster">
+          <a class="button" href="/collections/pantry-staples">Pantry staples</a>
+          <a class="button button--sky" href="/collections/kitchen-tools">Kitchen tools</a>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

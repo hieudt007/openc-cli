@@ -1,0 +1,14 @@
+.cookie-card { position: fixed; left: 1rem; bottom: 1rem; z-index: var(--z-cookie); width: min(26.25rem, calc(100vw - 2rem)); background: var(--color-white); border-radius: var(--radius-panel); box-shadow: var(--shadow-cookie); opacity: 0; transform: translateY(var(--space-4)); transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease); }
+.cookie-card[data-open="true"] { opacity: 1; transform: none; }
+.cookie-card__body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); }
+.cookie-card__title { font-family: var(--font-heading); font-size: var(--font-size-lg); font-weight: var(--font-weight-normal); color: var(--color-ink); }
+.cookie-card__text { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.cookie-card__prefs { display: flex; flex-direction: column; gap: var(--space-3); background: var(--color-cream-pale); border-radius: var(--radius-lg); padding: var(--space-4); }
+.cookie-card__pref { display: flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-sm); cursor: pointer; }
+.cookie-card__actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.cookie-card__customize { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+body[data-sticky-cart-visible="true"] .cookie-card { bottom: 6.5rem; }
+@media (max-width: 560px) {
+  .cookie-card { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; width: auto; }
+  body[data-sticky-cart-visible="true"] .cookie-card { bottom: 6rem; }
+}
