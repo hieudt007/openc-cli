@@ -36,7 +36,7 @@
     {%- endif -%}{%- endfor -%}
     <div class="a-card__names">
       <div class="a-card__name">
-        <strong>{{ product.vendor | default: product.brand | escape }}</strong>
+        <strong>{{ product.vendor | default: product.brand | default: product.metafields.custom.vendor | escape }}</strong>
         <a href="{{ product.url }}">{{ product.title | escape }}</a>
       </div>
       {%- if card_sizes != '' -%}{%- assign size_list = card_sizes | split: ', ' -%}<p class="a-card__sizes"><strong>{{ 'Available in' | t }}</strong><span>{{ size_list | join: ', ' | escape }}</span></p>{%- endif -%}
