@@ -23,7 +23,9 @@ export const PRODUCT_TOKEN_PREFIX = "@product:";
 export const COLLECTION_TOKEN_PREFIX = "@collection:";
 
 /** CustomObject slugs whose records are packaged verbatim (entityId + data). */
-export const PACKAGED_RECORD_OBJECTS = ["menus", "product_reviews"] as const;
+/** What a booking theme displays. Booking rows hold customer data and are never packaged. */
+export const BOOKING_RESOURCE_OBJECTS = ["course_classes", "course_lessons", "hotel_room_types", "restaurant_slots"] as const;
+export const PACKAGED_RECORD_OBJECTS = ["menus", "product_reviews", ...BOOKING_RESOURCE_OBJECTS] as const;
 
 export interface DemoManifest {
   version: number;
@@ -147,6 +149,9 @@ export function translatablePaths(kind: string, entity: any): string[] {
     add("title", entity.title);
     add("excerpt", entity.excerpt);
     add("body", entity.body);
+  } else if (BOOKING_RESOURCE_OBJECTS.some((o) => kind === `record:${o}`)) {
+    add("data.name", entity.data?.name);
+    add("data.description", entity.data?.description);
   } else if (kind === "record:product_reviews") {
     add("data.comment", entity.data?.comment);
     add("data.title", entity.data?.title);
@@ -175,6 +180,9 @@ export function listEntities(content: DemoContent): Array<{ key: string; kind: s
   for (const p of content.posts) out.push({ key: postKey(p), kind: "post", entity: p });
   for (const r of content.records.product_reviews ?? []) {
     out.push({ key: recordKey("product_reviews", r.entityId), kind: "record:product_reviews", entity: r });
+  }
+  for (const o of BOOKING_RESOURCE_OBJECTS) {
+    for (const r of content.records[o] ?? []) out.push({ key: recordKey(o, r.entityId), kind: `record:${o}`, entity: r });
   }
   return out;
 }

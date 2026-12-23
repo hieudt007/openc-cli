@@ -27,6 +27,7 @@
  * /products/:slug.json prices are integer cents (price * 100, as in
  * production), matching Shopify's Ajax product JSON.
  */
+import { handleBooking } from "./bookings.js";
 import crypto from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { DemoStore } from "./store.js";
@@ -947,6 +948,16 @@ export async function handleMockApi(
         compound: { province },
       }));
       sendJson(res, 200, { predictions });
+      return true;
+    }
+
+    // --- Booking plugins (course / hotel / restaurant), see theme-dev/bookings.ts ---
+    const booking = /^\/api\/public\/bookings\/(course|hotel|restaurant)(\/availability)?$/.exec(pathname);
+    if (booking && method === (booking[2] ? "GET" : "POST")) {
+      const input = booking[2] ? Object.fromEntries(query) : await readBody(req);
+      const metaobjects = (store.getShop().metaobjects ?? {}) as Record<string, unknown>;
+      const result = handleBooking(booking[2] ? "availability" : "book", booking[1] as "course" | "hotel" | "restaurant", input, metaobjects);
+      sendJson(res, result.status, result.body);
       return true;
     }
 

@@ -8,6 +8,8 @@
  * Product ids are the product slugs; variant ids are the demo variant keys.
  * Prices are stored as integer VND (USD x vndPerUnit, rounded to 1000).
  */
+import { bookingMetaobjects } from "./bookings.js";
+import { BOOKING_RESOURCE_OBJECTS } from "../vendor/demo/demoPackage.js";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
@@ -214,6 +216,11 @@ function applyViOverlay<T extends Record<string, unknown>>(content: T, vi: DemoO
     apply(entityKey("page", pg.slug), pg as unknown as Record<string, unknown>, ["title", "excerpt", "body"]);
   }
   const records = (out.records as Record<string, DemoRecord[]> | undefined) ?? {};
+  for (const slug of BOOKING_RESOURCE_OBJECTS) {
+    for (const r of records[slug] ?? []) {
+      apply(`record:${slug}:${r.entityId}`, r as unknown as Record<string, unknown>, ["data.name", "data.description"]);
+    }
+  }
   for (const r of records.product_reviews ?? []) {
     const overlay = vi[`record:product_reviews:${r.entityId}`];
     if (!overlay) continue;
@@ -258,6 +265,9 @@ function loadDemoDir(demoDir: string): LoadedDemo {
     records: {
       menus: readJsonIfExists<DemoRecord[]>(path.join(demoDir, "content", "records", "menus.json"), []),
       product_reviews: readJsonIfExists<DemoRecord[]>(path.join(demoDir, "content", "records", "product_reviews.json"), []),
+      ...Object.fromEntries(
+        BOOKING_RESOURCE_OBJECTS.map((o) => [o, readJsonIfExists<DemoRecord[]>(path.join(demoDir, "content", "records", `${o}.json`), [])]),
+      ),
     },
     themeOverrides: readJsonIfExists<Record<string, Record<string, unknown>>>(path.join(demoDir, "content", "theme-overrides.json"), {}),
   };
@@ -282,7 +292,10 @@ function loadDemoDir(demoDir: string): LoadedDemo {
     menus: resolvedBase.records.menus as DemoRecord[],
     reviews: resolvedBase.records.product_reviews as DemoRecord[],
     themeOverrides: replaceMediaTokens(en.themeOverrides),
-    metaobjects: replaceMediaTokens(en.metaobjects),
+    metaobjects: {
+      ...replaceMediaTokens(en.metaobjects),
+      ...bookingMetaobjects(resolvedBase.records as Record<string, DemoRecord[]>),
+    },
     contentHash: manifest.contentHash || hash,
   };
 }

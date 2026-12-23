@@ -58,3 +58,7 @@ Các lệnh `theme:demo` đã port sang openc-cli `scripts/theme-demo.ts` (chạ
 - Server dev web-base giữ cache site config trong RAM: sau `import` khởi động lại server mới thấy `siteLanguage` mới. (Trong preview openc-cli không có cache này — mỗi lần `openc serve` seed lại dữ liệu mới.)
 - FPC khóa theo đường dẫn; cookie `lang` có thể làm `/` bị cache sai ngôn ngữ trên dev web-base. Dùng `?locale=` hoặc xóa cache khi kiểm tra. (openc-cli không có FPC/Redis cache.)
 - Nhãn có `&` khớp từ điển bằng ký tự `&` thường.
+
+## Booking themes
+
+Seed what the theme displays in `demo/content/records/<object>.json` as `[{ "entityId", "data" }]`: `hotel_room_types`, `course_classes`, `course_lessons`, `restaurant_slots` (`image` takes `@media/<file>`). Vietnamese text goes in `i18n/vi.json` under `record:<object>:<entityId>` (`data.name`, `data.description`). Never package bookings or enrollments: they hold customer data. Liquid reads `metaobjects.<object>.values`; the form posts to `/api/public/bookings/{course|hotel|restaurant}`.

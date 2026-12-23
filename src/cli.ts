@@ -546,6 +546,8 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
     linklists,
     blogs,
     articles: postList,
+    // Same top-level global as web-base (plugin custom objects, public fields only).
+    metaobjects: shop["metaobjects"] ?? {},
     request: {
       path: pagePath,
       host: env.req.headers.host ?? "",
