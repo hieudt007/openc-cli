@@ -30,20 +30,21 @@
     </header>
     <collection-facets>
       <div class="listing__bar">
-        <p class="listing__count">{{ collection.products_count }} products</p>
-        <div class="listing__tools">
+        <p class="listing__count">{{ collection.products_count }} {% if collection.products_count == 1 %}product{% else %}products{% endif %}</p>
+        {% if collection.products_count > 1 %}<div class="listing__tools">
           {%- if section.settings.enable_price_filter -%}
             <div class="filter-popover" data-filter-popover>
               <button type="button" class="button button--outline button--sm" data-filter-toggle aria-expanded="false">{% icon 'filter' %} Filter</button>
               <div data-filter-panel hidden>
                 <form class="listing__price-form" data-price-filter-form method="get" action="{{ collection.url | escape }}">
                   <div class="listing__price-row">
-                    <label class="field"><span class="field__label">Min price</span>
-                      <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.gte" data-price-min></label>
-                    <label class="field"><span class="field__label">Max price</span>
-                      <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.lte" data-price-max></label>
+                    <label class="field"><span class="field__label">Min price (₫)</span>
+                      <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.gte" data-price-min placeholder="0"></label>
+                    <label class="field"><span class="field__label">Max price (₫)</span>
+                      <input class="field__input field__input--sm" type="number" min="0" name="filter.v.price.lte" data-price-max placeholder="500.000"></label>
                   </div>
                   <button type="submit" class="button button--sm">Apply</button>
+                  <a class="button button--ghost button--sm" href="{{ collection.url | escape }}">Clear filters</a>
                 </form>
               </div>
             </div>
@@ -58,7 +59,7 @@
               <option value="created-descending" {% if collection.sort_by == 'created-descending' %}selected{% endif %}>Newest</option>
             </select>
           {%- endif -%}
-        </div>
+        </div>{% endif %}
       </div>
       {%- assign pf = collection.filters.first -%}
       <span class="sr-only">{{ pf.label | escape }} {{ section.id | escape }}</span>

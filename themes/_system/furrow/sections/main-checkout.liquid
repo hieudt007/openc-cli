@@ -53,15 +53,15 @@
                 {%- if section.settings.email_field != 'hidden' -%}
                   <label class="field"><span class="field__label">Email address</span>
                     <input id="CheckoutEmail" class="field__input" type="email" name="customerEmail"
-                      value="{{ customer.email | escape }}" autocomplete="email"
+                      value="" autocomplete="email"
                       {% if section.settings.email_field == 'required' %}required{% endif %}></label>
                 {%- endif -%}
                 <label class="field"><span class="field__label">Full name</span>
                   <input id="CheckoutName" class="field__input" type="text" name="customerName"
-                    value="{{ customer.name | escape }}" autocomplete="name" required></label>
+                    value="" autocomplete="name" required></label>
                 <label class="field"><span class="field__label">Phone number</span>
                   <input id="CheckoutPhone" class="field__input" type="tel" name="customerPhone"
-                    value="{{ customer.phone | escape }}" autocomplete="tel" required></label>
+                    value="" autocomplete="tel" required></label>
               </div>
             </section>
 
@@ -83,7 +83,7 @@
                 <label class="field checkout__address-field"><span class="field__label">Address</span>
                   <span class="checkout__address-wrap">
                     <input id="CheckoutAddress" class="field__input" type="text" name="customerAddress"
-                      value="{{ customer.default_address.address1 | escape }}" autocomplete="street-address"
+                      value="" autocomplete="street-address"
                       data-checkout-address aria-expanded="false" required>
                     <button type="button" class="checkout__clear" data-address-clear aria-label="Clear address" hidden>{% icon 'close' %}</button>
                   </span>
@@ -93,14 +93,14 @@
                 {%- if section.settings.address2_field != 'hidden' -%}
                   <label class="field"><span class="field__label">Apartment, suite (optional)</span>
                     <input id="CheckoutAddress2" class="field__input" type="text" name="shippingAddress2"
-                      value="{{ customer.default_address.address2 | escape }}"
+                      value=""
                       {% if section.settings.address2_field == 'required' %}required{% endif %}></label>
                 {%- endif -%}
                 <div class="checkout__row">
                   {%- if section.settings.city_field != 'hidden' -%}
                     <label class="field"><span class="field__label">City / Province</span>
                       <input id="CheckoutCity" class="field__input" type="text" name="shippingCity"
-                        value="{{ customer.default_address.city | escape }}"
+                        value=""
                         {% if section.settings.city_field == 'required' %}required{% endif %}></label>
                   {%- endif -%}
                   {%- if section.settings.show_province -%}
@@ -124,7 +124,7 @@
                   {%- if section.settings.zip_code_field != 'hidden' -%}
                     <label class="field"><span class="field__label">ZIP code</span>
                       <input id="CheckoutZipCode" class="field__input" type="text" name="shippingZipCode"
-                        value="{{ customer.default_address.zip | escape }}"
+                        value=""
                         {% if section.settings.zip_code_field == 'required' %}required{% endif %}></label>
                   {%- endif -%}
                   {%- if section.settings.country_field != 'hidden' -%}
@@ -162,6 +162,7 @@
                 <div data-checkout-turnstile data-sitekey="{{ shop.turnstileSiteKey | escape }}" data-appearance="light"></div>
               {%- endif -%}
               <button type="submit" class="button button--lg button--full checkout__pay" data-checkout-submit>Place order</button>
+              <p class="checkout__hint" data-checkout-hint hidden>Select a province to see the delivery fee and your total.</p>
               <a class="button button--ghost" href="{{ routes.cart_url | escape }}">Return to cart</a>
             </section>
           </div>

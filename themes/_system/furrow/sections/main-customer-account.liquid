@@ -21,7 +21,6 @@
   <div class="container">
     <header class="account__head">
       <div class="stack--micro">
-        <p class="eyebrow">{{ customer.email | escape }}{% if customer.phone %} · {{ customer.phone | escape }}{% endif %}</p>
         <h1 class="account__title">{{ section.settings.heading | default: 'your account' | downcase | escape }}*</h1>
         {%- if customer.name != blank -%}<p class="lede">Hello, {{ customer.name | escape }}.</p>{%- endif -%}
       </div>
@@ -45,7 +44,7 @@
           <p class="empty-state__mark" aria-hidden="true">*</p>
           <h3 class="h3">no orders yet</h3>
           <p>Your harvest history will live here after your first box.</p>
-          <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>
+          <a class="button button--ghost" href="{{ routes.all_products_collection_url | escape }}">Browse the harvest {% icon 'arrow-right' %}</a>
         </div>
       {%- endif -%}
     </section>
@@ -58,6 +57,15 @@
         <p>No saved products yet. Tap the heart on any product to keep it here.</p>
         <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>
       </div>
+    </section>
+    <section class="account__block">
+      <h2 class="account__subhead">your details</h2>
+      <dl class="account__details">
+        {%- if customer.name != blank -%}<div><dt>Name</dt><dd>{{ customer.name | escape }}</dd></div>{%- endif -%}
+        {%- if customer.email != blank -%}<div><dt>Email</dt><dd>{{ customer.email | escape }}</dd></div>{%- endif -%}
+        {%- if customer.phone != blank -%}<div><dt>Phone</dt><dd>{{ customer.phone | escape }}</dd></div>{%- endif -%}
+        <div><dt>Sign-in</dt><dd>One-time code by email or phone — no password</dd></div>
+      </dl>
     </section>
   </div>
 </div>

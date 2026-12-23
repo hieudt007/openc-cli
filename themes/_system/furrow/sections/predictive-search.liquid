@@ -17,15 +17,16 @@
   Snippets rendered by source (0): -
 {% endcomment %}
 <div class="predictive" data-reveal data-reveal-override="" data-card-hover-override="">
-  {%- assign q_text = search.terms -%}
-  {%- if search.results.size > 0 -%}
+  {%- assign q_text = predictive_search.terms | default: search.terms -%}
+  {%- assign found = predictive_search.resources.products -%}
+  {%- if found.size > 0 -%}
     <p class="eyebrow">Suggestions</p>
     <ul class="predictive__list">
-      {%- for product in search.results limit: 6 -%}
+      {%- for product in found limit: 6 -%}
         <li>
           <a class="predictive__item" href="{{ product.url | escape }}" data-product-card>
             <span class="predictive__media" data-card-media>
-              {%- if product.featured_image -%}<img src="{{ product.featured_image | image_url: width: 200 }}" alt="" width="200" height="200" loading="lazy">{%- endif -%}
+              {%- if product.featured_image -%}<img src="{{ product.featured_image | escape }}" alt="" width="200" height="200" loading="lazy">{%- endif -%}
             </span>
             <span class="predictive__body">
               {%- if section.settings.show_vendor and product.vendor != blank -%}<span class="eyebrow">{{ product.vendor | escape }}</span>{%- endif -%}
@@ -36,10 +37,18 @@
         </li>
       {%- endfor -%}
     </ul>
+    {%- if predictive_search.resources.collections.size > 0 -%}
+      <p class="predictive__collections">
+        {%- for coll in predictive_search.resources.collections -%}
+          <a class="badge badge--outline" href="{{ coll.url | escape }}">{{ coll.title | downcase | escape }}</a>
+        {%- endfor -%}
+      </p>
+    {%- endif -%}
     <a class="button button--outline" href="{{ routes.search_url | escape }}?q={{ q_text | url_encode }}">View all results</a>
   {%- else -%}
     <p class="predictive__empty">{{ section.settings.empty_text | default: 'No results found' | escape }}</p>
-    <a class="button button--outline" href="{{ routes.search_url | escape }}">Search the farm</a>
+    <p class="search-drawer__hint">Try a shorter word, or browse the whole harvest.</p>
+    <a class="button button--outline" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>
   {%- endif -%}
 </div>
 

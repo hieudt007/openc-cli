@@ -26,7 +26,7 @@
   <div class="container">
     <header class="cart-page__head">
       <h1 class="cart-page__title">your basket*</h1>
-      <p class="eyebrow">{{ cart.item_count }} items</p>
+      <p class="eyebrow">{{ cart.item_count }} {% if cart.item_count == 1 %}item{% else %}items{% endif %}</p>
     </header>
     {%- if cart.item_count > 0 -%}
       <div class="cart-page__grid">
@@ -101,12 +101,13 @@
             {%- endif -%}
             <div class="cart-page__total"><dt>Total</dt><dd class="price">{{ cart.total_price | money }}</dd></div>
           </dl>
-          <p class="cart-page__tax">Taxes and shipping calculated at checkout. {{ shop.currency | escape }}</p>
-          <a class="button button--lg button--full" href="{{ routes.checkout_url | escape }}">Checkout</a>
-          <a class="button button--ghost" href="{{ routes.all_products_collection_url | escape }}">Continue shopping</a>
-          {%- if section.settings.cart_legal_note != blank -%}
+          <p class="cart-page__tax">Taxes and shipping calculated at checkout.</p>
+          {%- if section.settings.cart_legal_note != blank and section.settings.cart_legal_note != 'Taxes and shipping calculated at checkout.' -%}
             <p class="cart-page__legal">{{ section.settings.cart_legal_note | escape }}</p>
           {%- endif -%}
+          <a class="button button--lg button--full" href="{{ routes.checkout_url | escape }}">Checkout</a>
+          <a class="button button--ghost" href="{{ routes.all_products_collection_url | escape }}">Continue shopping</a>
+
         </aside>
       </div>
     {%- else -%}

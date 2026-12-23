@@ -101,7 +101,107 @@
       if (wrap) wrap.setAttribute('hidden', '');
     }, true);
   }
-  function init() { headerState(); reviewSteps(); stickySheet(); reviewToggleGuard(); }
+
+  /* Chat FAB: only after the shopper scrolls, and never over the footer,
+     so it cannot cover hero actions, labels or footer text. */
+  function fabGate() {
+    var fab = document.querySelector('.fab');
+    if (!fab) return;
+    var sync = function () {
+      var footer = document.querySelector('.site-footer, .fmin');
+      var viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+      var nearFooter = footer && footer.getBoundingClientRect().top < viewH - 40;
+      var show = window.scrollY > 600 && !nearFooter;
+      if (show) document.body.setAttribute('data-fab-show', 'true');
+      else document.body.removeAttribute('data-fab-show');
+    };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+  }
+
+  /* Cookie card and newsletter popup never stack: the card steps aside
+     while the popup is open and returns after it closes. */
+  function consentVsPopup() {
+    var cookie = document.querySelector('cookie-consent');
+    var modal = document.querySelector('[data-newsletter-modal]');
+    if (!cookie || !modal) return;
+    var sync = function () {
+      var open = modal.getAttribute('data-open') === 'true';
+      cookie.style.visibility = open ? 'hidden' : '';
+      document.body.dataset.popupOpen = open ? 'true' : 'false';
+    };
+    new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ['data-open'] });
+    sync();
+  }
+
+  /* Checkout: no total and no order button until delivery is priced.
+     Core rewrites totals on its own schedule, so watch and re-apply. */
+  function checkoutGuard() {
+    var form = document.querySelector('[data-checkout-form]');
+    if (!form) return;
+    var province = form.querySelector('[data-checkout-province]');
+    var submit = form.querySelector('[data-checkout-submit]');
+    var hint = form.querySelector('[data-checkout-hint]');
+    var totals = form.querySelectorAll('[data-checkout-total]');
+    if (!province || !submit) return;
+    var applying = false;
+    var sync = function () {
+      if (applying) return;
+      var pickup = form.querySelector('input[name="fulfillmentMethod"]:checked')?.value === 'pickup';
+      var unpriced = !pickup && !province.value;
+      applying = true;
+      submit.disabled = unpriced;
+      if (hint) hint.hidden = !unpriced;
+      if (unpriced) totals.forEach(function (el) { if (el.textContent !== '—') el.textContent = '—'; });
+      else {
+        var priced = [...totals].map(function (el) { return el.textContent; }).find(function (t) { return t && t !== '—'; });
+        if (priced) totals.forEach(function (el) { if (el.textContent !== priced) el.textContent = priced; });
+      }
+      applying = false;
+    };
+    form.addEventListener('change', function () { setTimeout(sync, 60); });
+    new MutationObserver(function () { setTimeout(sync, 30); })
+      .observe(form, { subtree: true, childList: true, characterData: true });
+    sync();
+    setTimeout(sync, 400);
+    setTimeout(sync, 1200);
+  }
+
+  /* Sticky bar must not duplicate the buy button while it is on screen
+     (full-page captures and slow scrolls included). */
+  function stickyGuard() {
+    var bar = document.querySelector('[data-sticky-cart]');
+    var buy = document.querySelector('[data-pdp-section] product-form button[type="submit"]');
+    if (!bar || !buy) return;
+    var sync = function () {
+      var r = buy.getBoundingClientRect();
+      var inView = r.bottom > 0 && r.top < window.innerHeight;
+      document.body.dataset.buyInView = inView ? 'true' : 'false';
+      if (inView && bar.getAttribute('data-visible') === 'true') {
+        bar.removeAttribute('data-visible');
+        bar.setAttribute('aria-hidden', 'true');
+        document.body.removeAttribute('data-sticky-cart-visible');
+      }
+    };
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ['data-visible'] });
+    sync();
+  }
+
+  function chatToggle() {
+    if (document.documentElement.dataset.furrowChatBound) return;
+    document.documentElement.dataset.furrowChatBound = 'true';
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-chat-toggle]')) return;
+      var chat = document.querySelector('customer-chat');
+      if (chat && typeof chat.openChat === 'function') chat.openChat();
+      else if (window.ThemeOverlay) window.ThemeOverlay.open('CustomerChatDrawer');
+    });
+  }
+
+  function init() { chatToggle(); headerState(); reviewSteps(); stickySheet(); reviewToggleGuard(); fabGate(); consentVsPopup(); checkoutGuard(); stickyGuard(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   document.addEventListener('shopify:section:load', init);

@@ -19,9 +19,14 @@
 <div class="contact section-pad" data-reveal data-reveal-override="" data-button-hover-override="">
   <div class="container contact__grid">
     <div class="stack--micro">
-      <p class="eyebrow">write to the farm</p>
-      <h2 class="h2">{{ section.settings.heading | escape }}</h2>
+      <h1 class="h2">{{ section.settings.heading | escape }}</h1>
       {%- if section.settings.subheading != blank -%}<p class="lede">{{ section.settings.subheading | escape }}</p>{%- endif -%}
+      <ul class="contact__details">
+        <li><span class="field__label">Email</span><a href="mailto:hello@furrow.farm">hello@furrow.farm</a></li>
+        <li><span class="field__label">Phone</span><a href="tel:+842873001234">+84 28 7300 1234</a></li>
+        <li><span class="field__label">Farm gate</span><span>12 Harvest Lane, Da Lat</span></li>
+        <li><span class="field__label">Hours</span><span>Tuesday to Saturday, 7:00–17:00</span></li>
+      </ul>
     </div>
     <storefront-form data-success-msg="Message sent. We reply within one business day.">
       <form class="contact__form" action="/contact" method="post">

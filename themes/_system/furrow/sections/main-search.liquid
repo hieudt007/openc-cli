@@ -32,20 +32,21 @@
     <collection-facets>
       {%- if search.performed -%}
         <div class="listing__bar">
-          <p class="listing__count">{{ search.results_count }} results for “{{ search.terms | escape }}”</p>
-          <div class="listing__tools">
+          <p class="listing__count">{{ search.results_count }} {% if search.results_count == 1 %}result{% else %}results{% endif %} for “{{ search.terms | escape }}”</p>
+          {% if search.results_count > 1 %}<div class="listing__tools">
             <div class="filter-popover" data-filter-popover>
               <button type="button" class="button button--outline button--sm" data-filter-toggle aria-expanded="false">{% icon 'filter' %} Filter</button>
               <div data-filter-panel hidden>
                 <form class="listing__price-form" data-price-filter-form method="get" action="{{ routes.search_url | escape }}">
                   <input type="hidden" name="q" value="{{ search.terms | escape }}">
                   <div class="listing__price-row">
-                    <label class="field"><span class="field__label">Min price</span>
-                      <input class="field__input field__input--sm" type="number" min="0" data-price-min></label>
-                    <label class="field"><span class="field__label">Max price</span>
-                      <input class="field__input field__input--sm" type="number" min="0" data-price-max></label>
+                    <label class="field"><span class="field__label">Min price (₫)</span>
+                      <input class="field__input field__input--sm" type="number" min="0" data-price-min placeholder="0"></label>
+                    <label class="field"><span class="field__label">Max price (₫)</span>
+                      <input class="field__input field__input--sm" type="number" min="0" data-price-max placeholder="500.000"></label>
                   </div>
                   <button type="submit" class="button button--sm">Apply</button>
+                  <a class="button button--ghost button--sm" href="{{ routes.search_url | escape }}?q={{ search.terms | url_encode }}">Clear filters</a>
                 </form>
               </div>
             </div>
@@ -55,7 +56,7 @@
               <option value="price-ascending">Price: Low to High</option>
               <option value="price-descending">Price: High to Low</option>
             </select>
-          </div>
+          </div>{% endif %}
         </div>
       {%- endif -%}
       <span class="sr-only">{{ pages.size }} {{ section.id | escape }}</span>

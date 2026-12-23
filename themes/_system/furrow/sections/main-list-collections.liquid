@@ -23,10 +23,11 @@
     </nav>
     <header class="listing__head">
       <h1 class="listing__title">{{ section.settings.heading | default: 'collections' | downcase | escape }}*</h1>
-      <p class="lede listing__desc">{{ collections.size }} shelves, one short supply chain.</p>
+      {%- assign shelf_count = 0 -%}{%- for coll in collections -%}{%- if coll.products_count > 0 -%}{%- assign shelf_count = shelf_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      <p class="lede listing__desc">{{ shelf_count }} {% if shelf_count == 1 %}shelf{% else %}shelves{% endif %}, one short supply chain.</p>
     </header>
     <div class="collist__grid listing__collgrid">
-      {%- for coll in collections -%}
+      {%- for coll in collections -%}{%- if coll.products_count > 0 -%}
         <a class="collist__tile" href="{{ coll.url | escape }}" data-product-card data-hover>
           <span class="collist__media" data-card-media>
             {%- if coll.image -%}<img src="{{ coll.image | image_url: width: 900 }}" alt="{{ coll.title | escape }}" width="900" height="675" loading="lazy">
@@ -34,11 +35,11 @@
           </span>
           <span class="collist__body">
             <span class="collist__title">{{ coll.title | downcase | escape }}</span>
-            <span class="collist__desc">{{ coll.products_count }} products</span>
+            <span class="collist__desc">{{ coll.products_count }} {% if coll.products_count == 1 %}product{% else %}products{% endif %}</span>
             <span class="collist__cta">Shop collection {% icon 'arrow-right' %}</span>
           </span>
         </a>
-      {%- endfor -%}
+      {%- endif -%}{%- endfor -%}
     </div>
     <p class="listing__all"><a class="button button--lg" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a></p>
   </div>

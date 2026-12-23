@@ -38,7 +38,7 @@
           <h2 class="h2">{{ section.settings.heading | escape }}</h2>
           {%- if product.avgRating > 0 -%}
             <p class="reviews__summary">
-              <span class="stars" aria-hidden="true">{% icon 'star' %}{% icon 'star' %}{% icon 'star' %}{% icon 'star' %}{% icon 'star' %}</span>
+              <span class="stars" aria-hidden="true">{%- assign avg_rounded = product.avgRating | round -%}{%- for i in (1..5) -%}<span class="{% if i <= avg_rounded %}star--filled{% endif %}">{% icon 'star' %}</span>{%- endfor -%}</span>
               <span class="tabular-nums">{{ product.avgRating }}</span>
               <span>({{ product.reviews.size }})</span>
             </p>
@@ -53,7 +53,7 @@
           {%- for review in product.reviews -%}
             <article class="reviews__card" data-review-card data-product-card data-reveal>
               <p class="stars" aria-label="{{ review.rating }} out of 5">
-                {%- for i in (1..5) -%}{% icon 'star' %}{%- endfor -%}
+                {%- for i in (1..5) -%}<span class="{% if i <= review.rating %}star--filled{% endif %}">{% icon 'star' %}</span>{%- endfor -%}
               </p>
               {%- if review.title != blank -%}<h3 class="reviews__card-title">{{ review.title | escape }}</h3>{%- endif -%}
               <p class="reviews__comment">{{ review.comment | escape }}</p>
@@ -76,7 +76,6 @@
               <p class="reviews__meta">
                 <span class="reviews__avatar" aria-hidden="true">{{ review.customerName | slice: 0 | upcase | escape }}</span>
                 <span>{{ review.customerName | escape }}</span>
-                <span class="tabular-nums">{{ review.rating }}/5</span>
               </p>
             </article>
           {%- endfor -%}

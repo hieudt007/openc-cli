@@ -44,10 +44,10 @@
     </div>
     <div class="pcard__quickbar" data-card-quick>
       {%- if show_quick_view -%}
-        <button type="button" class="button button--sm button--cream button--reveal pcard__quick" data-quick-view-trigger data-quick-view-url="{{ product.url | escape }}">Quick view</button>
+        <button type="button" class="button button--sm button--compact button--cream button--reveal pcard__quick" data-quick-view-trigger data-quick-view-url="{{ product.url | escape }}">Quick view</button>
       {%- endif -%}
       {%- if show_quick_add and product.available -%}
-        <button type="button" class="button button--sm button--cream button--reveal pcard__quick" data-quick-add="{{ card_variant.id | escape }}">Quick add</button>
+        <button type="button" class="button button--sm button--compact button--cream button--reveal pcard__quick" data-quick-add="{{ card_variant.id | escape }}">Quick add</button>
       {%- endif -%}
     </div>
   </div>
@@ -56,7 +56,7 @@
     <h3 class="pcard__title"><a href="{{ product.url | escape }}">{{ product.title | downcase | escape }}</a></h3>
     {%- if card_rating > 0 -%}
       <p class="pcard__rating" data-card-rating aria-label="{{ card_rating }} out of 5">
-        <span class="stars" aria-hidden="true">{% icon 'star' %}</span>
+        <span class="stars" aria-hidden="true"><span class="star--filled">{% icon 'star' %}</span></span>
         <span class="tabular-nums">{{ card_rating }}</span>
         {%- if card_rev_count > 0 -%}<span class="pcard__rev-count">({{ card_rev_count }})</span>{%- endif -%}
       </p>

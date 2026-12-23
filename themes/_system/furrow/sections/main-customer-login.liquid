@@ -25,16 +25,17 @@
     <customer-login class="login__card">
       <p class="login__status" data-auth-status role="alert" hidden></p>
       <form class="login__form" data-otp-request-form>
-        <label class="field"><span class="field__label">Email address</span>
+        <label class="field"><span class="field__label">Email or phone number</span>
           <input id="LoginIdentifier" class="field__input field__input--lg" type="text" name="identifier"
-            autocomplete="username" placeholder="Email address" required></label>
+            autocomplete="username" placeholder="you@example.com or 09…" required></label>
         {%- if shop.turnstileSiteKey -%}
           <div data-auth-turnstile data-sitekey="{{ shop.turnstileSiteKey | escape }}" data-appearance="light"></div>
         {%- endif -%}
-        <button type="submit" class="button button--lg button--full">Sign in</button>
+        <button type="submit" class="button button--lg button--full">Send sign-in code</button>
       </form>
       <form class="login__form" data-otp-verify-form hidden>
-        <p class="login__sent" data-otp-sent-msg>We sent a code to your email.</p>
+        <input type="hidden" name="identifier" value="">
+        <p class="login__sent" data-otp-sent-msg>We sent a one-time code to your email or phone.</p>
         <label class="field"><span class="field__label">Code</span>
           <input id="LoginOtpCode" class="field__input field__input--lg" type="text" name="code"
             inputmode="numeric" autocomplete="one-time-code" required></label>
@@ -42,7 +43,7 @@
         <button type="button" class="button button--ghost" data-otp-back>Back</button>
       </form>
     </customer-login>
-    <p class="login__note">New here? Sign in with your email and we will create your account.</p>
+    <p class="login__note">New here? Sign in with your email or phone and we will create your account. The code expires in a few minutes.</p>
   </div>
 </div>
 

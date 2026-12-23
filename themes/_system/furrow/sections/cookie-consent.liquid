@@ -16,15 +16,13 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-<cookie-consent class="cookie" data-delay="1200"
+<cookie-consent class="cookie" data-delay="900"
   data-disabled="{% if section.settings.enable %}false{% else %}true{% endif %}"
   data-reveal data-reveal-override="" data-button-hover-override="" hidden>
   <div class="cookie__card" role="dialog" aria-label="Cookie preferences">
     <p class="cookie__title">cookies, the digital kind*</p>
     <p class="cookie__text">{{ section.settings.text | escape }}
-      {%- if section.settings.policy_link != blank -%}
-        <a href="{{ section.settings.policy_link | escape }}">{{ section.settings.policy_text | escape }}</a>
-      {%- endif -%}
+      {%- if section.settings.policy_link != blank %} <a href="{{ section.settings.policy_link | escape }}">{{ section.settings.policy_text | escape }}</a>{% endif -%}
     </p>
     <div class="cookie__prefs" data-cookie-prefs hidden>
       <label class="cookie__pref"><span>Essential cookies (Required)</span>
