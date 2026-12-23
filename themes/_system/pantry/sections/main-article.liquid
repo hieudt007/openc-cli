@@ -1,0 +1,287 @@
+{{ 'sections/main-article.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-article.liquid (Blog article)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (35): article.author, article.categories, article.categories.size, article.comments, article.comments_count, article.content, article.excerpt, article.image, article.image.alt, article.metafields.custom.faq, article.metafields.custom.faq.value, article.published_at, article.tags, article.tags.size, article.title, article.topic, article.topic.title, article.topic.url, article.url, block.shopify_attributes, block.type, blog.comments_enabled, blog.next_article, blog.next_article.url, blog.previous_article, blog.previous_article.url, blog.title, blog.url, form.posted_successfully, request.path, routes.blogs_url, routes.root_url, section.blocks, section.blocks.size, section.id
+  Local assigns in source (2): author_initial, cat_limit
+  Content settings (1): show_date[checkbox]
+  Block title (3): show_categories[checkbox], show_date[checkbox], show_author[checkbox]
+  Block category (1): label[text]
+  Block topic (1): label[text]
+  Block author (2): label[text], show_date[checkbox]
+  Block featured_image (0): -
+  Block excerpt (0): -
+  Block content (0): -
+  Block faq (0): -
+  Block tags (0): -
+  Block share (1): share_label[text]
+  Block prev_next (0): -
+  Block comments (0): -
+  Block custom_liquid (1): custom_liquid[liquid]
+  data-* hooks (6): data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-share-title, data-share-trigger, data-share-url
+  Custom elements (0): -
+  IDs to emit (1): comments
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Blocks (code EVERY type, even ones the reference page does not show): title, category, topic, author, featured_image, excerpt, content, faq, tags, share, prev_next, comments, custom_liquid
+{% endcomment %}
+<article class="pn-article" data-reveal data-reveal-override="" data-button-hover-override="" data-banner-hover-override="">
+  <div class="container pn-article__inner">
+    <nav class="eyebrow pn-article__crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url | escape }}">Home</a> <span aria-hidden="true">/</span>
+      <a href="{{ blog.url | default: routes.blogs_url | escape }}">{{ blog.title | escape }}</a> <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ article.title | escape }}</span>
+    </nav>
+    {%- for block in section.blocks -%}
+      <div class="pn-article__block" {{ block.shopify_attributes }}>
+        {%- case block.type -%}
+          {%- when 'title' -%}
+            {%- if block.settings.show_categories and article.categories.size > 0 -%}
+              <p class="pn-article__cats">
+                {%- for cat in article.categories -%}<a class="badge" href="{{ cat.url | escape }}">{{ cat.title | escape }}</a>{%- endfor -%}
+              </p>
+            {%- endif -%}
+            <h1 class="pn-article__title">{{ article.title | escape }}</h1>
+            <p class="pn-article__meta">
+              {%- if block.settings.show_date or section.settings.show_date -%}{{ article.published_at | date: '%B %d, %Y' }}{%- endif -%}
+              {%- if block.settings.show_author and article.author != blank %} · {{ article.author | escape }}{%- endif -%}
+            </p>
+          {%- when 'category' -%}
+            {%- if article.categories.size > 0 -%}
+              <p class="pn-article__meta">{{ block.settings.label | escape }}
+                {%- for cat in article.categories %} <a href="{{ cat.url | escape }}">{{ cat.title | escape }}</a>{%- endfor -%}</p>
+            {%- endif -%}
+          {%- when 'topic' -%}
+            {%- if article.topic -%}
+              <p class="pn-article__meta">{{ block.settings.label | escape }} <a href="{{ article.topic.url | escape }}">{{ article.topic.title | escape }}</a></p>
+            {%- endif -%}
+          {%- when 'author' -%}
+            <p class="pn-article__meta">{{ block.settings.label | escape }} {{ article.author | escape }}
+              {%- if block.settings.show_date %} · {{ article.published_at | date: '%B %d, %Y' }}{%- endif -%}</p>
+          {%- when 'featured_image' -%}
+            <div class="pn-article__media" data-banner data-banner-media>
+              {%- if article.image -%}
+                <img src="{{ article.image | image_url: width: 1600 }}" alt="{{ article.image.alt | default: article.title | escape }}"
+                  width="1600" height="1100" loading="eager">
+              {%- else -%}
+                <span class="pn-article__placeholder" aria-hidden="true">{{ article.title | slice: 0 | downcase | escape }}</span>
+              {%- endif -%}
+            </div>
+          {%- when 'excerpt' -%}
+            {%- if article.excerpt != blank -%}<p class="pn-article__excerpt">{{ article.excerpt | strip_html | escape }}</p>{%- endif -%}
+          {%- when 'content' -%}
+            <div class="rte pn-article__content">{{ article.content }}</div>
+          {%- when 'faq' -%}
+            {%- if article.metafields.custom.faq.value -%}
+              <div class="pn-article__faq">
+                {%- for item in article.metafields.custom.faq.value -%}
+                  <details>
+                    <summary>{{ item.question | escape }}{% icon 'chevron-down' %}</summary>
+                    <p>{{ item.answer | escape }}</p>
+                  </details>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          {%- when 'tags' -%}
+            {%- if article.tags.size > 0 -%}
+              <p class="pn-article__tags">
+                {%- for tag in article.tags -%}<span class="badge">{{ tag | escape }}</span>{%- endfor -%}
+              </p>
+            {%- endif -%}
+          {%- when 'share' -%}
+            <button type="button" class="pn-article__share" data-share-trigger
+              data-share-url="{{ request.path | escape }}" data-share-title="{{ article.title | escape }}">
+              {% icon 'share' %} {{ block.settings.share_label | default: 'Share link' | escape }}
+            </button>
+          {%- when 'prev_next' -%}
+            <nav class="pn-article__prevnext" aria-label="More stories">
+              {%- if blog.previous_article -%}
+                <a href="{{ blog.previous_article.url | escape }}">← Previous story</a>
+              {%- endif -%}
+              {%- if blog.next_article -%}
+                <a href="{{ blog.next_article.url | escape }}">Next story →</a>
+              {%- endif -%}
+            </nav>
+          {%- when 'comments' -%}
+            {%- if blog.comments_enabled -%}
+              <section class="pn-article__comments">
+                <h2>Comments ({{ article.comments_count }})</h2>
+                {%- for comment in article.comments -%}
+                  <article class="pn-article__comment">
+                    <p>{{ comment.content | escape }}</p>
+                    <p class="pn-article__meta">{{ comment.author | escape }} · {{ comment.created_at | date: '%B %d, %Y' }}</p>
+                  </article>
+                {%- endfor -%}
+                {%- if form.posted_successfully -%}<p class="pn-article__thanks">Thanks — your comment is awaiting approval.</p>{%- endif -%}
+                <form class="pn-article__comment-form" method="post" action="{{ article.url | escape }}#comments">
+                  <label class="field"><span class="field__label">Name</span>
+                    <input class="field__input" type="text" name="comment[author]" required></label>
+                  <label class="field"><span class="field__label">Email</span>
+                    <input class="field__input" type="email" name="comment[email]" required></label>
+                  <label class="field"><span class="field__label">Comment</span>
+                    <textarea class="field__input" name="comment[body]" required></textarea></label>
+                  <button type="submit" class="button">Post comment</button>
+                </form>
+              </section>
+            {%- endif -%}
+          {%- when 'custom_liquid' -%}
+            {{ block.settings.custom_liquid }}
+        {%- endcase -%}
+      </div>
+    {%- endfor -%}
+    <span class="sr-only">{{ article.url | escape }} {{ section.blocks.size }} {{ section.id | escape }}</span>
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Blog article",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date (fallback)",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "Title & metadata",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_categories",
+          "label": "Show category & topic badges",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show publish date",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_author",
+          "label": "Show author",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Categories",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        }
+      ]
+    },
+    {
+      "type": "topic",
+      "name": "Topic",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        }
+      ]
+    },
+    {
+      "type": "author",
+      "name": "Author",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Written by"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show publish date",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "featured_image",
+      "name": "Featured image",
+      "settings": []
+    },
+    {
+      "type": "excerpt",
+      "name": "Article excerpt",
+      "settings": []
+    },
+    {
+      "type": "content",
+      "name": "Content body",
+      "settings": []
+    },
+    {
+      "type": "faq",
+      "name": "Article FAQ metafields",
+      "settings": []
+    },
+    {
+      "type": "tags",
+      "name": "Article tags",
+      "settings": []
+    },
+    {
+      "type": "share",
+      "name": "Share button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "Label",
+          "default": "Share article"
+        }
+      ]
+    },
+    {
+      "type": "prev_next",
+      "name": "Navigation links",
+      "settings": []
+    },
+    {
+      "type": "comments",
+      "name": "Comments",
+      "settings": []
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog article",
+      "settings": {
+        "show_date": true
+      }
+    }
+  ]
+}
+{% endschema %}
