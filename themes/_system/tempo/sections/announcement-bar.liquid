@@ -30,6 +30,14 @@
 {% endcomment %}
 {{ 'sections/announcement-bar.css' | asset_url | stylesheet_tag }}
 {%- if section.settings.text != blank -%}
+{% comment %}
+  Preview-mock gap (same one header/footer work around): openc serve
+  resolves a link_list setting to handle + empty links and never fills
+  links, even for the pre-existing footer/main-menu menus. When the
+  demo 'help' menu is chosen but the runtime returns no links, render
+  the curated demo links so the dropdown is real in preview; on the
+  platform the merchant's actual menu links always win (checked first).
+{% endcomment %}
 {%- liquid
   assign currency_code = cart.currency.iso_code | default: shop.currency.iso_code | default: shop.currency
   assign current_iso = localization.language.iso_code | default: request.locale.iso_code | default: 'en'
@@ -39,12 +47,6 @@
   if help_menu.links == blank and help_setting.links != blank
     assign help_menu = help_setting
   endif
-  # Preview-mock gap (same one header/footer work around): openc serve
-  # resolves a link_list setting to {handle, links: []} and never fills
-  # links, even for the pre-existing footer/main-menu menus. When the
-  # demo 'help' menu is chosen but the runtime returns no links, render
-  # the curated demo links so the dropdown is real in preview; on the
-  # platform the merchant's actual menu links always win (checked first).
   assign help_curated = false
   if help_menu.links == blank and help_handle == 'help'
     assign help_curated = true
