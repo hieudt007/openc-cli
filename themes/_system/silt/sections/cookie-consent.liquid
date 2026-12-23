@@ -37,8 +37,8 @@
       <button type="button" class="button button--outline button--sm button--full" data-cookie-action="save-prefs">Save preferences</button>
     </div>
     <div class="cookie-card__actions">
-      <button type="button" class="button button--sm button--pad-sm button--xs" data-cookie-action="accept">{{ section.settings.accept_text | default: 'Accept all' | escape }}</button>
-      <button type="button" class="button button--outline button--sm button--pad-sm button--xs" data-cookie-action="decline">{{ section.settings.decline_text | default: 'Reject non-essential' | escape }}</button>
+      <button type="button" class="button button--sm button--pad-sm" data-cookie-action="accept">{{ section.settings.accept_text | default: 'Accept all' | escape }}</button>
+      <button type="button" class="button button--outline button--sm button--pad-sm" data-cookie-action="decline">{{ section.settings.decline_text | default: 'Reject' | escape }}</button>
       <button type="button" class="link-underline cookie-card__customize" data-cookie-action="toggle-prefs">Customize</button>
     </div>
   </div>
@@ -82,7 +82,7 @@
       "type": "text",
       "id": "decline_text",
       "label": "Decline button label",
-      "default": "Reject non-essential"
+      "default": "Reject"
     }
   ],
   "enabled_on": {
@@ -98,7 +98,7 @@
         "text": "We use cookies to improve your browsing experience, personalize content, and analyze traffic.",
         "policy_text": "Privacy Policy",
         "accept_text": "Accept all",
-        "decline_text": "Reject non-essential"
+        "decline_text": "Reject"
       }
     }
   ]

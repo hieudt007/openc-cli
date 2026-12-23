@@ -1,7 +1,11 @@
 .account-page__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap; margin-bottom: var(--space-10); }
 .account-page__title { font-size: clamp(2.5rem, 5vw, var(--font-size-4xl)); font-weight: var(--font-weight-light); }
 .account-page__sub { color: var(--color-text-secondary); margin-top: var(--space-2); }
-.account-page__grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-4-5); align-items: start; }
+.account-page__grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-4-5); align-items: stretch; }
+.account-page__grid > .account-page__panel { display: flex; flex-direction: column; }
+.account-page__grid > .account-page__panel .account-page__panel-foot { margin-top: auto; padding-top: var(--space-6); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.account-page__panel-foot a { color: var(--color-forest); font-weight: var(--font-weight-medium); }
+.account-page__empty { flex: 1; justify-content: center; }
 .account-page__side { display: flex; flex-direction: column; gap: var(--space-4-5); }
 .account-page__panel { background: var(--color-mist); border-radius: var(--radius-panel); padding: var(--space-8); }
 .account-page__panel--sage { background: var(--color-quote-green); }
