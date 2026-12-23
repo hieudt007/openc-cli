@@ -28,7 +28,7 @@
       {%- endif -%}
     </div>
   {%- endif -%}
-  <ul class="tempo-tiles__grid">
+  <ul class="tempo-tiles__grid" data-tiles-track>
     {%- for block in section.blocks -%}
       {%- liquid
         assign col = block.settings.collection
@@ -66,7 +66,39 @@
       </li>
     {%- endfor -%}
   </ul>
+  <div class="tempo-tiles__progress" data-tiles-progress aria-hidden="true" hidden>
+    <span class="tempo-tiles__progress-thumb" data-tiles-progress-thumb></span>
+  </div>
 </section>
+<script>
+  (function () {
+    var section = document.currentScript.previousElementSibling;
+    if (!section || section.dataset.tilesProgressBound) return;
+    section.dataset.tilesProgressBound = 'true';
+    var track = section.querySelector('[data-tiles-track]');
+    var bar = section.querySelector('[data-tiles-progress]');
+    var thumb = section.querySelector('[data-tiles-progress-thumb]');
+    if (!track || !bar || !thumb) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var max = track.scrollWidth - track.clientWidth;
+      if (max <= 4) { bar.hidden = true; return; }
+      bar.hidden = false;
+      var visible = track.clientWidth / track.scrollWidth;
+      var thumbWidth = Math.max(12, visible * 100);
+      var progress = Math.min(1, Math.max(0, track.scrollLeft / max));
+      thumb.style.width = thumbWidth + '%';
+      thumb.style.transform = 'translateX(' + (progress * (100 - thumbWidth) / thumbWidth * 100) + '%)';
+    }
+    function request() {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }
+    track.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request, { passive: true });
+    update();
+  })();
+</script>
 
 {% schema %}
 {
