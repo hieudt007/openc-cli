@@ -1,5 +1,5 @@
-﻿/**
- * OpenSale Base Theme â€” AI Customer Chat (<customer-chat>)
+/**
+ * OpenSale Base Theme — AI Customer Chat (<customer-chat>)
  * Connects with /api/customer-chat/*, supports Markdown + ```products carousels.
  */
 (function () {
@@ -17,7 +17,7 @@
     }
     const n = Number(amount);
     if (Number.isNaN(n)) return String(amount || '');
-    return `${Math.round(n).toLocaleString('vi-VN')}â‚«`;
+    return `${Math.round(n).toLocaleString('vi-VN')}₫`;
   }
 
   class CustomerChat extends HTMLElement {
@@ -850,7 +850,7 @@
     isProductQuestion(message) {
       return /\b(shoe|shoes|trainer|trainers|product|products|recommend|buy|price|how much|running|size)\b/i.test(
         String(message || ''),
-      ) || /(giÃ y|sáº£n pháº©m|giÃ¡|mua)/i.test(String(message || ''));
+      ) || /(giày|sản phẩm|giá|mua)/i.test(String(message || ''));
     }
 
     // When the assistant reply carries no product card (the preview mock only

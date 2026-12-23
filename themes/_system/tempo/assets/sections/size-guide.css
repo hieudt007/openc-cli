@@ -1,34 +1,44 @@
-/* size-guide: copy + conversion table, modal reuses the same table. */
-.tempo-size__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-20); align-items: start; }
-.tempo-size__copy h2 { font-size: var(--font-size-7xl); margin: var(--space-5) 0 var(--space-6); }
-.tempo-size__intro { font-size: var(--font-size-base); line-height: 1.6; color: var(--token-text-secondary); margin-bottom: var(--space-10); }
-.tempo-size__acc { border-top: var(--border-hairline) solid var(--token-border); margin-top: var(--space-12); }
+/* size-guide: quiet entry strip on the PDP (heading + intro + button);
+   the full conversion table and measuring tips live in the modal. */
+.tempo-size { border-top: var(--border-hairline) solid var(--token-border);
+  padding-top: var(--space-16); padding-bottom: var(--space-16); }
+/* Modal-only on the PDP: no visible strip, no stray hairline or gap. */
+.tempo-size--modal-only { border-top: 0; padding-top: 0; padding-bottom: 0; }
+.tempo-size__layout { display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-12); }
+.tempo-size__copy { min-width: 0; max-width: 40rem; }
+.tempo-size__copy h2 { font-size: var(--font-size-3xl); margin-bottom: var(--space-6); }
+.tempo-size__intro { font-size: var(--font-size-base); line-height: 1.75;
+  color: var(--token-text-secondary); }
+.tempo-size__trigger { flex: none; min-height: var(--target-touch-xl);
+  padding-left: var(--space-10); padding-right: var(--space-10); }
+.tempo-size__acc { border-top: var(--border-hairline) solid var(--token-border); margin-top: var(--space-8); }
+.tempo-size__acc + .tempo-size__acc { margin-top: 0; }
 .tempo-size__acc summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6);
-  padding: var(--space-8) 0; font-size: var(--font-size-base); font-weight: var(--font-weight-bold);
+  padding: var(--space-6) 0; font-size: var(--font-size-base); font-weight: var(--font-weight-medium);
   cursor: pointer; list-style: none; }
 .tempo-size__acc summary::-webkit-details-marker { display: none; }
 .tempo-size__acc summary svg { width: var(--icon-sm); height: var(--icon-sm); flex: none;
   transition: transform var(--duration-base) var(--ease-standard); }
 .tempo-size__acc[open] summary svg { transform: rotate(180deg); }
-.tempo-size__acc-body { padding-bottom: var(--space-8); font-size: var(--font-size-base);
-  line-height: 1.6; color: var(--token-text-secondary); }
-.tempo-size__layout > * { min-width: 0; }
+.tempo-size__acc-body { padding-bottom: var(--space-6); font-size: var(--font-size-base);
+  line-height: 1.55; color: var(--token-text-secondary); }
 .tempo-size__table-wrap { overflow-x: auto; max-width: 100%; min-width: 0; }
 .tempo-size__table { width: 100%; border-collapse: collapse; font-size: var(--font-size-base); }
-.tempo-size__table th, .tempo-size__table td { padding: var(--space-5) var(--space-6); text-align: center;
+.tempo-size__table th, .tempo-size__table td { padding: var(--space-4) var(--space-6); text-align: center;
   border-bottom: var(--border-hairline) solid var(--token-border); white-space: nowrap; }
 .tempo-size__table thead th { background: var(--token-surface); font-size: var(--font-size-sm);
   text-transform: uppercase; letter-spacing: var(--tracking-wide); border-bottom: var(--border-hairline) solid var(--token-border); }
 .tempo-size__table tbody th { font-weight: var(--font-weight-bold); }
 .tempo-size__table tbody tr:hover { background: var(--token-surface); }
-.tempo-size__footnote { font-size: var(--font-size-sm); line-height: 1.55; color: var(--token-text-secondary); margin-top: var(--space-8); }
+.tempo-size__footnote { font-size: var(--font-size-sm); line-height: 1.55; color: var(--token-text-secondary); margin-top: var(--space-6); }
 .tempo-size__panel { max-height: 92dvh; overflow-y: auto; overflow-x: hidden; }
 .tempo-size__modal-body { padding: var(--space-10); }
-@media (max-width: 63.9375rem) {
-  .tempo-size__layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
-}
+.tempo-size__modal-body .tempo-size__intro { margin-bottom: var(--space-8); }
 @media (max-width: 46.8125rem) {
-  .tempo-size__copy h2 { font-size: var(--font-size-4xl); }
+  .tempo-size { padding-top: var(--space-8); padding-bottom: var(--space-8); }
+  .tempo-size__layout { flex-direction: column; align-items: stretch; gap: var(--space-6); }
+  .tempo-size__copy h2 { font-size: var(--font-size-2xl); }
   /* C6: every column readable at 390px — fixed layout, headers wrap
      instead of forcing the table (and page) wider than the viewport. */
   .tempo-size__table { font-size: var(--font-size-sm); table-layout: fixed; width: 100%; }

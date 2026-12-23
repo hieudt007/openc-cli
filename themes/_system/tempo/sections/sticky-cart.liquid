@@ -101,11 +101,16 @@
           endif
         endfor
       -%}
-      <label class="tempo-sticky__variant">
-        <span class="visually-hidden">{% if picker_name != blank %}Choose a {{ picker_name | downcase }}{% else %}Choose a variant{% endif %}</span>
-        <select class="field tempo-sticky__select" data-sticky-variant="" aria-label="{% if picker_name != blank %}Select {{ picker_name | downcase }}{% else %}Select a variant{% endif %}">
-          <option value="" selected>{% if picker_name != blank %}Select {{ picker_name | downcase }}{% else %}Select a variant{% endif %}</option>
-          {%- for variant in product.variants -%}
+      <div class="tempo-sticky__variant" data-sticky-variant-wrap="">
+        <input type="hidden" data-sticky-variant="" value="">
+        <button type="button" class="tempo-sticky__variant-btn" data-sticky-variant-btn="" aria-haspopup="true" aria-expanded="false">
+          <span data-sticky-variant-label="">{% if picker_name != blank %}Select {{ picker_name | downcase }}{% else %}Select a variant{% endif %}</span>
+          {% render 'icon', name: 'chevron-down' %}
+        </button>
+        <div class="tempo-sticky__dropdown" data-sticky-dropdown="" hidden>
+          <p class="tempo-sticky__dropdown-title">{% if picker_name != blank %}Select {{ picker_name | downcase }}{% else %}Select a variant{% endif %}</p>
+          <div class="tempo-pill-grid">
+{%- for variant in product.variants -%}
             {%- liquid
               assign variant_img = ''
               if variant.featured_image.src
@@ -141,17 +146,17 @@
                 assign variant_available = false
               endif
             -%}
-            <option value="{{ variant.id }}"
+            <button type="button" class="tempo-pill{% unless variant_available %} is-soldout{% endunless %}" data-sticky-pill="{{ variant.id }}" data-pill-label="{{ variant_label | escape }}"
               data-options="{{ variant_options_str | escape }}"
               data-available="{{ variant_available }}"
               data-price-raw="{{ variant.price }}"
               data-compare-raw="{{ variant.compare_at_price }}"
-              data-image-src="{{ variant_img }}">
-              {{ variant_label }}{% unless variant_available %} — Sold out{% endunless %}
-            </option>
+              data-image-src="{{ variant_img }}"
+              aria-pressed="false"{% unless variant_available %} disabled{% endunless %}>{{ variant_label }}</button>
           {%- endfor -%}
-        </select>
-      </label>
+          </div>
+        </div>
+      </div>
     {%- endif -%}
     {%- if section.settings.show_quantity -%}
       <quantity-input class="tempo-sticky__qty">
@@ -179,7 +184,38 @@
       {%- endif -%}
     </div>
   </div>
+  <p class="tempo-sticky__error page-width" data-sticky-error="" role="alert" aria-live="assertive"></p>
 </aside>
+  <div class="tempo-sheet" data-sticky-sheet="" aria-hidden="true">
+    <div class="tempo-sheet__scrim" data-sheet-close=""></div>
+    <div class="tempo-sheet__panel" role="dialog" aria-modal="true" aria-label="Select size">
+      <span class="tempo-sheet__handle" aria-hidden="true"></span>
+      <div class="tempo-sheet__head">
+        <h2>Select size</h2>
+        <button type="button" class="tempo-sheet__close" data-sheet-close="" aria-label="Close">{% render 'icon', name: 'close' %}</button>
+      </div>
+      <div class="tempo-pill-grid tempo-sheet__pills">
+        {%- for variant in product.variants -%}
+          {%- liquid
+            assign row_label = variant.options | join: ' / '
+            if row_label == ''
+              assign row_label = variant.title
+            endif
+            assign row_available = true
+            if variant.available == false or variant.stock == 0 or variant.inventory_quantity == 0
+              assign row_available = false
+            endif
+          -%}
+          <button type="button" class="tempo-pill{% unless row_available %} is-soldout{% endunless %}" data-sheet-size="{{ variant.id }}" data-pill-label="{{ row_label | escape }}" aria-pressed="false"{% unless row_available %} disabled{% endunless %}>
+            <span>{{ row_label }}</span>
+            <small>{% if row_available %}{{ variant.price | default: product.price | money }}{% else %}Sold out{% endif %}</small>
+          </button>
+        {%- endfor -%}
+      </div>
+      <button type="button" class="btn tempo-sheet__add" data-sheet-add="" disabled>Add to Bag</button>
+    </div>
+  </div>
+
 
 {% schema %}
 {

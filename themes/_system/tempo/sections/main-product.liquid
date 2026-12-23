@@ -478,7 +478,7 @@
             {%- endif -%}
           {%- when 'quantity_selector' -%}
             <div class="tempo-pdp__qty-row" {{ block.shopify_attributes }}>
-              <span class="tempo-pdp__qty-label" id="QtyLabel-{{ section.id }}">Quantity</span>
+              <span class="tempo-pdp__qty-label visually-hidden" id="QtyLabel-{{ section.id }}">Quantity</span>
               <quantity-input>
                 <button type="button" data-qty-step="-1" aria-label="Decrease quantity">{% render 'icon', name: 'minus' %}</button>
                 <input type="number" name="quantity" value="1" min="1" form="{{ product_form_id }}" aria-labelledby="QtyLabel-{{ section.id }}">
@@ -486,11 +486,12 @@
               </quantity-input>
             </div>
           {%- when 'buy_buttons' -%}
-            <div {{ block.shopify_attributes }}>
+            <div class="tempo-pdp__buy" {{ block.shopify_attributes }}>
               <product-form>
-                <p class="tempo-pdp__size-error" id="SizeError-{{ section.id }}" role="alert" hidden>Please select a size</p>
+                <p class="tempo-pdp__size-error" data-size-error="" id="SizeError-{{ section.id }}" role="alert" hidden>Please select a size</p>
                 <form id="{{ product_form_id }}" action="/cart/add" method="post">
                   <input type="hidden" name="id" value="{{ current_variant.id }}">
+                  <input type="hidden" name="quantity" value="1">
                   <button type="submit" class="btn tempo-pdp__add" aria-describedby="SizeError-{{ section.id }}"
                     data-add-text="Add to Bag" data-soldout-text="Sold out"
                     {% unless current_available %}disabled{% endunless %}>
@@ -517,10 +518,22 @@
                 </stock-notify>
               {%- endif -%}
             </div>
+          {%- when 'promo_banner' -%}
+            {%- if block.settings.text != blank -%}
+              <div class="tempo-pdp__promo" {{ block.shopify_attributes }}>
+                <p>{{ block.settings.text }}
+                  {%- if block.settings.link != blank and block.settings.link_label != blank %}
+                    <a href="{{ block.settings.link }}">{{ block.settings.link_label }}</a>
+                  {%- endif -%}
+                </p>
+              </div>
+            {%- endif -%}
           {%- when 'description' -%}
             {%- if block.settings.collapsible -%}
-              <details class="tempo-pdp__acc" {{ block.shopify_attributes }}>
-                <summary>{{ block.settings.heading }} {% render 'icon', name: 'chevron-down' %}</summary>
+              {%- comment -%} Reference PDP: Description accordion starts open,
+                Product details / Size & fit start closed. {%- endcomment -%}
+              <details class="tempo-pdp__acc" open {{ block.shopify_attributes }}>
+                <summary><span>{{ block.settings.heading }}</span><span class="tempo-pdp__acc-icon" aria-hidden="true">{% render 'icon', name: 'plus' %}{% render 'icon', name: 'minus' %}</span></summary>
                 <div class="tempo-pdp__acc-body">{{ product.description }}</div>
               </details>
             {%- else -%}
@@ -531,7 +544,7 @@
             {%- endif -%}
           {%- when 'specs' -%}
             <details class="tempo-pdp__acc" {{ block.shopify_attributes }}>
-              <summary>{{ block.settings.heading }} {% render 'icon', name: 'chevron-down' %}</summary>
+              <summary><span>{{ block.settings.heading }}</span><span class="tempo-pdp__acc-icon" aria-hidden="true">{% render 'icon', name: 'plus' %}{% render 'icon', name: 'minus' %}</span></summary>
               <div class="tempo-pdp__acc-body">
                 {%- if product.metafields.custom.specs.value != blank -%}
                   <table class="tempo-pdp__specs">
@@ -550,7 +563,7 @@
             </details>
           {%- when 'faq' -%}
             <details class="tempo-pdp__acc" {{ block.shopify_attributes }}>
-              <summary>Frequently asked questions {% render 'icon', name: 'chevron-down' %}</summary>
+              <summary><span>Frequently asked questions</span><span class="tempo-pdp__acc-icon" aria-hidden="true">{% render 'icon', name: 'plus' %}{% render 'icon', name: 'minus' %}</span></summary>
               <div class="tempo-pdp__acc-body">
                 {%- if product.metafields.custom.faq.value != blank -%}
                   {%- for item in product.metafields.custom.faq.value -%}
@@ -566,9 +579,15 @@
             <details class="tempo-pdp__acc" {{ block.shopify_attributes }}{% if block.settings.open_by_default %} open{% endif %}>
               <summary>
                 <span>{% unless block.settings.icon == 'none' %}{% render 'icon', name: block.settings.icon %}{% endunless %} {{ block.settings.heading }}</span>
-                {% render 'icon', name: 'chevron-down' %}
+                <span class="tempo-pdp__acc-icon" aria-hidden="true">{% render 'icon', name: 'plus' %}{% render 'icon', name: 'minus' %}</span>
               </summary>
-              <div class="tempo-pdp__acc-body">{{ block.settings.content }}</div>
+              <div class="tempo-pdp__acc-body">
+                {{ block.settings.content }}
+                {%- assign acc_heading_down = block.settings.heading | downcase -%}
+                {%- if acc_heading_down contains 'size' -%}
+                  <button type="button" class="tempo-pdp__acc-link" data-modal-open="SizeGuideModal">Open size guide</button>
+                {%- endif -%}
+              </div>
             </details>
           {%- when 'popup' -%}
             {%- liquid
@@ -648,8 +667,43 @@
                 {%- endfor -%}
               </div>
             {%- endif -%}
+          {%- when 'similar_products' -%}
+            {%- assign similar_shown = 0 -%}
+            {%- for item in recommendations.products -%}
+              {%- unless item.id == product.id -%}{%- assign similar_shown = similar_shown | plus: 1 -%}{%- endunless -%}
+            {%- endfor -%}
+            {%- if similar_shown > 0 -%}
+              <div class="tempo-pdp__similar" {{ block.shopify_attributes }}>
+                <h2>{{ block.settings.heading }}</h2>
+                <div class="tempo-pdp__similar-grid">
+                  {%- assign similar_count = 0 -%}
+                  {%- for item in recommendations.products -%}
+                    {%- unless item.id == product.id -%}
+                      {%- if similar_count < 4 -%}
+                        {%- liquid
+                          assign item_src = ''
+                          if item.featured_image.src
+                            assign item_src = item.featured_image.src
+                          elsif item.featured_image.url
+                            assign item_src = item.featured_image.url
+                          elsif item.featured_image != blank
+                            assign item_src = item.featured_image
+                          endif
+                        -%}
+                        <a class="tempo-pdp__similar-item" href="{{ item.url }}">
+                          {%- if item_src != '' -%}<span class="tempo-pdp__similar-thumb"><img src="{{ item_src }}" alt="{{ item.title | escape }}" loading="lazy"></span>{%- endif -%}
+                          <span class="tempo-pdp__similar-name">{{ item.title }}</span>
+                          {%- if block.settings.show_price -%}<span class="tempo-pdp__similar-price price">{{ item.price | money }}</span>{%- endif -%}
+                        </a>
+                        {%- assign similar_count = similar_count | plus: 1 -%}
+                      {%- endif -%}
+                    {%- endunless -%}
+                  {%- endfor -%}
+                </div>
+              </div>
+            {%- endif -%}
           {%- when 'share' -%}
-            <div {{ block.shopify_attributes }}>
+            <div class="tempo-pdp__share-wrap" {{ block.shopify_attributes }}>
               <button type="button" class="tempo-pdp__share" data-share-trigger=""
                 data-share-url="{{ share_url }}" data-share-title="{{ product.title | escape }}">
                 {% render 'icon', name: 'share' %} {{ block.settings.share_label }}
@@ -870,9 +924,10 @@
         </variant-picker>
         {%- endif -%}
         <product-form>
-          <p class="tempo-pdp__size-error" id="SizeError-{{ section.id }}" role="alert" hidden>Please select a size</p>
+          <p class="tempo-pdp__size-error" data-size-error="" id="SizeError-{{ section.id }}" role="alert" hidden>Please select a size</p>
           <form id="{{ product_form_id }}" action="/cart/add" method="post">
             <input type="hidden" name="id" value="{{ current_variant.id }}">
+            <input type="hidden" name="quantity" value="1">
             <button type="submit" class="btn tempo-pdp__add" aria-describedby="SizeError-{{ section.id }}" data-add-text="Add to Bag" data-soldout-text="Sold out"
               {% unless current_available %}disabled{% endunless %}>{%- if current_available -%}Add to Bag{%- else -%}Sold out{%- endif -%}</button>
           </form>
@@ -925,7 +980,10 @@
       if (!btn) return;
       var bar = btn.closest('[data-sticky-cart]');
       var select = bar && bar.querySelector('[data-sticky-variant]');
-      if (select && select.value) return; /* size explicitly chosen in sticky bar */
+      /* Sticky bar owns its size UX: mobile opens the size bottom sheet,
+         desktop shows the inline error in the bar. Only guard bars
+         without a variant picker. */
+      if (select) return;
       var group = missingSize();
       if (!group) return;
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
@@ -1225,6 +1283,24 @@
       ]
     },
     {
+      "type": "similar_products",
+      "name": "Similar products",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Similar styles"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_price",
+          "label": "Show price",
+          "default": true
+        }
+      ]
+    },
+    {
       "type": "share",
       "name": "Share",
       "settings": [
@@ -1233,6 +1309,29 @@
           "id": "share_label",
           "label": "Label",
           "default": "Share link"
+        }
+      ]
+    },
+    {
+      "type": "promo_banner",
+      "name": "Promo banner",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Download the app for 10% off — app offer: enter code APP10 at checkout."
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link label",
+          "default": "Download the app"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
         }
       ]
     },

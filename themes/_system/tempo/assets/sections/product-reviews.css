@@ -1,5 +1,5 @@
 /* product-reviews: summary + write-review form + review cards. */
-.tempo-reviews__root { display: block; }
+.tempo-reviews__root { display: block; padding-top: var(--space-16); padding-bottom: var(--space-20); }
 .tempo-reviews__head { display: flex; align-items: flex-start; justify-content: space-between;
   gap: var(--space-10); flex-wrap: wrap; margin-bottom: var(--space-12);
   border-bottom: var(--border-hairline) solid var(--token-border); padding-bottom: var(--space-10); }
@@ -10,26 +10,99 @@
 .tempo-reviews__stars { display: inline-flex; gap: var(--space-1); color: var(--token-text); }
 .tempo-reviews__stars svg { width: var(--icon-sm); height: var(--icon-sm); }
 .tempo-reviews__stars .is-filled svg { fill: var(--token-text); }
-.tempo-reviews__form-wrap { max-width: 40rem; background: var(--token-surface);
-  padding: var(--space-12); margin-bottom: var(--space-12); }
-.tempo-reviews__form { display: grid; gap: var(--space-8); }
-.tempo-reviews__field { display: grid; gap: var(--space-4); border: 0; margin: 0; padding: 0; }
-.tempo-reviews__field label, .tempo-reviews__field legend { font-size: var(--font-size-base); font-weight: var(--font-weight-bold); }
+/* Write-a-review popup: FULL-SCREEN step popup (user requirement,
+   atelier-style flow) over the shared [data-overlay] primitive
+   (base.css). The panel itself covers the whole viewport on both
+   desktop and mobile; content is centered in a ~640px column with
+   the step nav pinned to the bottom. */
+/* Above the cookie card / chat bubble (toast layer) so step navigation
+   is never covered on small screens. */
+.tempo-reviews__modal { z-index: calc(var(--z-toast) + 5); }
+.tempo-reviews__scrim { position: absolute; inset: 0; }
+/* Specificity must beat base [data-overlay-panel].panel--modal
+   (centered 880px / 94vw): this popup is intentionally 100vw/100dvh,
+   white, no radius, no centering transform. */
+[data-overlay-panel].panel--modal.tempo-reviews__panel {
+  top: 0; left: 0; right: auto; width: 100vw; height: 100dvh;
+  max-height: 100dvh; overflow: hidden; border-radius: 0;
+  background: var(--token-bg); display: flex; flex-direction: column;
+  transform: translateY(var(--space-10)); opacity: 0; }
+[data-overlay][data-open="true"] [data-overlay-panel].panel--modal.tempo-reviews__panel {
+  transform: none; opacity: 1; }
+.tempo-reviews__modal-head { flex: 0 0 auto; width: 100%; max-width: 40rem;
+  margin-inline: auto; padding: var(--space-8) var(--space-12);
+  border-bottom: 0; }
+.tempo-reviews__form-wrap { flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  width: 100%; padding: 0 var(--space-12); }
+.tempo-reviews__form { display: flex; flex-direction: column; gap: var(--space-10);
+  width: 100%; max-width: 40rem; min-height: 100%; margin-inline: auto;
+  padding-top: var(--space-6); }
+.tempo-reviews__nav { position: sticky; bottom: 0; margin-top: auto;
+  padding: var(--space-8) 0 calc(var(--space-8) + env(safe-area-inset-bottom));
+  background: var(--token-bg);
+  border-top: var(--border-hairline) solid var(--token-border); }
+.tempo-reviews__progress { display: grid; gap: var(--space-4); }
+.tempo-reviews__step-count { margin: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--token-text-secondary); }
+.tempo-reviews__progress-bar { position: relative; height: var(--border-emphasis); background: var(--token-border); }
+.tempo-reviews__progress-bar span { position: absolute; top: 0; bottom: 0; left: 0; width: 33.333%;
+  background: var(--token-text); transition: width var(--duration-medium) var(--ease-standard); }
+.tempo-reviews__step { display: grid; gap: var(--space-10); }
+.tempo-reviews__step[hidden] { display: none; }
+.tempo-reviews__req { color: var(--token-sale); }
+.tempo-reviews__mood { margin: 0; min-height: 1.25rem; font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold); color: var(--token-text); }
+.tempo-reviews__nav { display: flex; align-items: center; gap: var(--space-6); }
+.tempo-reviews__nav[hidden] { display: none; }
+.tempo-reviews__back, .tempo-reviews__next { min-height: var(--target-touch-xl);
+  padding-left: var(--space-12); padding-right: var(--space-12); font-size: var(--font-size-base); }
+.tempo-reviews__next { margin-left: auto; }
+.tempo-reviews__done { justify-items: start; }
+.tempo-reviews__done p { margin: 0; font-size: var(--font-size-base); line-height: 1.55; }
+.tempo-reviews__done-close { min-height: var(--target-touch-xl);
+  padding-left: var(--space-12); padding-right: var(--space-12); font-size: var(--font-size-base); }
+.tempo-reviews__field { display: grid; gap: var(--space-4); border: 0; margin: 0; padding: 0; min-width: 0; }
+.tempo-reviews__field > label, .tempo-reviews__field legend { font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold); color: var(--token-text); padding: 0; }
 .tempo-reviews__field textarea { min-height: 7rem; resize: vertical; }
-.tempo-reviews__hint { font-size: var(--font-size-sm); color: var(--token-text-secondary); }
-.tempo-reviews__status { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
-.tempo-reviews__rating-values { display: flex; gap: var(--space-4); flex-wrap: wrap; }
-.tempo-reviews__rating-values label { position: relative; }
-.tempo-reviews__rating-values input { position: absolute; opacity: 0; pointer-events: none; }
-.tempo-reviews__rating-values span { display: inline-flex; align-items: center; gap: var(--space-3);
-  min-height: var(--target-touch-xl); padding: var(--space-4) var(--space-7);
-  border: var(--border-hairline) solid var(--token-border); border-radius: var(--token-radius);
-  background: var(--token-bg); cursor: pointer; font-size: var(--font-size-base); }
-.tempo-reviews__rating-values svg { width: var(--icon-xs); height: var(--icon-xs); }
-.tempo-reviews__rating-values input:checked + span { border-color: var(--token-text);
-  box-shadow: var(--focus-ring); font-weight: var(--font-weight-bold); }
-.tempo-reviews__rating-values input:checked + span svg { fill: var(--token-text); }
-.tempo-reviews__rating-values input:focus-visible + span { outline: var(--border-emphasis) solid var(--token-text); outline-offset: 0.125rem; }
+.tempo-reviews__hint { font-size: var(--font-size-sm); color: var(--token-text-secondary); margin: 0; }
+/* plugin-ui copies the hint into its dropzone; hide the original then so
+   "up to 5 images" is not printed both inside and outside the box. */
+.tempo-reviews__field:has(.file-dropzone) .tempo-reviews__hint { position: absolute;
+  width: 0.0625rem; height: 0.0625rem; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tempo-reviews__status { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); margin: 0; }
+.tempo-reviews__status.is-error { color: var(--token-sale); }
+.tempo-reviews__submit { margin-left: auto; min-height: var(--target-touch-xl);
+  padding: var(--space-6) var(--space-14); font-size: var(--font-size-base); }
+/* Star rating: bare stars, filled up to the checked value; hovering
+   previews the fill up to the hovered star (and empties past it). */
+.tempo-reviews__rating-values { display: flex; gap: var(--space-2); }
+.tempo-reviews__star { position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--target-touch-xl); height: var(--target-touch-xl); cursor: pointer; }
+.tempo-reviews__star input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.tempo-reviews__star-icon { display: inline-flex; color: var(--token-text-secondary);
+  border-radius: var(--token-radius); }
+.tempo-reviews__star-icon svg { width: calc(var(--icon-xl) * 1.5); height: calc(var(--icon-xl) * 1.5); fill: transparent;
+  transition: fill var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.tempo-reviews__star input:focus-visible + .tempo-reviews__star-icon {
+  outline: var(--border-emphasis) solid var(--token-text); outline-offset: var(--space-2); }
+.tempo-reviews__rating-values:has(input[value="1"]:checked) .tempo-reviews__star:nth-child(-n+1) svg,
+.tempo-reviews__rating-values:has(input[value="2"]:checked) .tempo-reviews__star:nth-child(-n+2) svg,
+.tempo-reviews__rating-values:has(input[value="3"]:checked) .tempo-reviews__star:nth-child(-n+3) svg,
+.tempo-reviews__rating-values:has(input[value="4"]:checked) .tempo-reviews__star:nth-child(-n+4) svg,
+.tempo-reviews__rating-values:has(input[value="5"]:checked) .tempo-reviews__star:nth-child(-n+5) svg {
+  fill: var(--token-text); color: var(--token-text); }
+.tempo-reviews__form .tempo-reviews__rating-values:has(> .tempo-reviews__star:nth-child(1):hover) > .tempo-reviews__star:nth-child(-n+1) svg,
+.tempo-reviews__form .tempo-reviews__rating-values:has(> .tempo-reviews__star:nth-child(2):hover) > .tempo-reviews__star:nth-child(-n+2) svg,
+.tempo-reviews__form .tempo-reviews__rating-values:has(> .tempo-reviews__star:nth-child(3):hover) > .tempo-reviews__star:nth-child(-n+3) svg,
+.tempo-reviews__form .tempo-reviews__rating-values:has(> .tempo-reviews__star:nth-child(4):hover) > .tempo-reviews__star:nth-child(-n+4) svg,
+.tempo-reviews__form .tempo-reviews__rating-values:has(> .tempo-reviews__star:nth-child(5):hover) > .tempo-reviews__star:nth-child(-n+5) svg {
+  fill: var(--token-text); color: var(--token-text); }
+.tempo-reviews__form .tempo-reviews__rating-values:has(> .tempo-reviews__star:nth-child(1):hover) > .tempo-reviews__star:nth-child(n+2) svg,
+.tempo-reviews__form .tempo-reviews__rating-values:has(> .tempo-reviews__star:nth-child(2):hover) > .tempo-reviews__star:nth-child(n+3) svg,
+.tempo-reviews__form .tempo-reviews__rating-values:has(> .tempo-reviews__star:nth-child(3):hover) > .tempo-reviews__star:nth-child(n+4) svg,
+.tempo-reviews__form .tempo-reviews__rating-values:has(> .tempo-reviews__star:nth-child(4):hover) > .tempo-reviews__star:nth-child(n+5) svg {
+  fill: transparent; color: var(--token-text-secondary); }
 .tempo-reviews__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
 .tempo-reviews__card { padding-top: var(--space-2); }
 .tempo-reviews__card h3 { font-size: var(--font-size-lg); margin: var(--space-5) 0; }
@@ -46,5 +119,7 @@
 @media (max-width: 46.8125rem) {
   .tempo-reviews__head h2 { font-size: var(--font-size-4xl); }
   .tempo-reviews__list { grid-template-columns: 1fr; }
-  .tempo-reviews__form-wrap { padding: var(--space-8); }
+  .tempo-reviews__modal-head { padding: var(--space-8); }
+  .tempo-reviews__form-wrap { padding: 0 var(--space-8); }
+  .tempo-reviews__nav .btn { flex: 1; }
 }

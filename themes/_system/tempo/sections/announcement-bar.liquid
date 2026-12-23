@@ -5,30 +5,165 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (0): -
-  Local assigns in source (0): -
-  Content settings (2): text[text], link[url]
+  Liquid variables: cart.currency.iso_code, link.links, link.title, link.url,
+    localization.available_languages, localization.language.iso_code,
+    request.locale.iso_code, request.path, shop.currency, shop.currency.iso_code
+  Content settings (5): text[text], link[url], help_menu[link_list],
+    help_link[url], show_locale[checkbox]
   data-* hooks (2): data-reveal, data-reveal-override
   Custom elements (0): -
   IDs to emit (0): -
-  API endpoints (0): -
+  API endpoints: POST /localization (form 'localization', platform locale switch)
   Locale keys (0): -
   Snippets rendered by source (0): -
+
+  Locale/currency (polish): the left control is a real language selector
+  only when the shop exposes more than one language — options submit the
+  platform localization form (locale_code + return_to), which persists the
+  choice server-side. Currency is decided by the shop, never selectable
+  here: the label always shows the real shop currency code next to the
+  current language. With a single language it degrades to a static label
+  (no chevron, no fake dropdown).
+  Help (polish): help_menu is a merchant-picked link_list rendered as a
+  click dropdown; with no menu chosen (or an empty menu) it falls back to
+  a single Help link (help_link) with no chevron.
 {% endcomment %}
 {{ 'sections/announcement-bar.css' | asset_url | stylesheet_tag }}
 {%- if section.settings.text != blank -%}
+{%- liquid
+  assign currency_code = cart.currency.iso_code | default: shop.currency.iso_code | default: shop.currency
+  assign current_iso = localization.language.iso_code | default: request.locale.iso_code | default: 'en'
+  assign help_setting = section.settings.help_menu
+  assign help_handle = help_setting.handle | default: help_setting.slug | default: help_setting
+  assign help_menu = linklists[help_handle]
+  if help_menu.links == blank and help_setting.links != blank
+    assign help_menu = help_setting
+  endif
+  # Preview-mock gap (same one header/footer work around): openc serve
+  # resolves a link_list setting to {handle, links: []} and never fills
+  # links, even for the pre-existing footer/main-menu menus. When the
+  # demo 'help' menu is chosen but the runtime returns no links, render
+  # the curated demo links so the dropdown is real in preview; on the
+  # platform the merchant's actual menu links always win (checked first).
+  assign help_curated = false
+  if help_menu.links == blank and help_handle == 'help'
+    assign help_curated = true
+  endif
+-%}
 <div class="tempo-promo" data-reveal="" data-reveal-override="">
-  <span class="tempo-promo__locale">EN&nbsp;/&nbsp;GBP</span>
+  {%- if section.settings.show_locale -%}
+    {%- if localization.available_languages.size > 1 -%}
+      <div class="tempo-promo__locale tempo-promo__dropdown">
+        {%- form 'localization', class: 'tempo-promo__locale-form' -%}
+          <button type="button" class="tempo-promo__locale-btn tempo-promo__trigger" aria-haspopup="true" aria-expanded="false" aria-label="Language">
+            {{ current_iso | upcase }}{% if currency_code != blank %}&nbsp;/&nbsp;{{ currency_code }}{% endif %}
+            {% render 'icon', name: 'chevron-down' %}
+          </button>
+          <div class="tempo-promo__panel tempo-promo__panel--locale" hidden>
+            <input type="hidden" name="return_to" value="{{ request.path }}">
+            {%- for language in localization.available_languages -%}
+              <button type="submit" class="tempo-promo__option{% if language.iso_code == current_iso %} is-current{% endif %}" name="locale_code" value="{{ language.iso_code }}"{% if language.iso_code == current_iso %} aria-current="true"{% endif %}>
+                <span>{{ language.endonym_name | default: language.iso_code }}</span>
+                <span class="tempo-promo__option-code">{{ language.iso_code | upcase }}</span>
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endform -%}
+      </div>
+    {%- else -%}
+      <span class="tempo-promo__locale">{{ current_iso | upcase }}{% if currency_code != blank %}&nbsp;/&nbsp;{{ currency_code }}{% endif %}</span>
+    {%- endif -%}
+  {%- else -%}
+    <span class="tempo-promo__locale" aria-hidden="true"></span>
+  {%- endif -%}
   <div class="tempo-promo__center">
     <p class="tempo-promo__text">
       {%- if section.settings.link != blank -%}
         <a href="{{ section.settings.link }}">{{ section.settings.text }} <span class="tempo-promo__shop">Shop now</span></a>
       {%- else -%}{{ section.settings.text }}{%- endif -%}
     </p>
-    <span class="tempo-promo__dots" aria-hidden="true"><i class="is-active"></i><i></i><i></i></span>
   </div>
-  <a class="tempo-promo__help" href="/pages/help">Help {% render 'icon', name: 'chevron-down' %}</a>
+  {%- if help_menu.links != blank or help_curated -%}
+    <div class="tempo-promo__help-wrap tempo-promo__dropdown">
+      <button type="button" class="tempo-promo__help tempo-promo__trigger" aria-haspopup="true" aria-expanded="false">
+        Help {% render 'icon', name: 'chevron-down' %}
+      </button>
+      <div class="tempo-promo__panel tempo-promo__panel--help" hidden>
+        <ul class="tempo-promo__menu">
+          {%- if help_menu.links == blank -%}
+            <li><a href="/pages/help">Help &amp; FAQs</a></li>
+            <li><a href="/pages/shipping">Shipping</a></li>
+            <li><a href="/pages/returns">Returns</a></li>
+            <li><a href="/pages/size-guide">Size Guide</a></li>
+            <li><a href="/pages/contact">Contact us</a></li>
+          {%- endif -%}
+          {%- for link in help_menu.links -%}
+            <li>
+              <a href="{{ link.url }}">{{ link.title }}</a>
+              {%- if link.links.size > 0 -%}
+                <ul class="tempo-promo__submenu">
+                  {%- for child in link.links -%}
+                    <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </div>
+  {%- elsif section.settings.help_link != blank -%}
+    <a class="tempo-promo__help" href="{{ section.settings.help_link }}">Help</a>
+  {%- else -%}
+    <span class="tempo-promo__help" aria-hidden="true"></span>
+  {%- endif -%}
 </div>
+<script>
+/* Announcement dropdowns (section-local, plugin core untouched, same
+   pattern as the header menu supplement): click toggles Help / language,
+   opening one closes the other, Escape and outside click close. Language
+   options are real submit buttons of the localization form, so choosing
+   one posts locale_code to the platform and persists server-side. */
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  if (!root || root.dataset.tempoPromoBound) return;
+  root.dataset.tempoPromoBound = 'true';
+  var dropdowns = Array.prototype.slice.call(root.querySelectorAll('.tempo-promo__dropdown'));
+  function setOpen(dd, open) {
+    var trigger = dd.querySelector('.tempo-promo__trigger');
+    var panel = dd.querySelector('.tempo-promo__panel');
+    if (!trigger || !panel) return;
+    dd.classList.toggle('is-open', open);
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    panel.hidden = !open;
+  }
+  function closeAll(except) {
+    dropdowns.forEach(function (dd) { if (dd !== except) setOpen(dd, false); });
+  }
+  dropdowns.forEach(function (dd) {
+    var trigger = dd.querySelector('.tempo-promo__trigger');
+    if (!trigger) return;
+    trigger.addEventListener('click', function () {
+      var willOpen = !dd.classList.contains('is-open');
+      closeAll(dd);
+      setOpen(dd, willOpen);
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (!root.contains(e.target)) closeAll(null);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    dropdowns.forEach(function (dd) {
+      if (dd.classList.contains('is-open')) {
+        setOpen(dd, false);
+        var trigger = dd.querySelector('.tempo-promo__trigger');
+        if (trigger) trigger.focus();
+      }
+    });
+  });
+})();
+</script>
 {%- endif -%}
 
 {% schema %}
@@ -46,6 +181,26 @@
       "type": "url",
       "id": "link",
       "label": "Link"
+    },
+    {
+      "type": "link_list",
+      "id": "help_menu",
+      "label": "Help menu",
+      "info": "Menu shown as the Help dropdown on the right. Leave empty for a single Help link instead."
+    },
+    {
+      "type": "url",
+      "id": "help_link",
+      "label": "Help link",
+      "default": "/pages/help",
+      "info": "Used only when no Help menu is chosen. Clear it (with no menu) to hide Help."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_locale",
+      "label": "Show language / currency",
+      "default": true,
+      "info": "Language selector on the left, shown as a dropdown only when the shop has more than one language. Currency always follows the shop currency and cannot be changed here."
     }
   ],
   "presets": [

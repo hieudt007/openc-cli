@@ -1,11 +1,12 @@
 /* footer: surface grey, link columns, heading bold (design.md).
-   Six blocks (brand, Help, Shop, About, newsletter, Follow) get six
-   explicit tracks so no column wraps or renders empty. */
+   Five visible blocks (brand, Help, Shop, About, Follow) get five
+   explicit tracks; the newsletter block is hidden in footer-group.json
+   because the member banner owns the page's one email form. */
 .tempo-footer { background: var(--token-surface); margin-top: 0; }
 .tempo-footer__grid { display: grid;
-  grid-template-columns: 1.35fr 0.75fr 0.75fr 0.85fr 1.25fr 0.9fr;
+  grid-template-columns: 1.5fr 0.8fr 0.8fr 0.9fr 1fr;
   gap: var(--space-16);
-  padding-top: var(--space-28); padding-bottom: var(--space-20); }
+  padding-top: var(--space-20); padding-bottom: var(--space-16); }
 .tempo-footer__col { min-width: 0; }
 .tempo-footer__col h3 { font-size: var(--font-size-base); margin-bottom: var(--space-7); }
 .tempo-footer__col li a { display: block; padding: var(--space-2) 0; font-size: var(--font-size-sm); }
@@ -38,6 +39,6 @@
 }
 @media (max-width: 46.8125rem) {
   .tempo-footer__grid { grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-14) var(--space-10); padding-top: var(--space-20); }
+    gap: var(--space-14) var(--space-10); padding-top: var(--space-16); }
   .tempo-footer__col--brand { grid-column: span 2; }
 }

@@ -35,10 +35,6 @@
           "type": "variant_picker",
           "settings": {}
         },
-        "quantity": {
-          "type": "quantity_selector",
-          "settings": {}
-        },
         "buy": {
           "type": "buy_buttons",
           "settings": {
@@ -46,40 +42,50 @@
             "show_stock_notify": true
           }
         },
-        "inventory": {
-          "type": "inventory",
-          "settings": {}
-        },
-        "sku": {
-          "type": "sku",
-          "settings": {}
-        },
-        "vendor": {
-          "type": "vendor",
+        "promo": {
+          "type": "promo_banner",
           "settings": {
-            "show_label": true
+            "text": "Download the app for 10% off — app offer: enter code APP10 at checkout.",
+            "link_label": "Download the app",
+            "link": "/pages/membership"
           }
         },
-        "t1": {
+        "description": {
+          "type": "description",
+          "settings": {
+            "heading": "Description",
+            "collapsible": true
+          }
+        },
+        "product_details": {
           "type": "collapsible_tab",
           "settings": {
-            "heading": "Shipping and delivery",
-            "icon": "truck",
-            "content": "<p>Dispatched within 24 business hours with full order tracking.</p>"
+            "heading": "Product details",
+            "icon": "none",
+            "content": "<p>Lightweight upper, cushioned foam midsole and a durable rubber outsole for everyday miles.</p><p>Brush off dried mud after use and air-dry away from direct heat. Remove the insoles to dry after wet runs, and do not machine wash.</p>",
+            "open_by_default": false
           }
         },
-        "t2": {
+        "size_fit": {
           "type": "collapsible_tab",
           "settings": {
-            "heading": "Returns and warranty",
-            "icon": "shield-check",
-            "content": "<p>30-day straightforward return window on unused items.</p>"
+            "heading": "Size & fit",
+            "icon": "none",
+            "content": "<p>Fits true to size for most feet; between sizes, most runners prefer the larger size for long runs.</p>",
+            "open_by_default": false
           }
         },
-        "share": {
-          "type": "share",
+        "similar": {
+          "type": "similar_products",
           "settings": {
-            "share_label": "Share link"
+            "heading": "Similar styles",
+            "show_price": true
+          }
+        },
+        "shop_all": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<p class=\"tempo-pdp__shop-all-wrap\"><a class=\"tempo-pdp__shop-all\" href=\"/collections/all\">Shop all trainers</a></p>"
           }
         }
       },
@@ -90,19 +96,19 @@
         "rating",
         "short_desc",
         "variants",
-        "quantity",
         "buy",
-        "inventory",
-        "sku",
-        "vendor",
-        "t1",
-        "t2",
-        "share"
+        "promo",
+        "description",
+        "product_details",
+        "size_fit",
+        "similar",
+        "shop_all"
       ]
     },
     "size-guide": {
       "type": "size-guide",
       "settings": {
+        "show_entry_strip": false,
         "heading": "Size guide",
         "intro": "<p>Measure your foot in the evening, heel to longest toe, and match the length in centimetres. Between sizes? Most runners prefer the larger size for long runs.</p>",
         "trigger_label": "Open size guide",
@@ -275,14 +281,6 @@
           "settings": {
             "heading": "How to measure your foot",
             "content": "<p>Stand on a sheet of paper in the socks you run in. Mark your heel and longest toe, then measure the distance in centimetres and compare with the chart.</p>",
-            "open_by_default": true
-          }
-        },
-        "tip-between": {
-          "type": "tip",
-          "settings": {
-            "heading": "Between sizes?",
-            "content": "<p>For long runs most people prefer the larger size, with about a thumb width of space in front of the longest toe. For a snug race fit, stay true to size.</p>",
             "open_by_default": false
           }
         }
@@ -304,48 +302,7 @@
         "row-14",
         "row-15",
         "row-16",
-        "tip-measure",
-        "tip-between"
-      ]
-    },
-    "details": {
-      "type": "product-details",
-      "settings": {},
-      "blocks": {
-        "description": {
-          "type": "description",
-          "settings": {
-            "heading": "Product details"
-          }
-        },
-        "care": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Materials and care",
-            "content": "<p>Brush off dried mud after use and air-dry away from direct heat. Remove the insoles to dry after wet runs, and do not machine wash.</p>",
-            "open_by_default": false
-          }
-        },
-        "fit": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Fit and sizing",
-            "content": "<p>This style fits true to size for most feet. If you are between sizes or plan long runs, check the size guide above and consider the larger size.</p>",
-            "open_by_default": false
-          }
-        },
-        "tags": {
-          "type": "tags",
-          "settings": {
-            "heading": "Tags"
-          }
-        }
-      },
-      "block_order": [
-        "description",
-        "care",
-        "fit",
-        "tags"
+        "tip-measure"
       ]
     },
     "reviews": {
@@ -387,15 +344,14 @@
         "show_variant_picker": true,
         "show_quantity": false,
         "show_add_to_cart": true,
-        "show_buy_now": true,
-        "show_rating": true
+        "show_buy_now": false,
+        "show_rating": false
       }
     }
   },
   "order": [
     "main",
     "size-guide",
-    "details",
     "reviews",
     "related",
     "sticky-cart"

@@ -940,47 +940,80 @@
         });
       }
 
-      if (variantSelect) {
-        variantSelect.addEventListener('change', () => {
-          const opt = variantSelect.options[variantSelect.selectedIndex];
-          if (!opt) return;
-          const optsRaw = opt.getAttribute('data-options') || '';
-          const optValues = optsRaw ? optsRaw.split('||') : [];
-          const picker = mainSection?.querySelector('variant-picker');
-          if (picker && optValues.length > 0) {
-            const groups = [...picker.querySelectorAll('[data-option-group]')];
-            let matchedRadio = false;
-            groups.forEach((grp, idx) => {
-              const targetVal = optValues[idx];
-              if (!targetVal) return;
-              const radio = [...grp.querySelectorAll('input[type="radio"]')].find((r) => r.value === targetVal);
-              if (radio && !radio.checked) {
-                radio.checked = true;
-                matchedRadio = true;
-              }
-            });
-            if (matchedRadio) {
-              picker.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-          }
-          const mainIdInput = mainForm?.querySelector('input[name="id"]');
-          if (mainIdInput) mainIdInput.value = opt.value;
-
-          syncStickyDisplay({
-            id: opt.value,
-            available: opt.getAttribute('data-available') !== 'false' && !opt.disabled,
-            price: Number(opt.getAttribute('data-price-raw') || 0),
-            compare_at_price: Number(opt.getAttribute('data-compare-raw') || 0),
-            imageSrc: opt.getAttribute('data-image-src') || '',
+      let clearSizeErrorRef = () => {};
+      const variantBtn = bar.querySelector('[data-sticky-variant-btn]');
+      const variantLabel = bar.querySelector('[data-sticky-variant-label]');
+      const variantDropdown = bar.querySelector('[data-sticky-dropdown]');
+      const variantPills = [...bar.querySelectorAll('[data-sticky-pill]')];
+      const setDropdownOpen = (open) => {
+        if (!variantDropdown || !variantBtn) return;
+        variantDropdown.hidden = !open;
+        variantBtn.setAttribute('aria-expanded', String(open));
+      };
+      const markPillSelected = (id) => {
+        variantPills.forEach((pill) =>
+          pill.setAttribute('aria-pressed', String(pill.getAttribute('data-sticky-pill') === String(id))));
+        const sheetEl = document.querySelector('[data-sticky-sheet]');
+        sheetEl?.querySelectorAll('[data-sheet-size]').forEach((pill) =>
+          pill.setAttribute('aria-pressed', String(pill.getAttribute('data-sheet-size') === String(id))));
+      };
+      const applyVariantPick = (pill) => {
+        if (!pill) return;
+        const id = pill.getAttribute('data-sticky-pill') || pill.getAttribute('data-sheet-size') || '';
+        const label = pill.getAttribute('data-pill-label') || '';
+        if (variantSelect) variantSelect.value = id;
+        if (variantLabel && label) variantLabel.textContent = `Size: ${label}`;
+        markPillSelected(id);
+        const optsRaw = pill.getAttribute('data-options') || '';
+        const optValues = optsRaw ? optsRaw.split('||') : [];
+        const picker = mainSection?.querySelector('variant-picker');
+        if (picker && optValues.length > 0) {
+          const groups = [...picker.querySelectorAll('[data-option-group]')];
+          let matchedRadio = false;
+          groups.forEach((grp, idx) => {
+            const targetVal = optValues[idx];
+            if (!targetVal) return;
+            const radio = [...grp.querySelectorAll('input[type="radio"]')].find((r) => r.value === targetVal);
+            if (radio && !radio.checked) { radio.checked = true; matchedRadio = true; }
           });
+          if (matchedRadio) picker.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        const mainIdInput = mainForm?.querySelector('input[name="id"]');
+        if (mainIdInput) mainIdInput.value = id;
+        syncStickyDisplay({
+          id,
+          available: pill.getAttribute('data-available') !== 'false' && !pill.disabled,
+          price: Number(pill.getAttribute('data-price-raw') || 0),
+          compare_at_price: Number(pill.getAttribute('data-compare-raw') || 0),
+          imageSrc: pill.getAttribute('data-image-src') || '',
         });
-      }
+      };
+      variantBtn?.addEventListener('click', () => {
+        setDropdownOpen(variantDropdown?.hidden !== false);
+      });
+      document.addEventListener('click', (e) => {
+        if (variantDropdown && !variantDropdown.hidden && !bar.querySelector('[data-sticky-variant-wrap]')?.contains(e.target) && !e.target.closest('[data-sticky-add], [data-sticky-buy-now]')) {
+          setDropdownOpen(false);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setDropdownOpen(false);
+      });
+      variantPills.forEach((pill) => pill.addEventListener('click', () => {
+        applyVariantPick(pill);
+        setDropdownOpen(false);
+        clearSizeErrorRef();
+        variantBtn?.focus();
+      }));
 
       document.addEventListener('variant:change', (e) => {
         const variant = e.detail?.variant;
         if (!variant) return;
         if (variantSelect && String(variantSelect.value) !== String(variant.id)) {
           variantSelect.value = String(variant.id);
+          const pill = variantPills.find((p) => p.getAttribute('data-sticky-pill') === String(variant.id));
+          if (pill && variantLabel) variantLabel.textContent = `Size: ${pill.getAttribute('data-pill-label') || ''}`;
+          markPillSelected(variant.id);
         }
         const imgSrc =
           typeof variant.featured_image === 'string'
@@ -995,7 +1028,41 @@
         });
       });
 
+      const errorEl = bar.querySelector('[data-sticky-error]');
+      const clearSizeError = () => {
+        if (errorEl) { errorEl.removeAttribute('data-show'); errorEl.textContent = ''; }
+        variantBtn?.removeAttribute('aria-invalid');
+      };
+      clearSizeErrorRef = clearSizeError;
       const handleAction = async (btn, redirectCheckout) => {
+        // Size is required: when a variant picker exists, never fall back
+        // to the first variant silently.
+        if (variantSelect && !variantSelect.value) {
+          // Mobile: open the size bottom sheet instead of an inline error.
+          const sheet = document.querySelector('[data-sticky-sheet]');
+          if (sheet && window.matchMedia('(max-width: 46.8125rem)').matches) {
+            sheet.setAttribute('data-open', 'true');
+            sheet.setAttribute('aria-hidden', 'false');
+            sheet.querySelector('[data-sheet-size]:not([disabled])')?.focus();
+            return;
+          }
+          // Desktop: no variant UI in the bar — scroll up to the PDP
+          // size picker and show the requirement text there.
+          const group = [...(mainSection?.querySelectorAll('[data-size-required]') || [])]
+            .find((g) => !g.querySelector('input[type="radio"]:checked'));
+          const pdpError = mainSection?.querySelector('[data-size-error]');
+          if (pdpError) pdpError.hidden = false;
+          if (group) {
+            group.setAttribute('aria-invalid', 'true');
+            group.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            group.querySelector('input[type="radio"]:not(:disabled)')?.focus({ preventScroll: true });
+          } else if (errorEl) {
+            errorEl.textContent = 'Please select a size first.';
+            errorEl.setAttribute('data-show', 'true');
+          }
+          return;
+        }
+        clearSizeError();
         const variantId = getActiveVariantId();
         if (!variantId || !window.ThemeCart) return;
         btn.setAttribute('disabled', 'disabled');
@@ -1014,6 +1081,33 @@
         }
       };
 
+      const sheet = document.querySelector('[data-sticky-sheet]');
+      if (sheet && !sheet._sheetBound) {
+        sheet._sheetBound = true;
+        const sheetAdd = sheet.querySelector('[data-sheet-add]');
+        const closeSheet = () => {
+          sheet.removeAttribute('data-open');
+          sheet.setAttribute('aria-hidden', 'true');
+        };
+        sheet.querySelectorAll('[data-sheet-close]').forEach((el) =>
+          el.addEventListener('click', closeSheet));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && sheet.getAttribute('data-open') === 'true') closeSheet();
+        });
+        sheet.querySelectorAll('[data-sheet-size]').forEach((row) => {
+          row.addEventListener('click', () => {
+            const match = variantPills.find(
+              (p) => p.getAttribute('data-sticky-pill') === row.getAttribute('data-sheet-size'));
+            applyVariantPick(match || row);
+            clearSizeError();
+            if (sheetAdd) sheetAdd.disabled = false;
+          });
+        });
+        sheetAdd?.addEventListener('click', () => {
+          closeSheet();
+          if (addBtn) void handleAction(addBtn, false);
+        });
+      }
       addBtn?.addEventListener('click', () => void handleAction(addBtn, false));
       buyBtn?.addEventListener('click', () => void handleAction(buyBtn, true));
     });

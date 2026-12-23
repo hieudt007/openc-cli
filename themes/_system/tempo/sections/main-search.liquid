@@ -27,7 +27,7 @@
   <header class="tempo-search__head">
     <p class="eyebrow">Search</p>
     <h1>{% if sf != blank %}Results for &ldquo;{{ sf }}&rdquo;{% else %}Search Tempo{% endif %}</h1>
-    <form class="tempo-search__form" action="{{ routes.search_url }}" method="get" role="search">
+    <form class="tempo-search__query" action="{{ routes.search_url }}" method="get" role="search">
       <label class="visually-hidden" for="SearchInput-{{ section.id }}">Search products and stories</label>
       <input class="field tempo-search__input" id="SearchInput-{{ section.id }}" type="search"
         name="q" value="{{ sf | escape }}" placeholder="Search shoes, stories and more"
@@ -50,7 +50,7 @@
             syncs it with the panel's [hidden] state). {%- endcomment -%}
           <div class="tempo-filter-backdrop" hidden aria-hidden="true"></div>
           <button type="button" class="btn btn--light tempo-search__filter-btn" data-filter-toggle="" aria-expanded="false">Price</button>
-          <div class="tempo-search__panel" data-filter-panel="" hidden>
+          <div class="tempo-search__price-panel" data-filter-panel="" hidden>
             <form class="tempo-search__price" data-price-filter-form="">
               <label>Min
                 <input class="field" type="number" min="0" inputmode="decimal"

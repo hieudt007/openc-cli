@@ -1,47 +1,146 @@
-/* sticky-cart: bottom bar revealed by plugin when the buy button scrolls
-   away (data-visible). Add/Buy are the only large buttons here. */
-.tempo-sticky { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: 100vw; box-sizing: border-box; z-index: var(--z-80);
-  background: var(--token-bg); border-top: var(--border-hairline) solid var(--token-border);
+/* sticky-cart: compact bottom bar revealed when the main buy button
+   scrolls away (data-visible). Left: thumb + name + price. Right:
+   quick size select + Add to Bag. Mobile stacks info over actions so
+   nothing is squeezed or hidden; chat launcher lifts above the bar
+   via body[data-sticky-cart-visible] in floating-contact.css. */
+.tempo-sticky { position: fixed; left: 0; right: 0; bottom: 0; width: 100%;
+  max-width: 100vw; box-sizing: border-box; z-index: var(--z-80);
+  background: var(--token-bg);
+  border-top: var(--border-hairline) solid var(--token-border);
   box-shadow: var(--shadow-bar);
+  padding-bottom: env(safe-area-inset-bottom);
   transform: translateY(110%); visibility: hidden;
-  transition: transform var(--duration-slow) var(--ease-standard), visibility var(--duration-slow) var(--ease-standard); }
+  transition: transform var(--duration-slow) var(--ease-standard),
+    visibility var(--duration-slow) var(--ease-standard); }
 .tempo-sticky[data-visible="true"] { transform: none; visibility: visible; }
-.tempo-sticky__inner { display: flex; align-items: center; gap: var(--space-10); width: 100%; min-width: 0; box-sizing: border-box;
+.tempo-sticky__inner { display: flex; align-items: center; gap: var(--space-8);
+  width: 100%; min-width: 0; box-sizing: border-box;
   padding-top: var(--space-6); padding-bottom: var(--space-6); }
-.tempo-sticky__info { display: flex; align-items: center; gap: var(--space-6); min-width: 0; flex: 1; }
-.tempo-sticky__img { width: 3.5rem; height: 3.5rem; object-fit: cover; background: var(--token-gallery); flex: none; }
+.tempo-sticky__info { display: flex; align-items: center; gap: var(--space-6);
+  min-width: 0; flex: 1; }
+.tempo-sticky__img { width: 3rem; height: 3rem; object-fit: cover;
+  border-radius: var(--token-radius); background: var(--token-gallery); flex: none; }
 .tempo-sticky__meta { min-width: 0; }
 .tempo-sticky__title { font-size: var(--font-size-base); font-weight: var(--font-weight-bold);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tempo-sticky__price { display: flex; align-items: baseline; gap: var(--space-4); flex-wrap: wrap;
-  font-variant-numeric: tabular-nums;
-  font-size: var(--font-size-base); margin-top: var(--space-2); }
+.tempo-sticky__price { display: flex; align-items: baseline; gap: var(--space-4);
+  flex-wrap: wrap; font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-base); margin-top: var(--space-1); }
 .tempo-sticky__rating { display: inline-flex; align-items: center; gap: var(--space-3);
   font-size: var(--font-size-sm); color: var(--token-text-secondary); }
 .tempo-sticky__stars { display: inline-flex; gap: var(--space-1); color: var(--token-text); }
 .tempo-sticky__stars svg { width: var(--icon-2xs); height: var(--icon-2xs); }
 .tempo-sticky__stars .is-filled svg { fill: var(--token-text); }
-.tempo-sticky__variant { flex: none; }
-.tempo-sticky__select { width: auto; min-width: 10rem; min-height: var(--space-26); }
+/* No variant UI inside the sticky bar (desktop or mobile): desktop
+   scrolls up to the PDP picker, mobile opens the pill sheet. The
+   wrap stays in DOM only as the hidden variant sync hook. */
+.tempo-sticky__variant { display: none; }
+.tempo-sticky__variant-btn { display: inline-flex; align-items: center; gap: var(--space-3);
+  min-height: var(--target-touch-2xl); padding: var(--space-3) var(--space-2);
+  border: 0; background: none; box-shadow: none; outline: none;
+  appearance: none; -webkit-appearance: none; border-radius: 0;
+  font-size: var(--font-size-base); font-weight: var(--font-weight-medium);
+  text-decoration: none; text-underline-offset: 0.25rem; white-space: nowrap; }
+.tempo-sticky__variant-btn:hover, .tempo-sticky__variant-btn:focus-visible {
+  border: 0; background: none; box-shadow: none; outline: none;
+  text-decoration: underline; }
+.tempo-sticky__variant-btn svg { width: var(--icon-xs); height: var(--icon-xs);
+  transition: transform var(--duration-fast) var(--ease-standard); }
+.tempo-sticky__variant-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tempo-sticky__variant-btn[aria-invalid="true"] { color: var(--token-sale); }
+.tempo-sticky__dropdown { position: absolute; right: 0; bottom: calc(100% + var(--space-6));
+  width: min(24rem, calc(100vw - var(--space-16))); box-sizing: border-box;
+  background: var(--token-bg); border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-bar);
+  padding: var(--space-8); }
+.tempo-sticky__dropdown[hidden] { display: none; }
+.tempo-sticky__dropdown-title { font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold); margin-bottom: var(--space-6); }
+.tempo-pill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3); }
+.tempo-pill { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-1); min-height: var(--target-touch-2xl);
+  padding: var(--space-4) var(--space-3); box-sizing: border-box;
+  border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--token-radius); background: var(--token-bg);
+  font-size: var(--font-size-base); cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    background var(--duration-fast) var(--ease-standard); }
+.tempo-pill small { font-size: var(--font-size-2xs); color: var(--token-text-secondary); }
+.tempo-pill:hover:not(:disabled) { border-color: var(--token-text); }
+.tempo-pill[aria-pressed="true"] { background: var(--token-text); color: var(--token-bg);
+  border-color: var(--token-text); font-weight: var(--font-weight-bold); }
+.tempo-pill[aria-pressed="true"] small { color: var(--token-bg); }
+.tempo-pill:disabled, .tempo-pill.is-soldout { color: var(--token-text-secondary);
+  cursor: not-allowed; text-decoration: line-through;
+  background-image: linear-gradient(to top right, transparent calc(50% - 0.03125rem),
+    var(--token-border) calc(50% - 0.03125rem), var(--token-border) calc(50% + 0.03125rem),
+    transparent calc(50% + 0.03125rem)); }
 .tempo-sticky__qty { flex: none; }
-.tempo-sticky__actions { display: flex; gap: var(--space-4); flex: none; margin-left: auto; min-width: 0; }
-.tempo-sticky__add, .tempo-sticky__buy { min-height: var(--space-26); padding-left: var(--space-14); padding-right: var(--space-14); font-size: var(--font-size-base); }
-@media (max-width: 63.9375rem) {
-  .tempo-sticky__img { display: none; }
-  .tempo-sticky__select { min-width: 7.5rem; }
-}
+.tempo-sticky__actions { display: flex; gap: var(--space-3); flex: none; min-width: 0; }
+.tempo-sticky__add, .tempo-sticky__buy { min-height: var(--target-touch-xl); height: var(--target-touch-xl);
+  padding-top: 0; padding-bottom: 0;
+  padding-left: var(--space-8); padding-right: var(--space-8);
+  font-size: var(--font-size-sm); white-space: nowrap; }
+.tempo-sticky__error { display: none; width: 100%; box-sizing: border-box;
+  padding-bottom: var(--space-6); font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold); color: var(--token-sale); }
+.tempo-sticky__error[data-show="true"] { display: block; }
 @media (max-width: 46.8125rem) {
   .tempo-sticky--hide-mobile { display: none; }
-  .tempo-sticky__inner { gap: var(--space-5); }
-  .tempo-sticky__info { display: none; }
-  .tempo-sticky__variant { flex: 1 1 0; min-width: 0; }
-  .tempo-sticky__select { width: 100%; min-width: 0; }
-  .tempo-sticky__actions { flex: 1.4 1 0; min-width: 0; margin-left: 0; }
-  .tempo-sticky__qty { flex: none; }
+  .tempo-sticky__inner { flex-wrap: wrap; gap: var(--space-5);
+    padding-top: var(--space-5); padding-bottom: var(--space-5); }
+  .tempo-sticky__info { flex: 1 1 100%; }
+  .tempo-sticky__img { width: 2.5rem; height: 2.5rem; }
+  .tempo-sticky__title { font-size: var(--font-size-sm); }
+  .tempo-sticky__price { font-size: var(--font-size-sm); margin-top: 0; }
+  .tempo-sticky__actions { flex: 1.2 1 0; min-width: 0; }
   .tempo-sticky__add, .tempo-sticky__buy { flex: 1 1 0; min-width: 0;
-    padding-left: var(--space-4); padding-right: var(--space-4);
-    white-space: normal; text-align: center; }
+    min-height: var(--target-touch-xl);
+    padding-left: var(--space-4); padding-right: var(--space-4); }
 }
 @media (min-width: 46.875rem) {
   .tempo-sticky--hide-desktop { display: none; }
+}
+
+/* Mobile size bottom sheet: slides up over a dim scrim when Add is
+   tapped without a size. Rows are size + price; Add enables on pick. */
+.tempo-sheet { position: fixed; inset: 0; z-index: calc(var(--z-85) + 5);
+  visibility: hidden; transition: visibility var(--duration-medium) var(--ease-standard); }
+.tempo-sheet[data-open="true"] { visibility: visible; }
+.tempo-sheet__scrim { position: absolute; inset: 0; opacity: 0;
+  background: var(--overlay-backdrop-bg);
+  transition: opacity var(--duration-medium) var(--ease-standard); }
+.tempo-sheet[data-open="true"] .tempo-sheet__scrim { opacity: 1; }
+.tempo-sheet__panel { position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: calc(100dvh - var(--space-16)); overflow-y: auto;
+  background: var(--token-bg); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--space-5) var(--space-8) calc(var(--space-8) + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform var(--duration-medium) var(--ease-standard); }
+.tempo-sheet[data-open="true"] .tempo-sheet__panel { transform: none; }
+.tempo-sheet__handle { display: block; width: var(--space-16); height: var(--space-2);
+  margin: 0 auto var(--space-6); border-radius: var(--radius-pill);
+  background: var(--token-border); }
+.tempo-sheet__head { display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: var(--space-6); }
+.tempo-sheet__head h2 { font-size: var(--font-size-xl); }
+.tempo-sheet__close { display: inline-flex; align-items: center; justify-content: center;
+  width: var(--target-touch-xl); height: var(--target-touch-xl); }
+.tempo-sheet__pills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tempo-sheet__add { width: 100%; min-height: var(--target-touch-2xl);
+  margin-top: var(--space-8); font-size: var(--font-size-base); }
+.tempo-sheet__add:disabled { background: var(--token-surface);
+  color: var(--token-text-secondary); cursor: not-allowed; }
+@media (max-width: 46.8125rem) {
+  /* One clean row: thumb + name/price + Add. Size lives in the sheet. */
+  .tempo-sticky__inner { flex-wrap: nowrap; }
+  .tempo-sticky__info { flex: 1 1 auto; }
+  .tempo-sticky__variant { display: none; }
+  .tempo-sticky__actions { flex: none; }
+  .tempo-sticky__add, .tempo-sticky__buy { flex: none;
+    padding-left: var(--space-10); padding-right: var(--space-10); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tempo-sheet__panel, .tempo-sheet__scrim { transition: none; }
 }

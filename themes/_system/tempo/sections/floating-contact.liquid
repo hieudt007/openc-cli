@@ -80,8 +80,9 @@
         {%- endfor -%}
       </div>
       {%- unless ai_block -%}
-        <button type="button" class="tempo-chat-pill" data-fab-toggle="" aria-expanded="false">
-          {% render 'icon', name: toggle_icon %}<span>{{ toggle_label }}</span>
+        <button type="button" class="tempo-chat-pill" data-fab-toggle="" aria-expanded="false"
+          aria-label="{{ toggle_label | escape }}" title="{{ toggle_label | escape }}">
+          {% render 'icon', name: toggle_icon %}
         </button>
       {%- else -%}
         <button type="button" class="tempo-fab__mini" data-fab-toggle="" aria-expanded="false" aria-label="More contact options">
@@ -101,9 +102,15 @@
       data-lead-allow-skip="{{ lead_allow_skip }}"
       data-panel-style="{{ ai_panel_style }}"
       {{ ai_block.shopify_attributes }}>
-      <button type="button" class="tempo-chat-pill tempo-chat-pill--{{ chat_button_tone | default: 'primary' }}" data-chat-toggle="" aria-expanded="false" aria-controls="CustomerChatDrawer">
+      {%- liquid
+        assign chat_aria_label = chat_label | default: toggle_label
+        if chat_title != blank and chat_title != chat_aria_label
+          assign chat_aria_label = chat_aria_label | append: ': ' | append: chat_title
+        endif
+      -%}
+      <button type="button" class="tempo-chat-pill tempo-chat-pill--{{ chat_button_tone | default: 'primary' }}" data-chat-toggle="" aria-expanded="false" aria-controls="CustomerChatDrawer"
+        aria-label="{{ chat_aria_label | escape }}" title="{{ chat_aria_label | escape }}">
         <span data-chat-icon="">{% render 'icon', name: chat_icon %}</span>
-        <span>{{ chat_label | default: toggle_label }}</span>
       </button>
       <aside id="CustomerChatDrawer" class="tempo-chat__drawer" data-chat-drawer="" data-overlay=""
         data-panel-style="{{ ai_panel_style }}" aria-hidden="true" aria-label="{{ chat_title | default: 'Chat' | escape }}">

@@ -1,26 +1,34 @@
-/* featured-blog: three-column editorial row with hairline head */
+/* featured-blog: closing editorial row on the homepage (blog, then the
+   member newsletter, then footer). Head rhythm matches featured-
+   collection above it: same heading size, same head gap, container pad
+   40/16 and section pad 64/40 come from .page-width/.section-pad.
+   Cards stay clean like the product card: nothing overlaid on the
+   photo, date/category, title, excerpt and read link below it. */
 .tempo-fblog__head { display: flex; align-items: flex-end; justify-content: space-between;
-  gap: var(--space-10); border-top: var(--border-hairline) solid var(--token-border);
-  padding-top: var(--space-12); margin-bottom: var(--space-14); }
-.tempo-fblog__head h2 { font-size: clamp(var(--font-size-5xl), 3vw, var(--font-size-9xl)); }
-.tempo-fblog__sub { margin-top: var(--space-5); color: var(--token-text-secondary);
-  font-size: var(--font-size-md); max-width: 52ch; }
+  gap: var(--space-10); margin-bottom: var(--space-12); }
+.tempo-fblog__head h2 { font-size: var(--font-size-5xl); }
+.tempo-fblog__sub { margin-top: var(--space-3); color: var(--token-text-secondary);
+  font-size: var(--font-size-base); max-width: 52ch; }
 .tempo-fblog__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+.tempo-fblog__card { min-width: 0; }
 .tempo-fblog__media { display: block; background: var(--token-surface); aspect-ratio: var(--aspect-landscape);
   overflow: hidden; border-radius: var(--token-radius); }
 .tempo-fblog__media img { width: 100%; height: 100%; object-fit: cover;
   transition: transform var(--duration-glide) var(--ease-standard); }
 .tempo-fblog__card:hover .tempo-fblog__media img { transform: scale(1.03); }
-.tempo-fblog__date { margin-top: var(--space-7); font-size: var(--font-size-xs);
+.tempo-fblog__date { margin-top: var(--space-5); font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-widest);
   text-transform: uppercase; color: var(--token-text-secondary); }
-.tempo-fblog__title { font-size: var(--font-size-xl); margin-top: var(--space-4); }
+.tempo-fblog__title { font-size: var(--font-size-xl); margin-top: var(--space-3); }
 .tempo-fblog__title a:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
-.tempo-fblog__excerpt { margin: var(--space-5) 0 var(--space-7); color: var(--token-text-secondary);
+.tempo-fblog__excerpt { margin: var(--space-4) 0 var(--space-6); color: var(--token-text-secondary);
   font-size: var(--font-size-base); }
 .tempo-fblog__empty { background: var(--token-surface); padding: var(--space-14);
   color: var(--token-text-secondary); border-radius: var(--token-radius); }
+@media (max-width: 61.8125rem) {
+  .tempo-fblog__grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-14) var(--space-8); }
+}
 @media (max-width: 46.8125rem) {
   .tempo-fblog__grid { grid-template-columns: 1fr; gap: var(--space-14); }
-  .tempo-fblog__head { align-items: flex-start; flex-direction: column; }
+  .tempo-fblog__head { align-items: flex-start; flex-direction: column; gap: var(--space-6); }
 }

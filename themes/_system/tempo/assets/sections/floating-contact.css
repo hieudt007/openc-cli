@@ -1,7 +1,7 @@
-/* floating-contact: charcoal chat pill bottom-right + chat drawer.
+/* floating-contact: charcoal icon-only chat launcher bottom-right + drawer.
    Red (--token-sale) is reserved for sale pricing, never for chat chrome.
-   The pill lifts above the sticky add-to-bag bar and the cookie card so it
-   never covers Total/Buy, and collapses to an icon over the footer. */
+   The launcher lifts above the sticky add-to-bag bar and the cookie card so
+   it never covers Total/Buy, and lifts clear of the footer utility bar. */
 .tempo-floating { position: fixed; z-index: var(--z-85);
   right: max(1rem, env(safe-area-inset-right));
   bottom: calc(1rem + env(safe-area-inset-bottom));
@@ -9,26 +9,28 @@
   transition: bottom var(--duration-medium) var(--ease-standard); }
 body[data-sticky-cart-visible="true"] .tempo-floating {
   bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
-.tempo-chat-pill { display: inline-flex; align-items: center; justify-content: center;
-  gap: var(--space-3); min-height: 2.75rem; min-width: 2.75rem;
-  padding: var(--space-4) var(--space-8); border-radius: var(--radius-pill);
+/* Icon-only launcher: 3.25rem (52px) circle, so the touch target stays
+   above 48px while covering far less of the page than the old text pill.
+   position: relative anchors an unread badge to its corner if one is added. */
+.tempo-chat-pill { position: relative; display: inline-flex; align-items: center; justify-content: center;
+  flex: none; width: 3.25rem; height: 3.25rem; padding: 0; border-radius: 50%;
   background: var(--token-accent); color: var(--token-accent-fg);
-  font-size: var(--font-size-base); font-weight: var(--font-weight-bold);
-  box-shadow: var(--shadow-md); }
-.tempo-chat-pill svg { width: 1.125rem; height: 1.125rem; flex: none; }
+  box-shadow: var(--shadow-md);
+  transition: background var(--duration-medium) var(--ease-standard),
+    transform var(--duration-medium) var(--ease-standard); }
+.tempo-chat-pill [data-chat-icon] { display: inline-flex; }
+.tempo-chat-pill svg { width: var(--icon-xl); height: var(--icon-xl); flex: none; }
 .tempo-chat-pill--surface { background: var(--token-bg); color: var(--token-text);
   border: var(--border-hairline) solid var(--token-border); }
-.tempo-chat-pill:hover { background: var(--token-accent-hover); }
+.tempo-chat-pill:hover { background: var(--token-accent-hover); transform: translateY(calc(var(--space-1) * -1)); }
 .tempo-chat-pill--surface:hover { background: var(--token-surface); }
 .tempo-chat-pill:focus-visible, .tempo-fab__mini:focus-visible,
 .tempo-chat__quick button:focus-visible, .tempo-chat__topics button:focus-visible,
 .customer-chat__action-btn:focus-visible, .tempo-chat__send:focus-visible {
   outline: var(--border-emphasis) solid var(--token-text); outline-offset: 0.125rem; }
-/* Over the footer the pill shrinks to its icon and lifts above the footer
-   utility bar so footer links stay usable. */
+/* Over the footer the launcher lifts above the footer utility bar so
+   footer links stay usable. */
 .tempo-floating.is-over-footer { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
-.tempo-floating.is-over-footer .tempo-chat-pill { padding-inline: var(--space-6); }
-.tempo-floating.is-over-footer .tempo-chat-pill > span:last-child { display: none; }
 .tempo-fab { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-5); }
 .tempo-fab__mini { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--token-bg);
   border: var(--border-hairline) solid var(--token-border); display: inline-flex; align-items: center; justify-content: center;
@@ -181,15 +183,16 @@ floating-contact[data-fab-open="true"] .tempo-fab__menu { display: flex; }
 @media (max-width: 46.8125rem) {
   .tempo-floating { right: max(0.875rem, env(safe-area-inset-right));
     bottom: calc(0.875rem + env(safe-area-inset-bottom)); }
+  /* Mobile sticky bar is one row (~76px); lift clear of it. */
   body[data-sticky-cart-visible="true"] .tempo-floating {
-    bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+    bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
   /* Cookie card spans the mobile width; lift the pill clear of it. */
   body:has(.tempo-cookie[data-open="true"]) .tempo-floating {
     bottom: calc(12.75rem + env(safe-area-inset-bottom)); }
   body:has(.tempo-cookie[data-open="true"] [data-cookie-prefs]:not([hidden])) .tempo-floating {
     bottom: calc(27.5rem + env(safe-area-inset-bottom)); }
   body[data-sticky-cart-visible="true"]:has(.tempo-cookie[data-open="true"]) .tempo-floating {
-    bottom: calc(17.5rem + env(safe-area-inset-bottom)); }
+    bottom: calc(18.25rem + env(safe-area-inset-bottom)); }
   .tempo-chat__panel { width: min(var(--drawer-width-chat), 94vw); }
   .tempo-chat__scroll { padding: var(--space-7); }
   .customer-chat__msg { max-width: 92%; }

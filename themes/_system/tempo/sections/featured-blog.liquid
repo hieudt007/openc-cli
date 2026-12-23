@@ -24,6 +24,13 @@
   if fb.articles == blank
     assign fb = blog
   endif
+  assign view_all_url = fb.url
+  if view_all_url == blank
+    assign blog_handle = section.settings.blog.handle | default: section.settings.blog
+    if blog_handle != blank
+      assign view_all_url = '/blogs/' | append: blog_handle
+    endif
+  endif
 -%}
 <section class="tempo-fblog page-width section-pad" data-reveal="" data-reveal-override=""
   data-reveal-group="" data-stagger="" data-hover="" data-button-hover-override="">
@@ -32,8 +39,8 @@
       {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading }}</h2>{%- endif -%}
       {%- if section.settings.subheading != blank -%}<p class="tempo-fblog__sub">{{ section.settings.subheading }}</p>{%- endif -%}
     </div>
-    {%- if section.settings.show_view_all and fb.url != blank -%}
-      <a class="link-underline" href="{{ fb.url }}">Read all stories</a>
+    {%- if section.settings.show_view_all and view_all_url != blank -%}
+      <a class="link-underline" href="{{ view_all_url }}">Read all stories</a>
     {%- endif -%}
   </header>
   {%- if fb.articles.size > 0 -%}
@@ -55,7 +62,9 @@
             {%- if img_src != '' -%}<img src="{{ img_src }}" alt="{{ article.title | escape }}" loading="lazy">{%- endif -%}
           </a>
           {%- assign pub_date = article.published_at | default: article.metafields.custom.published_at -%}
-          <p class="tempo-fblog__date">{% if pub_date != blank %}<time datetime="{{ pub_date }}">{{ pub_date | date: '%d %b %Y' }}</time>{% endif %}{% if article.categories.size > 0 %} · {{ article.categories.first.title | default: article.categories.first }}{% endif %}</p>
+          {%- if pub_date != blank or article.categories.size > 0 -%}
+            <p class="tempo-fblog__date">{% if pub_date != blank %}<time datetime="{{ pub_date }}">{{ pub_date | date: '%d %b %Y' }}</time>{% endif %}{% if article.categories.size > 0 %}{% if pub_date != blank %} · {% endif %}{{ article.categories.first.title | default: article.categories.first }}{% endif %}</p>
+          {%- endif -%}
           <h3 class="tempo-fblog__title"><a href="{{ article.url }}">{{ article.title }}</a></h3>
           {%- if article.excerpt != blank -%}
             <p class="tempo-fblog__excerpt">{{ article.excerpt | strip_html | truncatewords: 18 }}</p>

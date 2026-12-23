@@ -22,16 +22,23 @@
 .tempo-header[data-sticky-hidden="true"] { transform: translateY(-100%); }
 .tempo-header { transition: background var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard), transform var(--duration-base) var(--ease-standard); }
 .tempo-header[data-reveal] { opacity: 1; visibility: visible; transform: none; }
-.tempo-header .tempo-header__inner { height: 4rem; width: 100%; display: flex; align-items: center; gap: var(--space-18);
-  padding-left: calc(var(--token-container-pad) + var(--space-8));
-  padding-right: calc(var(--token-container-pad) + var(--space-8)); }
-.tempo-header__logo { flex: none; overflow: visible; white-space: nowrap; padding-left: var(--space-4); }
-.tempo-header__logo img { height: 1.75rem; width: auto; }
-.tempo-wordmark { display: inline-block; font-family: var(--token-font-heading); font-size: var(--font-size-5xl); font-weight: var(--font-weight-extrabold);
+/* One shared axis: every header item (burger, logo, nav, icons) is a flex
+   item centred on the same centre line. The logo link is inline-flex with
+   the icon-button height, so the wordmark/image centres inside it instead
+   of sitting on the link's text baseline (which pushed it ~1.5px above the
+   icons). Side padding is the container token alone, flush with the page
+   grid; no extra indents on logo/burger. */
+.tempo-header .tempo-header__inner { height: var(--space-32); width: 100%; display: flex; align-items: center; gap: var(--space-18);
+  padding-left: var(--token-container-pad);
+  padding-right: var(--token-container-pad); }
+.tempo-header__logo { flex: none; display: inline-flex; align-items: center; height: var(--target-touch-md);
+  overflow: visible; white-space: nowrap; }
+.tempo-header__logo img { display: block; height: var(--space-14); width: auto; }
+.tempo-wordmark { display: block; font-family: var(--token-font-heading); font-size: var(--font-size-5xl); font-weight: var(--font-weight-extrabold);
   font-style: italic; letter-spacing: var(--tracking-tight); text-transform: lowercase; line-height: 1;
-  white-space: nowrap; overflow: visible; padding-left: var(--space-2); }
-.tempo-header__burger { display: none; margin-left: calc(var(--space-4) * -1); }
-.tempo-header__actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+  white-space: nowrap; overflow: visible; }
+.tempo-header__burger { display: none; flex: none; }
+.tempo-header__actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); flex: none; }
 .tempo-header__count { position: absolute; top: 0.0625rem; right: 0; min-width: 1rem; height: 1rem;
   padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--token-sale); color: var(--token-on-dark);
   font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); display: inline-flex; align-items: center; justify-content: center;
@@ -41,10 +48,13 @@
 .tempo-header__count--wishlist { background: var(--token-text); }
 .tempo-header__count--wishlist[hidden] { display: none; }
 .tempo-header__wishlist[data-wishlisted="true"] svg { fill: currentColor; }
-.tempo-nav__list { display: flex; align-items: center; gap: var(--space-15); }
-.tempo-nav__item { position: relative; }
-.tempo-nav__link { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-md);
-  padding: var(--space-11) 0; }
+/* Nav stretches the full header height so link text centres on the same
+   axis as logo/icons and the dropdown panel sits flush under the bar
+   (link padding alone made the nav taller than the header). */
+.tempo-nav { align-self: stretch; display: flex; }
+.tempo-nav__list { display: flex; align-items: stretch; gap: var(--space-15); }
+.tempo-nav__item { position: relative; display: flex; align-items: stretch; }
+.tempo-nav__link { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-md); }
 .tempo-nav__link svg { width: 0.875rem; height: 0.875rem; }
 .tempo-nav__item.is-active .tempo-nav__link,
 .tempo-nav__link:hover { box-shadow: var(--shadow-underline); }
@@ -88,7 +98,10 @@
 @media (max-width: 61.8125rem) {
   .tempo-nav { display: none; }
   .tempo-header__burger { display: inline-flex; }
-  .tempo-header__inner { gap: var(--space-5); height: 3.5rem; }
+  /* Same specificity as the desktop rule above, or the desktop height/gap
+     win and the logo floats far from the burger. Logo sits left, tight
+     beside the burger; icons stay right. */
+  .tempo-header .tempo-header__inner { gap: var(--space-4); height: var(--space-28); }
   .tempo-header--overlay { margin-bottom: calc(var(--space-28) * -1); }
   .tempo-wordmark { font-size: var(--font-size-3xl); }
 }

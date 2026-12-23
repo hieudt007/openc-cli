@@ -1,23 +1,53 @@
 /* announcement-bar: black promo bar (ref-home-hero.jpg). Exactly one promo
-   message centred at a time; locale left, Help right; dots sit under the
-   message in flow so they can never overlap the text. */
+   message centred on a single line; language/currency left, Help right.
+   Both sides are real dropdowns (language via the localization form, Help
+   from the merchant-picked help_menu); panels drop below the bar.
+   Mobile keeps both controls compact instead of hiding them: the centre
+   message ellipsises, locale shows as "EN / VND", Help stays tappable. */
 .tempo-promo { position: relative; z-index: var(--z-60); min-height: 2.5rem; display: grid;
   grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center;
   background: var(--token-promo); color: var(--token-on-dark); font-size: var(--font-size-sm);
   padding: var(--space-2) var(--token-container-pad); }
 .tempo-promo + .tempo-promo { display: none; }
 .tempo-promo__locale { justify-self: start; font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); white-space: nowrap; }
-.tempo-promo__center { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); min-width: 0; }
+.tempo-promo__center { display: flex; justify-content: center; min-width: 0; }
 .tempo-promo__text { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tempo-promo__shop { text-decoration: underline; text-underline-offset: 0.1875rem; font-weight: var(--font-weight-bold); }
-.tempo-promo__dots { display: flex; gap: var(--space-2); }
-.tempo-promo__dots i { width: 0.25rem; height: 0.25rem; border-radius: 50%; background: color-mix(in srgb, var(--token-on-dark) 40%, transparent); }
-.tempo-promo__dots i.is-active { background: var(--token-on-dark); }
 .tempo-promo__help { justify-self: end; display: inline-flex;
   align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); white-space: nowrap; }
-.tempo-promo__help svg { width: 0.8125rem; height: 0.8125rem; }
+.tempo-promo__help svg, .tempo-promo__locale-btn svg { width: 0.8125rem; height: 0.8125rem;
+  transition: transform var(--duration-fast) var(--ease-standard); }
+.tempo-promo__dropdown { position: relative; }
+.tempo-promo__help-wrap { justify-self: end; }
+.tempo-promo__locale-form { margin: 0; }
+.tempo-promo__trigger { display: inline-flex; align-items: center; gap: var(--space-2);
+  background: none; border: 0; padding: var(--space-2) 0; color: inherit; cursor: pointer;
+  font: inherit; white-space: nowrap; }
+.tempo-promo__locale-btn { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); }
+.tempo-promo__trigger:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-promo__dropdown.is-open .tempo-promo__trigger svg { transform: rotate(180deg); }
+.tempo-promo__panel { position: absolute; top: calc(100% + var(--space-7)); z-index: var(--z-60);
+  min-width: 13rem; max-width: calc(100vw - var(--space-16));
+  background: var(--token-bg); color: var(--token-text);
+  border: var(--border-hairline) solid var(--token-border);
+  padding: var(--space-5) var(--space-9); box-shadow: var(--shadow-lg); }
+.tempo-promo__panel[hidden] { display: none; }
+.tempo-promo__panel--locale { left: 0; }
+.tempo-promo__panel--help { right: 0; }
+.tempo-promo__menu, .tempo-promo__submenu { list-style: none; margin: 0; padding: 0; }
+.tempo-promo__menu a { display: block; padding: var(--space-3) 0; font-size: var(--font-size-base); white-space: nowrap; }
+.tempo-promo__menu a:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-promo__submenu { padding-left: var(--space-7); border-left: var(--border-hairline) solid var(--token-border); }
+.tempo-promo__option { display: flex; align-items: center; justify-content: space-between; gap: var(--space-9);
+  width: 100%; background: none; border: 0; padding: var(--space-3) 0; color: inherit;
+  cursor: pointer; font: inherit; font-size: var(--font-size-base); font-weight: var(--font-weight-regular); text-align: left; white-space: nowrap; }
+.tempo-promo__option:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-promo__option.is-current { font-weight: var(--font-weight-bold); }
+.tempo-promo__option-code { font-size: var(--font-size-xs); color: var(--token-text-secondary); }
 @media (max-width: 46.8125rem) {
-  .tempo-promo { grid-template-columns: minmax(0, 1fr); }
-  .tempo-promo__locale, .tempo-promo__help { display: none; }
-  .tempo-promo { font-size: var(--font-size-xs); }
+  /* Compact, not hidden: locale + Help stay usable, centre ellipsises. */
+  .tempo-promo { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-7);
+    padding: var(--space-2) var(--space-9); font-size: var(--font-size-xs); }
+  .tempo-promo__help { font-size: var(--font-size-xs); }
+  .tempo-promo__panel { min-width: 11rem; }
 }

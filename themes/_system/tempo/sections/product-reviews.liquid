@@ -128,42 +128,95 @@
           {%- endif -%}
         </p>
       </div>
-      <button type="button" class="btn btn--light" data-review-toggle="" aria-expanded="false">Write a review</button>
+      <button type="button" class="btn btn--light" data-review-toggle=""
+        data-modal-open="ReviewForm-{{ section.id }}" aria-haspopup="dialog"
+        aria-controls="ReviewForm-{{ section.id }}">Write a review</button>
     </div>
 
-    <div class="tempo-reviews__form-wrap" data-review-form-wrap="" hidden>
-      <form class="tempo-reviews__form" data-review-form="">
-        <div class="tempo-reviews__field">
-          <label for="ReviewName-{{ section.id }}">Your name</label>
-          <input class="field" id="ReviewName-{{ section.id }}" type="text" required
-            placeholder="Your name" data-review-name="">
+    {%- comment -%}
+      Write-a-review popup: three steps (rating -> comment/photos -> name)
+      plus a done step. plugin-ui owns overlay open/close (backdrop scrim,
+      Escape, close buttons); plugin-reviews.js owns step navigation,
+      per-step validation and the submit API.
+    {%- endcomment -%}
+    <div class="tempo-reviews__modal" id="ReviewForm-{{ section.id }}" data-overlay="" aria-hidden="true">
+      <div class="tempo-reviews__scrim" data-close-overlay=""></div>
+      <div class="panel--modal tempo-reviews__panel" data-overlay-panel="" role="dialog" aria-modal="true"
+        aria-labelledby="ReviewTitle-{{ section.id }}">
+        <div class="overlay-head tempo-reviews__modal-head">
+          <h2 id="ReviewTitle-{{ section.id }}">Write a review</h2>
+          <button type="button" class="icon-btn" data-close-overlay="" aria-label="Close">{% render 'icon', name: 'close' %}</button>
         </div>
-        <fieldset class="tempo-reviews__field tempo-reviews__rating-input">
-          <legend>Your rating</legend>
-          <div class="tempo-reviews__rating-values">
-            {%- for i in (1..5) -%}
-              <label>
-                <input type="radio" name="rating" value="{{ i }}"{% if i == 5 %} checked{% endif %}>
-                <span>{% render 'icon', name: 'star' %} {{ i }}</span>
-              </label>
-            {%- endfor -%}
-          </div>
-        </fieldset>
-        <div class="tempo-reviews__field">
-          <label for="ReviewComment-{{ section.id }}">Your review</label>
-          <textarea class="field" id="ReviewComment-{{ section.id }}" rows="4"
-            placeholder="How is the fit, comfort and grip?" data-review-comment=""></textarea>
+        <div class="tempo-reviews__form-wrap" data-review-form-wrap="" hidden>
+          <form class="tempo-reviews__form" data-review-form="" novalidate data-step="1"
+            data-step-label="Step {current} of {total}" data-too-many-files="Please choose up to 5 images.">
+            <div class="tempo-reviews__progress">
+              <p class="tempo-reviews__step-count" data-review-step-count="" aria-live="polite">Step 1 of 3</p>
+              <div class="tempo-reviews__progress-bar" aria-hidden="true"><span data-review-progress-fill=""></span></div>
+            </div>
+
+            <div class="tempo-reviews__step" data-review-step="1" data-missing="Please choose a rating.">
+              <fieldset class="tempo-reviews__field tempo-reviews__rating-input">
+                <legend>How would you rate it? <span class="tempo-reviews__req" aria-hidden="true">*</span></legend>
+                <div class="tempo-reviews__rating-values">
+                  {%- assign moods = 'Very dissatisfied,Dissatisfied,Okay,Satisfied,Very satisfied' | split: ',' -%}
+                  {%- for i in (1..5) -%}
+                    {%- assign mood = moods[forloop.index0] -%}
+                    <label class="tempo-reviews__star" data-mood="{{ mood }}">
+                      <input type="radio" name="rating" value="{{ i }}" required aria-label="Rating {{ i }} of 5: {{ mood }}">
+                      <span class="tempo-reviews__star-icon">{% render 'icon', name: 'star' %}</span>
+                    </label>
+                  {%- endfor -%}
+                </div>
+                <p class="tempo-reviews__mood" data-review-mood="" aria-live="polite"></p>
+              </fieldset>
+            </div>
+
+            <div class="tempo-reviews__step" data-review-step="2" data-missing="Please write a few words about it." hidden>
+              <div class="tempo-reviews__field">
+                <label for="ReviewComment-{{ section.id }}">Review <span class="tempo-reviews__req" aria-hidden="true">*</span></label>
+                <textarea class="field" id="ReviewComment-{{ section.id }}" rows="4" required
+                  placeholder="How is the fit, material and comfort?" data-review-comment=""></textarea>
+              </div>
+              {%- if section.settings.enable_upload -%}
+                {%- comment -%}
+                  plugin-ui wraps the file input in a dropzone and copies the
+                  [data-upload-cta] / [data-upload-hint] text into it, so the
+                  cta stays sr-only and the hint is hidden once the dropzone
+                  exists (see product-reviews.css) — each text shows once.
+                {%- endcomment -%}
+                <div class="tempo-reviews__field">
+                  <label for="ReviewFiles-{{ section.id }}">Add photos (optional)</label>
+                  <span class="sr-only" data-upload-cta="">Choose files</span>
+                  <input id="ReviewFiles-{{ section.id }}" type="file" accept="image/*" multiple data-review-files="">
+                  <p class="tempo-reviews__hint" data-upload-hint="">Up to 5 images. Photos help other runners judge the fit.</p>
+                </div>
+              {%- endif -%}
+            </div>
+
+            <div class="tempo-reviews__step" data-review-step="3" data-missing="Please enter your name." hidden>
+              <div class="tempo-reviews__field">
+                <label for="ReviewName-{{ section.id }}">Name <span class="tempo-reviews__req" aria-hidden="true">*</span></label>
+                <input class="field" id="ReviewName-{{ section.id }}" type="text" required autocomplete="name"
+                  placeholder="e.g. Alex" data-review-name="">
+                <p class="tempo-reviews__hint">Your name will appear with your review.</p>
+              </div>
+            </div>
+
+            <div class="tempo-reviews__step tempo-reviews__done" data-review-step="done" hidden>
+              <p>Thank you! Your review has been submitted for approval.</p>
+              <button type="button" class="btn tempo-reviews__done-close" data-close-overlay="">Close</button>
+            </div>
+
+            <p class="tempo-reviews__status" data-review-status="" role="status" hidden></p>
+            <div class="tempo-reviews__nav" data-review-nav="">
+              <button type="button" class="btn btn--light tempo-reviews__back" data-review-back="" hidden>Back</button>
+              <button type="button" class="btn tempo-reviews__next" data-review-next="">Continue</button>
+              <button type="submit" class="btn tempo-reviews__submit" data-review-submit="" hidden>Submit review</button>
+            </div>
+          </form>
         </div>
-        {%- if section.settings.enable_upload -%}
-          <div class="tempo-reviews__field">
-            <label for="ReviewFiles-{{ section.id }}" data-upload-cta="">Add photos (optional)</label>
-            <input id="ReviewFiles-{{ section.id }}" type="file" accept="image/*" multiple data-review-files="">
-            <p class="tempo-reviews__hint" data-upload-hint="">Up to 5 images. Photos help other runners judge the fit.</p>
-          </div>
-        {%- endif -%}
-        <p class="tempo-reviews__status" data-review-status="" hidden></p>
-        <button type="submit" class="btn" data-review-submit="">Submit review</button>
-      </form>
+      </div>
     </div>
 
     {%- if review_count > 0 or fallback_count > 0 -%}

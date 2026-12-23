@@ -1,14 +1,18 @@
-/* main-search: big query head, hairline tools row, product grid 4/2 */
+/* main-search: big query head, hairline tools row, product grid 4/2.
+   Form/panel classes are __query/__price-panel, never __form/__panel:
+   search-drawer.css shares the tempo-search prefix and loads later, so
+   those names leaked its top-sheet width/transform and borderless
+   oversized input into this section. */
 .tempo-search__head { border-bottom: var(--border-hairline) solid var(--token-border);
   padding-bottom: var(--space-14); margin-bottom: var(--space-12); }
 .tempo-search__head h1 { font-size: clamp(var(--font-size-8xl), 4.5vw, var(--font-size-11xl));
   margin-top: var(--space-4); }
-.tempo-search__form { display: flex; gap: var(--space-5); flex-wrap: wrap;
+.tempo-search__query { display: flex; gap: var(--space-5); flex-wrap: wrap;
   margin-top: var(--space-12); max-width: 44rem; }
 .tempo-search__input { flex: 1 1 18rem; min-height: 3rem; font-size: var(--font-size-lg); }
 .tempo-search__input::-webkit-search-cancel-button,
 .tempo-search__input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
-.tempo-search__form .btn { min-height: 3rem; padding-inline: var(--space-12); }
+.tempo-search__query .btn { min-height: 3rem; padding-inline: var(--space-12); }
 .tempo-search__count { margin-top: var(--space-8); color: var(--token-text-secondary);
   font-size: var(--font-size-base); }
 .tempo-search__tools { display: flex; align-items: center; justify-content: space-between;
@@ -24,7 +28,7 @@
 .tempo-search .tempo-filter-backdrop[hidden] { display: none; }
 .tempo-search__filter-btn { position: relative;
   z-index: calc(var(--z-drawer) + 1); }
-.tempo-search__panel { position: absolute; top: calc(100% + var(--space-4)); left: 0;
+.tempo-search__price-panel { position: absolute; top: calc(100% + var(--space-4)); left: 0;
   z-index: calc(var(--z-drawer) + 1); background: var(--token-bg);
   border: var(--border-hairline) solid var(--token-border);
   border-radius: var(--token-radius); padding: var(--space-10); width: 18rem; }
@@ -33,6 +37,7 @@
   font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
 .tempo-search__sort { display: flex; align-items: center; gap: var(--space-5);
   font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+.tempo-search__select.sr-only { width: 0.0625rem; }
 .tempo-search__select { width: auto; min-height: 2.25rem; padding-block: var(--space-3); }
 .tempo-search__grid { display: grid; grid-template-columns: repeat(4, 1fr);
   gap: var(--space-14) var(--space-8); }
@@ -61,5 +66,5 @@
   .tempo-search__input::placeholder { font-size: var(--font-size-sm); }
   .tempo-search__grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-12) var(--space-6); }
   .tempo-search__empty { padding: var(--space-14) var(--space-10); }
-  .tempo-search__panel { width: min(18rem, 86vw); }
+  .tempo-search__price-panel { width: min(18rem, 86vw); }
 }
