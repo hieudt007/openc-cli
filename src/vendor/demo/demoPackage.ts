@@ -24,7 +24,7 @@ export const COLLECTION_TOKEN_PREFIX = "@collection:";
 
 /** CustomObject slugs whose records are packaged verbatim (entityId + data). */
 /** What a booking theme displays. Booking rows hold customer data and are never packaged. */
-export const BOOKING_RESOURCE_OBJECTS = ["course_classes", "course_lessons", "hotel_room_types", "restaurant_slots"] as const;
+export const BOOKING_RESOURCE_OBJECTS = ["course_lessons", "hotel_room_types", "restaurant_slots"] as const;
 export const PACKAGED_RECORD_OBJECTS = ["menus", "product_reviews", ...BOOKING_RESOURCE_OBJECTS] as const;
 
 export interface DemoManifest {

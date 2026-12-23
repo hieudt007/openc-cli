@@ -8,8 +8,7 @@ import { BOOKING_RESOURCE_OBJECTS, type DemoRecord } from "../vendor/demo/demoPa
 
 /** Fields web-base marks public, per object. Anything else never reaches Liquid. */
 const PUBLIC_FIELDS: Record<(typeof BOOKING_RESOURCE_OBJECTS)[number], { name: string; fields: string[] }> = {
-  course_classes: { name: "Lớp học", fields: ["name", "image", "description", "startDate", "price", "capacity"] },
-  course_lessons: { name: "Bài học", fields: ["name", "classId", "position"] },
+  course_lessons: { name: "Bài học", fields: ["name", "productId", "position"] },
   hotel_room_types: { name: "Loại phòng", fields: ["name", "image", "description", "price", "capacity", "maxGuests"] },
   restaurant_slots: { name: "Khung giờ", fields: ["name", "capacity"] },
 };
@@ -23,6 +22,8 @@ export function bookingMetaobjects(records: Record<string, DemoRecord[]>): Recor
     const { name, fields } = PUBLIC_FIELDS[slug];
     const values = rows.map((r) => ({
       ...Object.fromEntries(fields.filter((k) => r.data[k] !== undefined).map((k) => [k, r.data[k]])),
+      // A packaged lesson names its course by slug; the preview's product id is the slug.
+      ...(r.data.productSlug !== undefined ? { productId: r.data.productSlug } : {}),
       id: r.entityId,
     }));
     out[slug] = { type: slug, name, values_count: values.length, values };
@@ -30,10 +31,10 @@ export function bookingMetaobjects(records: Record<string, DemoRecord[]>): Recor
   return out;
 }
 
-type Kind = "course" | "hotel" | "restaurant";
-const RESOURCE: Record<Kind, string> = { course: "course_classes", hotel: "hotel_room_types", restaurant: "restaurant_slots" };
+type Kind = "hotel" | "restaurant";
+const RESOURCE: Record<Kind, string> = { hotel: "hotel_room_types", restaurant: "restaurant_slots" };
 type Booking = { resourceId: string; phone: string; from: string; to: string; quantity: number; guests: number };
-const booked: Record<Kind, Booking[]> = { course: [], hotel: [], restaurant: [] };
+const booked: Record<Kind, Booking[]> = { hotel: [], restaurant: [] };
 
 export type BookingResult = { status: number; body: Record<string, unknown> };
 
@@ -53,9 +54,8 @@ const date = (raw: unknown, field: string): string => {
   return s;
 };
 
-/** Half-open `[from, to)`. A course has no dates, a restaurant booking is one day. */
+/** Half-open `[from, to)`. A restaurant booking is one day. */
 function span(kind: Kind, req: Record<string, unknown>): { from: string; to: string } {
-  if (kind === "course") return { from: "", to: "" };
   const from = date(req.checkIn && kind === "hotel" ? req.checkIn : req.date, kind === "hotel" ? "checkIn" : "date");
   let to = day(1, new Date(from));
   if (kind === "hotel") {
@@ -69,7 +69,6 @@ function span(kind: Kind, req: Record<string, unknown>): { from: string; to: str
 function remaining(kind: Kind, resource: Record<string, unknown>, id: string, stay: { from: string; to: string }): number {
   const capacity = Number(resource.capacity) || 0;
   const rows = booked[kind].filter((b) => b.resourceId === id);
-  if (kind === "course") return Math.max(0, capacity - rows.length);
   if (kind === "restaurant") {
     return Math.max(0, capacity - rows.filter((b) => b.from === stay.from).reduce((n, b) => n + b.guests, 0));
   }
@@ -109,11 +108,8 @@ export function handleBooking(
     }
     const stay = span(kind, req);
     const free = remaining(kind, resource, id, stay);
-    const wanted = kind === "hotel" ? quantity : kind === "restaurant" ? guests : 1;
+    const wanted = kind === "hotel" ? quantity : guests;
     if (wanted > free) throw new Rejected(`Not enough availability: ${free} left.`, 409);
-    if (kind === "course" && booked.course.some((b) => b.resourceId === id && b.phone === phone)) {
-      throw new Rejected("This phone number is already enrolled.", 409);
-    }
     const maxGuests = Number(resource.maxGuests) || 0;
     if (kind === "hotel" && maxGuests > 0 && guests > maxGuests * quantity) {
       throw new Rejected("Too many guests for the rooms selected.");

@@ -951,12 +951,12 @@ export async function handleMockApi(
       return true;
     }
 
-    // --- Booking plugins (course / hotel / restaurant), see theme-dev/bookings.ts ---
-    const booking = /^\/api\/public\/bookings\/(course|hotel|restaurant)(\/availability)?$/.exec(pathname);
+    // --- Booking plugins (hotel / restaurant), see theme-dev/bookings.ts ---
+    const booking = /^\/api\/public\/bookings\/(hotel|restaurant)(\/availability)?$/.exec(pathname);
     if (booking && method === (booking[2] ? "GET" : "POST")) {
       const input = booking[2] ? Object.fromEntries(query) : await readBody(req);
       const metaobjects = (store.getShop().metaobjects ?? {}) as Record<string, unknown>;
-      const result = handleBooking(booking[2] ? "availability" : "book", booking[1] as "course" | "hotel" | "restaurant", input, metaobjects);
+      const result = handleBooking(booking[2] ? "availability" : "book", booking[1] as "hotel" | "restaurant", input, metaobjects);
       sendJson(res, result.status, result.body);
       return true;
     }
@@ -1107,6 +1107,11 @@ export async function handleMockApi(
     // The preview has no sign-in, so the visitor is always a guest.
     if (method === "GET" && pathname === "/api/customer/me") {
       sendJson(res, 401, { authenticated: false, customer: null });
+      return true;
+    }
+    // Course lessons and progress need a signed-in buyer, as on web-base.
+    if (/^\/api\/customer\/courses\/[^/]+(\/lessons\/[^/]+)?$/.test(pathname)) {
+      sendError(res, 401, "Sign in to view your course.");
       return true;
     }
     const reviewMatch = /^\/products\/([^/]+)\/reviews$/.exec(pathname);
