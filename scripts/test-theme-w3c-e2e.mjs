@@ -534,7 +534,38 @@ async function main() {
           };
         });
         assert(revZoomState.open && revZoomState.zoomed && !revZoomState.backdropBg.includes('rgba(0, 0, 0, 0)'), `Review lightbox zoom/backdrop broken: ${JSON.stringify(revZoomState)}`);
-        return `variant ${varResult.beforeId}->${varResult.afterId}, sticky OK, zoom + review lightbox (${revZoomState.counter}) OK`;
+
+        // W3C Runtime DOM & ARIA check (nested interactive, img alt, duplicate id, tablist exclusivity)
+        const w3cAudit = await page.evaluate(() => {
+          const issues = [];
+          const nested = document.querySelectorAll('a a, a button, button a, button button');
+          if (nested.length > 0) issues.push(`nested interactive elements: ${nested.length}`);
+          const missingAlt = [...document.querySelectorAll('img')].filter((img) => !img.hasAttribute('alt')).length;
+          if (missingAlt > 0) issues.push(`img missing alt: ${missingAlt}`);
+          const seenIds = new Set();
+          const dupIds = [];
+          document.querySelectorAll('[id]').forEach((el) => {
+            const id = el.id;
+            if (!id) return;
+            if (seenIds.has(id)) dupIds.push(id);
+            seenIds.add(id);
+          });
+          if (dupIds.length > 0) issues.push(`duplicate ids: ${dupIds.slice(0, 5).join(', ')}`);
+          document.querySelectorAll('[role="tablist"]').forEach((tl) => {
+            const tabs = [...tl.querySelectorAll('[role="tab"]')];
+            if (tabs.length > 1) {
+              tabs[tabs.length - 1].click();
+              const selected = tabs.filter((t) => t.getAttribute('aria-selected') === 'true');
+              const activeCls = tabs.filter((t) => t.classList.contains('is-active'));
+              if (selected.length !== 1) issues.push(`tablist aria-selected count=${selected.length}`);
+              if (activeCls.length > 1) issues.push(`tablist .is-active count=${activeCls.length}`);
+            }
+          });
+          return issues;
+        });
+        assert(w3cAudit.length === 0, `W3C DOM/ARIA audit failed: ${w3cAudit.join('; ')}`);
+
+        return `variant ${varResult.beforeId}->${varResult.afterId}, sticky OK, zoom + review lightbox (${revZoomState.counter}) + W3C DOM/ARIA OK`;
       } finally {
         await page.keyboard.press('Escape').catch(() => {});
         await delay(350);
@@ -815,6 +846,12 @@ async function main() {
 
       // Customer Chat open + close
       const chatInit = page.waitForResponse((res) => res.url().includes('/api/customer-chat/init') && res.status() === 200);
+      // Themes with several contact buttons keep the chat one inside the floating menu: open it first, as a shopper does.
+      const chatHidden = await page.evaluate(() => getComputedStyle(document.querySelector('[data-chat-toggle]')).visibility === 'hidden');
+      if (chatHidden) {
+        await page.click('[data-fab-toggle]');
+        await delay(350);
+      }
       await page.click('[data-chat-toggle]');
       await chatInit;
       await delay(350);

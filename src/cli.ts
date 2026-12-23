@@ -848,6 +848,7 @@ async function runThemeChecks(themeDir: string): Promise<boolean> {
   const tsx = resolveTsxCli();
   const gates: Array<{ name: string; file: string; runner: "tsx" | "node" }> = [
     { name: "Liquid", file: "scripts/validateThemeLiquid.ts", runner: "tsx" },
+    { name: "W3C HTML/ARIA", file: "scripts/validateThemeW3cHtml.mjs", runner: "node" },
     { name: "CSS", file: "scripts/validateThemeCss.ts", runner: "tsx" },
     { name: "JS", file: "scripts/validateThemeJs.ts", runner: "tsx" },
     { name: "Multilingual", file: "scripts/validateThemeMultilingual.ts", runner: "tsx" },
