@@ -109,8 +109,9 @@
      to the summary/pay-button copies so they never go stale. Until a
      province is chosen (delivery), shipping is unknown, so no copy may
      present the subtotal as the final total or a pay amount: totals show
-     an em dash, the grand-total row says why, and the pay button asks for
-     the province instead. Core still owns validation on submit. */
+     the amount due so far plus "+ shipping", the shipping row says it is
+     pending, and the pay button asks for the province instead of showing
+     an amount. Core still owns validation on submit. */
   var totals = document.querySelectorAll("[data-checkout-total]");
   if (totals.length) {
     var province = document.querySelector("[data-checkout-province]");
@@ -118,6 +119,7 @@
     var payLabel = payBtn && payBtn.querySelector("[data-pay-label]");
     var paySep = payBtn && payBtn.querySelector("[data-pay-sep]");
     var totalLabel = document.querySelector("[data-checkout-total-label]");
+    var shippingEl = document.querySelector("[data-checkout-shipping]");
     var pending = function () {
       if (!province || province.disabled || province.value) return false;
       var method = document.querySelector('input[name="fulfillmentMethod"]:checked');
@@ -128,14 +130,18 @@
       if (applying) return;
       applying = true;
       var isPending = pending();
-      var text = isPending ? "—" : totals[0].textContent;
+      var base = totals[0].textContent.replace(/\s*\+ shipping$/, "");
+      var text = isPending ? base + " + shipping" : base;
       totals.forEach(function (el) { if (el.textContent !== text) el.textContent = text; });
+      if (shippingEl && isPending && shippingEl.textContent !== "Pending — select province") {
+        shippingEl.textContent = "Pending — select province";
+      }
       if (payBtn) payBtn.setAttribute("data-total-pending", isPending ? "true" : "false");
       if (payLabel) payLabel.textContent = isPending ? "Select province to pay" : "Pay now";
       if (paySep) paySep.hidden = isPending;
       var payTotal = payBtn && payBtn.querySelector("[data-checkout-total]");
       if (payTotal) payTotal.hidden = isPending;
-      if (totalLabel) totalLabel.textContent = isPending ? "Total (before shipping)" : "Total";
+      if (totalLabel) totalLabel.textContent = isPending ? "Total before shipping" : "Total";
       applying = false;
     };
     new MutationObserver(sync).observe(totals[0], { childList: true, characterData: true, subtree: true });
