@@ -544,6 +544,21 @@ for (const file of [...layoutFiles, ...snippetFiles, ...templateFiles]) {
   }
 }
 
+// 2b. A language <select> only works inside a localization form: core JS calls
+// `select.form.submit()` and the server reads `locale_code` and `return_to`.
+for (const file of [...layoutFiles, ...sectionFiles, ...snippetFiles]) {
+  const code = file.content.replace(/\{%-?\s*(comment|schema)\b[\s\S]*?\{%-?\s*end\1\s*-?%\}/g, '');
+  const forms = code.match(/\{%-?\s*form\s+['"]localization['"][\s\S]*?\{%-?\s*endform|<form\b[^>]*action=['"]\/localization['"][\s\S]*?<\/form>/g) || [];
+  // Each character has one way to match (liquid tag, lone brace, plain), so no backtracking blow-up.
+  const selects = code.match(/<select\b(?:\{%[\s\S]*?%\}|\{\{[\s\S]*?\}\}|\{(?![%{])|[^>{])*>/g) || [];
+  for (const tag of selects.filter((t) => /\bdata-locale-select\b/.test(t))) {
+    const form = forms.find((f) => f.includes(tag));
+    if (!form) fail(file.relPath, "Language switcher is dead: put <select data-locale-select> inside {% form 'localization' %}.");
+    else if (!/name=['"]return_to['"]/.test(form)) fail(file.relPath, 'Language switcher form needs a hidden input name="return_to".');
+    if (!/\bname=['"]locale_code['"]/.test(tag)) fail(file.relPath, 'Language <select> needs name="locale_code".');
+  }
+}
+
 // 3. Enforce per-file contracts from section-contracts.json
 let verifiedContractCount = 0;
 for (const [relPath, contract] of Object.entries(fileContracts)) {

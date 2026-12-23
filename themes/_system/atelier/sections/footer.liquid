@@ -75,9 +75,12 @@
       {%- if section.settings.contact_email != blank -%}<a href="mailto:{{ section.settings.contact_email }}">{{ section.settings.contact_email | escape }}</a>{%- endif -%}
     </p>
     {%- if section.settings.show_locale_selector and localization.available_languages.size > 1 -%}
-      <select id="FooterLocale-{{ section.id }}" data-locale-select data-path="{{ request.path }}" aria-label="{{ 'Language' | t }}">
+      {% form 'localization' %}
+        <input type="hidden" name="return_to" value="{{ request.path | default: '/' | escape }}">
+        <select id="FooterLocale-{{ section.id }}" name="locale_code" data-locale-select data-path="{{ request.path }}" aria-label="{{ 'Language' | t }}">
         {%- for language in localization.available_languages -%}<option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.name }}</option>{%- endfor -%}
       </select>
+      {% endform %}
     {%- endif -%}
     {%- if section.settings.legal_text != blank -%}<small>{{ section.settings.legal_text | escape }}</small>{%- endif -%}
     <small>© {{ 'now' | date: '%Y' }} {{ section.settings.copyright_name | default: shop.name | escape }}{% if section.settings.business_license != blank %} · {{ section.settings.business_license | escape }}{% endif %}</small>

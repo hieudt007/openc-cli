@@ -950,6 +950,21 @@ export async function handleMockApi(
       return true;
     }
 
+    // --- Language switcher (POST /localization), same cookies and redirect as web-base ---
+    if (method === "POST" && pathname === "/localization") {
+      const body = await readBody(req);
+      const locale = String(body.locale_code ?? body.locale ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 12) || "vi";
+      const returnTo = String(body.return_to ?? "");
+      // Local paths only: "//host" and "/\\host" would leave the preview.
+      const back = /^\/(?![\/\\])[^\s]*$/.test(returnTo) ? returnTo : "/";
+      res.writeHead(303, {
+        Location: back,
+        "Set-Cookie": ["locale", "lang"].map((name) => `${name}=${locale}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax`),
+      });
+      res.end();
+      return true;
+    }
+
     // --- Contact / newsletter (POST /contact) ---
     if (method === "POST" && pathname === "/contact") {
       const body = await readBody(req);

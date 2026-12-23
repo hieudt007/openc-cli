@@ -49,9 +49,12 @@
     <a class="a-btn a-btn--solid" href="{% if customer == blank or settings.preview_signed_out %}{{ routes.account_login_url }}{% else %}{{ routes.account_url }}{% endif %}">{{ 'Sign in' | t }}</a>
     <a class="a-btn" href="/account/register">{{ 'Register' | t }}</a>
     {%- if localization.available_languages.size > 1 -%}
-      <select id="MobileDrawerLocale" data-locale-select data-path="{{ request.path }}" aria-label="{{ 'Language' | t }}">
+      {% form 'localization' %}
+        <input type="hidden" name="return_to" value="{{ request.path | default: '/' | escape }}">
+        <select id="MobileDrawerLocale" name="locale_code" data-locale-select data-path="{{ request.path }}" aria-label="{{ 'Language' | t }}">
         {%- for language in localization.available_languages -%}<option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.name }}</option>{%- endfor -%}
       </select>
+      {% endform %}
     {%- endif -%}
   </div>
 </div>

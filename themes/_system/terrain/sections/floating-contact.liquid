@@ -28,9 +28,9 @@
     data-chat-toggle
     data-button-hover-override
     aria-label="{{ toggle_label | escape }}"
+    title="{{ toggle_label | escape }}"
   >
-    {%- render 'icon', name: toggle_icon, size: 18 -%}
-    <span>{{ toggle_label }}</span>
+    {%- render 'icon', name: toggle_icon, size: 22 -%}
   </button>
 
   <div class="t-fab__menu" data-fab-menu hidden>
@@ -86,7 +86,7 @@
   aria-hidden="true"
 >
   <div class="t-overlay__backdrop" data-close-overlay></div>
-  <div class="t-overlay__panel t-cart-panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="Chat">
+  <div class="t-overlay__panel t-cart-panel t-chat-panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="Chat">
     <div class="t-cart-head" data-chat-header>
       <span data-chat-icon>{%- render 'icon', name: 'message-circle', size: 18 -%}</span>
       <strong class="t-cart-title">Terrain Support</strong>

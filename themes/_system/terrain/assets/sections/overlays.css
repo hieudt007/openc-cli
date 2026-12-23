@@ -770,3 +770,30 @@ customer-chat:has([data-chat-drawer][data-opening="true"]) .t-fab {
   background: var(--token-text);
   color: var(--token-text-inverse);
 }
+
+/* Chat on phones: full screen, slides up from the bottom. */
+@media (max-width: 768px) {
+  .t-overlay__panel.t-chat-panel {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+    transform: translateY(100%);
+  }
+
+  .t-overlay[data-open="true"] .t-overlay__panel.t-chat-panel,
+  .t-overlay[data-opening="true"] .t-overlay__panel.t-chat-panel {
+    transform: translateY(0);
+  }
+
+  /* The cookie banner shares the modal layer and would cover the composer. */
+  body:has([data-chat-drawer][data-open="true"]) .t-cookie {
+    display: none;
+  }
+
+  .t-chat-panel .t-chat-body {
+    flex: 1;
+    min-height: 0;
+  }
+}

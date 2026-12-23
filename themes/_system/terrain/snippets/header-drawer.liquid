@@ -29,13 +29,16 @@
     {%- if localization.available_languages.size > 1 -%}
       <div style="margin-top: var(--space-6);">
         <label for="MobileDrawerLocale" class="sr-only">{{ 'Language' | t }}</label>
-        <select id="MobileDrawerLocale" data-locale-select="" style="padding: var(--space-2); border-radius: var(--token-radius);">
+        {% form 'localization' %}
+          <input type="hidden" name="return_to" value="{{ request.path | default: '/' | escape }}">
+          <select id="MobileDrawerLocale" name="locale_code" data-locale-select="" style="padding: var(--space-2); border-radius: var(--token-radius);">
           {%- for lang in localization.available_languages -%}
             <option value="{{ lang.iso_code }}" {% if lang.iso_code == localization.language.iso_code %}selected{% endif %}>
               {{ lang.iso_code | upcase }}
             </option>
           {%- endfor -%}
         </select>
+        {% endform %}
       </div>
     {%- endif -%}
   </div>

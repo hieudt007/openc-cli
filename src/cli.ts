@@ -486,14 +486,17 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
   }
 
   // `localization`: language + available languages from the demo manifest
-  // locales (en + vi for the muse demo). The current language stays "en"
-  // to match request.locale; only the list is real data.
+  // locales (en + vi for the muse demo). The current one is the `locale`
+  // cookie set by POST /localization, "en" until the switcher is used.
   const demoLocales = Array.isArray(shop["locales"]) ? (shop["locales"] as unknown[]).map(String) : ["en"];
   const availableLanguages = (demoLocales.length > 0 ? demoLocales : ["en"]).map((code) => ({
     iso_code: code,
     name: code === "vi" ? "Vietnamese" : "English",
     endonym_name: code === "vi" ? "Tiếng Việt" : "English",
   }));
+
+  const wantedLocale = parseCookies(env.req)["locale"] ?? "en";
+  const currentLocale = demoLocales.includes(wantedLocale) ? wantedLocale : "en";
 
   const cart = await resolveCart(env.store, env.carts, env.req);
 
@@ -536,7 +539,7 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
     pages: pagesDrop,
     customer: buildStubCustomer(),
     localization: {
-      language: { iso_code: "en" },
+      language: { iso_code: currentLocale },
       available_languages: availableLanguages,
     },
     cart,
@@ -546,7 +549,7 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
     request: {
       path: pagePath,
       host: env.req.headers.host ?? "",
-      locale: { iso_code: "en" },
+      locale: { iso_code: currentLocale },
     },
     content_for_header: "",
     canonical_url: `${env.baseUrl}${pagePath}`,
