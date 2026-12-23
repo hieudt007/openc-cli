@@ -22,7 +22,7 @@
     <header class="pn-account__head">
       <div>
         <h1 class="pn-account__title">/{{ section.settings.heading | default: 'your account' | downcase | escape }}</h1>
-        <p class="pn-account__hello">Hello — your orders, saved items and details live here.</p>
+        <p class="pn-account__hello">Your orders, saved items and details live here.</p>
       </div>
       <button type="button" class="button button--outline" data-customer-logout>Sign out</button>
     </header>
@@ -43,7 +43,7 @@
         <div class="pn-empty pn-account__empty">
           <h3>no orders yet</h3>
           <p>Your refill history will live here after your first order.</p>
-          <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>
+          <a class="button" href="{{ routes.all_products_collection_url | escape }}">Start your first order</a>
         </div>
       {%- endif -%}
     </section>
@@ -53,7 +53,7 @@
       <div class="pn-empty pn-account__empty" data-account-wishlist-empty>
         <h3>nothing saved yet</h3>
         <p>Tap the heart on any product to keep it here for your next refill.</p>
-        <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>
+        <a class="button button--outline" href="{{ routes.all_products_collection_url | escape }}">Find something to save</a>
       </div>
     </section>
     <section class="pn-account__block">

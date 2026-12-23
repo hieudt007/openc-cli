@@ -73,6 +73,11 @@
 
           {%- endfor -%}
           <button type="button" class="pn-cart__clear" data-cart-clear>Clear basket</button>
+          <ul class="pn-cart__notes">
+            <li>{% icon 'package' %}<span>Packed in returnable jars and paper — hand the empties back on your next delivery.</span></li>
+            <li>{% icon 'truck' %}<span>Delivery Tuesday to Saturday, or pick up at 12 Nguyen Hue, District 1.</span></li>
+            <li>{% icon 'check-circle' %}<span>Anything damaged or past its best is replaced or refunded within 48 hours.</span></li>
+          </ul>
           {%- if cart.cross_sells.size > 0 -%}
             <h2 class="pn-cart__cross-head">Frequently bought together</h2>
             <div class="pn-cart__cross">
@@ -95,7 +100,7 @@
             <p data-cart-coupon-status role="status"></p>
           </form>
           <label class="field"><span class="field__label">Order note</span>
-            <textarea id="CartNote" class="field__input" data-cart-note-input rows="3">{{ cart.note | escape }}</textarea></label>
+            <textarea id="CartNote" class="field__input field__input--note" data-cart-note-input rows="3">{{ cart.note | escape }}</textarea></label>
           <dl class="pn-cart__totals">
             <div><dt>Subtotal</dt><dd class="price">{{ cart.items_subtotal_price | money }}</dd></div>
             {%- if cart.total_discount > 0 -%}
