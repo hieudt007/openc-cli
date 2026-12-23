@@ -1,0 +1,18 @@
+.hero-slide { position: relative; min-height: min(86dvh, 51.25rem); display: flex; align-items: flex-end; justify-content: center; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-forest); }
+.hero-slide__media { position: absolute; inset: 0; }
+.hero-slide__media img, .hero-slide__media picture { width: 100%; height: 100%; object-fit: cover; }
+.hero-slide__field { position: absolute; inset: 0; background: linear-gradient(180deg, var(--color-sky) 0%, var(--color-quote-blue) 34%, var(--color-sage) 55%, var(--color-forest) 100%); }
+.hero-slide__rows { position: absolute; inset: 52% -20% -10% -20%; background: repeating-linear-gradient(100deg, transparent 0 46px, rgb(5 61 48 / 0.35) 46px 50px); transform: perspective(var(--space-32)) rotateX(38deg); transform-origin: top; }
+.hero-slide__sun { position: absolute; top: 16%; right: 14%; width: 4.625rem; height: 4.625rem; border-radius: 50%; background: var(--color-lime); }
+.hero-slide__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(5 61 48 / 0.18), rgb(5 61 48 / 0.08) 34%, rgb(5 61 48 / 0.38) 62%, rgb(5 61 48 / 0.72)); }
+.hero-slide__scrim--light { opacity: var(--opacity-muted); }
+.hero-slide__scrim--dark { opacity: 1; }
+.hero-slide__content { position: relative; z-index: var(--z-base); text-align: center; color: var(--color-white); padding: var(--space-16) var(--page-gutter) var(--space-14); max-width: 55rem; display: flex; flex-direction: column; align-items: center; gap: var(--space-5); }
+.hero-slide__heading { color: var(--color-white); font-size: var(--font-size-display); font-weight: var(--font-weight-light); }
+.hero-slide__sub { font-size: var(--font-size-md); max-width: 34rem; color: rgb(255 255 255 / 0.92); }
+.hero-slide__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); margin-top: var(--space-2); }
+@media (max-width: 700px) {
+  .hero-slide { min-height: 62dvh; }
+  .hero-slide__content { padding: var(--space-10) var(--page-gutter) var(--space-8); gap: var(--space-4); }
+  .hero-slide__actions { gap: var(--space-3); margin-top: 0; }
+}

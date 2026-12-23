@@ -1,0 +1,27 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ shop.name | escape }} - Gift card</title>
+    {{ 'tokens.css' | asset_url | stylesheet_tag }}
+    {% render 'theme-variables' %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body class="color-scheme-1">
+    <main class="container container--narrow section-pad gift-card">
+      <div class="gift-card__logo">{{ shop.name | escape }}</div>
+      <h1 class="h1">Gift card</h1>
+      <div class="gift-card__panel">
+        <div class="gift-card__balance">{{ gift_card.balance | money | escape }}</div>
+        {%- if gift_card.code != blank -%}
+          <div class="gift-card__code">{{ gift_card.code | escape }}</div>
+        {%- endif -%}
+        <p class="gift-card__note">Use this gift card code at checkout to redeem your balance.</p>
+      </div>
+      <a href="{{ routes.all_products_collection_url | default: '/products' | escape }}" class="button button--lg">Continue shopping</a>
+    </main>
+  </body>
+</html>
