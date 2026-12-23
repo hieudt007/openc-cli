@@ -130,7 +130,7 @@
               {%- if card_rating > 0 or block.settings.show_zero_rating -%}
                 <p class="pdp__rating" {{ block.shopify_attributes }}>
                   <span class="pdp__stars" aria-hidden="true">
-                    {%- for i in (1..5) -%}{% icon 'star', class: 'icon pdp__star' %}{%- endfor -%}
+                    {%- for i in (1..5) -%}{%- if i <= card_rating -%}{% icon 'star', class: 'icon pdp__star is-filled' %}{%- else -%}{% icon 'star', class: 'icon pdp__star' %}{%- endif -%}{%- endfor -%}
                   </span>
                   <span>{{ card_rating }} · {{ card_rev_count }} reviews</span>
                 </p>
@@ -164,8 +164,7 @@
                       <div class="pdp__options">
                         {%- for value in option.values -%}
                           <label class="pdp__option">
-                            <input type="radio" name="option-{{ section.id }}-{{ option.position }}" value="{{ value | escape }}"
-                              {% if option.selected_value == value %}checked{% endif %}>
+                            <input type="radio" name="option-{{ section.id }}-{{ option.position }}" value="{{ value | escape }}">
                             <span>{{ value | escape }}</span>
                           </label>
                         {%- endfor -%}
@@ -173,6 +172,7 @@
                     </fieldset>
                   {%- endfor -%}
                   <script type="application/json">{{ product.variants | json }}</script>
+                  <p class="pdp__variant-message" data-variant-message hidden>Please choose an option first.</p>
                 </variant-picker>
               {%- endunless -%}
             {%- when 'quantity_selector' -%}

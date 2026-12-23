@@ -24,14 +24,15 @@
       </nav>
       <h1 class="listing__title">{{ section.settings.heading | default: 'Collections' | escape }}</h1>
       <p class="listing__desc">Three shelves, one standard: everything here leaves the soil better.</p>
-      <p class="listing__count"><span class="badge badge--sky">{{ collections.size }} collections</span></p>
+{%- assign shelf_count = 0 -%}{%- for collection in collections -%}{%- if collection.handle != 'all' and collection.products_count > 0 -%}{%- assign shelf_count = shelf_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      <p class="listing__count"><span class="badge badge--sky">{{ shelf_count }} collections</span></p>
     </div>
   </div>
   <div class="container">
     {%- if collections.size > 0 -%}
       <div class="collections-page__grid">
         {%- for collection in collections -%}
-          {%- if collection.handle != 'all' -%}
+          {%- if collection.handle != 'all' and collection.products_count > 0 -%}
             <a class="collection-tile" href="{{ collection.url | escape }}" data-product-card>
               <span class="collection-tile__media" data-card-media>
                 {%- if collection.image != blank -%}

@@ -45,7 +45,7 @@
     {%- for block in section.blocks -%}
       {%- case block.type -%}
         {%- when 'contact_link' -%}
-          <a class="floating-contact__action" href="{{ block.settings.url | escape }}" data-fab-action
+          <a class="floating-contact__action" href="{{ block.settings.url | escape }}" data-fab-action aria-label="{{ block.settings.label | escape }}" title="{{ block.settings.label | escape }}"
             {% if block.settings.open_new_tab %}target="_blank" rel="noopener"{% endif %} {{ block.shopify_attributes }}>
             <span class="floating-contact__action-icon floating-contact__action-icon--{{ block.settings.button_tone | default: 'primary' | escape }}">
               {%- if block.settings.icon_image != blank -%}
@@ -54,15 +54,13 @@
                 {% icon block.settings.icon %}
               {%- endif -%}
             </span>
-            <span>{{ block.settings.label | escape }}</span>
           </a>
         {%- when 'ai_chat' -%}
           <customer-chat {{ block.shopify_attributes }}>
-            <button type="button" class="floating-contact__action" data-chat-toggle data-fab-action aria-expanded="false">
+            <button type="button" class="floating-contact__action" data-chat-toggle data-fab-action aria-expanded="false" aria-label="{{ block.settings.label | default: 'Ask Loam' | escape }}" title="{{ block.settings.label | default: 'Ask Loam' | escape }}">
               <span class="floating-contact__action-icon floating-contact__action-icon--{{ block.settings.button_tone | default: 'primary' | escape }}">
                 {% icon block.settings.icon | default: 'message-circle' %}
               </span>
-              <span>{{ block.settings.label | default: 'Ask Loam' | escape }}</span>
             </button>
             <div id="CustomerChatDrawer" class="drawer chat-drawer" data-overlay="drawer" data-chat-drawer
               data-panel-style="{{ ai_panel_style | escape }}" data-require-contact="{{ block.settings.require_contact | default: 'optional' | escape }}"
@@ -145,7 +143,6 @@
   <button type="button" class="floating-contact__toggle" data-fab-toggle aria-expanded="false"
     aria-label="{{ section.settings.toggle_label | default: 'Contact' | escape }}">
     {% icon section.settings.toggle_icon | default: 'message-circle' %}
-    <span class="floating-contact__toggle-label">{{ section.settings.toggle_label | default: 'Contact' | escape }}</span>
   </button>
   <p class="sr-only">{{ section.blocks.size }} contact options</p>
 </floating-contact>

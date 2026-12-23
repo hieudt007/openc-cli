@@ -15,7 +15,7 @@
 .site-footer__river { position: absolute; left: -10%; right: -10%; top: 62%; height: 5.625rem; border-top: var(--border-width) solid rgb(178 206 231 / 0.65); border-radius: 50%; transform: rotate(-6deg); }
 .site-footer__marker { position: absolute; left: var(--x); top: var(--y); width: 0.6875rem; height: 0.6875rem; border-radius: 50%; background: var(--color-lime); }
 .site-footer__marker::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--color-lime); animation: loam-pulse var(--duration-marker) var(--ease) infinite; }
-.site-footer__grid { display: grid; grid-template-columns: 1.4fr repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-10); padding-block: var(--space-12); border-top: var(--border-width) solid rgb(255 255 255 / 0.18); }
+.site-footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: var(--space-10); padding-block: var(--space-12); border-top: var(--border-width) solid rgb(255 255 255 / 0.18); }
 .site-footer__logo { font-family: var(--font-heading); font-size: var(--font-size-logo-lg); font-weight: var(--font-weight-normal); margin-bottom: var(--space-3); }
 .site-footer__muted { color: var(--color-sage); font-size: var(--font-size-sm); margin-bottom: var(--space-2); max-width: var(--max-w-xs); }
 .site-footer__col-heading { color: var(--color-white); font-family: var(--font-body); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-caps); text-transform: uppercase; margin-bottom: var(--space-4); }
@@ -33,4 +33,12 @@
 @media (max-width: 560px) {
   .site-footer__grid { grid-template-columns: 1fr; gap: var(--space-8); }
   .site-footer__bottom { flex-direction: column; align-items: flex-start; }
+}
+.site-footer__accordion summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.site-footer__accordion summary::-webkit-details-marker { display: none; }
+.site-footer__chev { width: var(--icon-sm); height: var(--icon-sm); display: none; transition: transform var(--duration) var(--ease); }
+@media (max-width: 800px) {
+  .site-footer__chev { display: block; }
+  .site-footer__accordion[open ] .site-footer__chev { transform: rotate(180deg); }
+  .site-footer__accordion { border-bottom: var(--border-width) solid var(--color-white-12); padding-bottom: var(--space-4); }
 }

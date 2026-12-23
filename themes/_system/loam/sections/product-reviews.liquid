@@ -39,7 +39,7 @@
           <h2 class="h2">{{ section.settings.heading | default: 'Customer reviews' | escape }}</h2>
           {%- if product.avgRating > 0 -%}
             <p class="reviews__summary">
-              <span class="reviews__stars" aria-hidden="true">{%- for i in (1..5) -%}{% icon 'star', class: 'icon reviews__star' %}{%- endfor -%}</span>
+              <span class="reviews__stars" aria-hidden="true">{%- for i in (1..5) -%}{%- if i <= product.avgRating -%}{% icon 'star', class: 'icon reviews__star is-filled' %}{%- else -%}{% icon 'star', class: 'icon reviews__star' %}{%- endif -%}{%- endfor -%}</span>
               <strong>{{ product.avgRating }}</strong> from {{ review_list.size }} reviews
             </p>
           {%- endif -%}
@@ -52,7 +52,7 @@
           {%- for review in review_list limit: 6 -%}
             <article class="review-card {% cycle 'review-card--blue', 'review-card--green' %}" data-review-card data-product-card>
               <p class="reviews__stars" aria-label="Rated {{ review.rating }} out of 5">
-                {%- for i in (1..5) -%}{% icon 'star', class: 'icon reviews__star' %}{%- endfor -%}
+                {%- for i in (1..5) -%}{%- if i <= review.rating -%}{% icon 'star', class: 'icon reviews__star is-filled' %}{%- else -%}{% icon 'star', class: 'icon reviews__star' %}{%- endif -%}{%- endfor -%}
               </p>
               {%- if review.title != blank -%}<h3 class="review-card__title">{{ review.title | escape }}</h3>{%- endif -%}
               <p class="review-card__comment">{{ review.comment | escape }}</p>
@@ -84,30 +84,28 @@
             <h2 class="h3">Write a review</h2>
             <button type="button" class="icon-button" data-close-overlay aria-label="Close review form">{% icon 'close' %}</button>
           </div>
-          <div data-review-form-wrap hidden>
-            <form class="reviews__form" data-review-form>
+          <div data-review-form-wrap>
+            <form class="reviews__form" data-review-form novalidate>
+              <div class="reviews__progress" aria-hidden="true"><span data-review-progress></span></div>
               <div data-review-step="1">
                 <fieldset>
-                  <legend>Your rating</legend>
+                  <legend>Your rating <span class="reviews__required" aria-hidden="true">*</span></legend>
                   <div class="reviews__rating-input">
                     {%- for i in (1..5) -%}
                       <label class="reviews__rating-option">
-                        <input type="radio" name="rating" value="{{ i }}" {% if i == 5 %}checked{% endif %}>
+                        <input type="radio" name="rating" value="{{ i }}" required>
                         <span>{{ i }} {% icon 'star', class: 'icon reviews__star' %}</span>
                       </label>
                     {%- endfor -%}
                   </div>
                 </fieldset>
-                <div class="field">
-                  <label class="field__label" for="ReviewName-{{ section.id }}">Your name</label>
-                  <input id="ReviewName-{{ section.id }}" class="field__input" type="text" name="customerName" data-review-name required autocomplete="name">
-                </div>
+                <p class="reviews__step-error" data-review-step-error hidden>Please choose a rating to continue.</p>
                 <button type="button" class="button button--full" data-review-next>Continue</button>
               </div>
               <div data-review-step="2" hidden>
                 <div class="field">
-                  <label class="field__label" for="ReviewComment-{{ section.id }}">Review</label>
-                  <textarea id="ReviewComment-{{ section.id }}" class="field__input" name="comment" data-review-comment rows="4" placeholder="What did you think of it?"></textarea>
+                  <label class="field__label" for="ReviewComment-{{ section.id }}">Review <span class="reviews__required" aria-hidden="true">*</span></label>
+                  <textarea id="ReviewComment-{{ section.id }}" class="field__input" name="comment" data-review-comment rows="4" required placeholder="What did you think of it?"></textarea>
                 </div>
                 {%- if section.settings.enable_upload -%}
                   <div class="field">
@@ -117,10 +115,29 @@
                     <input id="ReviewFiles-{{ section.id }}" type="file" name="files" accept="image/*,video/*" multiple data-review-files>
                   </div>
                 {%- endif -%}
+                <p class="reviews__step-error" data-review-step-error hidden>Please write a few words to continue.</p>
+                <div class="reviews__form-actions">
+                  <button type="button" class="button button--outline" data-review-back>Back</button>
+                  <button type="button" class="button" data-review-next>Continue</button>
+                </div>
+              </div>
+              <div data-review-step="3" hidden>
+                <div class="field">
+                  <label class="field__label" for="ReviewName-{{ section.id }}">Your name <span class="reviews__required" aria-hidden="true">*</span></label>
+                  <input id="ReviewName-{{ section.id }}" class="field__input" type="text" name="customerName" data-review-name required autocomplete="name">
+                </div>
                 <p class="reviews__status" data-review-status hidden></p>
                 <div class="reviews__form-actions">
                   <button type="button" class="button button--outline" data-review-back>Back</button>
                   <button type="submit" class="button" data-review-submit>Submit review</button>
+                </div>
+              </div>
+              <div data-review-step="done" hidden>
+                <div class="empty-state">
+                  {% icon 'check-circle', class: 'icon empty-state__icon' %}
+                  <h3>Thank you</h3>
+                  <p>Your review has been submitted for approval.</p>
+                  <button type="button" class="button" data-close-overlay>Done</button>
                 </div>
               </div>
             </form>

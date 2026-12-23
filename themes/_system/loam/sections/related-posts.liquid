@@ -17,7 +17,7 @@
 {% endcomment %}
 {{ 'sections/related-posts.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign related_blog = section.settings.blog | default: blog
+  assign related_blog = blogs[section.settings.blog] | default: section.settings.blog | default: blog
 -%}
 <div class="related-posts section-pad" data-reveal data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
   <div class="container">

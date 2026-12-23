@@ -17,7 +17,7 @@
 {% endcomment %}
 {{ 'sections/featured-blog.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign featured_blog = section.settings.blog
+  assign featured_blog = blogs[section.settings.blog] | default: section.settings.blog
 -%}
 <div class="featured-blog section-pad" data-reveal data-reveal-override="">
   <div class="container">

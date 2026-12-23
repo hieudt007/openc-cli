@@ -55,19 +55,6 @@
       </div>
     {%- endif -%}
     <div class="sticky-cart__actions">
-      {%- if section.settings.show_variant_picker and product.variants.size > 1 -%}
-        <label class="sr-only" for="StickyVariant-{{ section.id }}">Variant</label>
-        <select id="StickyVariant-{{ section.id }}" class="sticky-cart__variant" data-sticky-variant>
-          {%- for variant in product.variants -%}
-            <option value="{{ variant.id | escape }}" data-available="{{ variant.available }}"
-              data-price-raw="{{ variant.price }}" data-compare-raw="{{ variant.compare_at_price | default: 0 }}"
-              data-options="{{ variant.options | join: '||' | escape }}"
-              {% if variant.id == sticky_variant.id %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>
-              {{ variant.title | escape }}
-            </option>
-          {%- endfor -%}
-        </select>
-      {%- endif -%}
       {%- if section.settings.show_quantity -%}
         <quantity-input class="sticky-cart__qty">
           <button type="button" data-qty-step="-1" aria-label="Decrease quantity">{% icon 'minus', class: 'icon' %}</button>
@@ -82,10 +69,32 @@
           <span data-sticky-add-label>{%- if product.available -%}Add to cart{%- else -%}Sold out{%- endif -%}</span>
         </button>
       {%- endif -%}
-      <button type="button" class="icon-button sticky-cart__close" data-sticky-sheet-open data-close-overlay aria-label="Hide quick buy bar">{% icon 'close' %}</button>
     </div>
   </div>
-  <span class="sr-only" data-overlay data-overlay-panel>{{ product.variants.size }} variants</span>
+  {%- if section.settings.show_variant_picker and product.variants.size > 1 -%}
+    <div id="StickyVariantSheet-{{ section.id }}" class="sticky-sheet" data-overlay="sheet" data-sticky-sheet-open
+      aria-hidden="true" role="dialog" aria-modal="true" aria-label="Choose an option">
+      <div class="sticky-sheet__content" data-overlay-panel>
+        <div class="sticky-sheet__head">
+          <h2 class="sticky-sheet__title">{{ product.title | escape }}</h2>
+          <button type="button" class="icon-button" data-close-overlay aria-label="Close options">{% icon 'close' %}</button>
+        </div>
+        <ul class="sticky-sheet__list">
+          {%- for variant in product.variants -%}
+            <li>
+              <button type="button" class="sticky-sheet__option" data-sheet-variant
+                data-variant-id="{{ variant.id | escape }}"
+                data-options="{{ variant.options | join: '||' | escape }}"
+                {% unless variant.available %}disabled{% endunless %}>
+                <span>{{ variant.title | escape }}</span>
+                <span class="price">{%- if variant.available -%}{{ variant.price | money }}{%- else -%}Sold out{%- endif -%}</span>
+              </button>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </div>
+  {%- endif -%}
 </div>
 
 {% schema %}

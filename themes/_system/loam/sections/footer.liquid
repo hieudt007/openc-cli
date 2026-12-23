@@ -81,14 +81,16 @@
                 assign footer_menu = linklists['footer']
               endif
             -%}
-            <nav class="site-footer__col" {{ block.shopify_attributes }} aria-label="{{ block.settings.heading | escape }}">
-              <h3 class="site-footer__col-heading">{{ block.settings.heading | escape }}</h3>
-              <ul class="site-footer__links">
-                {%- for link in footer_menu.links -%}
-                  <li><a class="site-footer__link" href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
-                {%- endfor -%}
-              </ul>
-            </nav>
+            <details class="site-footer__col site-footer__accordion" {{ block.shopify_attributes }} open data-footer-accordion>
+              <summary class="site-footer__col-heading">{{ block.settings.heading | escape }}{% icon 'chevron-down', class: 'icon site-footer__chev' %}</summary>
+              <nav aria-label="{{ block.settings.heading | escape }}">
+                <ul class="site-footer__links">
+                  {%- for link in footer_menu.links -%}
+                    <li><a class="site-footer__link" href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              </nav>
+            </details>
           {%- when 'social_links' -%}
             <div class="site-footer__col" {{ block.shopify_attributes }}>
               <h3 class="site-footer__col-heading">Follow the field</h3>
