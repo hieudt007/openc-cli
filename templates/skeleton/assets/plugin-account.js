@@ -3,6 +3,29 @@
  */
 (function () {
   const WISHLIST_KEY = 'os_wishlist_v1';
+  const RETURN_KEY = 'os_login_return';
+
+  // `?return_to=` is kept for the tab: Google sign-in comes back through /account, not through this page.
+  const localPath = (value) => (value && /^\/(?![\/\\])/.test(value) ? value : '');
+  function takeReturnPath() {
+    try {
+      const path = localPath(sessionStorage.getItem(RETURN_KEY));
+      sessionStorage.removeItem(RETURN_KEY);
+      return path;
+    } catch {
+      return '';
+    }
+  }
+  try {
+    if (location.pathname.endsWith('/account/login')) {
+      const wanted = localPath(new URLSearchParams(location.search).get('return_to'));
+      if (wanted) sessionStorage.setItem(RETURN_KEY, wanted);
+      else sessionStorage.removeItem(RETURN_KEY);
+    } else if (location.pathname.endsWith('/account')) {
+      const path = takeReturnPath();
+      if (path) location.replace(path);
+    }
+  } catch { /* storage blocked: sign-in lands on the account page */ }
 
   function esc(str) {
     return String(str ?? '')
@@ -100,7 +123,7 @@
             }),
           });
           await syncWishlistAfterLogin();
-          window.location.href = '/account';
+          window.location.href = takeReturnPath() || '/account';
         } catch (err) {
           setStatus(err.message || 'Invalid verification code.', true);
         } finally {

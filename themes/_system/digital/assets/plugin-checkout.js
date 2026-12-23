@@ -25,7 +25,7 @@
     if (window.ThemeMoney && typeof window.ThemeMoney.format === 'function') {
       return window.ThemeMoney.format(amount);
     }
-    return `${Math.round(Number(amount || 0)).toLocaleString('vi-VN')}₫`;
+    return `${Math.round(Number(amount || 0)).toLocaleString('vi-VN')}\u00a0₫`;
   }
 
   function parseCartFallbackItems(cart) {

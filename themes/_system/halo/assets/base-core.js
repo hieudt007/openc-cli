@@ -57,7 +57,7 @@
       const rate = Number(body.currencyRate || 1) || 1;
 
       if (code === 'VND') {
-        return `${Math.round(num).toLocaleString('vi-VN')}₫`;
+        return `${Math.round(num).toLocaleString('vi-VN')}\u00a0₫`;
       }
       const converted = (num * rate).toLocaleString('en-US', {
         minimumFractionDigits: 2,

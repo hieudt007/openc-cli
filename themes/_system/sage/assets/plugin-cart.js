@@ -93,7 +93,7 @@
                 <a href="${url}" class="block text-xs font-medium text-fg truncate">${title}</a>
                 <div class="price text-xs">${esc(window.ThemeMoney ? window.ThemeMoney.format(price) : String(price))}</div>
               </div>
-              <button type="button" class="icon-button icon-button--outline icon-button--sm shrink-0" aria-label="Add to cart" data-quick-add="${esc(variantId)}">${plusHtml}</button>
+              <button type="button" class="icon-button icon-button--outline icon-button--sm shrink-0" aria-label="Add to cart" data-quick-add="${esc(variantId)}" data-quick-view-trigger="" data-quick-view-url="${url}">${plusHtml}</button>
             </div>
           `;
         })
