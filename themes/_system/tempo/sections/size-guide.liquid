@@ -1,0 +1,184 @@
+{% comment %}
+  NEW SECTION (no skeleton contract): size-guide.liquid (Shoe size guide)
+  Shoe-specific section from design.md: size conversion table + modal opened
+  from the PDP "Size Guide" link (data-modal-open="SizeGuideModal", plugin-ui
+  overlay hooks) + measure accordion. Settings are content only; colours,
+  spacing and motion come from global tokens.
+{% endcomment %}
+{{ 'sections/size-guide.css' | asset_url | stylesheet_tag }}
+{%- capture size_table -%}
+  <div class="tempo-size__table-wrap">
+    <table class="tempo-size__table">
+      <caption class="visually-hidden">{{ section.settings.table_caption }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">UK</th>
+          <th scope="col">EU</th>
+          <th scope="col">US Men</th>
+          <th scope="col">US Women</th>
+          <th scope="col">Foot length (cm)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'row' -%}
+            <tr>
+              <th scope="row">{{ block.settings.uk }}</th>
+              <td>{{ block.settings.eu }}</td>
+              <td>{{ block.settings.us_men }}</td>
+              <td>{{ block.settings.us_women }}</td>
+              <td>{{ block.settings.cm }}</td>
+            </tr>
+          {%- endif -%}
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+{%- endcapture -%}
+<section class="tempo-size page-width section-pad" data-reveal="" data-reveal-override=""
+  data-button-hover-override="">
+  <div class="tempo-size__layout">
+    <div class="tempo-size__copy">
+      <p class="eyebrow">Fit help</p>
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.intro != blank -%}
+        <div class="tempo-size__intro">{{ section.settings.intro }}</div>
+      {%- endif -%}
+      <button type="button" class="btn btn--light" data-modal-open="SizeGuideModal">
+        {{ section.settings.trigger_label }}
+      </button>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'tip' -%}
+          <details class="tempo-size__acc" {{ block.shopify_attributes }}{% if block.settings.open_by_default %} open{% endif %}>
+            <summary>{{ block.settings.heading }} {% render 'icon', name: 'chevron-down' %}</summary>
+            <div class="tempo-size__acc-body">{{ block.settings.content }}</div>
+          </details>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    <div class="tempo-size__chart">
+      {{ size_table }}
+      {%- if section.settings.footnote != blank -%}
+        <div class="tempo-size__footnote">{{ section.settings.footnote }}</div>
+      {%- endif -%}
+    </div>
+  </div>
+  <aside id="SizeGuideModal" class="tempo-size__modal" data-overlay=""
+    aria-hidden="true" aria-label="{{ section.settings.heading | escape }}">
+    <div class="panel--modal tempo-size__panel" data-overlay-panel="">
+      <div class="overlay-head">
+        <h2>{{ section.settings.heading }}</h2>
+        <button type="button" class="icon-btn" data-close-overlay="" aria-label="Close size guide">{% render 'icon', name: 'close' %}</button>
+      </div>
+      <div class="tempo-size__modal-body">
+        {%- if section.settings.intro != blank -%}
+          <div class="tempo-size__intro">{{ section.settings.intro }}</div>
+        {%- endif -%}
+        {{ size_table }}
+        {%- if section.settings.footnote != blank -%}
+          <div class="tempo-size__footnote">{{ section.settings.footnote }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </aside>
+</section>
+
+{% schema %}
+{
+  "name": "Size guide",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Size guide"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Intro",
+      "default": "<p>Measure your foot in the evening, heel to longest toe, and match the length in centimetres. Between sizes? Most runners prefer the larger size for long runs.</p>"
+    },
+    {
+      "type": "text",
+      "id": "trigger_label",
+      "label": "Modal button label",
+      "default": "Open size guide"
+    },
+    {
+      "type": "text",
+      "id": "table_caption",
+      "label": "Table caption (screen readers)",
+      "default": "Shoe size conversion: UK, EU, US men, US women and foot length in centimetres"
+    },
+    {
+      "type": "richtext",
+      "id": "footnote",
+      "label": "Footnote",
+      "default": "<p>Conversions are a guide only. Fit varies by style, so check the product notes and use free returns if the size is not right.</p>"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Size row",
+      "settings": [
+        { "type": "text", "id": "uk", "label": "UK", "default": "8" },
+        { "type": "text", "id": "eu", "label": "EU", "default": "42" },
+        { "type": "text", "id": "us_men", "label": "US Men", "default": "8.5" },
+        { "type": "text", "id": "us_women", "label": "US Women", "default": "10" },
+        { "type": "text", "id": "cm", "label": "Foot length (cm)", "default": "26.5" }
+      ]
+    },
+    {
+      "type": "tip",
+      "name": "Measuring tip (accordion)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "How to measure your foot"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Stand on a sheet of paper in the socks you run in. Mark your heel and longest toe, then measure the distance in centimetres and compare with the chart.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Size guide",
+      "settings": {
+        "heading": "Size guide",
+        "trigger_label": "Open size guide"
+      },
+      "blocks": [
+        { "type": "row", "settings": { "uk": "5", "eu": "38", "us_men": "5.5", "us_women": "7", "cm": "24.1" } },
+        { "type": "row", "settings": { "uk": "5.5", "eu": "38.5", "us_men": "6", "us_women": "7.5", "cm": "24.5" } },
+        { "type": "row", "settings": { "uk": "6", "eu": "39", "us_men": "6.5", "us_women": "8", "cm": "24.9" } },
+        { "type": "row", "settings": { "uk": "6.5", "eu": "40", "us_men": "7", "us_women": "8.5", "cm": "25.4" } },
+        { "type": "row", "settings": { "uk": "7", "eu": "40.5", "us_men": "7.5", "us_women": "9", "cm": "25.7" } },
+        { "type": "row", "settings": { "uk": "7.5", "eu": "41", "us_men": "8", "us_women": "9.5", "cm": "26.2" } },
+        { "type": "row", "settings": { "uk": "8", "eu": "42", "us_men": "8.5", "us_women": "10", "cm": "26.5" } },
+        { "type": "row", "settings": { "uk": "8.5", "eu": "42.5", "us_men": "9", "us_women": "10.5", "cm": "27.0" } },
+        { "type": "row", "settings": { "uk": "9", "eu": "43", "us_men": "9.5", "us_women": "11", "cm": "27.4" } },
+        { "type": "row", "settings": { "uk": "9.5", "eu": "44", "us_men": "10", "us_women": "11.5", "cm": "27.8" } },
+        { "type": "row", "settings": { "uk": "10", "eu": "44.5", "us_men": "10.5", "us_women": "12", "cm": "28.3" } },
+        { "type": "row", "settings": { "uk": "11", "eu": "46", "us_men": "11.5", "us_women": "13", "cm": "29.1" } },
+        { "type": "tip", "settings": { "heading": "How to measure your foot", "open_by_default": true } }
+      ]
+    }
+  ]
+}
+{% endschema %}

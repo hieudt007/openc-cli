@@ -1,0 +1,18 @@
+/* video: 16/9 charcoal-stage media with optional cover + play mark */
+.tempo-video__head { margin-bottom: var(--space-12); }
+.tempo-video__head h2 { font-size: clamp(var(--font-size-5xl), 3vw, var(--font-size-9xl)); }
+.tempo-video__sub { margin-top: var(--space-5); color: var(--token-text-secondary);
+  font-size: var(--font-size-md); max-width: 52ch; }
+.tempo-video__media { position: relative; background: var(--token-text);
+  aspect-ratio: var(--aspect-video); overflow: hidden; border-radius: var(--token-radius); }
+.tempo-video__media video, .tempo-video__media iframe, .tempo-video__media img {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+  object-fit: cover; display: block; }
+.tempo-video__play { position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%); display: inline-flex; align-items: center;
+  justify-content: center; width: 4rem; height: 4rem; border-radius: 50%;
+  background: var(--token-bg); color: var(--token-text); }
+.tempo-video__play svg { width: 1.5rem; height: 1.5rem; margin-left: var(--space-2); }
+.tempo-video__empty { position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; color: var(--token-on-dark);
+  font-size: var(--font-size-base); padding: var(--space-12); text-align: center; }

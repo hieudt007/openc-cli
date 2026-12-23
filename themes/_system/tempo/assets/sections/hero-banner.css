@@ -1,0 +1,50 @@
+/* hero-banner: full-bleed ~16:7, headline white bold bottom-left, black CTA
+   (ref-home-hero.jpg). Header overlays the top on home.
+   Content is visible by default: reveal/slider JS only enhance it, they
+   must never gate it (screenshot/no-JS/pre-init states show the copy).
+   swiper-bundle.min.css is not linked by the layout, so the swiper
+   viewport/wrapper/slide rules the hero needs live here. */
+.tempo-hero { position: relative; background: var(--token-surface); }
+.tempo-hero[data-reveal] { opacity: 1; visibility: visible; transform: none; }
+.tempo-hero__slider { display: block; position: relative; }
+.tempo-hero__slider[data-slider-engine="swiper"] { overflow: hidden; }
+.tempo-hero__slider .swiper { position: relative; overflow: hidden; }
+.tempo-hero [data-slider-track] { display: flex; gap: 0; }
+.tempo-hero__slider[data-slider-engine="native"] [data-slider-track] { overflow-x: auto; }
+.tempo-hero .swiper-wrapper { display: flex; gap: 0; }
+.tempo-hero .swiper-slide { flex: 0 0 100%; width: 100%; }
+.tempo-hero__slide { position: relative; flex: 0 0 100%; width: 100%; min-height: min(78vh, 45rem);
+  display: flex; align-items: flex-end; overflow: hidden; }
+.tempo-hero__media { position: absolute; inset: 0; }
+.tempo-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.tempo-hero__slide::after { content: ""; position: absolute; inset: 0; z-index: var(--z-1);
+  pointer-events: none;
+  background: linear-gradient(to top, color-mix(in srgb, var(--token-text) 62%, transparent), transparent 62%),
+    linear-gradient(to right, color-mix(in srgb, var(--token-text) 48%, transparent), transparent 68%); }
+.tempo-hero--overlay-light .tempo-hero__slide::after { background: linear-gradient(to top, color-mix(in srgb, var(--token-text) 38%, transparent), transparent 55%),
+    linear-gradient(to right, color-mix(in srgb, var(--token-text) 28%, transparent), transparent 60%); }
+.tempo-hero--overlay-dark .tempo-hero__slide::after { background: linear-gradient(to top, color-mix(in srgb, var(--token-text) 78%, transparent), color-mix(in srgb, var(--token-text) 18%, transparent) 72%),
+    linear-gradient(to right, color-mix(in srgb, var(--token-text) 62%, transparent), transparent 75%); }
+.tempo-hero .tempo-hero__content { position: relative; z-index: var(--z-2); width: 100%;
+  align-self: flex-end; opacity: 1; visibility: visible; transform: none;
+  color: var(--token-on-dark);
+  padding-left: calc(var(--token-container-pad) + var(--space-8));
+  padding-right: calc(var(--token-container-pad) + var(--space-8));
+  padding-top: calc(var(--space-30) + var(--space-30)); padding-bottom: var(--space-28); }
+.tempo-hero__eyebrow { color: var(--token-on-dark); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-wider);
+  text-transform: uppercase; margin-bottom: var(--space-5); }
+.tempo-hero__heading { font-size: var(--font-size-hero); font-weight: var(--font-weight-bold); color: var(--token-on-dark); max-width: 16ch; }
+.tempo-hero__sub { margin-top: var(--space-6); font-size: var(--font-size-lg); color: var(--token-on-dark); max-width: 44ch; }
+.tempo-hero__ctas { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-11); }
+.tempo-hero__cta { min-height: 2.75rem; padding: var(--space-6) var(--space-13); font-size: var(--font-size-base);
+  background: var(--token-accent); color: var(--token-accent-fg); border-color: var(--token-accent); }
+.tempo-hero__cta.btn--light { background: var(--token-bg); color: var(--token-text); border-color: var(--token-bg); }
+.tempo-hero__arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: var(--z-3); }
+.tempo-hero__arrow--prev { left: 1rem; }
+.tempo-hero__arrow--next { right: 1rem; }
+.tempo-hero__dots { position: absolute; bottom: 1.125rem; left: 50%; transform: translateX(-50%); z-index: var(--z-3); }
+@media (max-width: 46.8125rem) {
+  .tempo-hero__slide { min-height: 72vh; }
+  .tempo-hero .tempo-hero__content { padding-bottom: var(--space-20); }
+  .tempo-hero__arrow { display: none; }
+}

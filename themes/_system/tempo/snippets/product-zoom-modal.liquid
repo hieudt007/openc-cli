@@ -1,0 +1,109 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: product-zoom-modal.liquid (product-zoom-modal)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (13): data-close-overlay, data-overlay, data-overlay-panel, data-product-zoom-modal, data-zoom-counter, data-zoom-in-icon, data-zoom-next, data-zoom-out-icon, data-zoom-prev, data-zoom-swiper, data-zoom-thumbs, data-zoom-toggle, data-zoom-wrapper
+  Custom elements (0): -
+  IDs to emit (1): ProductZoomModal
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (1): icon
+{% endcomment %}
+{{ 'sections/product-zoom-modal.css' | asset_url | stylesheet_tag }}
+<aside id="ProductZoomModal" class="tempo-zoom" data-overlay="" data-product-zoom-modal=""
+  aria-hidden="true" aria-label="Product image zoom">
+  <div class="tempo-zoom__panel panel--modal" data-overlay-panel="">
+    <div class="tempo-zoom__head">
+      <span class="tempo-zoom__counter" data-zoom-counter="" aria-live="polite"></span>
+      <div class="tempo-zoom__tools">
+        <button type="button" class="icon-btn" data-zoom-toggle="" aria-label="Toggle zoom" aria-pressed="false">
+          <span data-zoom-in-icon="">{% render 'icon', name: 'zoom-in' %}</span>
+          <span data-zoom-out-icon="" class="hidden">{% render 'icon', name: 'zoom-out' %}</span>
+        </button>
+        <button type="button" class="icon-btn" data-zoom-fullscreen="" aria-label="View fullscreen" aria-pressed="false">
+          {% render 'icon', name: 'maximize' %}
+        </button>
+        <button type="button" class="icon-btn" data-close-overlay="" aria-label="Close zoom">{% render 'icon', name: 'close' %}</button>
+      </div>
+    </div>
+    <div class="tempo-zoom__stage">
+      <div class="swiper tempo-zoom__swiper" data-zoom-swiper="">
+        <div class="swiper-wrapper" data-zoom-wrapper=""></div>
+      </div>
+      <button type="button" class="slider-btn tempo-zoom__nav tempo-zoom__nav--prev" data-zoom-prev="" aria-label="Previous image">{% render 'icon', name: 'chevron-left' %}</button>
+      <button type="button" class="slider-btn tempo-zoom__nav tempo-zoom__nav--next" data-zoom-next="" aria-label="Next image">{% render 'icon', name: 'chevron-right' %}</button>
+    </div>
+    <div class="tempo-zoom__thumbs" data-zoom-thumbs="" hidden></div>
+  </div>
+</aside>
+
+<script>
+  /* M22 zoom shell extras (plugin core untouched): real fullscreen toggle
+     and aria-pressed sync for the plugin zoom toggle. Pan bounds come from
+     Swiper zoom; product-zoom-modal.css sizes the zoom container to the
+     stage so Swiper clamps panning to the image edges. */
+  (function () {
+    var modal = document.getElementById('ProductZoomModal');
+    if (!modal || modal._zoomShellBound) return;
+    modal._zoomShellBound = true;
+    var panel = modal.querySelector('.tempo-zoom__panel');
+    var fsBtn = modal.querySelector('[data-zoom-fullscreen]');
+    if (fsBtn && panel) {
+      fsBtn.addEventListener('click', function () {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(function () {});
+        } else if (panel.requestFullscreen) {
+          panel.requestFullscreen().catch(function () {});
+        }
+      });
+      document.addEventListener('fullscreenchange', function () {
+        var on = document.fullscreenElement === panel;
+        fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'View fullscreen');
+        modal.classList.toggle('is-fullscreen', on);
+      });
+    }
+    /* Pan clamp: whenever Swiper moves the zoom container, pull it back
+       so the scaled image always covers the stage — it can never be
+       panned off into empty space, whichever direction the drag goes. */
+    if ('MutationObserver' in window) {
+      var clamping = false;
+      new MutationObserver(function (records) {
+        if (clamping) return;
+        records.forEach(function (rec) {
+          var box = rec.target;
+          if (!box.classList || !box.classList.contains('swiper-zoom-container')) return;
+          var img = box.querySelector('img');
+          var stage = modal.querySelector('.tempo-zoom__stage');
+          if (!img || !stage) return;
+          var sr = stage.getBoundingClientRect();
+          var ir = img.getBoundingClientRect();
+          if (ir.width <= sr.width + 1 && ir.height <= sr.height + 1) return;
+          var dx = 0, dy = 0;
+          if (ir.left > sr.left) dx = sr.left - ir.left;
+          else if (ir.right < sr.right) dx = sr.right - ir.right;
+          if (ir.top > sr.top) dy = sr.top - ir.top;
+          else if (ir.bottom < sr.bottom) dy = sr.bottom - ir.bottom;
+          if (!dx && !dy) return;
+          var m = new DOMMatrixReadOnly(getComputedStyle(box).transform);
+          clamping = true;
+          box.style.transform = 'translate3d(' + (m.e + dx) + 'px, ' + (m.f + dy) + 'px, 0px)';
+          requestAnimationFrame(function () { clamping = false; });
+        });
+      }).observe(modal, { subtree: true, attributes: true, attributeFilter: ['style'] });
+    }
+    var toggle = modal.querySelector('[data-zoom-toggle]');
+    var outIcon = modal.querySelector('[data-zoom-out-icon]');
+    if (toggle && outIcon && 'MutationObserver' in window) {
+      new MutationObserver(function () {
+        toggle.setAttribute('aria-pressed', outIcon.classList.contains('hidden') ? 'false' : 'true');
+      }).observe(outIcon, { attributes: true, attributeFilter: ['class'] });
+    }
+  })();
+</script>

@@ -1,0 +1,33 @@
+/* search-drawer: top sheet under header (overlay panel variant) */
+.tempo-search__panel { top: 0; left: 0; right: 0; width: 100%; height: auto; max-height: 86dvh;
+  transform: translateY(-100%); border-bottom: var(--border-hairline) solid var(--token-border); }
+[data-overlay][data-open="true"] .tempo-search__panel { transform: none; }
+.tempo-search__inner { padding-top: var(--space-14); padding-bottom: var(--space-18); }
+.tempo-search__form { display: flex; align-items: center; gap: var(--space-6);
+  border-bottom: var(--border-hairline) solid var(--token-border); padding-bottom: var(--space-5); }
+.tempo-search__form:focus-within { border-bottom-color: var(--token-text); }
+.tempo-search__form svg { width: 1.375rem; height: 1.375rem; }
+.tempo-search__form input { flex: 1; border: 0; outline: 0; font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold);
+  background: transparent; min-width: 0; }
+/* One close affordance only: hide the native type=search clear (x)
+   so it does not duplicate the drawer's close button. */
+.tempo-search__form input::-webkit-search-cancel-button,
+.tempo-search__form input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.tempo-search__form .icon-btn { flex: none; min-width: 2.75rem; min-height: 2.75rem; }
+.tempo-search__popular { margin-top: var(--space-11); }
+.tempo-search__popular ul { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-5); }
+.tempo-search__popular a { display: inline-block; padding: var(--space-3) var(--space-7); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold);
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--radius-pill); }
+.tempo-search__popular a:hover { border-color: var(--token-text-secondary); }
+.tempo-search__results { margin-top: var(--space-12); }
+.tempo-search__results:empty { margin-top: 0; }
+/* Once predictive results (or the no-results message) render, the
+   popular-links block steps aside instead of stacking above them. */
+.tempo-search__inner:has([data-predictive-results]:not(:empty)) .tempo-search__popular { display: none; }
+@media (max-width: 46.8125rem) {
+  .tempo-search__inner { padding-top: var(--space-10); padding-bottom: var(--space-14); }
+  .tempo-search__form { gap: var(--space-4); }
+  /* Smaller type so the placeholder fits on one line on mobile. */
+  .tempo-search__form input { font-size: var(--font-size-xl); }
+  .tempo-search__form input::placeholder { font-size: var(--font-size-lg); }
+}

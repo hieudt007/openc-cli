@@ -1,0 +1,124 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: cookie-consent.liquid (Cookie consent)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (6): enable[checkbox], text[textarea], policy_text[text], policy_link[url], accept_text[text], decline_text[text]
+  data-* hooks (13): data-button-hover-override, data-cookie-action, data-cookie-analytics, data-cookie-card, data-cookie-consent, data-cookie-marketing, data-cookie-prefs, data-delay, data-disabled, data-layout, data-position, data-reveal, data-reveal-override
+  Custom elements (1): cookie-consent
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/cookie-consent.css' | asset_url | stylesheet_tag }}
+<cookie-consent class="tempo-cookie" data-cookie-consent="" data-layout="card" data-position="bottom-left"
+  data-delay="1200" data-disabled="{% if section.settings.enable %}false{% else %}true{% endif %}"
+  data-reveal="" data-reveal-override="" data-button-hover-override="" hidden aria-hidden="true">
+  <div class="tempo-cookie__card" data-cookie-card="" role="dialog" aria-label="Cookie consent">
+    <p class="tempo-cookie__text">{{ section.settings.text }}
+      {%- if section.settings.policy_link != blank %}
+        <a href="{{ section.settings.policy_link }}">{{ section.settings.policy_text }}</a>
+      {%- elsif section.settings.policy_text != blank %}
+        {{ section.settings.policy_text }}
+      {%- endif -%}
+    </p>
+    <div class="tempo-cookie__prefs" data-cookie-prefs="" hidden>
+      <label class="tempo-cookie__pref tempo-cookie__pref--essential">
+        <input type="checkbox" checked disabled> Essential cookies (Required)
+      </label>
+      <label class="tempo-cookie__pref" data-cookie-analytics=""><input type="checkbox"> Analytics cookies</label>
+      <label class="tempo-cookie__pref" data-cookie-marketing=""><input type="checkbox"> Marketing cookies</label>
+      <button type="button" class="btn tempo-cookie__save" data-cookie-action="save-prefs">Save preferences</button>
+    </div>
+    <div class="tempo-cookie__actions">
+      <button type="button" class="btn" data-cookie-action="accept">{{ section.settings.accept_text }}</button>
+      <button type="button" class="btn btn--light" data-cookie-action="decline">{{ section.settings.decline_text }}</button>
+      <button type="button" class="link-underline tempo-cookie__prefs-toggle" data-cookie-action="toggle-prefs" aria-expanded="false">Preferences</button>
+    </div>
+  </div>
+</cookie-consent>
+<script>
+  /* Keep the Preferences toggle's aria-expanded in step with the panel the
+     engagement plugin shows/hides. Optional cookies start unticked in the
+     markup above; only a saved choice re-ticks them. */
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    if (!root || root.dataset.ariaSync) return;
+    root.dataset.ariaSync = 'true';
+    var toggle = root.querySelector('[data-cookie-action="toggle-prefs"]');
+    var prefs = root.querySelector('[data-cookie-prefs]');
+    if (!toggle || !prefs) return;
+    root.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-cookie-action]')) return;
+      window.setTimeout(function () {
+        toggle.setAttribute('aria-expanded', prefs.hasAttribute('hidden') ? 'false' : 'true');
+      }, 0);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Cookie consent",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable",
+      "label": "Enable cookie consent banner",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Message",
+      "default": "We use cookies to improve your browsing experience, personalize content, and analyze traffic."
+    },
+    {
+      "type": "text",
+      "id": "policy_text",
+      "label": "Policy link text",
+      "default": "Privacy Policy"
+    },
+    {
+      "type": "url",
+      "id": "policy_link",
+      "label": "Privacy policy URL"
+    },
+    {
+      "type": "text",
+      "id": "accept_text",
+      "label": "Accept button label",
+      "default": "Accept all"
+    },
+    {
+      "type": "text",
+      "id": "decline_text",
+      "label": "Decline button label",
+      "default": "Reject non-essential"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Cookie consent",
+      "settings": {
+        "enable": true,
+        "text": "We use cookies to improve your browsing experience, personalize content, and analyze traffic.",
+        "policy_text": "Privacy Policy",
+        "accept_text": "Accept all",
+        "decline_text": "Reject non-essential"
+      }
+    }
+  ]
+}
+{% endschema %}

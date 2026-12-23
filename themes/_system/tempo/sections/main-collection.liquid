@@ -1,0 +1,345 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-collection.liquid (Collection product grid)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (11): collection.description, collection.filters.first, collection.products, collection.products.size, collection.products_count, collection.sort_by, collection.title, collection.url, routes.all_products_collection_url, routes.root_url, section.id
+  Local assigns in source (2): has_price_filter, pf
+  Content settings (2): enable_sorting[checkbox], enable_price_filter[checkbox]
+  data-* hooks (14): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-price-filter-form, data-price-max, data-price-min, data-reveal, data-reveal-group, data-reveal-override, data-sort-select, data-stagger
+  Custom elements (1): collection-facets
+  IDs to emit (1): CollectionSort
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+{{ 'sections/product-card.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign pf = collection.filters.first
+  assign has_price_filter = false
+  for filter in collection.filters
+    if filter.type == 'price_range'
+      assign pf = filter
+      assign has_price_filter = true
+    endif
+  endfor
+  assign product_count = collection.products_count | default: collection.products.size
+-%}
+{%- capture price_form -%}
+  <form class="tempo-collection__price" action="{{ collection.url }}" method="get" data-price-filter-form="">
+    <div class="tempo-collection__price-row">
+      <label class="visually-hidden" for="PriceMin-{{ section.id }}">Minimum price</label>
+      <input class="tempo-collection__price-input" id="PriceMin-{{ section.id }}" type="number" min="0"
+        inputmode="decimal" name="filter.v.price.gte" placeholder="From" data-price-min=""
+        {%- if has_price_filter and pf.min_value.value %} value="{{ pf.min_value.value | money_without_currency | strip }}"{% endif %}>
+      <span aria-hidden="true">–</span>
+      <label class="visually-hidden" for="PriceMax-{{ section.id }}">Maximum price</label>
+      <input class="tempo-collection__price-input" id="PriceMax-{{ section.id }}" type="number" min="0"
+        inputmode="decimal" name="filter.v.price.lte" placeholder="To" data-price-max=""
+        {%- if has_price_filter and pf.max_value.value %} value="{{ pf.max_value.value | money_without_currency | strip }}"{% endif %}>
+    </div>
+    <button type="submit" class="btn btn--light tempo-collection__price-apply">Apply</button>
+  </form>
+{%- endcapture -%}
+<section class="tempo-collection page-width" id="Collection-{{ section.id }}"
+  data-reveal="" data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
+  <nav class="tempo-collection__crumbs" aria-label="Breadcrumb">
+    <a href="{{ routes.root_url }}">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ routes.all_products_collection_url }}">Collections</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ collection.title }}</span>
+  </nav>
+  <header class="tempo-collection__head">
+    <h1>{{ collection.title }}</h1>
+    <p class="tempo-collection__count" data-result-count="" aria-live="polite">{{ product_count }}
+      {%- if product_count == 1 %} product{% else %} products{% endif %}</p>
+    {%- if collection.description != blank -%}
+      <div class="tempo-collection__desc">{{ collection.description }}</div>
+    {%- endif -%}
+  </header>
+
+  <collection-facets class="tempo-collection__facets" data-filter-popover="">
+    {%- comment -%} Backdrop for the open filter panel (drawer/popover
+      pattern): covers everything except panel + toggle, so an outside
+      click lands here and only closes the panel instead of falling
+      through to a product-card link. Synced with the panel's [hidden]
+      state by tempo-collection.js. {%- endcomment -%}
+    <div class="tempo-filter-backdrop" hidden aria-hidden="true"></div>
+    <div class="tempo-collection__toolbar">
+      <button type="button" class="btn btn--light tempo-collection__filter-btn"
+        data-filter-toggle="" aria-expanded="false" aria-controls="CollectionFilters-{{ section.id }}">
+        Filters
+      </button>
+      {%- if section.settings.enable_sorting -%}
+        <div class="tempo-collection__sort">
+          <label for="CollectionSort">Sort by</label>
+          <select id="CollectionSort" class="tempo-collection__sort-select" data-sort-select="">
+            <option value="manual"{% if collection.sort_by == 'manual' %} selected{% endif %}>Featured</option>
+            <option value="best-selling"{% if collection.sort_by == 'best-selling' %} selected{% endif %}>Best selling</option>
+            <option value="created-descending"{% if collection.sort_by == 'created-descending' %} selected{% endif %}>Newest</option>
+            <option value="price-ascending"{% if collection.sort_by == 'price-ascending' %} selected{% endif %}>Price: low to high</option>
+            <option value="price-descending"{% if collection.sort_by == 'price-descending' %} selected{% endif %}>Price: high to low</option>
+            <option value="title-ascending"{% if collection.sort_by == 'title-ascending' %} selected{% endif %}>Alphabetically: A–Z</option>
+            <option value="title-descending"{% if collection.sort_by == 'title-descending' %} selected{% endif %}>Alphabetically: Z–A</option>
+          </select>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="tempo-collection__layout">
+      <aside class="tempo-collection__sidebar" id="CollectionFilters-{{ section.id }}"
+        data-filter-panel="" aria-label="Filters" hidden>
+        <div class="tempo-collection__sidebar-head">
+          <h2>Filters</h2>
+          <a class="link-underline" href="{{ collection.url }}" data-clear-filters="">Clear all</a>
+          <button type="button" class="tempo-collection__filter-close" data-filter-close=""
+            aria-label="Close filters">{% render 'icon', name: 'close' %}<span>Close</span></button>
+        </div>
+        {%- if collection.filters.size > 0 -%}
+          {%- for filter in collection.filters -%}
+            {%- liquid
+              assign flabel = filter.label | downcase
+              assign is_colour = false
+              if flabel contains 'colour' or flabel contains 'color'
+                assign is_colour = true
+              endif
+              assign is_size = false
+              if flabel contains 'size'
+                assign is_size = true
+              endif
+            -%}
+            {%- if filter.type == 'price_range' -%}
+              {%- if section.settings.enable_price_filter -%}
+                <details class="tempo-collection__group" open>
+                  <summary>{{ filter.label }}{% render 'icon', name: 'chevron-down' %}</summary>
+                  {{ price_form }}
+                </details>
+              {%- endif -%}
+            {%- else -%}
+              <details class="tempo-collection__group" open>
+                <summary>{{ filter.label }}{% render 'icon', name: 'chevron-down' %}</summary>
+                {%- if is_size -%}
+                  <ul class="tempo-collection__chips">
+                    {%- for value in filter.values -%}
+                      <li><a class="tempo-collection__chip{% if value.active %} is-active{% endif %}"
+                        href="{% if value.active %}{{ value.url_to_remove }}{% else %}{{ value.url_to_add }}{% endif %}"
+                        data-filter-group="{{ filter.label | handleize }}" data-filter-value="{{ value.label | escape }}"
+                        aria-pressed="{{ value.active }}">{{ value.label }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- else -%}
+                  <ul class="tempo-collection__options">
+                    {%- for value in filter.values -%}
+                      <li><a class="tempo-collection__option{% if value.active %} is-active{% endif %}"
+                        href="{% if value.active %}{{ value.url_to_remove }}{% else %}{{ value.url_to_add }}{% endif %}"
+                        data-filter-group="{{ filter.label | handleize }}" data-filter-value="{{ value.label | escape }}"
+                        aria-pressed="{{ value.active }}">
+                        {%- if is_colour -%}
+                          <span class="tempo-collection__swatch" style="background: {{ value.label | downcase | split: ' ' | first }}"></span>
+                        {%- else -%}
+                          <span class="tempo-collection__check" aria-hidden="true">{% if value.active %}✓{% endif %}</span>
+                        {%- endif -%}
+                        <span>{{ value.label }}</span>
+                        {%- if value.count != blank -%}<span class="tempo-collection__option-count">({{ value.count }})</span>{%- endif -%}
+                      </a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </details>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if section.settings.enable_price_filter and has_price_filter == false -%}
+            <details class="tempo-collection__group" open>
+              <summary>Price{% render 'icon', name: 'chevron-down' %}</summary>
+              {{ price_form }}
+            </details>
+          {%- endif -%}
+        {%- else -%}
+          {%- comment -%} No facet data from the renderer: category / colour / size
+            links still target real collection + filter URLs (design.md sidebar). {%- endcomment -%}
+          <details class="tempo-collection__group" open>
+            <summary>Category{% render 'icon', name: 'chevron-down' %}</summary>
+            <ul class="tempo-collection__options">
+              {%- assign categories = 'New arrivals|/collections/new;Men|/collections/men;Women|/collections/women;Kids|/collections/kids;Running|/collections/running;Sports|/collections/sports' | split: ';' -%}
+              {%- for cat in categories -%}
+                {%- assign parts = cat | split: '|' -%}
+                <li><a class="tempo-collection__option" href="{{ parts[1] }}"
+                  data-filter-group="category" data-filter-value="{{ parts[1] | remove: '/collections/' }}" aria-pressed="false">
+                  <span class="tempo-collection__check" aria-hidden="true"></span><span>{{ parts[0] }}</span>
+                </a></li>
+              {%- endfor -%}
+            </ul>
+          </details>
+          <details class="tempo-collection__group" open>
+            <summary>Colour{% render 'icon', name: 'chevron-down' %}</summary>
+            <ul class="tempo-collection__options">
+              {%- assign colours = 'Grey,Black,White,Red,Blue,Green' | split: ',' -%}
+              {%- for colour in colours -%}
+                <li><a class="tempo-collection__option"
+                  href="{{ collection.url }}?filter.v.option.color={{ colour | url_encode }}"
+                  data-filter-group="colour" data-filter-value="{{ colour }}" aria-pressed="false">
+                  <span class="tempo-collection__swatch" style="background: {{ colour | downcase }}"></span>
+                  <span>{{ colour }}</span>
+                </a></li>
+              {%- endfor -%}
+            </ul>
+          </details>
+          <details class="tempo-collection__group" open>
+            <summary>Size{% render 'icon', name: 'chevron-down' %}</summary>
+            <ul class="tempo-collection__chips">
+              {%- assign sizes = 'UK 6,UK 7,UK 8,UK 9,UK 10,UK 11' | split: ',' -%}
+              {%- for size in sizes -%}
+                <li><a class="tempo-collection__chip"
+                  href="{{ collection.url }}?filter.v.option.size={{ size | url_encode }}"
+                  data-filter-group="size" data-filter-value="{{ size }}" aria-pressed="false">{{ size }}</a></li>
+              {%- endfor -%}
+            </ul>
+          </details>
+          {%- liquid
+            assign vendor_list = ''
+            for product in collection.products
+              assign vname = product.vendor | default: product.brand.title
+              if vname != blank
+                assign vtoken = '|' | append: vname | append: '|'
+                unless vendor_list contains vtoken
+                  assign vendor_list = vendor_list | append: vtoken
+                endunless
+              endif
+            endfor
+          -%}
+          {%- if vendor_list != '' -%}
+            <details class="tempo-collection__group" open>
+              <summary>Vendor{% render 'icon', name: 'chevron-down' %}</summary>
+              <ul class="tempo-collection__options">
+                {%- assign vendors = vendor_list | split: '|' -%}
+                {%- for vendor in vendors -%}
+                  {%- if vendor != '' -%}
+                    <li><a class="tempo-collection__option"
+                      href="{{ collection.url }}?filter.p.vendor={{ vendor | url_encode }}"
+                      data-filter-group="vendor" data-filter-value="{{ vendor | escape }}" aria-pressed="false">
+                      <span class="tempo-collection__check" aria-hidden="true"></span><span>{{ vendor }}</span>
+                    </a></li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            </details>
+          {%- endif -%}
+          {%- if section.settings.enable_price_filter -%}
+            <details class="tempo-collection__group" open>
+              <summary>Price{% render 'icon', name: 'chevron-down' %}</summary>
+              {{ price_form }}
+            </details>
+          {%- endif -%}
+        {%- endif -%}
+      </aside>
+
+      <div class="tempo-collection__main">
+        <div class="tempo-collection__active" data-active-filters="" hidden>
+          <span class="tempo-collection__active-label">Active filters</span>
+          <ul class="tempo-collection__active-list" data-active-list=""></ul>
+          <a class="link-underline" href="{{ collection.url }}" data-clear-filters="">Clear all</a>
+        </div>
+        {%- paginate collection.products by 48 -%}
+          {%- if collection.products.size > 0 -%}
+            <ul class="tempo-collection__grid" data-paginated-grid=""
+              data-reveal-group="" data-stagger="">
+              {%- for product in collection.products -%}
+                {%- liquid
+                  assign opt_pairs = ''
+                  assign colour_vals = ''
+                  assign size_vals = ''
+                  for option in product.options_with_values
+                    assign oname = option.name | downcase
+                    for value in option.values
+                      assign opt_pairs = opt_pairs | append: oname | append: ':' | append: value | append: '|'
+                      if oname contains 'colour' or oname contains 'color'
+                        assign colour_vals = colour_vals | append: value | append: '|'
+                      endif
+                      if oname contains 'size'
+                        assign size_vals = size_vals | append: value | append: '|'
+                      endif
+                    endfor
+                  endfor
+                  assign col_vals = ''
+                  for col in product.collections
+                    assign col_vals = col_vals | append: col.handle | append: '|' | append: col.title | append: '|'
+                  endfor
+                  assign tag_vals = product.tags | join: '|'
+                  assign vendor_name = product.vendor | default: product.brand.title
+                  assign created_val = product.created_at | default: product.published_at
+                  assign variant_vals = ''
+                  for variant in product.variants
+                    assign variant_vals = variant_vals | append: variant.title | append: '|' | append: variant.option1 | append: '|' | append: variant.option2 | append: '|' | append: variant.option3 | append: '|'
+                  endfor
+                -%}
+                <li class="tempo-collection__item" data-filter-item=""
+                  data-title="{{ product.title | escape }}"
+                  data-price="{{ product.price }}"
+                  data-vendor="{{ vendor_name | escape }}"
+                  data-type="{{ product.type | escape }}"
+                  data-tags="{{ tag_vals | escape }}"
+                  data-collections="{{ col_vals | escape }}"
+                  data-options="{{ opt_pairs | escape }}"
+                  data-colours="{{ colour_vals | escape }}"
+                  data-sizes="{{ size_vals | escape }}"
+                  data-created="{{ created_val }}"
+                  data-variants="{{ variant_vals | escape }}"
+                  data-index="{{ forloop.index0 }}">
+                  {% render 'product-card', product: product, show_quick_view: false, show_quick_add: false %}
+                </li>
+              {%- endfor -%}
+            </ul>
+            <div class="tempo-collection__empty" data-filter-empty="" hidden>
+              <h2>No products found</h2>
+              <p>No products match the selected filters. Try a different filter combination, or browse the full range.</p>
+              <button type="button" class="btn" data-clear-filters="">Clear filters</button>
+              <a class="btn btn--light" href="{{ routes.all_products_collection_url }}">Shop all products</a>
+            </div>
+          {%- else -%}
+            <div class="tempo-collection__empty" data-paginated-grid="">
+              <h2>No products found</h2>
+              <p>Try a different filter combination, or browse the full range.</p>
+              <a class="btn" href="{{ routes.all_products_collection_url }}">Shop all products</a>
+            </div>
+          {%- endif -%}
+          {% render 'pagination', paginate: paginate %}
+        {%- endpaginate -%}
+      </div>
+    </div>
+  </collection-facets>
+</section>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

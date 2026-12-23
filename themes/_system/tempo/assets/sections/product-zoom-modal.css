@@ -1,0 +1,60 @@
+/* product-zoom-modal: plugin fills Swiper slides/thumbs; layout only here
+   (swiper-bundle.css is not linked by the layout, so provide slide track).
+   Review/product lightbox backdrop: darker than the shared drawer/modal
+   tint in base.css, still derived from the text token.
+   M22: stage + zoom container have a definite size so Swiper zoom clamps
+   pan to the image edges (image can never be panned off-stage); on mobile
+   the panel is the full viewport; counter/controls stay legible. */
+.tempo-zoom[data-overlay][data-open="true"] {
+  background: color-mix(in srgb, var(--token-text) 72%, transparent); }
+.tempo-zoom__panel { display: flex; flex-direction: column;
+  max-height: 94dvh; overflow: hidden; background: var(--token-gallery); }
+.tempo-zoom__panel:fullscreen { width: 100%; height: 100%; max-height: none; }
+.tempo-zoom__head { display: flex; align-items: center; justify-content: space-between;
+  flex: none; gap: var(--space-6);
+  padding: var(--space-6) var(--space-10); background: var(--token-bg); border-bottom: var(--border-hairline) solid var(--token-border); }
+.tempo-zoom__counter { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums; background: var(--token-surface);
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--radius-pill, 999px);
+  padding: var(--space-2) var(--space-6); min-width: 4rem; text-align: center; }
+.tempo-zoom__tools { display: flex; align-items: center; gap: var(--space-4); }
+.tempo-zoom__tools .icon-btn { width: var(--target-touch-xl); height: var(--target-touch-xl);
+  border: var(--border-hairline) solid var(--token-border); border-radius: 50%; background: var(--token-bg); }
+.tempo-zoom__tools svg { width: var(--icon-md); height: var(--icon-md); }
+/* Square stage: product media is square, so the zoom box has no
+   letterbox for panning to get lost in; panel space around it is gallery. */
+.tempo-zoom__stage { position: relative; flex: none; min-height: 0;
+  width: min(100%, 72dvh); aspect-ratio: 1; margin: auto;
+  background: var(--token-gallery); overflow: hidden; }
+.tempo-zoom__panel:fullscreen .tempo-zoom__stage { width: min(100%, 82dvh); }
+.tempo-zoom__swiper { overflow: hidden; height: 100%; }
+.tempo-zoom .swiper-wrapper { display: flex; height: 100%; }
+.tempo-zoom .swiper-slide { flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; }
+.tempo-zoom .swiper-zoom-container { display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; overflow: hidden; touch-action: none; }
+.tempo-zoom .swiper-zoom-container img { width: 100%; height: 100%; max-height: none;
+  object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.tempo-zoom__nav { position: absolute; top: 50%; z-index: var(--z-2); transform: translateY(-50%);
+  width: var(--target-touch-xl); height: var(--target-touch-xl);
+  background: var(--token-bg); box-shadow: var(--shadow-chip); }
+.tempo-zoom__nav--prev { left: var(--space-6); }
+.tempo-zoom__nav--next { right: var(--space-6); }
+.tempo-zoom__thumbs { display: flex; gap: var(--space-4); padding: var(--space-6) var(--space-10);
+  overflow-x: auto; flex: none; background: var(--token-bg); }
+.tempo-zoom__thumbs[hidden] { display: none; }
+.tempo-zoom .zoom-lightbox__thumb { width: 4rem; height: 4rem; padding: 0; flex: none;
+  background: var(--token-gallery); overflow: hidden;
+  border: var(--border-hairline) solid transparent; cursor: pointer; }
+.tempo-zoom .zoom-lightbox__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.tempo-zoom .zoom-lightbox__thumb[aria-current="true"] { border-color: var(--token-text);
+  box-shadow: var(--focus-ring); }
+@media (max-width: 46.8125rem) {
+  /* Full-viewport sheet on mobile (beats base panel--modal centering). */
+  #ProductZoomModal .tempo-zoom__panel { top: 0; left: 0; width: 100vw; height: 100dvh;
+    max-height: 100dvh; transform: translateY(0.5rem); }
+  #ProductZoomModal[data-open="true"] .tempo-zoom__panel { transform: none; }
+  .tempo-zoom__head, .tempo-zoom__thumbs { padding-left: var(--space-8); padding-right: var(--space-8); }
+  .tempo-zoom__stage { width: 100vw; }
+  .tempo-zoom__nav--prev { left: var(--space-4); }
+  .tempo-zoom__nav--next { right: var(--space-4); }
+}

@@ -1,0 +1,24 @@
+/* header-minimal: back link, centred wordmark, secure note + bag. */
+.tempo-header-min { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-8); min-height: 4rem; border-bottom: var(--border-hairline) solid var(--token-border); background: var(--token-bg); }
+.tempo-header-min svg { width: var(--icon-lg); height: var(--icon-lg); flex: none; }
+.tempo-header-min__back { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+.tempo-header-min__back svg { width: var(--icon-lg); height: var(--icon-lg); flex: none; }
+.tempo-header-min__logo { justify-self: center; text-align: center; white-space: nowrap; overflow: visible;
+  padding: 0 var(--space-4); }
+/* Same wordmark as the main header (.tempo-wordmark in header.css,
+   which is not loaded on minimal pages): italic, lowercase, extrabold. */
+.tempo-header-min__wordmark { display: inline-block; font-family: var(--token-font-heading);
+  font-size: var(--font-size-5xl); font-weight: var(--font-weight-extrabold); font-style: italic;
+  letter-spacing: var(--tracking-tight); text-transform: lowercase; line-height: 1;
+  white-space: nowrap; overflow: visible; padding-left: var(--space-2); }
+.tempo-header-min__secure, .tempo-header-min__wishlist { display: inline-flex; align-items: center; gap: var(--space-3); justify-self: end; min-width: 0; font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.tempo-header-min__wishlist { font-weight: var(--font-weight-bold); color: var(--token-text); min-height: 2.75rem; }
+.tempo-header-min__wishlist:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-header-min__secure svg, .tempo-header-min__wishlist svg { width: var(--icon-lg); height: var(--icon-lg); flex: none; }
+.tempo-header-min__bag { position: relative; }
+.tempo-header-min__count { position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 1.125rem; height: 1.125rem; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--token-accent); color: var(--token-accent-fg); font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); }
+@media (max-width: 46.8125rem) {
+  .tempo-header-min { gap: var(--space-5); }
+  .tempo-header-min__back span, .tempo-header-min__secure span, .tempo-header-min__wishlist span { display: none; }
+  .tempo-header-min__wordmark { font-size: var(--font-size-3xl); }
+}

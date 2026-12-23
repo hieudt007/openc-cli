@@ -1,0 +1,197 @@
+/* floating-contact: charcoal chat pill bottom-right + chat drawer.
+   Red (--token-sale) is reserved for sale pricing, never for chat chrome.
+   The pill lifts above the sticky add-to-bag bar and the cookie card so it
+   never covers Total/Buy, and collapses to an icon over the footer. */
+.tempo-floating { position: fixed; z-index: var(--z-85);
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  display: flex; align-items: flex-end; gap: var(--space-5);
+  transition: bottom var(--duration-medium) var(--ease-standard); }
+body[data-sticky-cart-visible="true"] .tempo-floating {
+  bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+.tempo-chat-pill { display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--space-3); min-height: 2.75rem; min-width: 2.75rem;
+  padding: var(--space-4) var(--space-8); border-radius: var(--radius-pill);
+  background: var(--token-accent); color: var(--token-accent-fg);
+  font-size: var(--font-size-base); font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-md); }
+.tempo-chat-pill svg { width: 1.125rem; height: 1.125rem; flex: none; }
+.tempo-chat-pill--surface { background: var(--token-bg); color: var(--token-text);
+  border: var(--border-hairline) solid var(--token-border); }
+.tempo-chat-pill:hover { background: var(--token-accent-hover); }
+.tempo-chat-pill--surface:hover { background: var(--token-surface); }
+.tempo-chat-pill:focus-visible, .tempo-fab__mini:focus-visible,
+.tempo-chat__quick button:focus-visible, .tempo-chat__topics button:focus-visible,
+.customer-chat__action-btn:focus-visible, .tempo-chat__send:focus-visible {
+  outline: var(--border-emphasis) solid var(--token-text); outline-offset: 0.125rem; }
+/* Over the footer the pill shrinks to its icon and lifts above the footer
+   utility bar so footer links stay usable. */
+.tempo-floating.is-over-footer { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+.tempo-floating.is-over-footer .tempo-chat-pill { padding-inline: var(--space-6); }
+.tempo-floating.is-over-footer .tempo-chat-pill > span:last-child { display: none; }
+.tempo-fab { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-5); }
+.tempo-fab__mini { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--token-bg);
+  border: var(--border-hairline) solid var(--token-border); display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-fab); }
+.tempo-fab__menu { display: none; flex-direction: column; gap: var(--space-4); align-items: flex-end; }
+floating-contact[data-fab-open="true"] .tempo-fab__menu { display: flex; }
+.tempo-fab__action { display: inline-flex; align-items: center; gap: var(--space-4); min-height: 2.75rem;
+  padding: var(--space-4) var(--space-8); border-radius: var(--radius-pill); background: var(--token-bg); color: var(--token-text);
+  border: var(--border-hairline) solid var(--token-border); font-size: var(--font-size-base); font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-md); }
+.tempo-fab__action svg, .tempo-fab__action img { width: 1.0625rem; height: 1.0625rem; }
+.tempo-fab__action--primary { background: var(--token-accent); color: var(--token-accent-fg); }
+
+/* Chat drawer: head / scroll / composer are flex rows; the scroll region is
+   the only flexible row, so a multi-line composer shrinks messages instead
+   of covering them. */
+.tempo-chat, .tempo-chat *, .tempo-chat *::before, .tempo-chat *::after { box-sizing: border-box; }
+.tempo-chat__panel { display: flex; flex-direction: column;
+  width: min(var(--drawer-width-chat), 94vw); height: 100dvh; overflow: hidden; }
+.tempo-chat__head { flex: none; display: flex; justify-content: space-between; align-items: flex-start;
+  gap: var(--space-6); padding: var(--space-8) var(--space-10);
+  background: var(--token-accent); color: var(--token-accent-fg); }
+.tempo-chat__head h2 { font-size: var(--font-size-lg); }
+.tempo-chat__head p { font-size: var(--font-size-sm); opacity: var(--opacity-muted); margin-top: var(--space-1); }
+.tempo-chat__head .icon-btn { flex: none; min-width: 2.75rem; min-height: 2.75rem; margin: calc(var(--space-3) * -1) calc(var(--space-4) * -1) 0 0; }
+.tempo-chat__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  overscroll-behavior: contain; padding: var(--space-9); background: var(--token-surface); }
+
+/* First-open hero: welcome card + quick replies + topics, no empty panel. */
+.tempo-chat__welcome { background: var(--token-bg); border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--radius-md); padding: var(--space-8); box-shadow: var(--shadow-sm); }
+.tempo-chat__hero h3, .tempo-chat__lead h3 { font-size: var(--font-size-xl); margin-bottom: var(--space-3); }
+.tempo-chat__hero p, .tempo-chat__lead p { font-size: var(--font-size-base); color: var(--token-text-secondary); line-height: 1.5; }
+.tempo-chat__quick { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-7); }
+.tempo-chat__quick button { min-height: 2.75rem; padding: var(--space-4) var(--space-7);
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--radius-pill);
+  background: var(--token-bg); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+.tempo-chat__quick button:hover { border-color: var(--token-text); }
+.tempo-chat__topics { margin-top: var(--space-10); background: var(--token-bg);
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-8); }
+.tempo-chat__topics h4 { font-size: var(--font-size-sm); text-transform: uppercase;
+  letter-spacing: var(--tracking-widest); padding: var(--space-5) 0 var(--space-3); }
+.tempo-chat__topics button { display: flex; align-items: center; justify-content: space-between;
+  width: 100%; min-height: 2.75rem; padding: var(--space-4) 0; text-align: left;
+  border-top: var(--border-hairline) solid var(--token-border);
+  font-size: var(--font-size-base); font-weight: var(--font-weight-medium); }
+.tempo-chat__topics button:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-chat__note { margin-top: var(--space-7); font-size: var(--font-size-sm); }
+.tempo-chat__lead form { display: grid; gap: var(--space-6); margin-top: var(--space-7); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+.tempo-chat__lead-submit { min-height: 2.75rem; }
+.tempo-chat__error { color: var(--token-sale) !important; }
+
+/* Messages: customer right on charcoal, shop left on white. */
+.tempo-chat__messages { display: flex; flex-direction: column; gap: var(--space-6); }
+.tempo-chat__messages[hidden], .tempo-chat__hero[hidden] { display: none; }
+.customer-chat__msg { display: flex; flex-direction: column; max-width: 88%; min-width: 0; }
+.customer-chat__msg--user { align-self: flex-end; align-items: flex-end; }
+.customer-chat__msg--assistant { align-self: flex-start; align-items: flex-start; }
+.customer-chat__bubble { max-width: 100%; min-width: 0; padding: var(--space-5) var(--space-7);
+  font-size: var(--font-size-base); line-height: 1.5; overflow-wrap: anywhere;
+  box-shadow: var(--shadow-sm); }
+.customer-chat__msg--user .customer-chat__bubble { background: var(--token-accent);
+  color: var(--token-accent-fg); border-radius: var(--radius-lg) var(--radius-lg) var(--space-2) var(--radius-lg); }
+.customer-chat__msg--assistant .customer-chat__bubble { background: var(--token-bg); color: var(--token-text);
+  border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--space-2); }
+.customer-chat__bubble p { margin: 0 0 var(--space-4); }
+.customer-chat__bubble p:last-child { margin-bottom: 0; }
+.customer-chat__bubble a { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.customer-chat__images { display: flex; flex-direction: column; gap: var(--space-4); }
+.customer-chat__images:not(:last-child) { margin-bottom: var(--space-4); }
+.customer-chat__images img { display: block; width: min(13.75rem, 100%); max-height: 16rem;
+  object-fit: cover; border-radius: var(--radius-md); background: var(--token-gallery); }
+
+/* Copy / like / dislike / time: one compact row under the bubble. */
+.customer-chat__actions { display: flex; align-items: center; flex-wrap: nowrap;
+  gap: var(--space-2); max-width: 100%; margin-top: var(--space-2); }
+.customer-chat__action-btn { display: inline-flex; align-items: center; justify-content: center;
+  flex: none; width: 2.25rem; height: 2.25rem; padding: 0; border-radius: var(--radius-pill);
+  border: var(--border-hairline) solid transparent; background: transparent;
+  color: var(--token-text-secondary); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); }
+.customer-chat__action-btn svg { width: var(--icon-md); height: var(--icon-md); display: block; }
+.customer-chat__action-btn:hover { background: var(--token-bg); border-color: var(--token-border); color: var(--token-text); }
+.customer-chat__action-btn[data-active="true"], .customer-chat__action-btn[data-copied="true"] {
+  background: var(--token-accent); border-color: var(--token-accent); color: var(--token-accent-fg); }
+.customer-chat__action-time { flex: none; white-space: nowrap; padding-inline: var(--space-3);
+  font-size: var(--font-size-xs); color: var(--token-text-secondary); }
+
+/* Typing indicator while waiting for the reply. */
+.customer-chat__typing { display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 1.25rem; padding-inline: var(--space-2); }
+.customer-chat__typing span { width: 0.4375rem; height: 0.4375rem; border-radius: 50%;
+  background: var(--token-text-secondary); animation: tempo-chat-typing var(--duration-1200) infinite; }
+.customer-chat__typing span:nth-child(2) { animation-delay: var(--duration-150); }
+.customer-chat__typing span:nth-child(3) { animation-delay: var(--duration-300); }
+@keyframes tempo-chat-typing {
+  0%, 60%, 100% { opacity: var(--opacity-faint); transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(calc(var(--space-2) * -1)); }
+}
+@media (prefers-reduced-motion: reduce) { .customer-chat__typing span { animation: none; } }
+
+/* Product card rendered from assistant ```products payloads. */
+.customer-chat__products-carousel { display: flex; flex-direction: column; gap: var(--space-5); margin-top: var(--space-5); }
+.customer-chat__product-card { display: grid; grid-template-columns: 6rem minmax(0, 1fr);
+  width: min(19rem, 100%); margin-top: var(--space-5); overflow: hidden;
+  background: var(--token-bg); border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--radius-md); color: var(--token-text); }
+.customer-chat__products-carousel .customer-chat__product-card { margin-top: 0; }
+.customer-chat__card-media { display: block; background: var(--token-gallery); min-height: 7rem; }
+.customer-chat__card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.customer-chat__card-body { display: flex; flex-direction: column; gap: var(--space-2);
+  min-width: 0; padding: var(--space-5) var(--space-6); }
+.customer-chat__card-title { font-size: var(--font-size-base); font-weight: var(--font-weight-bold);
+  line-height: 1.35; text-decoration: none !important; overflow-wrap: anywhere; }
+.customer-chat__card-title:hover { text-decoration: underline !important; text-underline-offset: 0.1875rem; }
+.customer-chat__card-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3);
+  font-size: var(--font-size-base); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.customer-chat__card-price .price__compare { font-weight: var(--font-weight-regular); }
+.customer-chat__card-meta { font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.customer-chat__card-action { margin-top: auto; padding-top: var(--space-4); }
+/* Card CTA uses the shared .button--full primitive from base.css;
+   this section only positions the action row (above). */
+.customer-chat__card-in-cart { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+
+/* Composer: attach / textarea / send, textarea is the only shrinkable part. */
+.tempo-chat__footer { flex: none; border-top: var(--border-hairline) solid var(--token-border);
+  padding: var(--space-6); padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  background: var(--token-bg); }
+.tempo-chat__preview { display: flex; gap: var(--space-4); align-items: center; margin-bottom: var(--space-4); }
+.tempo-chat__preview[hidden] { display: none; }
+.tempo-chat__preview img { width: 3.25rem; height: 3.25rem; object-fit: cover; border-radius: var(--radius-md); }
+.tempo-chat__preview .icon-btn { min-width: 2.75rem; min-height: 2.75rem; }
+.tempo-chat__form { display: flex; align-items: flex-end; gap: var(--space-3); min-width: 0; }
+.tempo-chat__form [data-chat-action-icons] { flex: none; display: inline-flex; }
+.tempo-chat__form [data-chat-attach] { width: 2.75rem; height: 2.75rem; border-radius: 50%; }
+.tempo-chat__form [data-chat-attach]:hover { background: var(--token-surface); }
+.tempo-chat__form textarea { flex: 1 1 auto; min-width: 0; width: auto;
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-7); resize: none; max-height: 7.5rem;
+  font-size: var(--font-size-base); line-height: 1.45; outline: 0; background: var(--token-bg); }
+.tempo-chat__form textarea:focus { border-color: var(--token-text); }
+.tempo-chat__send { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%;
+  background: var(--token-accent); color: var(--token-accent-fg);
+  display: inline-flex; align-items: center; justify-content: center; }
+.tempo-chat__send:hover { background: var(--token-accent-hover); }
+.tempo-chat__send[disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.tempo-chat__send svg { width: 1.0625rem; height: 1.0625rem; }
+
+@media (max-width: 46.8125rem) {
+  .tempo-floating { right: max(0.875rem, env(safe-area-inset-right));
+    bottom: calc(0.875rem + env(safe-area-inset-bottom)); }
+  body[data-sticky-cart-visible="true"] .tempo-floating {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+  /* Cookie card spans the mobile width; lift the pill clear of it. */
+  body:has(.tempo-cookie[data-open="true"]) .tempo-floating {
+    bottom: calc(12.75rem + env(safe-area-inset-bottom)); }
+  body:has(.tempo-cookie[data-open="true"] [data-cookie-prefs]:not([hidden])) .tempo-floating {
+    bottom: calc(27.5rem + env(safe-area-inset-bottom)); }
+  body[data-sticky-cart-visible="true"]:has(.tempo-cookie[data-open="true"]) .tempo-floating {
+    bottom: calc(17.5rem + env(safe-area-inset-bottom)); }
+  .tempo-chat__panel { width: min(var(--drawer-width-chat), 94vw); }
+  .tempo-chat__scroll { padding: var(--space-7); }
+  .customer-chat__msg { max-width: 92%; }
+  .customer-chat__product-card { grid-template-columns: 5.5rem minmax(0, 1fr); }
+}

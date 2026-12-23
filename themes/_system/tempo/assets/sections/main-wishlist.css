@@ -1,0 +1,51 @@
+/* main-wishlist: saved-items page + card heart buttons injected by
+   tempo-wishlist.js. Loaded by main-wishlist and by cart-drawer
+   (sitewide) so hearts render on every page with product cards. */
+.tempo-wishlist__head { margin-bottom: var(--space-14); }
+.tempo-wishlist__head h1 { font-size: var(--font-size-8xl); margin-top: var(--space-4); }
+.tempo-wishlist__count { color: var(--token-text-secondary); font-size: var(--font-size-2xl); }
+.tempo-wishlist__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-14) var(--space-8); }
+.tempo-wishlist__grid[hidden], .tempo-wishlist__empty[hidden] { display: none; }
+.tempo-wishlist__item { display: grid; gap: var(--space-4); align-content: start; }
+.tempo-wishlist__media { display: block; aspect-ratio: var(--aspect-square); background: var(--token-surface); overflow: hidden; }
+.tempo-wishlist__media img { width: 100%; height: 100%; object-fit: cover; }
+.tempo-wishlist__title { font-size: var(--font-size-base); font-weight: var(--font-weight-bold); }
+.tempo-wishlist__title:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-wishlist__price { font-size: var(--font-size-base); }
+.tempo-wishlist__remove { justify-self: start; min-height: 2.75rem; font-size: var(--font-size-sm);
+  text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-wishlist__empty { display: grid; justify-items: center; gap: var(--space-6); text-align: center;
+  padding: var(--space-24) var(--space-10); background: var(--token-surface); border-radius: var(--token-radius); }
+.tempo-wishlist__empty-icon { display: inline-flex; align-items: center; justify-content: center;
+  width: 4rem; height: 4rem; border-radius: 50%; background: var(--token-bg); }
+.tempo-wishlist__empty-icon svg { width: 1.75rem; height: 1.75rem; }
+.tempo-wishlist__empty h2 { font-size: var(--font-size-4xl); }
+.tempo-wishlist__empty p { color: var(--token-text-secondary); font-size: var(--font-size-base); max-width: 42ch; }
+
+/* Heart toggle injected into the card info row (tempo-wishlist.js).
+   Small bare heart, no white disc on the photo (reference card is clean,
+   user fix 23/12). 44px hit area via padding, 18px visual. */
+.tempo-wishlist-btn { position: absolute; top: var(--space-3); right: -0.75rem; z-index: var(--z-3);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%;
+  background: none; color: var(--token-text);
+  border: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.tempo-wishlist-btn svg { width: 1.125rem; height: 1.125rem; fill: none; pointer-events: none; }
+.tempo-wishlist-btn:hover { color: var(--token-sale); }
+.tempo-wishlist-btn[aria-pressed="true"] { color: var(--token-sale); }
+.tempo-wishlist-btn[aria-pressed="true"] svg { fill: currentColor; }
+
+/* Existing PDP / quick-view wishlist buttons (plugin-commerce paints
+   aria-pressed/data-wishlisted; no section CSS filled the heart). */
+[data-wishlist-toggle][aria-pressed="true"] { color: var(--token-sale); }
+[data-wishlist-toggle][aria-pressed="true"] svg { fill: currentColor; }
+
+@media (max-width: 61.8125rem) {
+  .tempo-wishlist__grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 46.8125rem) {
+  .tempo-wishlist__head h1 { font-size: var(--font-size-6xl); }
+  .tempo-wishlist__grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-12) var(--space-6); }
+  .tempo-wishlist__empty { padding: var(--space-16) var(--space-8); }
+}

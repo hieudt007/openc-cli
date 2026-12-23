@@ -1,0 +1,330 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: header.liquid (Header)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing. Layout owns the switch (header_variant/footer_variant/is_focused_layout/layout_mode globals): "minimal" renders the minimal snippet instead of the section group, "none" renders nothing, otherwise the full group.
+  This section is the STANDARD header only (inside header-group with announcement-bar). Do not duplicate minimal DOM here; code snippets/header-minimal.liquid (data-header-minimal, data-cart-count, data-drawer-open) for focused pages.
+  Liquid variables (12): cart.item_count, header_variant, is_focused_layout, layout_mode, linklists.main_menu, request.page_type, routes.account_url, routes.cart_url, routes.root_url, routes.search_url, shop.description, shop.name
+  Local assigns in source (5): desktop_search_on_left, header_actions, header_logo, left_controls, show_left_search_desktop
+  Content settings (11): logo[image_picker], menu[link_list], show_line_separator[checkbox], enable_sticky[checkbox], enable_search[checkbox], enable_predictive_search[checkbox], enable_account[checkbox], enable_cart[checkbox], show_cart_count[checkbox], enable_homepage_h1[checkbox], heading_seo_text[text]
+  data-* hooks (11): data-button-hover-override, data-cart-count, data-drawer-open, data-header-logo, data-header-root, data-logo-position, data-menu-type, data-modal-open, data-reveal, data-reveal-override, data-sticky-header
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (3): header-drawer, header-minimal, header-nav
+{% endcomment %}
+{{ 'sections/header.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  comment
+    Object-safe menu resolution: a link_list setting may arrive as a handle
+    string or as a menu object (.handle/.slug/.links) depending on the
+    runtime; linklists may be keyed 'main-menu' or main_menu. Try every
+    form before falling back to the curated nav below / in the drawer.
+  endcomment
+  assign menu_setting = section.settings.menu
+  assign menu_handle = menu_setting.handle | default: menu_setting.slug | default: menu_setting
+  assign menu = linklists[menu_handle]
+  if menu.links == blank and menu_setting.links != blank
+    assign menu = menu_setting
+  endif
+  if menu.links == blank
+    assign menu = linklists['main-menu']
+  endif
+  if menu.links == blank
+    assign menu = linklists.main_menu
+  endif
+  assign is_home = false
+  if request.page_type == 'index'
+    assign is_home = true
+  endif
+  assign header_logo = section.settings.logo
+  assign desktop_search_on_left = false
+  assign show_left_search_desktop = false
+  assign left_controls = ''
+  assign header_actions = ''
+-%}
+<header class="tempo-header{% if is_home %} tempo-header--overlay{% endif %}{% if section.settings.show_line_separator %} tempo-header--line{% endif %}"
+  data-header-root="" data-logo-position="left" data-menu-type="dropdown"
+  data-sticky-header="{% if section.settings.enable_sticky %}always{% else %}none{% endif %}"
+  data-reveal="visible" data-reveal-override="" data-button-hover-override=""
+  data-header-variant="{{ header_variant }}" data-layout-mode="{{ layout_mode }}"
+  {% if is_focused_layout %}data-focused="true"{% endif %}>
+  <div class="tempo-header__inner page-width">
+    <button type="button" class="icon-btn tempo-header__burger" data-drawer-open="MobileNavDrawer" aria-label="Open menu">{% render 'icon', name: 'menu' %}</button>
+    <a class="tempo-header__logo" href="{{ routes.root_url }}" data-header-logo="" aria-label="{{ shop.name | default: 'Tempo' }} — home">
+      {%- if header_logo != blank -%}
+        {%- if header_logo.src -%}<img src="{{ header_logo.src }}" alt="{{ shop.name | escape }}">
+        {%- else -%}<img src="{{ header_logo }}" alt="{{ shop.name | escape }}">{%- endif -%}
+      {%- else -%}
+        <span class="tempo-wordmark">{{ shop.name | default: 'Tempo' }}</span>
+      {%- endif -%}
+    </a>
+    {%- if section.settings.enable_homepage_h1 and is_home -%}
+      <h1 class="visually-hidden">{{ section.settings.heading_seo_text | default: shop.description | default: shop.name }}</h1>
+    {%- endif -%}
+    {%- if menu.links != blank -%}
+      {% render 'header-nav', menu: menu %}
+    {%- else -%}
+      {%- comment -%} Fallback nav matching reference order when no menu is assigned yet. {%- endcomment -%}
+      <nav class="tempo-nav" data-header-nav="" data-menu-mode="dropdown" aria-label="Primary">
+        <ul class="tempo-nav__list">
+          <li class="tempo-nav__item"><a class="tempo-nav__link" href="/collections/new">New</a></li>
+          <li class="tempo-nav__item" data-header-menu="">
+            <a class="tempo-nav__link" href="/collections/men" data-header-menu-trigger="" aria-expanded="false" aria-haspopup="true">Men <span data-header-chevron="">{% render 'icon', name: 'chevron-down' %}</span></a>
+            <div class="tempo-nav__panel" data-header-menu-panel="" hidden>
+              <ul>
+                <li><a class="tempo-nav__shop-all" href="/collections/men">Shop all Men</a></li>
+                <li data-header-submenu="">
+                  <a href="/collections/running" data-header-submenu-trigger="" aria-expanded="false">Running shoes</a>
+                  <ul class="tempo-nav__subpanel" data-header-submenu-panel="" hidden>
+                    <li><a href="/collections/running">Road running</a></li>
+                    <li><a href="/collections/new">New arrivals</a></li>
+                  </ul>
+                </li>
+                <li><a href="/collections/men">Trainers</a></li>
+                <li><a href="/collections/new">New arrivals</a></li>
+              </ul>
+            </div>
+          </li>
+          <li class="tempo-nav__item" data-header-menu="">
+            <a class="tempo-nav__link" href="/collections/women" data-header-menu-trigger="" aria-expanded="false" aria-haspopup="true">Women <span data-header-chevron="">{% render 'icon', name: 'chevron-down' %}</span></a>
+            <div class="tempo-nav__panel" data-header-menu-panel="" hidden>
+              <ul>
+                <li><a class="tempo-nav__shop-all" href="/collections/women">Shop all Women</a></li>
+                <li><a href="/collections/running">Running shoes</a></li>
+                <li><a href="/collections/women">Trainers</a></li>
+                <li><a href="/collections/new">New arrivals</a></li>
+              </ul>
+            </div>
+          </li>
+          <li class="tempo-nav__item"><a class="tempo-nav__link" href="/collections/kids">Kids</a></li>
+          <li class="tempo-nav__item" data-header-menu="">
+            <a class="tempo-nav__link" href="/collections/running" data-header-menu-trigger="" aria-expanded="false" aria-haspopup="true">Running <span data-header-chevron="">{% render 'icon', name: 'chevron-down' %}</span></a>
+            <div class="tempo-nav__panel" data-header-menu-panel="" hidden>
+              <ul>
+                <li><a class="tempo-nav__shop-all" href="/collections/running">Shop all Running</a></li>
+                <li><a href="/collections/running">Road running</a></li>
+                <li><a href="/collections/running">Racing</a></li>
+                <li><a href="/collections/new">New arrivals</a></li>
+              </ul>
+            </div>
+          </li>
+          <li class="tempo-nav__item"><a class="tempo-nav__link" href="/collections/sports">Sports</a></li>
+        </ul>
+      </nav>
+    {%- endif -%}
+    <div class="tempo-header__actions">
+      {%- if section.settings.enable_search -%}
+        {%- if section.settings.enable_predictive_search -%}
+          <button type="button" class="icon-btn" data-modal-open="SearchModal" aria-label="Search">{% render 'icon', name: 'search' %}</button>
+        {%- else -%}
+          <a class="icon-btn" href="{{ routes.search_url }}" aria-label="Search">{% render 'icon', name: 'search' %}</a>
+        {%- endif -%}
+      {%- endif -%}
+      {%- if section.settings.enable_account -%}
+        <a class="icon-btn" href="{{ routes.account_url }}" aria-label="Account">{% render 'icon', name: 'user' %}</a>
+      {%- endif -%}
+      <a class="icon-btn tempo-header__wishlist" href="/pages/wishlist" aria-label="Wishlist">
+        {% render 'icon', name: 'heart' %}
+        <span class="tempo-header__count tempo-header__count--wishlist" hidden>0</span>
+      </a>
+      {%- if section.settings.enable_cart -%}
+        <button type="button" class="icon-btn tempo-header__bag" data-drawer-open="CartDrawer" aria-label="Bag">
+          {% render 'icon', name: 'shopping-bag' %}
+          {%- if section.settings.show_cart_count -%}
+            <span class="tempo-header__count" data-cart-count="">{{ cart.item_count }}</span>
+          {%- endif -%}
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+  {% render 'header-drawer', menu: menu %}
+</header>
+
+<script>
+/* Header menu supplement (section-local, plugin core untouched):
+   plugin-commerce gates hover-open on (hover:hover)+(pointer:fine), which
+   never matches touch laptops / headless shells, so the mega menu stayed
+   shut and aria-expanded stayed false. This binds the same hooks/state
+   (data-open, aria-expanded, panel hidden) by viewport width instead:
+   hover/focus opens on desktop, click toggles, Escape/outside close is
+   already handled by plugin-commerce against the same attributes. */
+(function () {
+  var header = document.currentScript.previousElementSibling;
+  if (!header || header.dataset.tempoMenuBound) return;
+  header.dataset.tempoMenuBound = 'true';
+  var desktop = function () { return window.innerWidth >= 990; };
+  function setOpen(item, open) {
+    var trigger = item.querySelector('[data-header-menu-trigger]');
+    var panel = item.querySelector('[data-header-menu-panel]');
+    if (!trigger || !panel) return;
+    if (open) {
+      header.querySelectorAll('[data-header-menu][data-open="true"]').forEach(function (other) {
+        if (other !== item) setOpen(other, false);
+      });
+      item.setAttribute('data-open', 'true');
+      trigger.setAttribute('aria-expanded', 'true');
+      panel.hidden = false;
+    } else {
+      item.removeAttribute('data-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      panel.hidden = true;
+      item.querySelectorAll('[data-header-submenu]').forEach(function (sub) { setSubOpen(sub, false); });
+    }
+  }
+  function setSubOpen(sub, open) {
+    var t = sub.querySelector('[data-header-submenu-trigger]');
+    var p = sub.querySelector('[data-header-submenu-panel]');
+    if (!t || !p) return;
+    if (open) { sub.setAttribute('data-open', 'true'); t.setAttribute('aria-expanded', 'true'); p.hidden = false; }
+    else { sub.removeAttribute('data-open'); t.setAttribute('aria-expanded', 'false'); p.hidden = true; }
+  }
+  header.querySelectorAll('[data-header-menu]').forEach(function (item) {
+    var timer = null;
+    var cancel = function () { if (timer) { clearTimeout(timer); timer = null; } };
+    item.addEventListener('mouseenter', function () {
+      if (desktop()) { cancel(); if (item._tempoOpenBy !== 'click') item._tempoOpenBy = 'hover'; setOpen(item, true); }
+    });
+    item.addEventListener('mouseleave', function () {
+      if (!desktop() || item._tempoOpenBy === 'click') return;
+      cancel();
+      timer = setTimeout(function () { if (!item.contains(document.activeElement)) { item._tempoOpenBy = null; setOpen(item, false); } }, 160);
+    });
+    item.addEventListener('focusin', function () {
+      if (desktop()) { cancel(); if (item._tempoOpenBy !== 'click') item._tempoOpenBy = 'focus'; setOpen(item, true); }
+    });
+    item.addEventListener('focusout', function (e) {
+      if (desktop() && item._tempoOpenBy !== 'click' && !item.contains(e.relatedTarget)) { item._tempoOpenBy = null; setOpen(item, false); }
+    });
+    /* Capture phase: toggle here so plugin-commerce does not also toggle
+       (or navigate) on the same click. Top-level collection stays
+       reachable via the panel's "Shop all" link. */
+    item.addEventListener('click', function (e) {
+      var subTrigger = e.target.closest('[data-header-submenu-trigger]');
+      if (subTrigger && item.contains(subTrigger)) {
+        e.preventDefault(); e.stopPropagation();
+        var sub = subTrigger.closest('[data-header-submenu]');
+        if (sub.getAttribute('data-open') === 'true' && sub._tempoOpenBy === 'click') {
+          sub._tempoOpenBy = null; setSubOpen(sub, false);
+        } else { sub._tempoOpenBy = 'click'; setSubOpen(sub, true); }
+        return;
+      }
+      var trigger = e.target.closest('[data-header-menu-trigger]');
+      if (trigger && item.contains(trigger)) {
+        e.preventDefault(); e.stopPropagation();
+        /* Clicking a hover-opened menu pins it open instead of instantly
+           closing it (the pointer always hovers before it clicks);
+           clicking a click-opened menu closes it. */
+        if (item.getAttribute('data-open') === 'true' && item._tempoOpenBy === 'click') {
+          item._tempoOpenBy = null; setOpen(item, false);
+        } else { item._tempoOpenBy = 'click'; setOpen(item, true); }
+      }
+    }, true);
+    item.querySelectorAll('[data-header-submenu]').forEach(function (sub) {
+      sub.addEventListener('mouseenter', function () {
+        if (desktop()) { if (sub._tempoOpenBy !== 'click') sub._tempoOpenBy = 'hover'; setSubOpen(sub, true); }
+      });
+      sub.addEventListener('mouseleave', function () {
+        if (desktop() && sub._tempoOpenBy !== 'click') { sub._tempoOpenBy = null; setSubOpen(sub, false); }
+      });
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    header.querySelectorAll('[data-header-menu][data-open="true"]').forEach(function (item) { setOpen(item, false); });
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_line_separator",
+      "label": "Show bottom border",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Sticky header on scroll",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_predictive_search",
+      "label": "Enable spotlight search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_account",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_cart",
+      "label": "Show cart icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart_count",
+      "label": "Show cart item count badge",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_homepage_h1",
+      "label": "Wrap homepage logo in H1",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading_seo_text",
+      "label": "Custom SEO logo text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header",
+      "settings": {
+        "menu": "main-menu",
+        "show_line_separator": true,
+        "enable_sticky": true,
+        "enable_search": true,
+        "enable_predictive_search": true,
+        "enable_account": true,
+        "enable_cart": true,
+        "show_cart_count": true,
+        "enable_homepage_h1": true
+      }
+    }
+  ]
+}
+{% endschema %}

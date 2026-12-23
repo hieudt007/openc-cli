@@ -1,0 +1,47 @@
+/* featured-collection carousel: exactly 4 across desktop / 2 mobile.
+   swiper-bundle.min.css is not linked by the layout, so slide sizing
+   cannot be left to Swiper: explicit flex-basis on every slide (flex
+   basis wins over the inline width Swiper sets), viewport clipping and
+   bullet styling all live here. Gap is 16px: flex gap in the no-JS /
+   native track, Swiper's spaceBetween margin once enhanced (gap reset
+   to 0 then, so the two never stack). */
+.tempo-featured__head { display: flex; align-items: flex-end; justify-content: space-between;
+  gap: var(--space-10); margin-bottom: var(--space-12); }
+.tempo-featured__head h2 { font-size: var(--font-size-5xl); margin-top: var(--space-2); }
+.tempo-featured__sub { color: var(--token-text-secondary); font-size: var(--font-size-base); margin-top: var(--space-3); }
+.tempo-featured ui-slider { display: block; position: relative; min-width: 0; }
+.tempo-featured .swiper { position: relative; overflow: hidden; }
+.tempo-featured__track { display: flex; gap: var(--space-8);
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.tempo-featured__track::-webkit-scrollbar { display: none; }
+.tempo-featured__track.swiper-wrapper { gap: 0; overflow: visible;
+  scroll-snap-type: none; transition: transform var(--duration-crawl) var(--ease-standard); }
+.tempo-featured__slide { flex: 0 0 calc((100% - 3 * var(--space-8)) / 4);
+  min-width: 0; scroll-snap-align: start; }
+.tempo-featured__nav { display: flex; align-items: center; justify-content: center;
+  gap: var(--space-8); margin-top: var(--space-11); }
+.tempo-featured .slider-btn.swiper-button-disabled { opacity: var(--opacity-dim); pointer-events: none; }
+/* One indicator system: same 7px dot as the slideshow pagination
+   (base [data-slider-pagination] primitive), active dot in text colour.
+   Swiper's own bullet classes get that exact styling here. */
+.tempo-featured [data-slider-pagination] { display: flex; gap: var(--space-3);
+  justify-content: center; align-items: center; }
+.tempo-featured [data-slider-pagination] .swiper-pagination-bullet {
+  width: 0.4375rem; height: 0.4375rem; border-radius: 50%; padding: 0;
+  background: var(--token-border); opacity: 1; cursor: pointer; flex: none; }
+.tempo-featured [data-slider-pagination] .swiper-pagination-bullet-active {
+  background: var(--token-text); }
+/* Nav/dots only when there is something to scroll to. */
+.tempo-featured[data-slide-count="0"] .tempo-featured__nav,
+.tempo-featured[data-slide-count="1"] .tempo-featured__nav,
+.tempo-featured[data-slide-count="2"] .tempo-featured__nav { display: none; }
+@media (min-width: 64rem) {
+  .tempo-featured[data-slide-count="3"] .tempo-featured__nav,
+  .tempo-featured[data-slide-count="4"] .tempo-featured__nav { display: none; }
+}
+@media (max-width: 63.9375rem) {
+  .tempo-featured__slide { flex-basis: calc((100% - var(--space-8)) / 2); }
+  /* Arrows are the mobile indicator; Swiper's per-view math would emit
+     a bullet per slide here, which is noise next to 2-up cards. */
+  .tempo-featured [data-slider-pagination] { display: none; }
+}

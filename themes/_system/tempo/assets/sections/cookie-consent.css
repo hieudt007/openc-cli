@@ -1,0 +1,42 @@
+/* cookie-consent: bottom-left card, plugin-engagement toggles hidden/data-open.
+   Lifts above the sticky add-to-bag bar so it never covers the PDP CTA/size
+   row; Accept and Reject carry equal weight. */
+.tempo-cookie { position: fixed; z-index: var(--z-toast); box-sizing: border-box;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  width: min(24rem, calc(100vw - 2rem));
+  opacity: 0; transform: translateY(var(--space-6));
+  transition: opacity var(--duration-medium) var(--ease-standard),
+    transform var(--duration-medium) var(--ease-standard),
+    bottom var(--duration-medium) var(--ease-standard); }
+body[data-sticky-cart-visible="true"] .tempo-cookie {
+  bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+.tempo-cookie[data-open="true"] { opacity: 1; transform: none; }
+.tempo-cookie__card { background: var(--token-bg); border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: var(--space-8);
+  box-sizing: border-box; }
+.tempo-cookie__text { font-size: var(--font-size-sm); line-height: 1.55; }
+.tempo-cookie__text a { text-decoration: underline; text-underline-offset: 0.1875rem; font-weight: var(--font-weight-bold); }
+.tempo-cookie__prefs { display: grid; gap: var(--space-3); margin-top: var(--space-7); font-size: var(--font-size-base); }
+.tempo-cookie__prefs[hidden] { display: none; }
+.tempo-cookie__pref { display: flex; gap: var(--space-4); align-items: center;
+  min-height: 2.75rem; padding: var(--space-3) var(--space-5); cursor: pointer;
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--token-radius); }
+.tempo-cookie__pref:has(input:checked) { border-color: var(--token-text); background: var(--token-surface); }
+.tempo-cookie__pref--essential { color: var(--token-text-secondary); cursor: default; }
+.tempo-cookie__pref input { width: 1.125rem; height: 1.125rem; flex: none; accent-color: var(--token-accent); }
+.tempo-cookie__save { width: 100%; min-height: 2.75rem; margin-top: var(--space-3); }
+.tempo-cookie__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);
+  align-items: center; margin-top: var(--space-7); }
+.tempo-cookie__actions .btn { min-height: 2.75rem; padding-inline: var(--space-6);
+  border: var(--border-hairline) solid var(--token-accent); }
+.tempo-cookie__prefs-toggle { grid-column: 1 / -1; justify-self: start;
+  min-height: 2.75rem; display: inline-flex; align-items: center; }
+@media (max-width: 46.8125rem) {
+  .tempo-cookie { left: max(0.75rem, env(safe-area-inset-left));
+    right: max(0.75rem, env(safe-area-inset-right)); width: auto;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+  body[data-sticky-cart-visible="true"] .tempo-cookie {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+  .tempo-cookie__card { padding: var(--space-7); }
+}

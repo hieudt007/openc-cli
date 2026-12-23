@@ -1,0 +1,94 @@
+/* header + nav + mobile drawer (ref-home-hero.jpg / refero home):
+   logo left, nav, thin icons right; transparent overlay on home hero,
+   white on inner pages and after scroll (data-scrolled from plugin-commerce). */
+/* The section wrapper is only as tall as the header itself, which would
+   trap position:sticky inside it (header scrolled away with the page).
+   display:contents removes the wrapper box so the sticky header travels
+   against the full page height; it stays in flow, so it never covers
+   content, and the announcement bar above it scrolls away first. */
+.os-section:has(> .tempo-header) { display: contents; }
+.tempo-header { position: relative; z-index: var(--z-sticky); background: var(--token-bg); color: var(--token-text); }
+.tempo-header[data-sticky-header="always"] { position: sticky; top: 0; }
+/* Solid, clearly separated bar once stuck/scrolled (both overlay and
+   standard headers), so page content never shows through. */
+.tempo-header[data-scrolled] { background: var(--token-bg); color: var(--token-text);
+  border-bottom: var(--border-hairline) solid var(--token-border);
+  box-shadow: var(--shadow-header); }
+.tempo-header--line { border-bottom: var(--border-hairline) solid var(--token-border); }
+.tempo-header--overlay { background: transparent; color: var(--token-on-dark); border-bottom: 0;
+  margin-bottom: calc(var(--space-32) * -1); }
+.tempo-header--overlay[data-scrolled] { background: var(--token-bg); color: var(--token-text);
+  border-bottom: var(--border-hairline) solid var(--token-border); }
+.tempo-header[data-sticky-hidden="true"] { transform: translateY(-100%); }
+.tempo-header { transition: background var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard), transform var(--duration-base) var(--ease-standard); }
+.tempo-header[data-reveal] { opacity: 1; visibility: visible; transform: none; }
+.tempo-header .tempo-header__inner { height: 4rem; width: 100%; display: flex; align-items: center; gap: var(--space-18);
+  padding-left: calc(var(--token-container-pad) + var(--space-8));
+  padding-right: calc(var(--token-container-pad) + var(--space-8)); }
+.tempo-header__logo { flex: none; overflow: visible; white-space: nowrap; padding-left: var(--space-4); }
+.tempo-header__logo img { height: 1.75rem; width: auto; }
+.tempo-wordmark { display: inline-block; font-family: var(--token-font-heading); font-size: var(--font-size-5xl); font-weight: var(--font-weight-extrabold);
+  font-style: italic; letter-spacing: var(--tracking-tight); text-transform: lowercase; line-height: 1;
+  white-space: nowrap; overflow: visible; padding-left: var(--space-2); }
+.tempo-header__burger { display: none; margin-left: calc(var(--space-4) * -1); }
+.tempo-header__actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+.tempo-header__count { position: absolute; top: 0.0625rem; right: 0; min-width: 1rem; height: 1rem;
+  padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--token-sale); color: var(--token-on-dark);
+  font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); display: inline-flex; align-items: center; justify-content: center;
+  font-variant-numeric: tabular-nums; }
+/* Wishlist count: charcoal (red stays sale-only); heart fills once any
+   product is saved (tempo-wishlist.js paints data-wishlisted). */
+.tempo-header__count--wishlist { background: var(--token-text); }
+.tempo-header__count--wishlist[hidden] { display: none; }
+.tempo-header__wishlist[data-wishlisted="true"] svg { fill: currentColor; }
+.tempo-nav__list { display: flex; align-items: center; gap: var(--space-15); }
+.tempo-nav__item { position: relative; }
+.tempo-nav__link { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-md);
+  padding: var(--space-11) 0; }
+.tempo-nav__link svg { width: 0.875rem; height: 0.875rem; }
+.tempo-nav__item.is-active .tempo-nav__link,
+.tempo-nav__link:hover { box-shadow: var(--shadow-underline); }
+.tempo-nav__panel { position: absolute; top: 100%; left: -1rem; z-index: var(--z-60); min-width: 14.375rem;
+  background: var(--token-bg); color: var(--token-text); border: var(--border-hairline) solid var(--token-border);
+  padding: var(--space-7) var(--space-9); box-shadow: var(--shadow-lg); }
+.tempo-nav__item[data-open="true"] .tempo-nav__panel { display: block !important; }
+.tempo-nav__panel .tempo-nav__shop-all { font-weight: var(--font-weight-bold); }
+.tempo-nav__item[data-open="true"] [data-header-chevron] svg { transform: rotate(180deg); }
+.tempo-nav__panel [data-header-submenu][data-open="true"] .tempo-nav__subpanel { display: block !important; }
+.tempo-nav__panel a { display: block; padding: var(--space-3) 0; font-size: var(--font-size-base); }
+.tempo-nav__panel a:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-nav__subpanel { padding-left: var(--space-7); border-left: var(--border-hairline) solid var(--token-border); }
+/* mobile drawer: above the announcement bar and sticky header so the
+   brand row and close button are never covered. */
+.tempo-drawer { z-index: calc(var(--z-drawer) + 10); }
+/* The drawer lives inside the sticky header's stacking context
+   (z-sticky), below the announcement bar; raise the whole header while
+   the drawer is open so its head/close button sit on top. */
+.tempo-header:has(.tempo-drawer[data-open="true"]) { z-index: calc(var(--z-drawer) + 10); }
+.tempo-drawer__panel { background: var(--token-bg); }
+.tempo-drawer__brand { font-weight: var(--font-weight-extrabold); font-style: italic; text-transform: lowercase; font-size: var(--font-size-2xl); }
+.tempo-drawer__list > li { border-bottom: var(--border-hairline) solid var(--token-border); }
+.tempo-drawer__link, .tempo-drawer summary { display: flex; justify-content: space-between;
+  align-items: center; padding: var(--space-8) var(--space-10); font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); cursor: pointer; }
+.tempo-drawer summary { list-style: none; }
+.tempo-drawer summary::-webkit-details-marker { display: none; }
+.tempo-drawer summary svg { width: 1rem; height: 1rem; flex: none;
+  transition: transform var(--duration-base) var(--ease-standard); }
+.tempo-drawer details[open] > summary svg { transform: rotate(180deg); }
+.tempo-drawer__sub-details > summary { display: flex; justify-content: space-between;
+  align-items: center; padding: var(--space-4) 0; font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium); }
+.tempo-drawer__sub--nested { padding: 0 0 var(--space-3) var(--space-7);
+  border-left: var(--border-hairline) solid var(--token-border); }
+.tempo-drawer__sub { padding: 0 var(--space-10) var(--space-7); }
+.tempo-drawer__sub a { display: block; padding: var(--space-4) 0; font-size: var(--font-size-base); }
+.tempo-drawer__foot { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-9) var(--space-10); font-size: var(--font-size-base); }
+.tempo-drawer__foot a { display: inline-flex; gap: var(--space-4); align-items: center; }
+.tempo-drawer__foot svg { width: 1.125rem; height: 1.125rem; }
+@media (max-width: 61.8125rem) {
+  .tempo-nav { display: none; }
+  .tempo-header__burger { display: inline-flex; }
+  .tempo-header__inner { gap: var(--space-5); height: 3.5rem; }
+  .tempo-header--overlay { margin-bottom: calc(var(--space-28) * -1); }
+  .tempo-wordmark { font-size: var(--font-size-3xl); }
+}

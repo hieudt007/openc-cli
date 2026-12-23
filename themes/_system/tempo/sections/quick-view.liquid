@@ -1,0 +1,379 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: quick-view.liquid (Quick view product)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (23): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.flashSaleEndTime, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
+  Local assigns in source (1): opt_id
+  Content settings (3): show_vendor[checkbox], show_short_description[checkbox], show_wishlist[checkbox]
+  data-* hooks (26): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-countdown, data-gallery-main, data-gallery-thumb, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
+  Custom elements (4): product-form, product-gallery, quantity-input, variant-picker
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/quick-view.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  # Availability fallback: product.available and
+  # selected_or_first_available_variant may be null while variants
+  # carry available/stock. Buyable when available or stock/inventory
+  # > 0; sold out only on explicit out-of-stock evidence.
+  assign current_variant = product.selected_or_first_available_variant
+  if current_variant == blank
+    assign current_variant = product.variants.first
+    for variant in product.variants
+      if variant.available or variant.stock > 0 or variant.inventory_quantity > 0
+        assign current_variant = variant
+        break
+      endif
+    endfor
+  endif
+  assign any_variant_available = false
+  for variant in product.variants
+    if variant.available or variant.stock > 0 or variant.inventory_quantity > 0
+      assign any_variant_available = true
+      break
+    endif
+  endfor
+  assign current_available = true
+  if current_variant.available or current_variant.stock > 0 or current_variant.inventory_quantity > 0
+    assign current_available = true
+  elsif current_variant.available == false or current_variant.stock == 0 or current_variant.inventory_quantity == 0
+    assign current_available = false
+  elsif product.available == false and any_variant_available == false
+    assign current_available = false
+  endif
+  assign main_media = product.featured_image
+  assign main_src = ''
+  if main_media.src
+    assign main_src = main_media.src
+  elsif main_media.url
+    assign main_src = main_media.url
+  elsif main_media != blank
+    assign main_src = main_media
+  endif
+  assign product_form_id = 'QuickViewForm-' | append: section.id
+-%}
+<div class="tempo-qv" data-pdp-section="" data-product-root="" data-product-id="{{ product.id }}"
+  data-banner="" data-hover="" data-reveal="" data-reveal-override="" data-button-hover-override="">
+  <product-gallery class="tempo-qv__gallery">
+    <div class="tempo-qv__main" data-gallery-main="" data-banner-media="">
+      {%- if main_src != '' -%}<img src="{{ main_src }}" alt="{{ product.title | escape }}">{%- endif -%}
+    </div>
+    {%- if product.images.size > 1 -%}
+      <div class="tempo-qv__thumbs">
+        {%- for image in product.images limit: 6 -%}
+          {%- liquid
+            assign thumb_src = ''
+            if image.src
+              assign thumb_src = image.src
+            elsif image.url
+              assign thumb_src = image.url
+            elsif image != blank
+              assign thumb_src = image
+            endif
+          -%}
+          <button type="button" class="tempo-qv__thumb" data-gallery-thumb="" data-src="{{ thumb_src }}" aria-label="View image {{ forloop.index }}">
+            <img src="{{ thumb_src }}" alt="" loading="lazy">
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </product-gallery>
+  <div class="tempo-qv__info">
+    {%- if section.settings.show_vendor and product.vendor != blank -%}
+      <p class="tempo-qv__vendor">{{ product.vendor }}</p>
+    {%- endif -%}
+    <h2 class="tempo-qv__title"><a href="{{ product.url }}">{{ product.title }}</a></h2>
+    <p class="tempo-qv__price">
+      <span class="price{% if product.compare_at_price > product.price %} price--sale{% endif %}" data-pdp-price="">{{ product.price | money }}</span>
+      <span class="price price--compare" data-pdp-compare=""{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</span>
+    </p>
+    {%- if product.isFlashSale and product.flashSaleEndTime -%}
+      <p class="tempo-qv__flash">Flash sale ends in <span data-flash-countdown="{{ product.flashSaleEndTime }}"></span></p>
+    {%- endif -%}
+    <span data-pdp-sku="" hidden>{{ current_variant.sku | default: product.sku }}</span>
+    <p class="tempo-qv__stock" data-pdp-stock="" data-stock-state="{% if current_available %}in{% else %}out{% endif %}"
+      data-instock-label="In stock" data-soldout-label="Out of stock">
+      {%- if current_available -%}In stock{%- else -%}Out of stock{%- endif -%}
+    </p>
+    {%- if section.settings.show_short_description and product.excerpt != blank -%}
+      <div class="tempo-qv__excerpt">{{ product.excerpt }}</div>
+    {%- endif -%}
+    {%- unless product.has_only_default_variant == true -%}
+      {%- if product.options_with_values.first.values.size > 0 -%}
+        <variant-picker>
+          <script type="application/json">{{ product.variants | json }}</script>
+          {%- for option in product.options_with_values -%}
+            {%- liquid
+              assign opt_id = 'qv-' | append: section.id | append: '-' | append: forloop.index
+              assign opt_pos = forloop.index0
+              assign opt_name_down = option.name | downcase
+              assign is_size = false
+              if opt_name_down contains 'size'
+                assign is_size = true
+              endif
+            -%}
+            <fieldset class="tempo-qv__option" data-option-group=""{% if is_size %} data-size-required="true" aria-describedby="QvSizeError-{{ section.id }}"{% endif %}>
+              <legend>{{ option.name }}{% if is_size %} <a class="link-underline tempo-qv__size-guide" href="/pages/size-guide">Size Guide</a>{% endif %}</legend>
+              <div class="tempo-qv__values{% if is_size %} tempo-qv__values--size{% endif %}">
+                {%- for value in option.values -%}
+                  {%- liquid
+                    assign value_available = false
+                    for variant in product.variants
+                      assign v_opt = variant.options[opt_pos]
+                      if v_opt == blank
+                        case opt_pos
+                          when 0
+                            assign v_opt = variant.option1
+                          when 1
+                            assign v_opt = variant.option2
+                          when 2
+                            assign v_opt = variant.option3
+                        endcase
+                      endif
+                      if v_opt == blank
+                        for attr in variant.attributes
+                          if forloop.index0 == opt_pos
+                            assign v_opt = attr[1]
+                          endif
+                        endfor
+                      endif
+                      if v_opt == value
+                        if variant.available or variant.stock > 0 or variant.inventory_quantity > 0
+                          assign value_available = true
+                        endif
+                      endif
+                    endfor
+                  -%}
+                  <label class="tempo-qv__value{% unless value_available %} is-soldout{% endunless %}">
+                    <input type="radio" name="{{ opt_id }}" value="{{ value | escape }}"
+                      {% if is_size == false and option.selected_value == value %}checked{% endif %}>
+                    <span>{{ value }}{% unless value_available %}<span class="visually-hidden">, sold out</span>{% endunless %}</span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endfor -%}
+        </variant-picker>
+      {%- elsif product.variants.size > 1 -%}
+        {%- comment -%} Demo data may ship variants (attributes/options)
+          without options_with_values; rebuild the picker from variants
+          so the size grid still renders (same fallback as
+          main-product). {%- endcomment -%}
+        <variant-picker>
+          <script type="application/json">{{ product.variants | json }}</script>
+          {%- for opt_pos in (0..2) -%}
+            {%- liquid
+              assign opt_name = ''
+              assign has_values = false
+              for attr in product.variants.first.attributes
+                if forloop.index0 == opt_pos
+                  assign opt_name = attr[0]
+                endif
+              endfor
+              if opt_name == blank and product.options != blank
+                assign opt_name = product.options[opt_pos].name | default: product.options[opt_pos]
+              endif
+              if opt_name == blank and opt_pos == 0
+                assign opt_name = 'Size'
+              endif
+              assign selected_value = ''
+              if current_variant.options != blank
+                assign selected_value = current_variant.options[opt_pos]
+              endif
+              if selected_value == blank
+                case opt_pos
+                  when 0
+                    assign selected_value = current_variant.option1
+                  when 1
+                    assign selected_value = current_variant.option2
+                  when 2
+                    assign selected_value = current_variant.option3
+                endcase
+              endif
+              if selected_value == blank
+                for attr in current_variant.attributes
+                  if forloop.index0 == opt_pos
+                    assign selected_value = attr[1]
+                  endif
+                endfor
+              endif
+              for variant in product.variants
+                assign v_val = ''
+                if variant.options != blank
+                  assign v_val = variant.options[opt_pos]
+                endif
+                if v_val == blank
+                  case opt_pos
+                    when 0
+                      assign v_val = variant.option1
+                    when 1
+                      assign v_val = variant.option2
+                    when 2
+                      assign v_val = variant.option3
+                  endcase
+                endif
+                if v_val == blank
+                  for attr in variant.attributes
+                    if forloop.index0 == opt_pos
+                      assign v_val = attr[1]
+                    endif
+                  endfor
+                endif
+                if v_val != blank
+                  assign has_values = true
+                endif
+              endfor
+              assign opt_id = 'qv-' | append: section.id | append: '-' | append: opt_pos
+              assign opt_name_down = opt_name | downcase
+              assign is_size = false
+              if opt_name_down contains 'size'
+                assign is_size = true
+              endif
+              assign seen_values = '||'
+            -%}
+            {%- if has_values -%}
+              <fieldset class="tempo-qv__option" data-option-group=""{% if is_size %} data-size-required="true" aria-describedby="QvSizeError-{{ section.id }}"{% endif %}>
+                <legend>{{ opt_name }}{% if is_size %} <a class="link-underline tempo-qv__size-guide" href="/pages/size-guide">Size Guide</a>{% endif %}</legend>
+                <div class="tempo-qv__values{% if is_size %} tempo-qv__values--size{% endif %}">
+                  {%- for variant in product.variants -%}
+                    {%- liquid
+                      assign v_val = ''
+                      if variant.options != blank
+                        assign v_val = variant.options[opt_pos]
+                      endif
+                      if v_val == blank
+                        case opt_pos
+                          when 0
+                            assign v_val = variant.option1
+                          when 1
+                            assign v_val = variant.option2
+                          when 2
+                            assign v_val = variant.option3
+                        endcase
+                      endif
+                      if v_val == blank
+                        for attr in variant.attributes
+                          if forloop.index0 == opt_pos
+                            assign v_val = attr[1]
+                          endif
+                        endfor
+                      endif
+                      assign v_key = '||' | append: v_val | append: '||'
+                      assign is_new_value = false
+                      if v_val != blank
+                        unless seen_values contains v_key
+                          assign is_new_value = true
+                          assign seen_values = seen_values | append: v_val | append: '||'
+                        endunless
+                      endif
+                      assign value_available = false
+                      if is_new_value
+                        for other in product.variants
+                          assign o_val = ''
+                          if other.options != blank
+                            assign o_val = other.options[opt_pos]
+                          endif
+                          if o_val == blank
+                            case opt_pos
+                              when 0
+                                assign o_val = other.option1
+                              when 1
+                                assign o_val = other.option2
+                              when 2
+                                assign o_val = other.option3
+                            endcase
+                          endif
+                          if o_val == blank
+                            for attr in other.attributes
+                              if forloop.index0 == opt_pos
+                                assign o_val = attr[1]
+                              endif
+                            endfor
+                          endif
+                          if o_val == v_val
+                            if other.available or other.stock > 0 or other.inventory_quantity > 0
+                              assign value_available = true
+                            endif
+                          endif
+                        endfor
+                      endif
+                    -%}
+                    {%- if is_new_value -%}
+                      <label class="tempo-qv__value{% unless value_available %} is-soldout{% endunless %}">
+                        <input type="radio" name="{{ opt_id }}" value="{{ v_val | escape }}"{% if is_size == false and selected_value == v_val %} checked{% endif %}>
+                        <span>{{ v_val }}{% unless value_available %}<span class="visually-hidden">, sold out</span>{% endunless %}</span>
+                      </label>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              </fieldset>
+            {%- endif -%}
+          {%- endfor -%}
+        </variant-picker>
+      {%- endif -%}
+    {%- endunless -%}
+    <p class="tempo-qv__size-error" id="QvSizeError-{{ section.id }}" role="alert" hidden>Please select a size</p>
+    <product-form data-quick-view-form="">
+      <form id="{{ product_form_id }}" action="/cart/add" method="post">
+        <input type="hidden" name="id" value="{{ current_variant.id }}">
+        <div class="tempo-qv__buy-row">
+          <quantity-input class="tempo-qv__qty">
+            <button type="button" data-qty-step="-1" aria-label="Decrease quantity">{% render 'icon', name: 'minus' %}</button>
+            <input type="number" name="quantity" value="1" min="1" aria-label="Quantity">
+            <button type="button" data-qty-step="1" aria-label="Increase quantity">{% render 'icon', name: 'plus' %}</button>
+          </quantity-input>
+          {%- if section.settings.show_wishlist -%}
+            <button type="button" class="icon-btn tempo-qv__wish" data-wishlist-toggle="{{ product.id }}" data-product-id="{{ product.id }}" aria-pressed="false" aria-label="Add to wishlist">{% render 'icon', name: 'heart' %}</button>
+          {%- endif -%}
+        </div>
+        <button type="submit" class="btn btn--large tempo-qv__add" aria-describedby="QvSizeError-{{ section.id }}"
+          data-add-text="Add to Bag" data-soldout-text="Sold out"
+          {% unless current_available %}disabled{% endunless %}>
+          {%- if current_available -%}Add to Bag{%- else -%}Sold out{%- endif -%}
+        </button>
+      </form>
+    </product-form>
+    <a class="link-underline" href="{{ product.url }}">View full details</a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Quick view product",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_short_description",
+      "label": "Show short description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Quick view product",
+      "settings": {
+        "show_vendor": true,
+        "show_short_description": true,
+        "show_wishlist": true
+      }
+    }
+  ]
+}
+{% endschema %}

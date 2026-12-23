@@ -1,0 +1,29 @@
+/* product-card: clean like the reference (newbalance.co.uk, Refero screen
+   1eaeaf99): photo carries nothing — no badge, no heart disc, no quick
+   buttons. Below the photo only small label/vendor, name, rating, price.
+   User fix 23/12: overlay clutter removed. */
+.tempo-card { min-width: 0; }
+.tempo-card__media { position: relative; aspect-ratio: var(--aspect-square); background: var(--token-surface);
+  overflow: hidden; }
+.tempo-card__media img { width: 100%; height: 100%; object-fit: cover; }
+.tempo-card__img--second { position: absolute; inset: 0; opacity: 0; transition: opacity var(--duration-slower) var(--ease-standard); }
+.tempo-card:hover .tempo-card__img--second { opacity: 1; }
+.tempo-card__info { position: relative; padding-top: var(--space-5); padding-right: var(--space-16); }
+.tempo-card__label { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium);
+  color: var(--token-sale); margin-bottom: var(--space-1); }
+.tempo-card__vendor { font-size: var(--font-size-xs); color: var(--token-text-secondary);
+  margin-bottom: var(--space-1); }
+.tempo-card__title { font-size: var(--font-size-base); font-weight: var(--font-weight-medium); line-height: 1.35; }
+.tempo-card__title a:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-card__rating { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm);
+  color: var(--token-text-secondary); margin-top: var(--space-2); font-variant-numeric: tabular-nums; }
+.tempo-card__rating svg { width: 0.8125rem; height: 0.8125rem; }
+.tempo-card__price { margin-top: var(--space-2); display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-4); }
+.tempo-card__price .price { white-space: nowrap; }
+.tempo-card__price .price--compare { margin-left: 0; }
+.tempo-card__soldout { margin-left: var(--space-4); font-size: var(--font-size-sm); color: var(--token-text-secondary); white-space: nowrap; }
+.tempo-card__actions { display: flex; flex-wrap: nowrap; gap: var(--space-6); margin-top: var(--space-4); margin-right: calc(var(--space-16) * -1); }
+.tempo-card__action { padding: 0; background: none; border: 0; cursor: pointer;
+  font-size: var(--font-size-sm); color: var(--token-text-secondary); white-space: nowrap;
+  text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-card__action:hover { color: var(--token-text); }

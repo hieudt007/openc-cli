@@ -1,0 +1,23 @@
+/* pagination snippet: load-more button (small) + progress + numbered
+   pages, hairline borders (design.md). Loader hooks: plugin-commerce. */
+.tempo-pagination { display: flex; flex-direction: column; align-items: center;
+  gap: var(--space-8); margin-top: var(--space-20); }
+.tempo-pagination__loader { display: flex; flex-direction: column; align-items: center;
+  gap: var(--space-5); }
+.tempo-pagination__load { min-width: 12rem; }
+.tempo-pagination__progress { font-size: var(--font-size-sm);
+  color: var(--token-text-secondary); }
+.tempo-pagination__pages { display: flex; flex-wrap: wrap; justify-content: center;
+  gap: var(--space-3); }
+.tempo-pagination__page { display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--target-touch-sm); min-height: var(--target-touch-sm);
+  padding: var(--space-3) var(--space-5); font-size: var(--font-size-sm);
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--token-radius);
+  background: var(--token-bg); }
+.tempo-pagination__page svg { width: var(--icon-sm); height: var(--icon-sm); }
+a.tempo-pagination__page:hover { border-color: var(--token-text); }
+.tempo-pagination__page.is-current { background: var(--token-accent);
+  border-color: var(--token-accent); color: var(--token-accent-fg);
+  font-weight: var(--font-weight-bold); }
+.tempo-pagination__page.is-gap { border-color: transparent;
+  color: var(--token-text-secondary); }

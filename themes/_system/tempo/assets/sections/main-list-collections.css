@@ -1,0 +1,41 @@
+/* main-list-collections: category tiles, portrait media on surface grey,
+   underlined bold label under image (ref-home-grey.jpg tile row). */
+.tempo-collist { padding-top: var(--space-10); padding-bottom: var(--token-section-pad); }
+.tempo-collist__crumbs { display: flex; flex-wrap: wrap; gap: var(--space-4);
+  font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.tempo-collist__crumbs a:hover { color: var(--token-text); text-decoration: underline;
+  text-underline-offset: 0.1875rem; }
+.tempo-collist__crumbs [aria-current] { color: var(--token-text);
+  font-weight: var(--font-weight-medium); }
+.tempo-collist__head { display: flex; align-items: baseline; flex-wrap: wrap;
+  gap: var(--space-5) var(--space-10); margin-top: var(--space-8);
+  margin-bottom: var(--space-12); }
+.tempo-collist__head h1 { font-size: var(--font-size-8xl); }
+.tempo-collist__count { font-size: var(--font-size-base);
+  color: var(--token-text-secondary); }
+.tempo-collist__all { margin-left: auto; }
+.tempo-collist__grid { display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-14) var(--space-8); }
+.tempo-collist__media { display: block; aspect-ratio: var(--aspect-portrait);
+  background: var(--token-surface); overflow: hidden; }
+.tempo-collist__media img { width: 100%; height: 100%; object-fit: cover;
+  transition: transform var(--duration-glide) var(--ease-standard); }
+.tempo-collist__tile a:hover .tempo-collist__media img { transform: scale(1.03); }
+.tempo-collist__label { display: inline-block; margin-top: var(--space-6);
+  font-size: var(--font-size-base); font-weight: var(--font-weight-bold);
+  text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-collist__meta { display: block; margin-top: var(--space-2);
+  font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.tempo-collist__empty { border-top: var(--border-hairline) solid var(--token-border);
+  padding: var(--space-20) 0; }
+.tempo-collist__empty h2 { font-size: var(--font-size-4xl); }
+.tempo-collist__empty p { margin: var(--space-5) 0 var(--space-10);
+  font-size: var(--font-size-base); color: var(--token-text-secondary); }
+@media (max-width: 61.8125rem) {
+  .tempo-collist__grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 46.8125rem) {
+  .tempo-collist__head h1 { font-size: var(--font-size-6xl); }
+  .tempo-collist__grid { grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-12) var(--space-8); }
+}

@@ -1,0 +1,170 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-cart.liquid (Cart page)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (13): cart.coupon_code, cart.cross_sells, cart.cross_sells.size, cart.item_count, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.checkout_url, shop.currency
+  Local assigns in source (2): fs_pct, fs_remaining
+  Content settings (2): free_shipping_threshold[number], cart_legal_note[text]
+  data-* hooks (19): data-button-hover-override, data-card-hover-override, data-cart-clear, data-cart-coupon-clear, data-cart-coupon-form, data-cart-coupon-input, data-cart-coupon-status, data-cart-line, data-cart-note-input, data-cart-page-root, data-cart-qty, data-cart-remove, data-cart-shipping-bar, data-pct, data-reveal, data-reveal-override, data-shipping-fill, data-shipping-msg, data-threshold
+  Custom elements (0): -
+  IDs to emit (2): CartCoupon, CartNote
+  API endpoints (1): /checkout
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
+{{ 'sections/main-cart.css' | asset_url | stylesheet_tag }}
+{{ 'sections/product-card.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign threshold = section.settings.free_shipping_threshold
+  if threshold == blank
+    assign currency_code = shop.currency.iso_code | default: shop.currency | default: cart.currency.iso_code
+    if currency_code == 'VND'
+      assign threshold = 3000000
+    else
+      assign threshold = 75
+    endif
+  endif
+  assign fs_remaining = threshold | minus: cart.total_price
+  assign fs_pct = 0
+  if threshold > 0
+    assign fs_pct = cart.total_price | times: 100 | divided_by: threshold
+    if fs_pct > 100
+      assign fs_pct = 100
+    endif
+  endif
+-%}
+<div class="tempo-cartpage page-width" data-cart-page-root="" data-reveal="" data-reveal-override=""
+  data-button-hover-override="" data-card-hover-override="">
+  <header class="tempo-cartpage__head">
+    <h1>Your bag{% if cart.item_count > 0 %} <span class="tempo-cartpage__count">({{ cart.item_count }})</span>{% endif %}</h1>
+    {%- if cart.item_count > 0 -%}
+      <button type="button" class="tempo-cartpage__clear" data-cart-clear="">Clear bag</button>
+    {%- endif -%}
+  </header>
+
+  {%- if cart.item_count == 0 -%}
+    <div class="tempo-cartpage__empty">
+      <h2>Your bag is empty</h2>
+      <p>Once you add something to your bag, it will appear here.</p>
+      <a class="btn" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+    </div>
+  {%- else -%}
+    <div class="tempo-cartpage__grid">
+      <div class="tempo-cartpage__lines">
+        <div class="tempo-cartpage__cols" aria-hidden="true"><span>Product</span><span>Quantity</span><span>Total</span></div>
+        {%- for item in cart.items -%}
+          {%- liquid
+            assign item_img = item.image.src | default: item.image.url | default: item.featured_image.src | default: item.featured_image.url | default: item.variant.image.src | default: item.variant.image.url | default: item.product.featured_image.src | default: item.product.featured_image.url | default: item.imageUrls[0] | default: item.product.imageUrls[0]
+            if item_img == blank and item.image contains '.'
+              assign item_img = item.image
+            endif
+            if item_img == blank and item.featured_image contains '.'
+              assign item_img = item.featured_image
+            endif
+            assign item_title = item.product.title | default: item.product_title | default: item.title
+            assign item_variant_title = item.variant.title | default: item.variant_title
+          -%}
+          <article class="tempo-cartpage__line" data-cart-line="{{ forloop.index }}">
+            <a class="tempo-cartpage__media" href="{{ item.url }}">
+              {%- if item_img != blank -%}<img src="{{ item_img }}" alt="{{ item_title | escape }}" loading="lazy">{%- endif -%}
+            </a>
+            <div class="tempo-cartpage__info">
+              <a class="tempo-cartpage__title" href="{{ item.url }}">{{ item_title }}</a>
+              {%- if item_variant_title and item_variant_title != 'Default Title' -%}
+                <p class="tempo-cartpage__variant">{{ item_variant_title }}</p>
+              {%- endif -%}
+              <p class="tempo-cartpage__unit">{{ item.price | default: item.final_price | money }} each</p>
+              <button type="button" class="tempo-cartpage__remove" data-cart-remove="{{ forloop.index }}">Remove</button>
+            </div>
+            <div class="cart-qty tempo-cartpage__qty">
+              <button type="button" class="icon-button" aria-label="Decrease quantity" data-cart-qty="{{ forloop.index }}:{{ item.quantity | minus: 1 }}">{% render 'icon', name: 'minus' %}</button>
+              <span class="cart-qty__val" aria-label="Quantity">{{ item.quantity }}</span>
+              <button type="button" class="icon-button" aria-label="Increase quantity" data-cart-qty="{{ forloop.index }}:{{ item.quantity | plus: 1 }}">{% render 'icon', name: 'plus' %}</button>
+            </div>
+            <p class="tempo-cartpage__lineprice price">{{ item.line_price | default: item.final_line_price | money }}</p>
+          </article>
+        {%- endfor -%}
+        <a class="link-underline tempo-cartpage__continue" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+      </div>
+
+      <aside class="tempo-cartpage__summary" aria-label="Order summary">
+        <h2>Summary</h2>
+        {%- if threshold > 0 -%}
+          <div class="tempo-cartpage__ship" data-cart-shipping-bar="" data-threshold="{{ threshold }}" data-pct="{{ fs_pct }}">
+            <p data-shipping-msg="">
+              {%- if fs_remaining > 0 -%}Add {{ fs_remaining | money }} more for free shipping{%- else -%}You unlocked free shipping!{%- endif -%}
+            </p>
+            <span class="tempo-cartpage__ship-track"><span data-shipping-fill="" data-pct="{{ fs_pct }}" style="width: {{ fs_pct }}%"></span></span>
+          </div>
+        {%- endif -%}
+        <form class="tempo-cartpage__coupon" data-cart-coupon-form="">
+          <label class="visually-hidden" for="CartCoupon">Discount code</label>
+          <input class="field" id="CartCoupon" type="text" data-cart-coupon-input="" value="{{ cart.coupon_code | escape }}" placeholder="Discount code" autocomplete="off">
+          <button type="submit" class="btn btn--light">Apply</button>
+          {%- if cart.coupon_code != blank -%}
+            <button type="button" class="tempo-cartpage__coupon-clear" data-cart-coupon-clear="">Remove code {{ cart.coupon_code }}</button>
+          {%- endif -%}
+          <p class="tempo-cartpage__coupon-status" data-cart-coupon-status="" role="status" aria-live="polite"></p>
+        </form>
+        <div class="tempo-cartpage__note">
+          <label for="CartNote">Order note</label>
+          <textarea class="field" id="CartNote" data-cart-note-input="" rows="3" placeholder="Add a note for your order">{{ cart.note }}</textarea>
+        </div>
+        <dl class="tempo-cartpage__totals">
+          <div><dt>Subtotal</dt><dd>{{ cart.items_subtotal_price | money }}</dd></div>
+          {%- if cart.total_discount > 0 -%}
+            <div class="tempo-cartpage__discount"><dt>Discount{% if cart.coupon_code %} ({{ cart.coupon_code }}){% endif %}</dt><dd>-{{ cart.total_discount | money }}</dd></div>
+          {%- endif -%}
+          <div class="tempo-cartpage__total"><dt>Total</dt><dd>{{ cart.total_price | money }}{% if shop.currency %} <span>{{ shop.currency }}</span>{% endif %}</dd></div>
+        </dl>
+        {%- if section.settings.cart_legal_note != blank -%}
+          <p class="tempo-cartpage__legal">{{ section.settings.cart_legal_note }}</p>
+        {%- endif -%}
+        <a class="btn btn--large tempo-cartpage__checkout" href="{{ routes.checkout_url | default: '/checkout' }}">Checkout</a>
+      </aside>
+    </div>
+
+    {%- if cart.cross_sells.size > 0 -%}
+      <section class="tempo-cartpage__cross" aria-label="You may also like">
+        <h2>You may also like</h2>
+        <div class="tempo-cartpage__cross-grid">
+          {%- for product in cart.cross_sells limit: 4 -%}
+            {% render 'product-card', product: product, show_quick_view: false, show_quick_add: false %}
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endif -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free shipping threshold",
+      "info": "Set 0 to hide, or leave empty for automatic currency default."
+    },
+    {
+      "type": "text",
+      "id": "cart_legal_note",
+      "label": "Checkout summary note",
+      "default": "Taxes and shipping calculated at checkout."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart page",
+      "settings": {
+        "cart_legal_note": "Taxes and shipping calculated at checkout."
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,75 @@
+/* main-products-list: all-products listing in the tempo collection
+   language — breadcrumb, large heading + count, filter toggle and sort
+   toolbar, price panel, clean 4/2 product grid (design.md: grid 4
+   desktop / 2 mobile, gutter 16, card surface grey, nothing overlaid
+   on the product image). */
+.tempo-products { padding-top: var(--space-10); padding-bottom: var(--token-section-pad); }
+.tempo-products__crumbs { display: flex; flex-wrap: wrap; gap: var(--space-4);
+  font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.tempo-products__crumbs a:hover { color: var(--token-text);
+  text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-products__crumbs [aria-current] { color: var(--token-text);
+  font-weight: var(--font-weight-medium); }
+.tempo-products__head { margin-top: var(--space-8); margin-bottom: var(--space-12); }
+.tempo-products__head h1 { font-size: var(--font-size-8xl); }
+.tempo-products__count { margin-top: var(--space-3);
+  font-size: var(--font-size-base); color: var(--token-text-secondary); }
+.tempo-products__intro { margin-top: var(--space-5); max-width: 45rem;
+  font-size: var(--font-size-base); color: var(--token-text-secondary); }
+.tempo-products__facets { display: block; }
+.tempo-products__toolbar { display: flex; align-items: center;
+  justify-content: space-between; gap: var(--space-8);
+  margin-bottom: var(--space-8); }
+.tempo-products__sort { display: flex; align-items: center; gap: var(--space-5);
+  margin-left: auto; font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold); }
+.tempo-products__sort-select { min-height: var(--target-touch-sm);
+  padding: var(--space-3) var(--space-6); background: var(--token-bg);
+  border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--token-radius); font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular); }
+.tempo-products__layout { display: grid; grid-template-columns: 1fr;
+  gap: var(--space-16); align-items: start; }
+.tempo-products__sidebar { padding: var(--space-8);
+  border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--token-radius); background: var(--token-bg); }
+.tempo-products__sidebar-head { display: flex; align-items: baseline;
+  justify-content: space-between; gap: var(--space-8);
+  padding-bottom: var(--space-6); }
+.tempo-products__sidebar-head h2 { font-size: var(--font-size-lg); }
+.tempo-products__filter-close { display: inline-flex; align-items: center;
+  gap: var(--space-3); font-size: var(--font-size-sm); }
+.tempo-products__filter-close svg { width: var(--icon-sm); height: var(--icon-sm); }
+.tempo-products__group { border-top: var(--border-hairline) solid var(--token-border);
+  padding-top: var(--space-7); }
+.tempo-products__group h3 { font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold); margin-bottom: var(--space-6); }
+.tempo-products__price-row { display: flex; align-items: center; gap: var(--space-4); }
+.tempo-products__price-input { width: 100%; min-width: 0;
+  height: var(--target-touch-sm); padding: var(--space-3) var(--space-5);
+  background: var(--token-bg);
+  border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--token-radius); font-size: var(--font-size-sm); }
+.tempo-products__price-input:focus { outline: var(--border-emphasis) solid var(--token-text);
+  outline-offset: 0.0625rem; }
+.tempo-products__price-apply { width: 100%; margin-top: var(--space-5); }
+.tempo-products__grid { display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-16) var(--space-8); }
+.tempo-products__empty { border-top: var(--border-hairline) solid var(--token-border);
+  padding: var(--space-20) 0; }
+.tempo-products__empty h2 { font-size: var(--font-size-4xl); }
+.tempo-products__empty p { margin: var(--space-5) 0 var(--space-10);
+  font-size: var(--font-size-base); color: var(--token-text-secondary); }
+@media (min-width: 62rem) {
+  .tempo-products__layout:has(> .tempo-products__sidebar:not([hidden])) {
+    grid-template-columns: 15rem 1fr; }
+}
+@media (max-width: 61.9375rem) {
+  .tempo-products__grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 46.8125rem) {
+  .tempo-products__head h1 { font-size: var(--font-size-6xl); }
+  .tempo-products__grid { grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-12) var(--space-8); }
+  .tempo-products__sort label { display: none; }
+}

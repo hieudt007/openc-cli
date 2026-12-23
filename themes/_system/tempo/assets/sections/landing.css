@@ -1,0 +1,33 @@
+/* landing: standalone campaign shell in the tempo language — black
+   promo bar with wordmark, charcoal type on white, hairline footer.
+   The campaign body itself arrives as rawHtml and keeps its own
+   markup; this file only frames it (design.md tokens). */
+.tempo-landing { background: var(--token-bg); color: var(--token-text);
+  font-family: var(--token-font-body); }
+.tempo-landing__skip { position: absolute; width: 0.0625rem; height: 0.0625rem;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tempo-landing__skip:focus { position: fixed; top: var(--space-4);
+  left: var(--space-4); z-index: var(--z-drawer); width: auto; height: auto;
+  clip-path: none; padding: var(--space-4) var(--space-8);
+  background: var(--token-accent); color: var(--token-on-dark, var(--token-bg));
+  border-radius: var(--token-radius); font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold); }
+.tempo-landing__bar { display: flex; align-items: center;
+  justify-content: space-between; gap: var(--space-8);
+  min-height: 2.25rem; padding: var(--space-3) var(--token-container-pad);
+  background: var(--token-accent); }
+.tempo-landing__wordmark { font-family: var(--token-font-heading);
+  font-size: var(--font-size-lg); font-weight: var(--font-weight-bold);
+  font-style: italic; letter-spacing: var(--tracking-tight);
+  color: var(--token-on-dark, var(--token-bg)); text-decoration: none; }
+.tempo-landing__shop { font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--token-on-dark, var(--token-bg));
+  text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-landing__main { min-height: 60vh; }
+.tempo-landing__main img { max-width: 100%; height: auto; }
+.tempo-landing__footer { display: flex; flex-wrap: wrap;
+  align-items: baseline; justify-content: space-between; gap: var(--space-6);
+  padding-top: var(--space-12); padding-bottom: var(--space-16);
+  border-top: var(--border-hairline) solid var(--token-border);
+  font-size: var(--font-size-sm); color: var(--token-text-secondary); }

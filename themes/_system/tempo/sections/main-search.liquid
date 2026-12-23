@@ -1,0 +1,127 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-search.liquid (Search results)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (8): pages.size, routes.all_products_collection_url, routes.search_url, search.performed, search.results, search.results_count, search.terms, section.id
+  Local assigns in source (2): has_search_price_filter, sf
+  Content settings (0): -
+  data-* hooks (12): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-price-filter-form, data-price-max, data-price-min, data-reveal, data-reveal-override, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+{{ 'sections/product-card.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign sf = search.terms | default: ''
+  assign has_search_price_filter = true
+-%}
+<section class="tempo-search page-width section-pad" id="search-{{ section.id }}"
+  data-reveal="" data-reveal-override="" data-button-hover-override=""
+  data-card-hover-override="">
+  <header class="tempo-search__head">
+    <p class="eyebrow">Search</p>
+    <h1>{% if sf != blank %}Results for &ldquo;{{ sf }}&rdquo;{% else %}Search Tempo{% endif %}</h1>
+    <form class="tempo-search__form" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="visually-hidden" for="SearchInput-{{ section.id }}">Search products and stories</label>
+      <input class="field tempo-search__input" id="SearchInput-{{ section.id }}" type="search"
+        name="q" value="{{ sf | escape }}" placeholder="Search shoes, stories and more"
+        autocomplete="off">
+      <button type="submit" class="btn">Search</button>
+    </form>
+    {%- if search.performed -%}
+      <p class="tempo-search__count">{{ search.results_count }}
+        {% if search.results_count == 1 %}result{% else %}results{% endif %}
+        {%- if pages.size > 0 %} across products, stories and {{ pages.size }} pages{% endif -%}
+      </p>
+    {%- endif -%}
+  </header>
+  {%- if search.performed and search.results_count > 0 -%}
+    <collection-facets class="tempo-search__tools">
+      {%- if has_search_price_filter -%}
+        <div class="tempo-search__filter" data-filter-popover="">
+          {%- comment -%} Backdrop while the price panel is open: outside
+            clicks land here and only close the panel (tempo-collection.js
+            syncs it with the panel's [hidden] state). {%- endcomment -%}
+          <div class="tempo-filter-backdrop" hidden aria-hidden="true"></div>
+          <button type="button" class="btn btn--light tempo-search__filter-btn" data-filter-toggle="" aria-expanded="false">Price</button>
+          <div class="tempo-search__panel" data-filter-panel="" hidden>
+            <form class="tempo-search__price" data-price-filter-form="">
+              <label>Min
+                <input class="field" type="number" min="0" inputmode="decimal"
+                  data-price-min="" placeholder="0">
+              </label>
+              <label>Max
+                <input class="field" type="number" min="0" inputmode="decimal"
+                  data-price-max="" placeholder="Any">
+              </label>
+              <button type="submit" class="btn">Apply</button>
+            </form>
+          </div>
+        </div>
+      {%- endif -%}
+      <label class="tempo-search__sort">Sort by
+        <select class="field tempo-search__select" data-sort-select="">
+          <option value="relevance">Relevance</option>
+          <option value="price-ascending">Price, low to high</option>
+          <option value="price-descending">Price, high to low</option>
+          <option value="title-ascending">Alphabetically, A to Z</option>
+          <option value="title-descending">Alphabetically, Z to A</option>
+        </select>
+      </label>
+    </collection-facets>
+    {% paginate search.results by 24 %}
+    <ul class="tempo-search__grid" data-paginated-grid="">
+      {%- for item in search.results -%}
+        <li class="tempo-search__item">
+          {%- if item.price -%}
+            {% render 'product-card', product: item, show_quick_view: false, show_quick_add: false %}
+          {%- else -%}
+            <a class="tempo-search__doc" href="{{ item.url }}">
+              <span class="tempo-search__doc-type">{% if item.published_at %}Story{% else %}Page{% endif %}</span>
+              <span class="tempo-search__doc-title">{{ item.title }}</span>
+              {%- if item.excerpt != blank -%}
+                <span class="tempo-search__doc-text">{{ item.excerpt | strip_html | truncatewords: 20 }}</span>
+              {%- elsif item.content != blank -%}
+                <span class="tempo-search__doc-text">{{ item.content | strip_html | truncatewords: 20 }}</span>
+              {%- endif -%}
+            </a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+    {% render 'pagination' %}
+    {% endpaginate %}
+  {%- elsif search.performed -%}
+    <div class="tempo-search__empty">
+      <h2>Nothing matched &ldquo;{{ sf }}&rdquo;</h2>
+      <p>Check the spelling, try a shorter keyword, or browse the full collection instead.</p>
+      <a class="btn" href="{{ routes.all_products_collection_url }}">Shop all products</a>
+    </div>
+  {%- else -%}
+    <div class="tempo-search__empty">
+      <h2>Start with a keyword</h2>
+      <p>Search by product name, activity or story topic.</p>
+      <a class="btn btn--light" href="{{ routes.all_products_collection_url }}">Browse all products</a>
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

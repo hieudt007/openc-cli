@@ -1,0 +1,175 @@
+/* Tempo design tokens. Colour and font values originate in
+   config/settings_schema.json and are re-emitted by
+   snippets/theme-variables.liquid. Sections use tokens only:
+   token colours; font-size, font-weight and tracking type;
+   space spacing (step = 2px); border widths; duration and ease
+   motion; opacity, z, aspect and shadow effects;
+   drawer-width and modal-width sizes; plain sizes use rem.
+   (Never write a token glob ending in a star before a slash in
+   here: that sequence closes this comment early and the browser
+   then discards the whole first root block below.) */
+:root {
+  --token-bg: #ffffff;
+  --token-surface: #f5f5f5;
+  --token-gallery: #f2f2f2;
+  --token-text: #231f20;
+  --token-text-secondary: #5c5c5c;
+  --token-accent: #231f20;
+  --token-accent-hover: #44403f;
+  --token-accent-fg: #ffffff;
+  --token-on-dark: #ffffff;
+  --token-promo: #1a1a1a;
+  --token-sale: #d40000;
+  --token-border: #d9d9d9;
+  --token-font-heading: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --token-font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --token-radius: 2px;
+  --token-space: 16px;
+  --token-container-pad: 40px;
+  --token-section-pad: 64px;
+
+  --font-size-2xs: 11px;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-md: 15px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 22px;
+  --font-size-4xl: 24px;
+  --font-size-5xl: 26px;
+  --font-size-6xl: 28px;
+  --font-size-7xl: 30px;
+  --font-size-8xl: 34px;
+  --font-size-9xl: 40px;
+  --font-size-10xl: 44px;
+  --font-size-11xl: 56px;
+  --font-size-hero: clamp(2.5rem, 4.6vw, 3rem);
+  --font-size-display: clamp(6rem, 18vw, 13rem);
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --tracking-tight: -0.04em;
+  --tracking-snug: -0.01em;
+  --tracking-wide: 0.05em;
+  --tracking-wider: 0.06em;
+  --tracking-widest: 0.08em;
+
+  --border-hairline: 1px;
+  --border-emphasis: 2px;
+  --border-thick: 3px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --duration-fast: 180ms;
+  --duration-base: 250ms;
+  --duration-medium: 280ms;
+  --duration-slow: 300ms;
+  --duration-slower: 350ms;
+  --duration-slowest: 400ms;
+  --duration-crawl: 450ms;
+  --duration-glide: 500ms;
+  /* Numeric ms steps for staggered/looping motion (typing dots). */
+  --duration-150: 150ms;
+  --duration-300: 300ms;
+  --duration-1200: 1200ms;
+  --ease-standard: ease;
+
+  --drawer-width: 420px;
+  --drawer-width-chat: 400px;
+  --modal-width: 880px;
+  --target-touch-sm: 32px;
+  --target-touch-md: 36px;
+  --target-touch-lg: 40px;
+  --target-touch-xl: 44px;
+  --target-touch-2xl: 56px;
+  --icon-2xs: 13px;
+  --icon-xs: 14px;
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --icon-lg: 20px;
+  --icon-xl: 22px;
+
+  --opacity-faint: .3;
+  --opacity-dim: .35;
+  --opacity-disabled: .45;
+  --opacity-subtle: 0.5;
+  --opacity-muted: .75;
+
+  /* Local stacking (--z-2/--z-3) sits below chrome; promo (60) above the
+     sticky header (55), floating contact (85) below overlays (90),
+     cookie/toast (95) topmost. Values preserve the original scale. */
+  --z-1: 1;
+  --z-2: 2;
+  --z-3: 3;
+  --z-20: 20;
+  --z-sticky: 55;
+  --z-60: 60;
+  --z-80: 80;
+  --z-85: 85;
+  --z-drawer: 90;
+  --z-toast: 95;
+
+  --aspect-square: 1 / 1;
+  --aspect-portrait: 3 / 4;
+  --aspect-landscape: 4 / 3;
+  --aspect-wide: 16 / 10;
+  --aspect-video: 16 / 9;
+
+  --max-w-md: 28rem;
+  --max-w-xl: 36rem;
+  --max-w-6xl: 72rem;
+
+  --shadow-sm: 0 0.125rem 0.5rem color-mix(in srgb, var(--token-text) 6%, transparent);
+  --shadow-md: 0 0.5rem 1.375rem color-mix(in srgb, var(--token-text) 12%, transparent);
+  --shadow-fab: 0 0.5rem 1.375rem color-mix(in srgb, var(--token-text) 14%, transparent);
+  --shadow-float: 0 0.625rem 1.625rem color-mix(in srgb, var(--token-sale) 32%, transparent);
+  --shadow-lg: 0 1.125rem 2.5rem color-mix(in srgb, var(--token-text) 12%, transparent);
+  --shadow-card: 0 1.125rem 2.75rem color-mix(in srgb, var(--token-text) 18%, transparent);
+  --shadow-underline: inset 0 -0.125rem 0 currentColor;
+  --focus-ring: inset 0 0 0 0.0625rem var(--token-text);
+  --focus-ring-emphasis: inset 0 0 0 var(--border-emphasis) var(--token-text);
+  --shadow-chip: 0 0.125rem 0.5rem color-mix(in srgb, var(--token-text) 18%, transparent);
+  --shadow-bar: 0 -0.25rem 1rem color-mix(in srgb, var(--token-text) 10%, transparent);
+  --shadow-header: 0 0.375rem 1.25rem color-mix(in srgb, var(--token-text) 8%, transparent);
+}
+:root {
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 14px;
+  --space-8: 16px;
+  --space-9: 18px;
+  --space-10: 20px;
+  --space-11: 22px;
+  --space-12: 24px;
+  --space-13: 26px;
+  --space-14: 28px;
+  --space-15: 30px;
+  --space-16: 32px;
+  --space-17: 34px;
+  --space-18: 36px;
+  --space-19: 38px;
+  --space-20: 40px;
+  --space-21: 42px;
+  --space-22: 44px;
+  --space-23: 46px;
+  --space-24: 48px;
+  --space-25: 50px;
+  --space-26: 52px;
+  --space-27: 54px;
+  --space-28: 56px;
+  --space-29: 58px;
+  --space-30: 60px;
+  --space-31: 62px;
+  --space-32: 64px;
+}
+@media (max-width: 46.8125rem) {
+  :root { --token-container-pad: 16px; --token-section-pad: 40px; }
+}

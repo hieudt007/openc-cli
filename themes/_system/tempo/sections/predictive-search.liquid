@@ -1,0 +1,101 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: predictive-search.liquid (Predictive search)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (6): product.featured_image, product.price, product.title, product.url, product.vendor, routes.search_url
+  Local assigns in source (1): q_text
+  Content settings (3): empty_text[text], show_price[checkbox], show_vendor[checkbox]
+  data-* hooks (5): data-card-hover-override, data-card-media, data-product-card, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/predictive-search.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign q_text = search.terms | default: ''
+  assign results = search.results
+  if results == blank
+    assign results = predictive_search.resources.products
+  endif
+-%}
+<div class="tempo-predictive" data-reveal="" data-reveal-override="" data-card-hover-override="">
+  {%- if results.size > 0 -%}
+    <ul class="tempo-predictive__grid">
+      {%- for product in results limit: 8 -%}
+        {%- liquid
+          assign img = product.featured_image
+          assign img_src = ''
+          if img.src
+            assign img_src = img.src
+          elsif img.url
+            assign img_src = img.url
+          elsif img != blank
+            assign img_src = img
+          endif
+        -%}
+        <li data-product-card="" data-hover="">
+          <a class="tempo-predictive__item" href="{{ product.url }}">
+            <span class="tempo-predictive__media" data-card-media="">
+              {%- if img_src != '' -%}<img src="{{ img_src }}" alt="{{ product.title | escape }}" loading="lazy">{%- endif -%}
+            </span>
+            <span class="tempo-predictive__info">
+              {%- if section.settings.show_vendor and product.vendor != blank -%}<span class="tempo-predictive__vendor">{{ product.vendor }}</span>{%- endif -%}
+              <span class="tempo-predictive__title">{{ product.title }}</span>
+              {%- if section.settings.show_price -%}<span class="price">{{ product.price | money }}</span>{%- endif -%}
+            </span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <a class="link-underline tempo-predictive__all" href="{{ routes.search_url }}?q={{ q_text | url_encode }}">View all results</a>
+  {%- else -%}
+    {%- comment -%} No results: say so clearly. search.terms is blank in
+      the /search/suggest context, so do not gate this on q_text. {%- endcomment -%}
+    <div class="tempo-predictive__empty" role="status">
+      <p class="tempo-predictive__empty-title">{{ section.settings.empty_text }}</p>
+      <p>Check the spelling, try a shorter keyword, or browse the full collection instead.</p>
+      <a class="btn btn--light" href="/collections/all">Shop all products</a>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Predictive search",
+  "settings": [
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty state text",
+      "default": "No matching products found."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show product price in results",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor in results",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Predictive search",
+      "settings": {
+        "empty_text": "No matching products found.",
+        "show_price": true,
+        "show_vendor": false
+      }
+    }
+  ]
+}
+{% endschema %}

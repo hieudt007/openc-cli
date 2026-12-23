@@ -1,0 +1,43 @@
+/* footer: surface grey, link columns, heading bold (design.md).
+   Six blocks (brand, Help, Shop, About, newsletter, Follow) get six
+   explicit tracks so no column wraps or renders empty. */
+.tempo-footer { background: var(--token-surface); margin-top: 0; }
+.tempo-footer__grid { display: grid;
+  grid-template-columns: 1.35fr 0.75fr 0.75fr 0.85fr 1.25fr 0.9fr;
+  gap: var(--space-16);
+  padding-top: var(--space-28); padding-bottom: var(--space-20); }
+.tempo-footer__col { min-width: 0; }
+.tempo-footer__col h3 { font-size: var(--font-size-base); margin-bottom: var(--space-7); }
+.tempo-footer__col li a { display: block; padding: var(--space-2) 0; font-size: var(--font-size-sm); }
+.tempo-footer__col li a:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-footer__wordmark { font-size: var(--font-size-6xl); margin-bottom: var(--space-6); }
+.tempo-footer__text { font-size: var(--font-size-sm); color: var(--token-text-secondary); max-width: 34ch; margin-bottom: var(--space-4); }
+.tempo-footer__form { display: flex; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-5); }
+.tempo-footer__form .field { flex: 1 1 10rem; min-width: 0; }
+.tempo-footer__form [data-form-status] { flex-basis: 100%; font-size: var(--font-size-sm); }
+/* Social: real platform glyphs in hairline squares, one row. */
+.tempo-footer__social { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.tempo-footer__col .tempo-footer__social li a { display: inline-flex; align-items: center;
+  justify-content: center; width: 2.25rem; height: 2.25rem; padding: 0;
+  border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--token-radius); background: var(--token-bg); }
+.tempo-footer__col .tempo-footer__social li a:hover { text-decoration: none;
+  border-color: var(--token-text); }
+.tempo-footer__social svg { width: 1.125rem; height: 1.125rem; flex: none; }
+.tempo-footer__bar { display: flex; flex-wrap: wrap; gap: var(--space-7); align-items: center;
+  justify-content: space-between; border-top: var(--border-hairline) solid var(--token-border);
+  padding-top: var(--space-9); padding-bottom: var(--space-11); font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.tempo-footer__bar-links { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
+.tempo-footer__bar-links button { font-size: var(--font-size-sm); padding: 0; }
+.tempo-footer__bar-links a:hover, .tempo-footer__bar-links button:hover {
+  text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-footer select { border: var(--border-hairline) solid var(--token-border); background: var(--token-bg);
+  min-height: 2rem; border-radius: var(--token-radius); font-size: var(--font-size-sm); }
+@media (max-width: 61.8125rem) {
+  .tempo-footer__grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 46.8125rem) {
+  .tempo-footer__grid { grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-14) var(--space-10); padding-top: var(--space-20); }
+  .tempo-footer__col--brand { grid-column: span 2; }
+}

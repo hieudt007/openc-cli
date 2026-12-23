@@ -1,0 +1,30 @@
+{{ 'sections/article-locked.css' | asset_url | stylesheet_tag }}
+<div class="tempo-locked page-width">
+  <article-unlock class="tempo-locked__card" data-slug="{{ slug | escape }}">
+    <p class="tempo-locked__eyebrow">
+      <span class="tempo-locked__lock" aria-hidden="true">{% icon 'lock' %}</span>
+      <span>Protected article</span>
+    </p>
+    <h1 class="tempo-locked__title">{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+    <p class="tempo-locked__sub">This article is password protected. Enter the password to continue reading.</p>
+
+    <form class="tempo-locked__form" data-unlock-form>
+      <div class="tempo-locked__field">
+        <label for="UnlockPassword">Password</label>
+        <input
+          id="UnlockPassword"
+          class="tempo-locked__input"
+          type="password"
+          name="password"
+          required
+          autocomplete="current-password"
+          placeholder="Enter article password"
+          data-unlock-input
+        >
+      </div>
+      <p class="tempo-locked__error" data-unlock-error role="alert" hidden></p>
+      <button type="submit" class="btn btn--large tempo-locked__submit" data-unlock-submit>Unlock article</button>
+    </form>
+    <p class="tempo-locked__note">Forgotten the password? Check the email or message that linked you here.</p>
+  </article-unlock>
+</div>

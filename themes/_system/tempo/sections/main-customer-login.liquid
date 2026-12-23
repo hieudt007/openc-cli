@@ -1,0 +1,95 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-customer-login.liquid (Customer login)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (1): shop.turnstileSiteKey
+  Local assigns in source (0): -
+  Content settings (2): heading[text], subheading[text]
+  data-* hooks (12): data-appearance, data-auth-status, data-auth-turnstile, data-button-hover-override, data-layout-mode, data-otp-back, data-otp-request-form, data-otp-sent-msg, data-otp-verify-form, data-reveal, data-reveal-override, data-sitekey
+  Custom elements (1): customer-login
+  IDs to emit (2): LoginIdentifier, LoginOtpCode
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/main-customer-login.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'tempo-login.js' | asset_url }}" defer></script>
+<section class="tempo-login page-width section-pad" data-reveal="" data-reveal-override=""
+  data-button-hover-override="">
+  <div class="tempo-login__card">
+    <p class="eyebrow">Tempo account</p>
+    {%- if section.settings.heading != blank -%}<h1>{{ section.settings.heading }}</h1>{%- endif -%}
+    {%- if section.settings.subheading != blank -%}<p class="tempo-login__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+    <customer-login class="tempo-login__box" data-layout-mode="stacked"
+      data-appearance="interaction-only" data-sitekey="{{ shop.turnstileSiteKey }}"
+      data-otp-sent-msg="Verification code sent.">
+      <form class="tempo-login__form" data-otp-request-form="" novalidate>
+        <div class="tempo-login__field">
+          <label for="LoginIdentifier">Email or phone number</label>
+          <input class="field" id="LoginIdentifier" type="text" name="identifier"
+            autocomplete="username" placeholder="you@example.com" required
+            aria-describedby="LoginIdentifierError">
+          <p class="tempo-login__error hidden" id="LoginIdentifierError" role="alert"></p>
+        </div>
+        {%- if shop.turnstileSiteKey != blank -%}
+          <div class="tempo-login__turnstile" data-auth-turnstile="">
+            <div class="cf-turnstile" data-sitekey="{{ shop.turnstileSiteKey }}"
+              data-appearance="interaction-only"></div>
+          </div>
+        {%- endif -%}
+        <button type="submit" class="btn btn--large tempo-login__submit">Send verification code</button>
+      </form>
+      <form class="tempo-login__form hidden" data-otp-verify-form="" novalidate>
+        <input type="hidden" name="identifier" value="">
+        <p class="tempo-login__waiting">Verification code sent. Enter the code we sent you to sign in. It can take a minute to arrive.</p>
+        <div class="tempo-login__field">
+          <label for="LoginOtpCode">Verification code</label>
+          <input class="field tempo-login__code" id="LoginOtpCode" type="text" name="code"
+            inputmode="numeric" autocomplete="one-time-code" placeholder="Enter code" required
+            aria-describedby="LoginOtpCodeError">
+          <p class="tempo-login__error hidden" id="LoginOtpCodeError" role="alert"></p>
+        </div>
+        <button type="submit" class="btn btn--large tempo-login__submit">Sign in</button>
+        <div class="tempo-login__otp-actions">
+          <button type="button" class="link-underline tempo-login__resend">Send a new code</button>
+          <button type="button" class="link-underline tempo-login__back" data-otp-back="">Use a different email or phone</button>
+        </div>
+      </form>
+      <p class="tempo-login__status hidden" data-auth-status="" role="status" aria-live="polite"></p>
+    </customer-login>
+    <p class="tempo-login__note">No password needed. We email or text a one-time code each time you sign in.</p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Customer login",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome back"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Enter your email or phone number to sign in."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer login",
+      "settings": {
+        "heading": "Welcome back",
+        "subheading": "Enter your email or phone number to sign in."
+      }
+    }
+  ]
+}
+{% endschema %}

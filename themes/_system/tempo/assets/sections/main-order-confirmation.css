@@ -1,0 +1,44 @@
+/* main-order-confirmation: check hero, items+totals card, side cards. */
+.tempo-confirm { padding-top: var(--space-20); padding-bottom: var(--token-section-pad); }
+.tempo-confirm__hero { display: grid; justify-items: center; gap: var(--space-5); text-align: center; margin-bottom: var(--space-20); }
+.tempo-confirm__check { display: inline-flex; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--token-accent); color: var(--token-accent-fg); }
+.tempo-confirm__check svg { width: var(--icon-xl); height: var(--icon-xl); }
+.tempo-confirm__hero h1 { font-size: var(--font-size-9xl); }
+.tempo-confirm__hero p { font-size: var(--font-size-base); color: var(--token-text-secondary); max-width: var(--max-w-xl); }
+.tempo-confirm__number { font-weight: var(--font-weight-bold); color: var(--token-text); }
+.tempo-confirm__copy { margin-left: var(--space-4); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); text-decoration: underline; text-underline-offset: 0.1875rem; }
+.tempo-confirm__status strong { color: var(--token-text); text-transform: capitalize; }
+.tempo-confirm__grid { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: var(--space-12); align-items: start; max-width: var(--max-w-6xl); margin: 0 auto; }
+.tempo-confirm__side { display: grid; gap: var(--space-8); }
+.tempo-confirm__card { display: grid; gap: var(--space-6); padding: var(--space-12); border: var(--border-hairline) solid var(--token-border); font-size: var(--font-size-base); }
+.tempo-confirm__card h2 { font-size: var(--font-size-2xl); }
+.tempo-confirm__muted { color: var(--token-text-secondary); }
+.tempo-confirm__items { display: grid; gap: var(--space-7); }
+.tempo-confirm__item { display: flex; align-items: center; gap: var(--space-6); }
+.tempo-confirm__item-media { position: relative; flex: 0 0 4rem; background: var(--token-surface); }
+.tempo-confirm__item-media img { width: 4rem; height: 4rem; object-fit: cover; }
+.tempo-confirm__item-qty { position: absolute; top: calc(var(--space-3) * -1); right: calc(var(--space-3) * -1); display: inline-flex; align-items: center; justify-content: center; min-width: 1.375rem; height: 1.375rem; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--token-accent); color: var(--token-accent-fg); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); }
+.tempo-confirm__item-info { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
+.tempo-confirm__item-title { font-weight: var(--font-weight-bold); }
+.tempo-confirm__item-variant { font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.tempo-confirm__item-price { font-weight: var(--font-weight-bold); }
+.tempo-confirm__totals { display: grid; gap: var(--space-5); margin: 0; padding-top: var(--space-8); border-top: var(--border-hairline) solid var(--token-border); }
+.tempo-confirm__totals div { display: flex; justify-content: space-between; gap: var(--space-8); }
+.tempo-confirm__totals dd { margin: 0; }
+.tempo-confirm__discount { color: var(--token-sale); }
+.tempo-confirm__total { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
+.tempo-confirm__instructions { font-size: var(--font-size-base); color: var(--token-text-secondary); }
+.tempo-confirm__downloads { display: grid; gap: var(--space-4); }
+.tempo-confirm__actions { display: flex; align-items: center; gap: var(--space-10); flex-wrap: wrap; }
+.tempo-confirm__upsells { margin-top: var(--token-section-pad); }
+.tempo-confirm__upsells h2 { font-size: var(--font-size-4xl); margin-bottom: var(--space-10); }
+.tempo-confirm__upsell-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); }
+@media (max-width: 61.8125rem) {
+  .tempo-confirm__grid { grid-template-columns: minmax(0, 1fr); }
+  .tempo-confirm__upsell-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 46.8125rem) {
+  .tempo-confirm { padding-top: var(--space-12); }
+  .tempo-confirm__hero h1 { font-size: var(--font-size-7xl); }
+  .tempo-confirm__card { padding: var(--space-10) var(--space-8); }
+}

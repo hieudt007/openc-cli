@@ -1,0 +1,171 @@
+/* main-collection: breadcrumb, title+count, filter panel left
+   (category/colour/size/price accordion), sort right, grid 4 desktop /
+   2 mobile on surface-grey cards (design.md collection + product grid).
+   The filter panel is a drawer/popover on desktop and mobile alike:
+   closed ([hidden]) until the Filters toggle opens it, and while open
+   a fixed backdrop covers everything except panel + toggle, so an
+   outside click only closes the panel and can never fall through to
+   a product-card link. tempo-collection.js syncs the backdrop with
+   the panel's [hidden] state and closes on outside click / ESC. */
+.tempo-collection { padding-top: var(--space-10); padding-bottom: var(--token-section-pad); }
+.tempo-collection[data-tempo-loading] .tempo-collection__grid,
+.tempo-collection[data-tempo-loading] .tempo-collection__empty { opacity: var(--opacity-subtle); pointer-events: none; }
+.tempo-collection__crumbs { display: flex; flex-wrap: wrap; gap: var(--space-4);
+  font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.tempo-collection__crumbs a:hover { color: var(--token-text); text-decoration: underline;
+  text-underline-offset: 0.1875rem; }
+.tempo-collection__crumbs [aria-current] { color: var(--token-text);
+  font-weight: var(--font-weight-medium); }
+.tempo-collection__head { margin-top: var(--space-8); margin-bottom: var(--space-12); }
+.tempo-collection__head h1 { font-size: var(--font-size-8xl); }
+.tempo-collection__count { margin-top: var(--space-3); font-size: var(--font-size-base);
+  color: var(--token-text-secondary); }
+.tempo-collection__desc { margin-top: var(--space-5); max-width: 45rem;
+  font-size: var(--font-size-base); color: var(--token-text-secondary); }
+.tempo-collection__facets { display: block; }
+.tempo-collection__toolbar { display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-8); margin-bottom: var(--space-8); }
+/* Backdrop: same dim tint as the [data-overlay] drawer primitive in
+   base.css, at drawer stacking so it covers the grid, sort select and
+   sticky header. Panel + toggle sit one step above it and stay usable. */
+.tempo-collection .tempo-filter-backdrop { position: fixed; inset: 0;
+  z-index: var(--z-drawer);
+  background: color-mix(in srgb, var(--token-text) 45%, transparent); }
+.tempo-collection .tempo-filter-backdrop[hidden] { display: none; }
+/* Filter toggle stays visible on desktop too (plugin-ui filter popover
+   contract) and above the backdrop, so it can close the open panel. */
+.tempo-collection__filter-btn { display: inline-flex; position: relative;
+  z-index: calc(var(--z-drawer) + 1); }
+.tempo-collection__sort { display: flex; align-items: center; gap: var(--space-5);
+  margin-left: auto; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+.tempo-collection__sort-select { min-height: var(--target-touch-sm);
+  padding: var(--space-3) var(--space-6); background: var(--token-bg);
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--token-radius);
+  font-size: var(--font-size-sm); font-weight: var(--font-weight-regular); }
+.tempo-collection__layout { display: grid; grid-template-columns: 1fr;
+  gap: var(--space-16); align-items: start; }
+/* Open panel keeps its in-flow sidebar geometry (15rem, left) above the
+   backdrop, on an opaque surface so the dim does not wash it out. */
+.tempo-collection__sidebar { position: relative;
+  z-index: calc(var(--z-drawer) + 1); background: var(--token-bg); }
+.tempo-collection__sidebar-head { display: flex; align-items: baseline;
+  justify-content: space-between; gap: var(--space-8); padding-bottom: var(--space-6); }
+.tempo-collection__sidebar-head h2 { font-size: var(--font-size-lg); }
+.tempo-collection__group { border-top: var(--border-hairline) solid var(--token-border);
+  padding-bottom: var(--space-8); }
+.tempo-collection__group summary { display: flex; align-items: center;
+  justify-content: space-between; gap: var(--space-8); padding: var(--space-7) 0;
+  font-size: var(--font-size-base); font-weight: var(--font-weight-bold);
+  cursor: pointer; list-style: none; }
+.tempo-collection__group summary::-webkit-details-marker { display: none; }
+.tempo-collection__group summary svg { width: var(--icon-sm); height: var(--icon-sm);
+  transition: transform var(--duration-fast) var(--ease-standard); }
+.tempo-collection__group[open] summary svg { transform: rotate(180deg); }
+.tempo-collection__options { display: grid; gap: var(--space-2); }
+.tempo-collection__option { display: flex; align-items: center; gap: var(--space-5);
+  padding: var(--space-3) 0; font-size: var(--font-size-sm); }
+.tempo-collection__option:hover { text-decoration: underline;
+  text-underline-offset: 0.1875rem; }
+.tempo-collection__option.is-active { font-weight: var(--font-weight-bold); }
+.tempo-collection__option-count { margin-left: auto; color: var(--token-text-secondary); }
+.tempo-collection__check { display: inline-flex; align-items: center; justify-content: center;
+  width: 1rem; height: 1rem; flex: none; font-size: var(--font-size-2xs);
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--token-radius);
+  background: var(--token-bg); color: var(--token-on-dark); }
+.tempo-collection__option.is-active .tempo-collection__check { background: var(--token-accent);
+  border-color: var(--token-accent); }
+.tempo-collection__swatch { width: 1.25rem; height: 1.25rem; flex: none; border-radius: 50%;
+  border: var(--border-hairline) solid var(--token-border); background: var(--token-surface); }
+.tempo-collection__option.is-active .tempo-collection__swatch {
+  outline: var(--border-hairline) solid var(--token-text); outline-offset: 0.125rem; }
+.tempo-collection__chips { display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3); }
+.tempo-collection__chip { display: flex; align-items: center; justify-content: center;
+  min-height: var(--target-touch-sm); padding: var(--space-3) var(--space-4);
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--token-radius);
+  font-size: var(--font-size-sm); text-align: center; }
+.tempo-collection__chip:hover { border-color: var(--token-text-secondary); }
+.tempo-collection__chip.is-active { background: var(--token-accent);
+  border-color: var(--token-accent); color: var(--token-accent-fg);
+  font-weight: var(--font-weight-bold); }
+.tempo-collection__price-row { display: flex; align-items: center; gap: var(--space-4); }
+.tempo-collection__price-input { width: 100%; min-width: 0; height: var(--target-touch-sm);
+  padding: var(--space-3) var(--space-5); background: var(--token-bg);
+  border: var(--border-hairline) solid var(--token-border); border-radius: var(--token-radius);
+  font-size: var(--font-size-sm); }
+.tempo-collection__price-input:focus { outline: var(--border-emphasis) solid var(--token-text);
+  outline-offset: 0.0625rem; }
+.tempo-collection__price-apply { width: 100%; margin-top: var(--space-5); }
+.tempo-collection__grid { display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-16) var(--space-8); }
+.tempo-collection__empty { border-top: var(--border-hairline) solid var(--token-border);
+  padding: var(--space-20) 0; }
+.tempo-collection__empty h2 { font-size: var(--font-size-4xl); }
+.tempo-collection__empty p { margin: var(--space-5) 0 var(--space-10);
+  font-size: var(--font-size-base); color: var(--token-text-secondary); }
+@media (min-width: 62rem) {
+  /* Desktop: the open panel takes the left column (grid shifts right
+     behind the backdrop); closed, the grid uses the full width. No
+     [hidden] override — closed means not displayed, both viewports. */
+  .tempo-collection__layout:has(> .tempo-collection__sidebar:not([hidden])) {
+    grid-template-columns: 15rem 1fr; }
+}
+@media (max-width: 61.8125rem) {
+  .tempo-collection__toolbar { margin-left: 0; }
+  .tempo-collection__filter-btn { display: inline-flex; }
+  .tempo-collection__layout { grid-template-columns: 1fr; gap: var(--space-10); }
+  .tempo-collection__sidebar { border-bottom: var(--border-hairline) solid var(--token-border);
+    padding-bottom: var(--space-6); }
+  .tempo-collection__grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 46.8125rem) {
+  .tempo-collection__head h1 { font-size: var(--font-size-6xl); }
+  .tempo-collection__grid { grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-12) var(--space-8); }
+  .tempo-collection__sort label { display: none; }
+}
+
+/* C2/m7: active-filter chips, filtered-out items, empty state actions,
+   padded filter panel with a clear close button; mobile = drawer. */
+.tempo-collection__item[hidden] { display: none !important; }
+.tempo-collection__grid[hidden] { display: none !important; }
+.tempo-collection__active { display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--space-4) var(--space-6); margin-bottom: var(--space-8); }
+.tempo-collection__active[hidden] { display: none; }
+.tempo-collection__active-label { font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold); }
+.tempo-collection__active-list { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.tempo-collection__active-chip { display: inline-flex; align-items: center;
+  min-height: var(--target-touch-sm); padding: var(--space-2) var(--space-5);
+  background: var(--token-accent); color: var(--token-accent-fg);
+  border: var(--border-hairline) solid var(--token-accent);
+  border-radius: var(--token-radius); font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold); cursor: pointer; }
+.tempo-collection__active-chip:hover { opacity: var(--opacity-muted); }
+.tempo-collection__empty[hidden] { display: none; }
+.tempo-collection__empty .btn { margin-right: var(--space-4); }
+.tempo-collection__sidebar { padding: var(--space-8);
+  border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--token-radius); }
+.tempo-collection__sidebar-head { align-items: center; }
+.tempo-collection__filter-close { display: inline-flex; align-items: center;
+  gap: var(--space-3); min-height: var(--target-touch-sm);
+  padding: var(--space-2) var(--space-5); margin-left: auto;
+  background: var(--token-bg); color: var(--token-text);
+  border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--token-radius); font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold); cursor: pointer; }
+.tempo-collection__filter-close svg { width: var(--icon-sm); height: var(--icon-sm); }
+.tempo-collection__filter-close:hover { background: var(--token-text);
+  color: var(--token-bg); }
+@media (max-width: 61.8125rem) {
+  /* Mobile filter drawer: fixed panel over the backdrop, own scroll,
+     generous padding; closes via Close button, backdrop or Escape. */
+  .tempo-collection__sidebar { position: fixed; top: 0; left: 0; bottom: 0;
+    width: min(22rem, 88vw); overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--space-10) var(--space-8) var(--space-14);
+    border: 0; border-right: var(--border-hairline) solid var(--token-border);
+    border-radius: 0; box-shadow: var(--shadow-lg, none); }
+  .tempo-collection__sidebar[hidden] { display: none; }
+}
+.tempo-collection__sidebar-head .link-underline { white-space: nowrap; }

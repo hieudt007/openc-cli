@@ -1,0 +1,60 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: hero-slide.liquid (hero-slide)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (3): collections.first.title, routes.all_products_collection_url, routes.collections_url
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (3): data-banner, data-banner-media, data-hover
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- comment -%} One hero slide; block passed from hero-banner.
+  Full-bleed media, white bold headline bottom-left, black CTA. {%- endcomment -%}
+{%- liquid
+  assign img = block.settings.image
+  assign img_src = ''
+  if img.src
+    assign img_src = img.src
+  elsif img.url
+    assign img_src = img.url
+  elsif img != blank
+    assign img_src = img
+  endif
+  assign mimg = block.settings.mobile_image
+  assign mimg_src = ''
+  if mimg.src
+    assign mimg_src = mimg.src
+  elsif mimg.url
+    assign mimg_src = mimg.url
+  elsif mimg != blank
+    assign mimg_src = mimg
+  endif
+-%}
+<div class="tempo-hero__slide" data-banner="" data-hover="" {{ block.shopify_attributes }}>
+  {%- if img_src != '' -%}
+    <picture class="tempo-hero__media" data-banner-media="">
+      {%- if mimg_src != '' -%}<source media="(max-width: 749px)" srcset="{{ mimg_src }}">{%- endif -%}
+      <img src="{{ img_src }}" alt="{{ block.settings.heading | escape }}" loading="eager" fetchpriority="high">
+    </picture>
+  {%- endif -%}
+  <div class="tempo-hero__content page-width">
+    {%- if block.settings.eyebrow != blank -%}<p class="tempo-hero__eyebrow">{{ block.settings.eyebrow }}</p>{%- endif -%}
+    {%- if block.settings.heading != blank -%}<h2 class="tempo-hero__heading">{{ block.settings.heading }}</h2>{%- endif -%}
+    {%- if block.settings.subheading != blank -%}<p class="tempo-hero__sub">{{ block.settings.subheading }}</p>{%- endif -%}
+    <div class="tempo-hero__ctas">
+      {%- if block.settings.primary_label != blank -%}
+        <a class="btn tempo-hero__cta" href="{{ block.settings.primary_link | default: routes.all_products_collection_url }}">{{ block.settings.primary_label }}</a>
+      {%- endif -%}
+      {%- if block.settings.secondary_label != blank -%}
+        <a class="btn btn--light tempo-hero__cta" href="{{ block.settings.secondary_link | default: routes.collections_url }}">{{ block.settings.secondary_label }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

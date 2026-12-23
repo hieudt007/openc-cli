@@ -1,0 +1,37 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ shop.name | escape }} — Gift card</title>
+    {{ 'tokens.css' | asset_url | stylesheet_tag }}
+    {% render 'theme-variables' %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'sections/gift-card.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body class="tempo-gift">
+    <header class="tempo-gift__bar">
+      <span class="tempo-gift__wordmark">{{ shop.name | escape }}</span>
+      <span class="tempo-gift__bar-note">Gift card</span>
+    </header>
+    <main class="tempo-gift__main page-width">
+      <p class="tempo-gift__eyebrow">For the runner in your life</p>
+      <h1 class="tempo-gift__title">Gift card</h1>
+      <div class="tempo-gift__card">
+        <p class="tempo-gift__card-label">Balance</p>
+        <p class="tempo-gift__balance">{{ gift_card.balance | money | escape }}</p>
+        {%- if gift_card.code != blank -%}
+          <p class="tempo-gift__code-label">Code</p>
+          <p class="tempo-gift__code">{{ gift_card.code | escape }}</p>
+        {%- endif -%}
+        <p class="tempo-gift__hint">Use this gift card code at checkout to redeem your balance. Keep it somewhere safe — anyone with the code can spend it.</p>
+      </div>
+      <a href="{{ routes.all_products_collection_url | default: '/products' | escape }}" class="btn btn--large tempo-gift__cta">Continue shopping</a>
+    </main>
+    <footer class="tempo-gift__footer page-width">
+      <p>{{ shop.name | escape }} — road, trail and everyday trainers.</p>
+    </footer>
+  </body>
+</html>

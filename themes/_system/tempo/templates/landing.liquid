@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ page_title | default: shop.name | escape }}</title>
+    {%- if page_description != blank -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 | escape }}">
+    {%- endif -%}
+    {{ 'tokens.css' | asset_url | stylesheet_tag }}
+    {% render 'theme-variables' %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'sections/landing.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body class="tempo-landing">
+    <a href="#MainContent" class="tempo-landing__skip">Skip to content</a>
+    <header class="tempo-landing__bar">
+      <a class="tempo-landing__wordmark" href="{{ routes.root_url | default: '/' }}">{{ shop.name | escape }}</a>
+      <a class="tempo-landing__shop" href="{{ routes.all_products_collection_url | default: '/products' }}">Shop all</a>
+    </header>
+    <main id="MainContent" class="tempo-landing__main" role="main" tabindex="-1">
+      {{ rawHtml }}
+    </main>
+    <footer class="tempo-landing__footer page-width">
+      <p>{{ shop.name | escape }} — road, trail and everyday trainers.</p>
+      <a class="link-underline" href="{{ routes.root_url | default: '/' }}">Back to home</a>
+    </footer>
+  </body>
+</html>

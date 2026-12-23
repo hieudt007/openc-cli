@@ -1,0 +1,23 @@
+/* announcement-bar: black promo bar (ref-home-hero.jpg). Exactly one promo
+   message centred at a time; locale left, Help right; dots sit under the
+   message in flow so they can never overlap the text. */
+.tempo-promo { position: relative; z-index: var(--z-60); min-height: 2.5rem; display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center;
+  background: var(--token-promo); color: var(--token-on-dark); font-size: var(--font-size-sm);
+  padding: var(--space-2) var(--token-container-pad); }
+.tempo-promo + .tempo-promo { display: none; }
+.tempo-promo__locale { justify-self: start; font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); white-space: nowrap; }
+.tempo-promo__center { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); min-width: 0; }
+.tempo-promo__text { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tempo-promo__shop { text-decoration: underline; text-underline-offset: 0.1875rem; font-weight: var(--font-weight-bold); }
+.tempo-promo__dots { display: flex; gap: var(--space-2); }
+.tempo-promo__dots i { width: 0.25rem; height: 0.25rem; border-radius: 50%; background: color-mix(in srgb, var(--token-on-dark) 40%, transparent); }
+.tempo-promo__dots i.is-active { background: var(--token-on-dark); }
+.tempo-promo__help { justify-self: end; display: inline-flex;
+  align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); white-space: nowrap; }
+.tempo-promo__help svg { width: 0.8125rem; height: 0.8125rem; }
+@media (max-width: 46.8125rem) {
+  .tempo-promo { grid-template-columns: minmax(0, 1fr); }
+  .tempo-promo__locale, .tempo-promo__help { display: none; }
+  .tempo-promo { font-size: var(--font-size-xs); }
+}
