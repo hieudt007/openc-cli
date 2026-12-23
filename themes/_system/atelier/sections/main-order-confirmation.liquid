@@ -1,115 +1,80 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-order-confirmation.liquid (Order confirmation)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (19): downloadableItems, order.financial_status, order.line_items, order.name, order.order_number, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, paymentInstructionHtml, pickupStore, routes.account_url, routes.all_products_collection_url, upsellProducts
+  Local assigns in source (1): dl_href
+  Content settings (3): heading[text], subheading[text], show_upsells[checkbox]
+  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-copy-text, data-layout-mode, data-order-downloads, data-order-payment-instructions, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
 {{ 'sections/main-order-confirmation.css' | asset_url | stylesheet_tag }}
-<section class="oc" data-layout-mode="" data-reveal data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
-  <div class="at-container">
-    {%- if order == blank -%}
-      <div class="oc-empty">
-        <h1>No order found</h1>
-        <p>We could not find this order. Check your confirmation link or continue shopping.</p>
-        <a class="at-btn at-btn--dark" href="{{ routes.all_products_collection_url | default: '/collections/all' }}">Continue shopping</a>
-      </div>
-    {%- else -%}
-      <div class="oc-inner">
-        <div class="oc-head">
-          <span class="oc-check" aria-hidden="true">
-            {% icon 'check' %}
-          </span>
-          <h1>{{ section.settings.heading | default: 'Order confirmed' | escape }}</h1>
-          <p class="oc-order-no">Order {{ order.name | default: order.order_number | escape }}{% if order.financial_status != blank %} · {{ order.financial_status | replace: '_', ' ' | capitalize }}{% endif %}</p>
-          {%- if section.settings.subheading != blank -%}<p class="oc-sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
-        </div>
-
-        <div class="oc-block">
-          <h2>Items</h2>
-          {%- for item in order.line_items -%}
-            <div class="oc-item">
-              <span class="oc-item-media">
-                {%- if item.image != blank -%}<img src="{{ item.image.src | default: item.image }}" alt="{{ item.title | default: item.product_title | escape }}" loading="lazy">{%- endif -%}
-                <span class="oc-item-qty">{{ item.quantity }}</span>
-              </span>
-              <div>
-                <p class="oc-item-title">{{ item.title | default: item.product_title | escape }}</p>
-                {%- if item.variant_title != blank and item.variant_title != 'Default Title' -%}<p class="oc-item-variant">{{ item.variant_title | escape }}</p>{%- endif -%}
-              </div>
-              <p class="oc-item-price">{{ item.line_price | default: item.price | money }}</p>
-            </div>
-          {%- endfor -%}
-        </div>
-
-        <div class="oc-block oc-totals">
-          <div class="oc-row"><span>Subtotal</span><strong>{{ order.subtotal_price | money }}</strong></div>
-          {%- if order.total_discounts > 0 -%}<div class="oc-row"><span>Discount</span><strong>-{{ order.total_discounts | money }}</strong></div>{%- endif -%}
-          <div class="oc-row"><span>Shipping</span><strong>{% if order.total_shipping_price > 0 %}{{ order.total_shipping_price | money }}{% else %}Free{% endif %}</strong></div>
-          <div class="oc-row oc-row--total"><span>Total</span><strong>{{ order.total_price | money }}</strong></div>
-        </div>
-
-        {%- if paymentInstructionHtml != blank -%}
-          <div class="oc-block" data-order-payment-instructions>
-            <h2>Payment instructions</h2>
-            <div class="oc-pay-note">{{ paymentInstructionHtml }}</div>
-            <button type="button" class="at-btn oc-copy" data-copy-text="{{ order.name | default: order.order_number | escape }}">Copy order number</button>
-          </div>
-        {%- endif -%}
-
-        {%- if downloadableItems != blank and downloadableItems.size > 0 -%}
-          <div class="oc-block" data-order-downloads>
-            <h2>Downloads</h2>
-            {%- for dl in downloadableItems -%}
-              {%- assign dl_href = dl.url | default: dl.href | default: dl.download_url -%}
-              <div class="oc-download">
-                <span>{{ dl.title | default: dl.name | default: 'Download' | escape }}</span>
-                {%- if dl_href != blank -%}<a href="{{ dl_href }}" download>Download</a>{%- endif -%}
-              </div>
-            {%- endfor -%}
-          </div>
-        {%- endif -%}
-
-        <div class="oc-block oc-cols">
-          <div>
-            <h2>{% if pickupStore != blank %}Pickup{% else %}Delivery{% endif %}</h2>
-            {%- if pickupStore != blank -%}
-              <p><strong>{{ pickupStore.name | default: pickupStore | escape }}</strong>{% if pickupStore.address != blank %}<br>{{ pickupStore.address | escape }}{% endif %}</p>
-            {%- elsif order.shipping_address != blank -%}
-              <p>
-                {%- if order.shipping_address.name != blank -%}<strong>{{ order.shipping_address.name | escape }}</strong><br>{%- endif -%}
-                {{ order.shipping_address.address1 | escape }}{% if order.shipping_address.province != blank %}, {{ order.shipping_address.province | escape }}{% endif %}
-                {%- if order.shipping_address.phone != blank -%}<br>{{ order.shipping_address.phone | escape }}{%- endif -%}
-              </p>
-            {%- else -%}
-              <p>Delivery details will be confirmed by email.</p>
-            {%- endif -%}
-          </div>
-          <div>
-            <h2>Order</h2>
-            <p><strong>{{ order.name | default: order.order_number | escape }}</strong>{% if order.financial_status != blank %}<br>Payment: {{ order.financial_status | replace: '_', ' ' | capitalize }}{% endif %}</p>
-          </div>
-        </div>
-
-        <div class="oc-actions">
-          <a class="at-btn at-btn--dark" href="{{ routes.all_products_collection_url | default: '/collections/all' }}">Continue shopping</a>
-          <a class="at-btn" href="{{ routes.account_url | default: '/account' }}">View account</a>
-        </div>
-      </div>
-
-      {%- if section.settings.show_upsells and upsellProducts != blank and upsellProducts.size > 0 -%}
-        <div class="oc-upsell">
-          <h2>You may also like</h2>
-          <div class="oc-upsell-grid">
-            {%- for product in upsellProducts limit: 4 -%}
-              <article class="oc-card">
-                <a class="oc-card-media" href="{{ product.url | default: '#' }}">
-                  {%- if product.featured_image -%}<img src="{{ product.featured_image.src | default: product.featured_image }}" alt="{{ product.title | escape }}" loading="lazy">{%- endif -%}
-                </a>
-                <h3><a href="{{ product.url | default: '#' }}">{{ product.title | escape }}</a></h3>
-                <p>{{ product.price | money }}</p>
-                <button type="button" class="at-btn" data-quick-add="{{ product.selected_or_first_available_variant.id | default: product.id | escape }}">Add to Bag</button>
-              </article>
-            {%- endfor -%}
-          </div>
-        </div>
-      {%- endif -%}
+<div class="a-oc a-wrap" data-contract-section="main-order-confirmation" data-layout-mode="page" data-reveal="none" data-reveal-override="true" data-button-hover-override="none" data-card-hover-override="none">
+  <header class="a-oc__head">
+    {% render 'icon', name: 'check-circle' %}
+    <h1>{{ section.settings.heading | escape }}</h1>
+    <p>{{ section.settings.subheading | escape }}</p>
+    {%- if order -%}
+      {%- assign number = order.name | default: order.order_number -%}
+      <p class="a-oc__number">{{ 'Order' | t }} <strong>{{ number | escape }}</strong>
+        <button type="button" class="a-icon-btn" data-copy-text="{{ number | escape }}" aria-label="{{ 'Copy order number' | t }}">{% render 'icon', name: 'copy' %}</button></p>
     {%- endif -%}
+  </header>
+  {%- if paymentInstructionHtml != blank -%}
+    <section class="a-oc__box" data-order-payment-instructions><h2>{{ 'Payment instructions' | t }}</h2>{{ paymentInstructionHtml }}</section>
+  {%- endif -%}
+  {%- if downloadableItems.size > 0 -%}
+    <section class="a-oc__box" data-order-downloads>
+      <h2>{{ 'Downloads' | t }}</h2>
+      <ul>
+        {%- for item in downloadableItems -%}
+          {%- assign dl_href = item.url | default: item.downloadUrl | default: item.href -%}
+          <li><span>{{ item.title | default: item.name | escape }}</span>{% if dl_href != blank %}<a class="a-btn a-btn--sm" href="{{ dl_href | escape }}">{{ 'Download' | t }}</a>{% endif %}</li>
+        {%- endfor -%}
+      </ul>
+    </section>
+  {%- endif -%}
+  {%- if order -%}
+    <section class="a-oc__box">
+      <h2>{{ 'Order summary' | t }}{% if order.financial_status != blank %} <span>{% case order.financial_status %}{% when 'paid' %}{{ 'Paid' | t }}{% when 'pending' %}{{ 'Payment pending' | t }}{% else %}{{ order.financial_status | escape }}{% endcase %}</span>{% endif %}</h2>
+      <ul>
+        {%- for item in order.line_items -%}
+          <li>
+            <span class="a-oc__media">{% if item.image != blank %}<img src="{{ item.image | image_url: width: 200 }}" alt="">{% endif %}</span>
+            <span class="a-oc__name">{{ item.title | escape }}<small>{{ 'Qty' | t }}: {{ item.quantity }}</small></span>
+            <span>{{ item.line_price | money }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+      <p class="a-oc__row"><span>{{ 'Subtotal' | t }}</span><span>{{ order.subtotal_price | money }}</span></p>
+      {%- if order.total_discounts > 0 -%}<p class="a-oc__row"><span>{{ 'Discount' | t }}</span><span>-{{ order.total_discounts | money }}</span></p>{%- endif -%}
+      <p class="a-oc__row"><span>{{ 'Shipping' | t }}</span><span>{% if order.total_shipping_price > 0 %}{{ order.total_shipping_price | money }}{% else %}{{ 'Free' | t }}{% endif %}</span></p>
+      <p class="a-oc__row a-oc__total"><span>{{ 'Total' | t }}</span><span>{{ order.total_price | money }}</span></p>
+    </section>
+    {%- if pickupStore -%}
+      <section class="a-oc__box"><h2>{{ 'Pickup store' | t }}</h2><p>{{ pickupStore.name | escape }}<br>{{ pickupStore.address | escape }}</p></section>
+    {%- elsif order.shipping_address -%}
+      <section class="a-oc__box"><h2>{{ 'Delivery address' | t }}</h2><p>{{ order.shipping_address.name | escape }}<br>{{ order.shipping_address.phone | escape }}<br>{{ order.shipping_address.address1 | escape }}{% if order.shipping_address.province != blank %}, {{ order.shipping_address.province | escape }}{% endif %}</p></section>
+    {%- endif -%}
+  {%- endif -%}
+  <div class="a-oc__actions">
+    <a class="a-btn a-btn--solid" href="{{ routes.all_products_collection_url }}">{{ 'Continue shopping' | t }}</a>
+    <a class="a-btn" href="{{ routes.account_url }}">{{ 'View my account' | t }}</a>
   </div>
-</section>
+  {%- if section.settings.show_upsells and upsellProducts.size > 0 -%}
+    <section class="a-oc__more">
+      <h2>{{ 'You may also like' | t }}</h2>
+      <div>{%- for product in upsellProducts limit: 4 -%}{% render 'product-card', product: product %}{%- endfor -%}</div>
+    </section>
+  {%- endif -%}
+</div>
 
 {% schema %}
 {

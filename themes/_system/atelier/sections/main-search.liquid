@@ -1,130 +1,116 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-search.liquid (Search results)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (8): pages.size, routes.all_products_collection_url, routes.search_url, search.performed, search.results, search.results_count, search.terms, section.id
+  Local assigns in source (2): has_search_price_filter, sf
+  Content settings (0): -
+  data-* hooks (12): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-price-filter-form, data-price-max, data-price-min, data-reveal, data-reveal-override, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (4): icon, listing-categories, pagination, product-card
+{% endcomment %}
+{{ 'sections/snippet-listing.css' | asset_url | stylesheet_tag }}
 {{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign sf = search.filters.first
-  assign has_search_price_filter = true
+  assign has_search_price_filter = false
+  for f in search.filters
+    if f.type == 'price_range'
+      assign sf = f
+      assign has_search_price_filter = true
+    endif
+  endfor
+  assign current_sort = search.sort_by | default: 'relevance'
+  assign sort_values = 'relevance,price-ascending,price-descending' | split: ','
+  assign terms_query = search.terms | url_encode
+  assign has_results = false
+  if search.performed and search.results_count > 0
+    assign has_results = true
+  endif
 -%}
-<div class="at-catalog" data-button-hover-override data-card-hover-override data-reveal-override>
-  <div class="at-container">
-    <nav class="at-catalog__breadcrumb" aria-label="Breadcrumb">
-      <a href="{{ routes.root_url }}">Home</a>
-      <span aria-hidden="true">›</span>
-      <span aria-current="page">Search Results</span>
-    </nav>
-
+<div class="a-list a-wrap" data-contract-section="main-search" data-reveal="none" data-reveal-override="true" data-button-hover-override="none" data-card-hover-override="none">
+<collection-facets class="a-list__facets">
+  <header class="a-list__head">
+    <nav class="a-list__crumbs" aria-label="{{ 'Breadcrumb' | t }}"><a href="{{ routes.root_url }}">{{ 'Home' | t }}</a>{% render 'icon', name: 'chevron-right' %}<span aria-current="page">{{ 'Search results' | t }}</span></nav>
     {%- if search.performed -%}
-      <p class="at-catalog__eyebrow">Showing results for:</p>
-      <h1 class="at-catalog__title">{{ search.terms }}</h1>
+      <h1 class="a-search-head"><span>{{ 'Showing results for:' | t }}</span> {{ search.terms | escape }}</h1>
     {%- else -%}
-      <h1 class="at-catalog__title">Search</h1>
+      <h1>{{ 'Search' | t }}</h1>
     {%- endif -%}
-
-    <form class="at-catalog__search-form" action="{{ routes.search_url }}" method="get" role="search">
-      <div class="at-catalog__search-field">
-        {% icon 'search' %}
-        <label class="sr-only" for="SearchInput-{{ section.id }}">Search products</label>
-        <input id="SearchInput-{{ section.id }}" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products, brands and categories" autocomplete="off">
+    {%- unless has_results -%}
+      {%- if search.performed -%}<p class="a-search-none">{{ 'No products found. Check the spelling or try another word.' | t }}</p>{%- endif -%}
+      <form class="a-search-form" action="{{ routes.search_url }}" method="get" role="search">
+        <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'What are you looking for?' | t }}" aria-label="{{ 'Search' | t }}">
+        <button type="submit" class="a-btn a-btn--solid">{{ 'Search' | t }}</button>
+      </form>
+      <div class="a-search-links">
+        <a href="{{ routes.all_products_collection_url }}">{{ 'View all products' | t }}</a>
+        {%- if pages.size > 0 and pages.contact -%}<a href="{{ pages.contact.url }}">{{ pages.contact.title | escape }}</a>{%- endif -%}
       </div>
-      <button type="submit" class="at-catalog__search-submit">Search</button>
-    </form>
-
-    {%- if search.performed and search.results_count > 0 -%}
-      <div class="at-catalog__chips" aria-label="Categories">
-        {%- for chip in collections -%}
-          <a class="at-catalog__chip{% if chip.handle == 'sale' %} at-catalog__chip--sale{% endif %}" href="{{ chip.url }}">{{ chip.title }}</a>
-        {%- endfor -%}
-      </div>
-
-      <collection-facets>
-        <div class="at-catalog__toolbar">
-          <div data-filter-popover>
-            <button type="button" class="at-catalog__filter-btn" data-filter-toggle aria-expanded="false" aria-controls="FilterDrawer-{{ section.id }}">
-              All Filters
-              {% icon 'filter' %}
-            </button>
-            <aside id="FilterDrawer-{{ section.id }}" class="at-catalog__drawer" data-filter-panel hidden aria-label="All Filters">
-              <form class="at-catalog__drawer-form" data-price-filter-form>
-                <div class="at-catalog__drawer-head">
-                  <h2 class="at-catalog__drawer-title">All Filters</h2>
-                </div>
-                <div class="at-catalog__drawer-body">
-                  <details class="at-catalog__group" open>
-                    <summary>Category
-                      {% icon 'chevron-down' %}
-                    </summary>
-                    <div class="at-catalog__group-list">
-                      {%- for chip in collections -%}
-                        <a class="at-catalog__group-link" href="{{ chip.url }}">{{ chip.title }}<span>{{ chip.products_count }}</span></a>
-                      {%- endfor -%}
-                    </div>
-                  </details>
-                  {%- if has_search_price_filter -%}
-                    <details class="at-catalog__group" open>
-                      <summary>Price
-                        {% icon 'chevron-down' %}
-                      </summary>
-                      <div class="at-catalog__price">
-                        <label>Min price
-                          <input type="number" min="0" inputmode="numeric" placeholder="0" value="{{ sf.min_value.value | escape }}" data-price-min>
-                        </label>
-                        <label>Max price
-                          <input type="number" min="0" inputmode="numeric" placeholder="{{ sf.range_max | default: 'Any' | escape }}" value="{{ sf.max_value.value | escape }}" data-price-max>
-                        </label>
-                      </div>
-                    </details>
-                  {%- endif -%}
-                </div>
-                <div class="at-catalog__drawer-foot">
-                  <a class="at-catalog__clear" href="{{ routes.search_url }}?q={{ search.terms | url_encode }}">Clear all</a>
-                  <button type="submit" class="at-catalog__show">Show {{ search.results_count }} Results</button>
-                </div>
-              </form>
-            </aside>
-          </div>
-          <button type="button" class="at-catalog__backdrop" aria-label="Close filters" tabindex="-1"></button>
-          <button type="button" class="at-catalog__drawer-close" aria-label="Close filters">
-            {% icon 'close' %}
-          </button>
-
-          <span class="at-catalog__count">{{ search.results_count }} products</span>
-          <div class="at-catalog__sort">
-            <label class="at-catalog__sort-label" for="SearchSort-{{ section.id }}">Sort by</label>
-            <select id="SearchSort-{{ section.id }}" data-sort-select aria-label="Sort by">
-              <option value="featured" selected>Featured</option>
-              <option value="best-selling">Best selling</option>
-              <option value="title-ascending">Alphabetically, A–Z</option>
-              <option value="title-descending">Alphabetically, Z–A</option>
-              <option value="price-ascending">Price, low to high</option>
-              <option value="price-descending">Price, high to low</option>
-              <option value="created-descending">Date, new to old</option>
-              <option value="created-ascending">Date, old to new</option>
-            </select>
-          </div>
+    {%- endunless -%}
+  </header>
+  {%- if has_results -%}
+    <div class="a-list__bar">
+      <button type="button" class="a-list__chip a-list__all" data-drawer-open="ListingFilters-{{ section.id }}" aria-haspopup="dialog"><span class="a-list__long">{{ 'All Filters' | t }}</span><span class="a-list__short">{{ 'Refine' | t }}</span>{% render 'icon', name: 'filter' %}</button>
+      <nav class="a-list__chips" aria-label="{{ 'Categories' | t }}">{% render 'listing-categories', items: collections, current: '', class_name: 'a-list__chip' %}</nav>
+      <div class="a-list__sort" data-filter-popover>
+        <button type="button" class="a-list__sortbtn" data-filter-toggle aria-expanded="false">{{ 'Sort by' | t }}{% render 'icon', name: 'chevron-down' %}</button>
+        <div class="a-list__menu" data-filter-panel hidden>
+          {%- for value in sort_values -%}
+            {%- case value -%}{%- when 'manual' -%}{%- assign sort_label = 'Featured' | t -%}{%- when 'best-selling' -%}{%- assign sort_label = 'Best selling' | t -%}{%- when 'relevance' -%}{%- assign sort_label = 'Relevance' | t -%}{%- when 'price-ascending' -%}{%- assign sort_label = 'Price: low to high' | t -%}{%- when 'price-descending' -%}{%- assign sort_label = 'Price: high to low' | t -%}{%- else -%}{%- assign sort_label = 'Newest' | t -%}{%- endcase -%}
+            <a href="{{ routes.search_url }}?q={{ terms_query }}&amp;sort_by={{ value }}"{% if value == current_sort %} aria-current="true"{% endif %}>{{ sort_label }}</a>
+          {%- endfor -%}
         </div>
-      </collection-facets>
-
-      <div class="at-catalog__grid" data-paginated-grid data-reveal>
+      </div>
+    </div>
+    {%- paginate search.results by 24 -%}
+      <div class="a-list__grid" data-paginated-grid data-reveal-group data-stagger="">
         {%- for product in search.results -%}
-          {% render 'product-card', product: product, show_quick_view: true, show_quick_add: false %}
+          <div class="a-list__item">{% render 'product-card', product: product %}</div>
         {%- endfor -%}
       </div>
-      {% render 'pagination', paginate: paginate %}
-    {%- elsif search.performed -%}
-      <div class="at-catalog__empty">
-        <h2>No results for “{{ search.terms }}”</h2>
-        <p>Check the spelling or try a more general search term.</p>
-        <a class="at-btn" href="{{ routes.all_products_collection_url }}">View all products</a>
+      {%- if paginate.pages > 1 -%}{% render 'pagination', paginate: paginate %}{%- endif -%}
+    {%- endpaginate -%}
+  <div class="a-ov a-filter" id="ListingFilters-{{ section.id }}" data-overlay aria-hidden="true">
+    <div class="a-ov__scrim" data-close-overlay></div>
+    <div class="a-filter__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'All Filters' | t }}">
+      <div class="a-ov__head a-filter__head"><h2>{{ 'All Filters' | t }}</h2><button type="button" class="a-icon-btn" data-close-overlay aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button></div>
+      <div class="a-filter__scroll">
+        <details class="a-filter__group" open>
+          <summary>{{ 'Category' | t }}{% render 'icon', name: 'chevron-down' %}</summary>
+          <div class="a-filter__links">{% render 'listing-categories', items: collections, current: '', class_name: 'a-filter__link' %}</div>
+        </details>
+        {%- if has_search_price_filter -%}
+        <details class="a-filter__group" open>
+          <summary>{{ 'Price' | t }}{% render 'icon', name: 'chevron-down' %}</summary>
+          <form class="a-filter__price" data-price-filter-form>
+            <label>{{ 'Minimum' | t }}<input type="number" min="0" inputmode="numeric" data-price-min value="{{ sf.min_value.value }}"></label>
+            <label>{{ 'Maximum' | t }}<input type="number" min="0" inputmode="numeric" data-price-max value="{{ sf.max_value.value }}"></label>
+            <button type="submit" class="a-btn a-btn--sm">{{ 'Apply' | t }}</button>
+          </form>
+        </details>
+        {%- endif -%}
+        <details class="a-filter__group" open>
+          <summary>{{ 'Sort by' | t }}{% render 'icon', name: 'chevron-down' %}</summary>
+          <select class="a-filter__select"  aria-label="{{ 'Sort by' | t }}" data-sort-select>
+            {%- for value in sort_values -%}
+              {%- case value -%}{%- when 'manual' -%}{%- assign sort_label = 'Featured' | t -%}{%- when 'best-selling' -%}{%- assign sort_label = 'Best selling' | t -%}{%- when 'relevance' -%}{%- assign sort_label = 'Relevance' | t -%}{%- when 'price-ascending' -%}{%- assign sort_label = 'Price: low to high' | t -%}{%- when 'price-descending' -%}{%- assign sort_label = 'Price: high to low' | t -%}{%- else -%}{%- assign sort_label = 'Newest' | t -%}{%- endcase -%}
+              <option value="{{ value }}"{% if value == current_sort %} selected{% endif %}>{{ sort_label }}</option>
+            {%- endfor -%}
+          </select>
+        </details>
       </div>
-    {%- else -%}
-      <div class="at-catalog__chips" aria-label="Popular categories">
-        {%- for chip in collections -%}
-          <a class="at-catalog__chip{% if chip.handle == 'sale' %} at-catalog__chip--sale{% endif %}" href="{{ chip.url }}">{{ chip.title }}</a>
-        {%- endfor -%}
-      </div>
-    {%- endif -%}
+      <div class="a-filter__foot"><button type="button" class="a-btn a-btn--solid" data-close-overlay>{{ 'Show results' | t }} ({{ search.results_count }})</button></div>
+    </div>
   </div>
+  {%- endif -%}
+</collection-facets>
 </div>
-{% render 'quick-view-modal' %}
-
 {% schema %}
 {
   "name": "Search results",

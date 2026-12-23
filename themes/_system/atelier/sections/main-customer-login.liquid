@@ -1,37 +1,46 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-customer-login.liquid (Customer login)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (1): shop.turnstileSiteKey
+  Local assigns in source (0): -
+  Content settings (2): heading[text], subheading[text]
+  data-* hooks (12): data-appearance, data-auth-status, data-auth-turnstile, data-button-hover-override, data-layout-mode, data-otp-back, data-otp-request-form, data-otp-sent-msg, data-otp-verify-form, data-reveal, data-reveal-override, data-sitekey
+  Custom elements (1): customer-login
+  IDs to emit (2): LoginIdentifier, LoginOtpCode
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/main-customer-login.css' | asset_url | stylesheet_tag }}
-<section class="cl" data-layout-mode="" data-appearance="" data-reveal data-reveal-override="" data-button-hover-override="">
-  <div class="at-container">
-    <customer-login class="cl-inner" data-otp-sent-msg="Verification code sent. Check your email or phone.">
-      <h1>{{ section.settings.heading | default: 'Sign in' | escape }}</h1>
-      {%- if section.settings.subheading != blank -%}<p class="cl-sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
 
-      <p class="cl-status hidden" data-auth-status role="status"></p>
-
-      <form class="cl-form" data-otp-request-form>
-        <div class="at-field">
-          <label class="at-label" for="LoginIdentifier">Email or phone number</label>
-          <input class="at-input" id="LoginIdentifier" type="text" name="identifier" autocomplete="username" placeholder="Email or phone number" required>
-        </div>
-        {%- if shop.turnstileSiteKey != blank -%}
-          <div class="cl-turnstile" data-auth-turnstile data-sitekey="{{ shop.turnstileSiteKey | escape }}"></div>
-        {%- endif -%}
-        <button class="at-btn at-btn--dark at-btn--primary cl-btn" type="submit">Continue</button>
-      </form>
-
-      <form class="cl-form hidden" data-otp-verify-form>
-        <input type="hidden" name="identifier" value="">
-        <div class="at-field">
-          <label class="at-label" for="LoginOtpCode">Verification code</label>
-          <input class="at-input" id="LoginOtpCode" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter code" required>
-        </div>
-        <button class="at-btn at-btn--dark at-btn--primary cl-btn" type="submit">Sign in</button>
-        <button class="cl-back" type="button" data-otp-back>Use a different email or phone</button>
-      </form>
-
-      <p class="cl-note">No password needed.</p>
-    </customer-login>
-  </div>
-</section>
+<div class="a-login" data-contract-section="main-customer-login" data-reveal="none" data-reveal-override="true" data-button-hover-override="none" data-layout-mode="focused">
+  <customer-login class="a-login__col" data-otp-sent-msg="{{ 'We sent a code to your email.' | t }}">
+    <h1>{{ section.settings.heading | escape }}</h1>
+    <div class="a-login__tabs" role="radiogroup">
+      <label><input type="radio" class="a-sr" name="login-tab" value="in" checked><span>{{ 'Sign in' | t }}</span></label>
+      <label><input type="radio" class="a-sr" name="login-tab" value="new"><span>{{ "I'm new here" | t }}</span></label>
+    </div>
+    <p class="a-login__status hidden" data-auth-status role="status"></p>
+    <form data-otp-request-form>
+      <p class="a-login__lead">{{ section.settings.subheading | escape }}</p>
+      <label for="LoginIdentifier">{{ 'Email address' | t }}</label>
+      <input id="LoginIdentifier" type="email" name="identifier" autocomplete="email" required>
+      {%- if shop.turnstileSiteKey != blank -%}<div data-auth-turnstile data-sitekey="{{ shop.turnstileSiteKey }}" data-appearance="interaction-only"></div>{%- endif -%}
+      <button type="submit" class="a-btn a-btn--solid"><span class="a-login__in">{{ 'Sign in' | t }}</span><span class="a-login__new">{{ 'Register' | t }}</span></button>
+    </form>
+    <form class="hidden" data-otp-verify-form>
+      <input type="hidden" name="identifier">
+      <label for="LoginOtpCode">{{ 'Verification code' | t }}</label>
+      <input id="LoginOtpCode" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+      <button type="submit" class="a-btn a-btn--solid">{{ 'Verify' | t }}</button>
+      <button type="button" class="a-login__link" data-otp-back>{{ 'Use a different email' | t }}</button>
+    </form>
+  </customer-login>
+</div>
 
 {% schema %}
 {
@@ -42,21 +51,21 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Welcome back"
+      "default": "Come on in"
     },
     {
       "type": "text",
       "id": "subheading",
       "label": "Subheading",
-      "default": "Enter your email or phone number to sign in."
+      "default": "Enter your email and we will send you a one-time code."
     }
   ],
   "presets": [
     {
       "name": "Customer login",
       "settings": {
-        "heading": "Welcome back",
-        "subheading": "Enter your email or phone number to sign in."
+        "heading": "Come on in",
+        "subheading": "Enter your email and we will send you a one-time code."
       }
     }
   ]

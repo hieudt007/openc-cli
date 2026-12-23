@@ -1098,7 +1098,7 @@ putJson("section-contracts.json", {
     forbidDuplicateSectionWrapper: true,
   },
   allowedApiPrefixes: [
-    "/api/cart", "/api/customer-chat", "/api/reviews", "/api/customer/wishlist",
+    "/api/cart", "/api/customer-chat", "/api/reviews", "/api/customer/wishlist", "/api/customer/me",
     "/api/storefront", "/cart/checkout", "/contact", "/search/suggest",
     "/recommendations/products", "/products/",
   ],

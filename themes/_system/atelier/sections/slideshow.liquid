@@ -1,39 +1,48 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: slideshow.liquid (Slideshow)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (7): autoplay_ms, block.shopify_attributes, loop_enabled, routes.all_products_collection_url, section.blocks, section.blocks.size, slider_engine
+  Local assigns in source (0): -
+  Content settings (4): slider_engine[select], loop[checkbox], show_dots[checkbox], enable_autoplay[checkbox]
+  Block slide (5): image[image_picker], heading[text], subtitle[text], button_label[text], button_link[url]
+  data-* hooks (14): data-banner, data-banner-media, data-hover, data-reveal, data-reveal-override, data-slider-autoplay, data-slider-engine, data-slider-gap, data-slider-loop, data-slider-next, data-slider-pagination, data-slider-per-view, data-slider-prev, data-slider-track
+  Custom elements (1): ui-slider
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/slideshow.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  assign slider_engine = section.settings.slider_engine | default: 'swiper'
-  assign loop_enabled = section.settings.loop
-  if section.settings.enable_autoplay
-    assign autoplay_ms = 6000
-  else
-    assign autoplay_ms = 0
-  endif
--%}
-<section class="at-slideshow" data-reveal data-reveal-override data-hover aria-label="Slideshow">
-  <div class="at-container">
-    <ui-slider class="at-slideshow__slider" data-slider-engine="{{ slider_engine | escape }}" data-slider-per-view="1" data-slider-gap="0" data-slider-loop="{{ loop_enabled }}" data-slider-autoplay="{{ autoplay_ms }}">
-      <div class="at-slideshow__track" data-slider-track>
+
+{%- assign loop_enabled = section.settings.loop -%}
+{%- assign autoplay_ms = 0 -%}{%- if section.settings.enable_autoplay -%}{%- assign autoplay_ms = 5000 -%}{%- endif -%}
+<div class="a-slides a-wrap" data-contract-section="slideshow" data-banner data-reveal="none" data-reveal-override="true" data-hover="none">
+  <ui-slider data-slider-engine="{{ section.settings.slider_engine }}" data-slider-per-view="1" data-slider-gap="0" data-slider-loop="{{ loop_enabled }}" data-slider-autoplay="{{ autoplay_ms }}">
+    <div data-slider-viewport>
+      <div class="a-slides__track" data-slider-track>
         {%- for block in section.blocks -%}
-          <article class="at-slideshow__slide" data-banner {{ block.shopify_attributes }}>
-            <div class="at-slideshow__media" data-banner-media>
-              {%- if block.settings.image != blank -%}<img src="{{ block.settings.image | image_url: width: 1800 | escape }}" alt="{{ block.settings.heading | escape }}" loading="lazy">{%- endif -%}
+          <div class="a-slides__slide" {{ block.shopify_attributes }}>
+            <div class="a-slides__text">
+              <h2>{{ block.settings.heading | escape }}</h2>
+              <p>{{ block.settings.subtitle | escape }}</p>
+              {%- if block.settings.button_label != blank -%}<a class="a-btn" href="{{ block.settings.button_link | default: routes.all_products_collection_url }}">{{ block.settings.button_label | escape }}</a>{%- endif -%}
             </div>
-            <div class="at-slideshow__scrim" aria-hidden="true"></div>
-            <div class="at-slideshow__copy">
-              <h2 class="at-slideshow__heading">{{ block.settings.heading | escape }}</h2>
-              {%- if block.settings.subtitle != blank -%}<p class="at-slideshow__sub">{{ block.settings.subtitle | escape }}</p>{%- endif -%}
-              {%- if block.settings.button_label != blank -%}<a class="at-btn at-slideshow__btn" href="{{ block.settings.button_link | default: routes.all_products_collection_url | escape }}">{{ block.settings.button_label | escape }}</a>{%- endif -%}
-            </div>
-          </article>
+            <div class="a-slides__media" data-banner-media>{%- if block.settings.image != blank -%}<img src="{{ block.settings.image | image_url: width: 1400 }}" alt="{{ block.settings.heading | escape }}" loading="lazy">{%- endif -%}</div>
+          </div>
         {%- endfor -%}
       </div>
-      {%- if section.blocks.size > 1 -%}
-        <button type="button" class="at-slideshow__arrow at-slideshow__arrow--prev" data-slider-prev aria-label="Previous slide"><span class="at-icon">{% icon 'arrow-left' %}</span></button>
-        <button type="button" class="at-slideshow__arrow at-slideshow__arrow--next" data-slider-next aria-label="Next slide"><span class="at-icon">{% icon 'arrow-right' %}</span></button>
-      {%- endif -%}
-      {%- if section.settings.show_dots -%}<div class="at-slideshow__dots" data-slider-pagination></div>{%- endif -%}
-    </ui-slider>
-  </div>
-</section>
+    </div>
+    {%- if section.blocks.size > 1 -%}
+      <button type="button" class="a-slides__arrow a-slides__arrow--prev" data-slider-prev aria-label="{{ 'Previous' | t }}">{% render 'icon', name: 'chevron-left' %}</button>
+      <button type="button" class="a-slides__arrow a-slides__arrow--next" data-slider-next aria-label="{{ 'Next' | t }}">{% render 'icon', name: 'chevron-right' %}</button>
+      {%- if section.settings.show_dots -%}<div class="a-slides__dots" data-slider-pagination></div>{%- endif -%}
+    {%- endif -%}
+  </ui-slider>
+</div>
 
 {% schema %}
 {

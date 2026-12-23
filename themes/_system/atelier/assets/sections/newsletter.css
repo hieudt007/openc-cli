@@ -1,15 +1,12 @@
-
-.at-news{padding-block:calc(var(--space-1) * 8) calc(var(--space-1) * 16);border-top:var(--border-hairline) solid var(--token-border);margin-top:0}
-.at-news__grid{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--space-1) * 16);align-items:center}
-.at-news__copy{display:grid;gap:calc(var(--space-1) * 2.5)}
-.at-news__sub{color:var(--token-text-secondary);max-width:44ch}
-.at-news__form{position:relative}
-.at-news__input{min-height:calc(var(--space-1) * 12);padding-right:calc(var(--space-1) * 37.5)}
-.at-news__btn{position:absolute;right:calc(var(--space-1) * 1.5);top:calc(var(--space-1) * 1.5);min-height:calc(var(--space-1) * 9)}
-.at-news__status{margin-top:calc(var(--space-1) * 2.5);font-size:var(--font-size-14px)}
-.at-news__note{margin-top:calc(var(--space-1) * 2.5);font-size:var(--font-size-12px);color:var(--token-text-secondary)}
-@media(max-width:749px){
- .at-news{padding-block:calc(var(--space-1) * 5) calc(var(--space-1) * 10);margin-top:0}
- .at-news__grid{grid-template-columns:1fr;gap:calc(var(--space-1) * 5)}
- .at-news__input{padding-right:calc(var(--space-1) * 33)}
-}
+/* Two halves: the invitation, then the field with its button underneath. */
+.a-news{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-8);padding-top:var(--space-12);padding-bottom:var(--space-8)}
+.a-news h2{margin:0 0 var(--space-2);font-size:var(--font-size-22);font-weight:var(--font-weight-normal)}
+.a-news p{margin:0}
+.a-news__eyebrow{font-size:var(--font-size-sm)}
+.a-news form{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3)}
+.a-news label{display:flex;width:100%;max-width:calc(var(--space-1) * 80);flex-direction:column;gap:var(--space-1);font-size:var(--font-size-xs)}
+.a-news input[type=email]{min-height:calc(var(--space-1) * 11);padding:0 var(--space-3);border:var(--border-hairline) solid var(--token-rule-strong);font:inherit;font-size:var(--font-size-sm)}
+.a-news small{font-size:var(--font-size-sm)}
+@media(max-width:56.25rem){.a-news{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}.a-news label{max-width:none}}
+/* Without a help strip after it, the sign-up needs its own room above the footer. */
+main > .a-news:last-child{padding-bottom:var(--space-16)}

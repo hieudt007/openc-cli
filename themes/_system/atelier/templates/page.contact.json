@@ -1,20 +1,103 @@
 {
   "sections": {
     "main": {
-      "type": "main-page",
-      "settings": {
-        "show_title": true
-      }
-    },
-    "form": {
       "type": "contact-form",
       "settings": {
-        "heading": "Send us a message"
-      }
+        "heading": "Contact us",
+        "subheading": "",
+        "help_menu": "footer-care"
+      },
+      "blocks": {
+        "hours": {
+          "type": "column",
+          "settings": {
+            "heading": "Customer service",
+            "text": "<p><strong>Phone service hours</strong><br>Monday to Saturday<br>9:00 AM - 8:00 PM</p><p><strong>Reply to your confirmation email with your order number for order questions.</strong></p>"
+          }
+        },
+        "faq": {
+          "type": "column",
+          "settings": {
+            "heading": "Quick actions",
+            "text": "<ul><li><a href=\"/account\">Check the status of my order</a></li><li><a href=\"/pages/returns\">Return my order</a></li><li><a href=\"/pages/delivery\">Delivery information</a></li></ul>"
+          }
+        },
+        "write": {
+          "type": "column",
+          "settings": {
+            "heading": "Email",
+            "text": "<p><strong>Write to the studio</strong></p><p>hello@atelier.example<br>We reply within one business day.</p>"
+          }
+        },
+        "cancel": {
+          "type": "accordion",
+          "settings": {
+            "heading": "How to cancel or return an order",
+            "text": "<p>Sign in to your account, open the order and choose the items you want to cancel or return. You can also write to us with your order number.</p>"
+          }
+        },
+        "general": {
+          "type": "accordion",
+          "settings": {
+            "heading": "General contacts",
+            "text": "<p>Phone: +84 900 000 000<br>Email: hello@atelier.example</p>"
+          }
+        }
+      },
+      "block_order": [
+        "hours",
+        "faq",
+        "write",
+        "cancel",
+        "general"
+      ]
+    },
+    "help": {
+      "type": "multicolumn",
+      "settings": {
+        "heading": ""
+      },
+      "blocks": {
+        "shop": {
+          "type": "column",
+          "settings": {
+            "icon": "truck",
+            "heading": "Delivery",
+            "text": "<p>Timing, tracking and duties explained</p>",
+            "link_label": "Read more",
+            "link": "/pages/delivery"
+          }
+        },
+        "faq": {
+          "type": "column",
+          "settings": {
+            "icon": "check-circle",
+            "heading": "Returns",
+            "text": "<p>How to send something back</p>",
+            "link_label": "Read more",
+            "link": "/pages/returns"
+          }
+        },
+        "chat": {
+          "type": "column",
+          "settings": {
+            "icon": "star",
+            "heading": "Size guide",
+            "text": "<p>Find your fit before you order</p>",
+            "link_label": "Read more",
+            "link": "/pages/size-guide"
+          }
+        }
+      },
+      "block_order": [
+        "shop",
+        "faq",
+        "chat"
+      ]
     }
   },
   "order": [
     "main",
-    "form"
+    "help"
   ]
 }

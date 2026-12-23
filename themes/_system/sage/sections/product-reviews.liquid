@@ -18,7 +18,7 @@
     {% if btn_hover != 'inherit' and btn_hover != blank %}data-button-hover-override="{{ btn_hover | escape }}"{% endif %}
   >
     <div class="container section-pad">
-      <product-reviews class="stack--block" data-product-id="{{ product.id | escape }}">
+      <product-reviews class="stack--block" data-product-id="{{ product.id | escape }}"{% if product_reviews.require_login %} data-require-login{% endif %}>
         <div class="product-reviews__head">
           <div class="stack--micro">
             <h2 class="h3">{{ section.settings.heading | default: 'Customer reviews' | escape }}</h2>

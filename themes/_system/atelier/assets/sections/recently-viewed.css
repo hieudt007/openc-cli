@@ -1,0 +1,35 @@
+.a-recent{display:block;margin-top:var(--space-16)}
+.a-recent[hidden]{display:none}
+.a-recent__track{display:flex;gap:var(--space-4);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:var(--space-4)}
+.a-recent__item{position:relative;flex:0 0 calc((100% - var(--space-4) * 3) / 4);min-width:0;scroll-snap-align:start}
+.a-recent__link{display:flex;flex-direction:column;text-decoration:none}
+.a-recent__item img{width:100%;aspect-ratio:var(--aspect-product);object-fit:cover}
+@media(max-width:56.25rem){.a-recent{margin-top:var(--space-12)}.a-recent__item{flex-basis:66%}}
+/* Product page rails on mobile, read from the reference at 510px: 208px cards, 12px apart, no scroll bar, no card label. */
+@media(max-width:56.25rem){
+ body:has(.a-pdp) .a-recent .a-recent__item{flex:0 0 43.5%}
+ body:has(.a-pdp) .a-recent .a-recent__track{gap:var(--space-3)}
+ body:has(.a-pdp) .a-recent .a-rail__progress,body:has(.a-pdp) .a-recent .a-card__flag{display:none}
+ body:has(.a-pdp) .a-recent [data-wishlist-toggle]{background:none}
+}
+/* Same type as the product cards in the rails above. */
+.a-recent__item{font-size:var(--font-size-sm);line-height:var(--line-height-normal)}
+.a-recent__item small{font-size:var(--font-size-sm);color:var(--token-text-secondary)}
+.a-recent__item img{margin-bottom:calc(var(--space-1) * 2.5)}
+.a-recent__item strong{font-size:var(--font-size-15);font-weight:var(--font-weight-bold)}
+.a-recent__item b{margin-top:calc(var(--space-1) * 5);font-size:var(--font-size-15);font-weight:var(--font-weight-bold)}
+@media(max-width:56.25rem){body:has(.a-pdp) .a-recent small{display:none}}
+/* Loading: same box and line heights as a real card, so nothing jumps when data lands. */
+.a-recent__item:not(.a-recent__skeleton){animation:a-recent-in var(--motion-overlay) var(--ease-default) both}
+.a-recent__skeleton i{width:100%;aspect-ratio:var(--aspect-product);margin-bottom:calc(var(--space-1) * 2.5)}
+.a-recent__skeleton :is(small,strong,span){display:block;height:calc(var(--font-size-sm) * var(--line-height-normal))}
+.a-recent__skeleton b{display:block;height:calc(var(--font-size-15) * var(--line-height-normal))}
+.a-recent__skeleton i,.a-recent__skeleton :is(small,strong,span,b)::before{display:block;background:linear-gradient(100deg,var(--token-surface) 40%,color-mix(in srgb,var(--token-surface) 40%,var(--token-bg)) 50%,var(--token-surface) 60%) 100% 0 / 300% 100%;animation:a-skeleton-shimmer calc(var(--motion-overlay) * 4) linear infinite}
+.a-recent__skeleton :is(small,strong,span,b)::before{content:"";height:60%;width:40%}
+.a-recent__skeleton strong::before{width:55%}
+.a-recent__skeleton span::before{width:80%}
+.a-recent__skeleton b::before{width:35%}
+@keyframes a-skeleton-shimmer{to{background-position:0 0}}
+@keyframes a-recent-in{from{opacity:0}}
+@media(max-width:56.25rem){body:has(.a-pdp) .a-recent__skeleton small{display:none}}
+@media(prefers-reduced-motion:reduce){.a-recent__item,.a-recent__skeleton i,.a-recent__skeleton ::before{animation:none!important}}

@@ -98,6 +98,8 @@ async function main() {
       const failedUrl = msg.location()?.url ?? '';
       if (/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.leadbase\.vn)\//.test(failedUrl)) return;
       if (failedUrl.endsWith('/favicon.ico')) return;
+      // A guest asking who they are gets 401 by design (T12, sign in to review).
+      if (failedUrl.endsWith('/api/customer/me')) return;
       consoleErrors.push(`[${page.url()}] ${msg.text()}`);
     }
   });
@@ -105,7 +107,8 @@ async function main() {
     pageErrors.push(`[${page.url()}] ${err.message}`);
   });
   page.on('response', (res) => {
-    if (res.status() >= 400 && !res.url().includes('favicon.ico')) {
+    const guestProbe = res.status() === 401 && res.url().endsWith('/api/customer/me');
+    if (res.status() >= 400 && !guestProbe && !res.url().includes('favicon.ico')) {
       failedRequests.push(`${res.status()} ${res.request().method()} ${res.url()}`);
     }
   });
@@ -602,7 +605,7 @@ async function main() {
         await page.evaluate(() => document.querySelector('[data-review-next]')?.click());
         await delay(150);
       };
-      await page.evaluate(() => document.querySelector('[data-review-star][value="5"]')?.click());
+      await page.evaluate(() => document.querySelector('[data-review-star][value="5"], [data-review-form] input[name="rating"][value="5"]')?.click());
       await nextStep();
       await page.type('[data-review-comment]', 'Automated W3C E2E check for review upload and submission.');
       await nextStep();
@@ -860,6 +863,30 @@ async function main() {
       await page.keyboard.press('Escape');
       await delay(300);
       return 'wishlist toggle, cookie consent accept, newsletter submit, chat init 200 OK';
+    });
+
+    // 12. Shop setting "sign in to review": a guest is sent to the login page instead of the form.
+    await runCase('T12 Sign-in Required To Review (plugin-reviews + plugin-account)', async () => {
+      await page.goto(`${BASE_URL}/products/${PDP_HANDLE}`, { waitUntil: 'networkidle2', timeout: 30000 });
+      await page.evaluate(() => { const d = document.querySelector('#ReviewsAccordion details'); if (d) d.open = true; });
+      // The preview prints the flag only with OPENC_REVIEW_REQUIRE_LOGIN=1; set it as Liquid would.
+      const set = await page.evaluate(() => {
+        const host = document.querySelector('product-reviews');
+        host?.setAttribute('data-require-login', '');
+        return Boolean(host?.querySelector('[data-review-toggle]'));
+      });
+      assert(set, 'No <product-reviews> with [data-review-toggle] on the product page');
+      await Promise.all([
+        page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 15000 }),
+        page.evaluate(() => document.querySelector('product-reviews [data-review-toggle]').click()),
+      ]);
+      const url = new URL(page.url());
+      assert(url.pathname === '/account/login', `Guest was not sent to login, at ${url.pathname}`);
+      const back = url.searchParams.get('return_to') || '';
+      assert(back.startsWith(`/products/${PDP_HANDLE}`), `return_to lost: "${back}"`);
+      const stored = await page.evaluate(() => sessionStorage.getItem('os_login_return'));
+      assert(stored === back, `Login page did not keep return_to: "${stored}"`);
+      return `guest redirected, return_to=${back}`;
     });
   } finally {
     await browser.close();

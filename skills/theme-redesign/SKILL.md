@@ -215,6 +215,9 @@ Ngay khi tất cả Subagents hoàn tất:
 
 ---
 
+## Cổng Thẩm Mỹ Bắt Buộc (mỗi trang, và toàn theme trước khi bàn giao)
+Xong trang nào chụp và chấm ngay trang đó bằng [theme-aesthetic-judge](../theme-aesthetic-judge/SKILL.md) (`capture-theme-states.mjs --page <page>`, agent context sạch, rồi `check-theme.mjs --group <page>`). FAIL thì chưa được sang trang khác. Trước khi bàn giao chấm lại toàn bộ không `--page`.
+
 ## Giai Đoạn 5: Kiểm Định Thị Giác & DOM Spacing Đa Trang (`ui-review-critic`)
 
 > [!IMPORTANT]

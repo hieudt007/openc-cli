@@ -1,26 +1,36 @@
-/* Atelier product card — Farfetch listing card: light grey 4/5 media, heart
-   top-right, bold brand 14, name 14, sale price red. */
-.at-card{display:flex;flex-direction:column;min-width:0}
-.at-card__media{position:relative;aspect-ratio:var(--aspect-4-5);background:var(--token-surface,var(--color-f5f5f5));overflow:hidden}
-.at-card__media-link{display:block;width:100%;height:100%}
-.at-card__media img{width:100%;height:100%;object-fit:cover;object-position:center}
-.at-card__media-secondary{position:absolute;inset:0;opacity:0;transition:opacity var(--duration-250ms)}
-.at-card:hover .at-card__media-secondary,.at-card:focus-within .at-card__media-secondary{opacity:1}
-.at-card__badge{position:absolute;top:calc(var(--space-1) * 3);left:calc(var(--space-1) * 3);z-index:var(--z-2);font-size:var(--font-size-12px);line-height:1.3;color:var(--token-text,var(--color-111))}
-.at-card__wishlist{position:absolute;top:calc(var(--space-1) * 1.5);right:calc(var(--space-1) * 1.5);z-index:var(--z-3);width:calc(var(--space-1) * 9);height:calc(var(--space-1) * 9);display:grid;place-items:center;color:var(--token-text,var(--color-111))}
-.at-card__wishlist svg{width:calc(var(--space-1) * 5);height:calc(var(--space-1) * 5)}
-.at-card__wishlist[data-wishlisted="true"] svg{fill:var(--token-text,var(--color-111))}
-.at-card__quick{position:absolute;left:calc(var(--space-1) * 3);bottom:calc(var(--space-1) * 3);z-index:var(--z-3);display:flex;gap:calc(var(--space-1) * 2);opacity:0;transform:translateY(calc(var(--space-1) * 1));transition:opacity var(--duration-200ms),transform var(--duration-200ms) var(--ease-default)}
-.at-card:hover .at-card__quick,.at-card:focus-within .at-card__quick{opacity:1;transform:none}
-@media(max-width:749px){.at-card__quick{opacity:1;transform:none}}
-.at-card__quick-btn{min-width:calc(var(--space-1) * 31);min-height:calc(var(--space-1) * 9);padding:0 calc(var(--space-1) * 4);background:var(--color-fff);border:var(--border-hairline) solid var(--token-text,var(--color-111));border-radius:var(--token-radius,var(--border-thick));font-size:var(--font-size-14px);font-weight:var(--font-weight-medium)}
-.at-card__quick-btn:hover{background:var(--token-text,var(--color-111));color:var(--color-fff)}
-.at-card__quick-btn:disabled{opacity:var(--opacity-45);cursor:not-allowed}
-.at-card__info{padding-top:calc(var(--space-1) * 3);display:flex;flex-direction:column;gap:calc(var(--space-1) * 0.5)}
-.at-card__brand{font-size:var(--font-size-14px);line-height:1.35;font-weight:var(--font-weight-bold)}
-.at-card__name{font-size:var(--font-size-14px);line-height:1.35;font-weight:var(--font-weight-normal)}
-.at-card__name a:hover{text-decoration:underline;text-underline-offset:3px}
-.at-card__price{font-size:var(--font-size-14px);line-height:1.35;margin-top:calc(var(--space-1) * 1)}
-.at-card__price--sale{color:var(--token-sale,var(--color-c8102e))}
-.at-card__price s{color:var(--token-text-secondary,var(--color-6f6f6f));margin-left:calc(var(--space-1) * 1.5)}
-.at-card__flash{font-size:var(--font-size-12px);color:var(--token-sale,var(--color-c8102e))}
+.a-card__media{position:relative;aspect-ratio:var(--aspect-product);background:var(--token-bg);overflow:hidden}
+/* Home only, like the original: cut-out products sit on grey. Multiply also drops a white photo backdrop. */
+body:has([data-contract-section="hero-banner"]) .a-card__media{background:var(--token-surface)}
+body:has([data-contract-section="hero-banner"]) .a-card__media img{mix-blend-mode:multiply}
+.a-card__media a,.a-card__media img{display:block;width:100%;height:100%;object-fit:cover}
+.a-card__alt{position:absolute;inset:0;opacity:0}
+@media(hover:hover){.a-card__media:hover .a-card__alt{opacity:1}}
+.a-card__quick,.a-card__add{position:absolute;right:calc(var(--space-1) * 3);bottom:calc(var(--space-1) * 3)}
+.a-card__info{display:flex;flex-direction:column;padding-top:calc(var(--space-1) * 2.5);font-size:var(--font-size-sm);line-height:var(--line-height-normal)}
+.a-card__info a{text-decoration:none;color:var(--token-text)}
+.a-card__info strong{font-weight:var(--font-weight-normal);}
+.a-card__flag{color:var(--token-text-secondary)}
+.a-card__price{margin:calc(var(--space-1) * 5) 0 0;font-size:var(--font-size-base)}
+.a-sale{color:var(--token-sale)}
+.a-card__info strong{font-weight:var(--font-weight-bold);font-size:var(--font-size-15)}
+.a-card__price{font-weight:var(--font-weight-bold)}
+.a-card__info strong:empty{display:none}
+.a-card__price{font-size:var(--font-size-15)}
+.a-card__wish{position:absolute;top:calc(var(--space-1) * 1);right:calc(var(--space-1) * 1)}
+.a-card__wish[aria-pressed="true"] svg{fill:currentColor}
+.a-card__wish{background:none}
+/* Mobile, measured from the 390px reference. */
+@media(max-width:56.25rem){
+ .a-card__media{aspect-ratio:var(--aspect-card-sm)}
+}
+.a-card__price s,.a-card__price span{white-space:nowrap}
+.a-card__price s{color:var(--token-text-secondary);font-size:var(--font-size-sm);font-weight:var(--font-weight-normal)}
+.a-card__price .a-card__off{display:block;font-size:var(--font-size-sm);font-weight:var(--font-weight-normal)}
+.a-card__names{position:relative}
+.a-card__name{display:flex;flex-direction:column}
+.a-card__sizes{position:absolute;inset:0;display:flex;flex-direction:column;margin:0;visibility:hidden;background:var(--token-bg)}
+@media(hover:hover){
+ .a-card:hover .a-card__sizes{visibility:visible}
+ .a-card:hover .a-card__names:has(.a-card__sizes) .a-card__name{visibility:hidden}
+}
+.a-card__alt{transition:opacity var(--motion-card) var(--ease-standard)}

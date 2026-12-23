@@ -2,6 +2,10 @@
   "name": "Drawers & Modals",
   "type": "custom.overlay",
   "sections": {
+    "cart-drawer": {
+      "type": "cart-drawer",
+      "settings": {}
+    },
     "search-drawer": {
       "type": "search-drawer",
       "settings": {}
@@ -9,31 +13,64 @@
     "newsletter-popup": {
       "type": "newsletter-popup",
       "settings": {
-        "enable": true,
-        "mode": "newsletter",
-        "badge": "Welcome gift",
-        "heading": "Get 10% off your first order",
-        "text": "Join the list for early access to new-season edits and private sale. Prices in USD, shipped to Vietnam.",
-        "placeholder": "Enter your email",
-        "button_label": "Claim 10% off",
-        "ask_name": false,
-        "dismiss_label": "No, thanks"
+        "enable": false
       }
     },
     "cookie-consent": {
       "type": "cookie-consent",
       "settings": {
-        "enable": true,
-        "text": "We use cookies to improve your browsing experience, personalise content and analyse traffic.",
-        "policy_text": "Privacy Policy",
+        "text": "Cookies improve your experience on our site and personalize your ads.",
+        "decline_text": "Essential cookies",
         "accept_text": "Accept all",
-        "decline_text": "Reject non-essential"
+        "heading": "We use cookies"
+      }
+    },
+    "floating-contact": {
+      "type": "floating-contact",
+      "blocks": {
+        "ai": {
+          "type": "ai_chat",
+          "settings": {
+            "label": "Live chat",
+            "chat_title": "Client services",
+            "icon": "message-circle",
+            "button_tone": "primary",
+            "require_contact": "none",
+            "lead_heading": "Leave your info to start chatting",
+            "contact_prompt": "Please share your contact details to start chatting",
+            "lead_collect_name": "optional",
+            "lead_collect_phone": "required",
+            "lead_collect_email": "optional",
+            "lead_submit_label": "Start chatting",
+            "lead_allow_skip": false
+          }
+        },
+        "contact": {
+          "type": "contact_link",
+          "settings": {
+            "label": "Contact us",
+            "url": "/pages/contact",
+            "icon": "phone",
+            "button_tone": "surface",
+            "open_new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "ai",
+        "contact"
+      ],
+      "settings": {
+        "toggle_icon": "message-circle",
+        "toggle_label": "Contact"
       }
     }
   },
   "order": [
+    "cart-drawer",
     "search-drawer",
     "newsletter-popup",
-    "cookie-consent"
+    "cookie-consent",
+    "floating-contact"
   ]
 }

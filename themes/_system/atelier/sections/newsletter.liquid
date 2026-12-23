@@ -1,24 +1,38 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: newsletter.liquid (Newsletter)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (4): eyebrow[text], heading[text], subheading[text], button_label[text]
+  data-* hooks (5): data-form-status, data-hover, data-reveal, data-reveal-override, data-success-msg
+  Custom elements (1): storefront-form
+  IDs to emit (0): -
+  API endpoints (1): /contact
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/newsletter.css' | asset_url | stylesheet_tag }}
-<section class="at-news" data-reveal data-reveal-override data-hover aria-label="{{ section.settings.heading | escape }}">
-  <div class="at-container at-news__grid">
-    <div class="at-news__copy">
-      {%- if section.settings.eyebrow != blank -%}<p class="at-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
-      <h2 class="at-title">{{ section.settings.heading | default: 'Never miss a thing' | escape }}</h2>
-      {%- if section.settings.subheading != blank -%}<p class="at-news__sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
-    </div>
-    <storefront-form class="at-news__formwrap">
-      <form action="/contact" method="post" class="at-news__form" data-success-msg="Thanks for subscribing.">
-        <input type="hidden" name="form_type" value="customer">
-        <input type="hidden" name="contact[tags]" value="newsletter">
-        <label class="sr-only" for="newsletter-email-{{ section.id }}">Email address</label>
-        <input class="at-input at-news__input" id="newsletter-email-{{ section.id }}" type="email" name="contact[email]" placeholder="Email address" autocomplete="email" required>
-        <button type="submit" class="at-btn at-btn--dark at-news__btn">{{ section.settings.button_label | default: 'Subscribe' | escape }}</button>
-        <p class="at-news__status hidden" data-form-status role="status"></p>
-      </form>
-      <p class="at-news__note">By subscribing you agree to our privacy policy. Unsubscribe at any time.</p>
-    </storefront-form>
+
+<div class="a-news a-wrap" data-contract-section="newsletter" data-reveal="none" data-reveal-override="true" data-hover="none">
+  <div>
+    {%- if section.settings.eyebrow != blank -%}<p class="a-news__eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+    <h2>{{ section.settings.heading | escape }}</h2>
+    <p>{{ section.settings.subheading | escape }}</p>
   </div>
-</section>
+  <storefront-form data-success-msg="{{ 'Thank you for subscribing.' | t }}">
+    <form action="/contact" method="post">
+      <input type="hidden" name="form_type" value="customer">
+      <label>{{ 'Email' | t }}<input type="email" name="contact[email]" placeholder="{{ 'Your email address' | t }}" autocomplete="email" required></label>
+      <button type="submit" class="a-btn a-btn--solid">{{ section.settings.button_label | escape }}</button>
+      <p data-form-status role="status"></p>
+      <small>{{ 'By signing up you agree to receive marketing email. Unsubscribe at any time.' | t }}</small>
+    </form>
+  </storefront-form>
+</div>
 
 {% schema %}
 {

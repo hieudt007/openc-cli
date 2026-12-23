@@ -1,4 +1,3 @@
-{{ 'sections/floating-contact.css' | asset_url | stylesheet_tag }}
 {% comment %}
   CONTRACT-HEADER SECTION: floating-contact.liquid (Floating contact & chat)
   DOM/CSS intentionally absent. Code them from the reference site.
@@ -18,162 +17,155 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-{%- liquid
-  assign toggle_icon = section.settings.toggle_icon | default: 'message-circle'
-  assign toggle_label = section.settings.toggle_label | default: 'Contact'
-  assign contact_count = 0
-  assign has_chat = false
-  for block in section.blocks
-    if block.type == 'contact_link'
-      assign contact_count = contact_count | plus: 1
-    elsif block.type == 'ai_chat'
-      assign has_chat = true
-    endif
-  endfor
--%}
-<floating-contact class="at-fab" id="FloatingContact-{{ section.id }}"
-  data-position="bottom-right" data-appearance="round" data-mode="dock"
-  data-button-hover-override data-reveal data-reveal-override>
-  {%- if contact_count > 0 -%}
-    <div class="at-fab__menu" data-fab-menu>
+{{ 'sections/floating-contact.css' | asset_url | stylesheet_tag }}
+{%- comment -%} One chat per page: the first ai_chat block drives <customer-chat>. A link without a URL is not rendered. {%- endcomment -%}
+{%- assign item_count = 0 -%}
+{%- assign has_chat = false -%}
+{%- assign ai_panel_style = 'drawer' -%}
+{%- assign ai_require_contact = 'none' -%}
+{%- assign lead_enabled = false -%}
+{%- assign lead_allow_skip = false -%}
+{%- for block in section.blocks -%}
+  {%- if block.type == 'ai_chat' -%}
+    {%- unless has_chat -%}
+      {%- assign has_chat = true -%}
+      {%- assign item_count = item_count | plus: 1 -%}
+      {%- assign chat_title = block.settings.chat_title -%}
+      {%- assign lead_heading = block.settings.lead_heading -%}
+      {%- assign contact_prompt = block.settings.contact_prompt -%}
+      {%- assign lead_submit_label = block.settings.lead_submit_label -%}
+      {%- assign ai_require_contact = block.settings.require_contact | default: 'none' -%}
+      {%- assign lead_name_mode = block.settings.lead_collect_name | default: 'optional' -%}
+      {%- assign lead_phone_mode = block.settings.lead_collect_phone | default: 'required' -%}
+      {%- assign lead_email_mode = block.settings.lead_collect_email | default: 'optional' -%}
+      {%- if block.settings.lead_allow_skip -%}{%- assign lead_allow_skip = true -%}{%- endif -%}
+    {%- endunless -%}
+  {%- elsif block.settings.url != blank -%}
+    {%- assign item_count = item_count | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if ai_require_contact != 'none' -%}{%- assign lead_enabled = true -%}{%- endif -%}
+{%- case ai_require_contact -%}
+  {%- when 'phone' -%}{%- assign lead_phone_mode = 'required' -%}{%- assign lead_email_mode = 'hidden' -%}
+  {%- when 'email' -%}{%- assign lead_phone_mode = 'hidden' -%}{%- assign lead_email_mode = 'required' -%}
+  {%- when 'both' -%}{%- assign lead_phone_mode = 'required' -%}{%- assign lead_email_mode = 'required' -%}
+{%- endcase -%}
+
+{%- if item_count > 0 -%}
+<div class="a-contact" data-contract-section="floating-contact" data-reveal="none" data-reveal-override="true" data-button-hover-override="none" data-position="bottom-right" data-appearance="flat" data-mode="{% if section.blocks.size > 1 and item_count > 1 %}expand{% else %}single{% endif %}">
+  <customer-chat data-marked-url="{{ 'marked.min.js' | asset_url }}" data-require-contact="{{ ai_require_contact }}" data-lead-name-mode="{{ lead_name_mode }}" data-lead-phone-mode="{{ lead_phone_mode }}" data-lead-email-mode="{{ lead_email_mode }}" data-lead-allow-skip="{{ lead_allow_skip }}">
+    <floating-contact class="a-fab">
+      {%- if item_count > 1 -%}<div class="a-fab__menu" id="ContactMenu-{{ section.id }}" data-fab-menu>{%- endif -%}
+      {%- assign chat_done = false -%}
       {%- for block in section.blocks -%}
-        {%- if block.type == 'contact_link' -%}
-          {%- liquid
-            assign item_label = block.settings.label
-            assign link_url = block.settings.url
-            assign link_icon = block.settings.icon | default: 'phone'
-            assign tone = block.settings.button_tone | default: 'surface'
-          -%}
-          <a class="at-fab__action at-fab__action--{{ tone }}" href="{{ link_url }}"
-            {% if block.settings.open_new_tab %}target="_blank" rel="noopener"{% endif %}
-            data-fab-action aria-label="{{ item_label }}" {{ block.shopify_attributes }}>
-            {%- if block.settings.icon_image != blank -%}
-              <img src="{{ block.settings.icon_image | image_url: width: 48 }}" alt="" width="24" height="24" loading="lazy">
-            {%- else -%}
-              {% render 'icon', name: link_icon, class: 'at-icon' %}
-            {%- endif -%}
-            <span class="at-fab__action-label">{{ item_label }}</span>
+        {%- assign item_label = block.settings.label -%}
+        {%- assign tone = block.settings.button_tone | default: 'primary' -%}
+        {%- if block.type == 'ai_chat' -%}
+          {%- unless chat_done -%}
+            {%- assign chat_done = true -%}
+            {%- assign chat_icon = block.settings.icon | default: 'message-circle' -%}
+            <button type="button" class="{% if item_count > 1 %}a-fab__item{% else %}a-fab__btn a-fab__tone--{{ tone }}{% endif %}" data-chat-toggle data-fab-action aria-haspopup="dialog" aria-controls="CustomerChatDrawer" {% if item_count == 1 %}aria-label="{{ item_label | escape }}" {% endif %}{{ block.shopify_attributes }}>
+              {%- if item_count > 1 -%}
+                <span class="a-fab__icon a-fab__tone--{{ tone }}">{% render 'icon', name: chat_icon %}</span><span>{{ item_label | escape }}</span>
+              {%- else -%}
+                {% render 'icon', name: chat_icon %}
+              {%- endif -%}
+            </button>
+          {%- endunless -%}
+        {%- elsif block.settings.url != blank -%}
+          {%- assign link_url = block.settings.url -%}
+          {%- assign link_icon = block.settings.icon | default: 'phone' -%}
+          <a class="{% if item_count > 1 %}a-fab__item{% else %}a-fab__btn a-fab__tone--{{ tone }}{% endif %}" href="{{ link_url | escape }}" data-fab-action {% if block.settings.open_new_tab %}target="_blank" rel="noopener" {% endif %}{% if item_count == 1 %}aria-label="{{ item_label | escape }}" {% endif %}{{ block.shopify_attributes }}>
+            {%- if item_count > 1 -%}<span class="a-fab__icon a-fab__tone--{{ tone }}">{%- endif -%}
+            {%- if block.settings.icon_image != blank -%}<img src="{{ block.settings.icon_image | image_url: width: 96 }}" alt="">{%- else -%}{% render 'icon', name: link_icon %}{%- endif -%}
+            {%- if item_count > 1 -%}</span><span>{{ item_label | escape }}</span>{%- endif -%}
           </a>
         {%- endif -%}
       {%- endfor -%}
-    </div>
-    <button type="button" class="at-fab__toggle" data-fab-toggle aria-expanded="false" aria-label="{{ toggle_label }}">
-      {% render 'icon', name: toggle_icon, class: 'at-icon at-fab__toggle-icon' %}
-      <span class="sr-only">{{ toggle_label }}</span>
-    </button>
-  {%- endif -%}
-  {%- for block in section.blocks -%}
-    {%- if block.type == 'ai_chat' -%}
-      {%- liquid
-        assign chat_icon = block.settings.icon | default: 'message-circle'
-        assign ai_require_contact = block.settings.require_contact | default: 'none'
-        assign ai_panel_style = 'popover'
-        assign lead_enabled = false
-        if ai_require_contact != 'none'
-          assign lead_enabled = true
-        endif
-        assign lead_name_mode = block.settings.lead_collect_name | default: 'optional'
-        assign lead_phone_mode = block.settings.lead_collect_phone | default: 'required'
-        assign lead_email_mode = block.settings.lead_collect_email | default: 'optional'
-        assign lead_allow_skip = block.settings.lead_allow_skip
-        assign tone = block.settings.button_tone | default: 'primary'
-      -%}
-      <customer-chat class="at-chat" {{ block.shopify_attributes }}
-        data-panel-style="{{ ai_panel_style }}"
-        data-require-contact="{{ ai_require_contact }}"
-        data-lead-name-mode="{{ lead_name_mode }}"
-        data-lead-phone-mode="{{ lead_phone_mode }}"
-        data-lead-email-mode="{{ lead_email_mode }}"
-        data-lead-allow-skip="{{ lead_allow_skip }}"
-        data-marked-url="{{ 'marked.min.js' | asset_url }}"
-        data-sitekey="{{ shop.turnstileSiteKey }}">
-        {%- if contact_count == 0 -%}
-          <button type="button" class="at-fab__toggle at-fab__toggle--{{ tone }}" data-chat-toggle data-chat-icon="{{ chat_icon }}"
-            aria-expanded="false" aria-controls="CustomerChatDrawer" aria-label="{{ block.settings.label | default: 'Chat with us' }}">
-            {% render 'icon', name: chat_icon, class: 'at-icon at-fab__toggle-icon' %}
-            <span class="sr-only">{{ block.settings.label | default: 'Chat with us' }}</span>
-          </button>
-        {%- else -%}
-          <button type="button" class="at-fab__chat-action" data-chat-toggle data-chat-icon="{{ chat_icon }}" data-fab-action
-            aria-expanded="false" aria-controls="CustomerChatDrawer">
-            {% render 'icon', name: chat_icon, class: 'at-icon' %}<span>{{ block.settings.label | default: 'Chat with us' }}</span>
-          </button>
-        {%- endif -%}
-        <div class="at-chat__drawer" id="CustomerChatDrawer" data-overlay="popover" data-panel-style="popover" data-chat-drawer aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ block.settings.chat_title | default: 'Atelier Assistant' }}">
-          <div class="at-chat__panel" data-overlay-panel>
-            <div class="at-chat__head" data-chat-header>
-              <div>
-                <p class="at-chat__title">{{ block.settings.chat_title | default: 'Atelier Assistant' }}</p>
-                <p class="at-chat__sub">Typically replies in minutes</p>
-              </div>
-              <button type="button" class="at-chat__close" data-close-overlay aria-label="Close chat">{% render 'icon', name: 'close', class: 'at-icon at-icon--18' %}</button>
-            </div>
-            <div class="at-chat__scroll" data-chat-scroll>
-              <div class="at-chat__hero" data-chat-hero>
-                <p class="at-chat__hello">Hello, how can we help?</p>
-                <p class="at-chat__hero-text">Ask about sizing, delivery to Vietnam, or an order.</p>
-                <div class="at-chat__quick" data-chat-quick>
-                  <button type="button" data-chat-quick-btn data-question="Track my order">Track my order</button>
-                  <button type="button" data-chat-quick-btn data-question="I need size advice">Size advice</button>
-                  <button type="button" data-chat-quick-btn data-question="How long is delivery to Vietnam?">Delivery to Vietnam</button>
-                </div>
-              </div>
-              {%- if lead_enabled -%}
-                <div class="at-chat__lead" data-chat-lead-gate>
-                  <p class="at-chat__lead-heading">{{ block.settings.lead_heading }}</p>
-                  <p class="at-chat__hero-text" data-chat-lead-prompt>{{ block.settings.contact_prompt }}</p>
-                  <form class="at-chat__lead-form" data-chat-lead-form>
-                    {%- if lead_name_mode != 'hidden' -%}
-                      <label class="at-field"><span class="at-label">Name</span>
-                        <input id="ChatLeadName" class="at-input at-chat__field" type="text" name="name" data-chat-lead-name autocomplete="name" {% if lead_name_mode == 'required' %}required{% endif %}>
-                      </label>
-                    {%- endif -%}
-                    {%- if lead_phone_mode != 'hidden' -%}
-                      <label class="at-field"><span class="at-label">Phone</span>
-                        <input id="ChatLeadPhone" class="at-input at-chat__field" type="tel" name="phone" data-chat-lead-phone autocomplete="tel" {% if lead_phone_mode == 'required' %}required{% endif %}>
-                      </label>
-                    {%- endif -%}
-                    {%- if lead_email_mode != 'hidden' -%}
-                      <label class="at-field"><span class="at-label">Email</span>
-                        <input id="ChatLeadEmail" class="at-input at-chat__field" type="email" name="email" data-chat-lead-email autocomplete="email" {% if lead_email_mode == 'required' %}required{% endif %}>
-                      </label>
-                    {%- endif -%}
-                    <p class="at-chat__lead-error" data-chat-lead-error role="alert"></p>
-                    <div data-chat-turnstile></div>
-                    <button type="submit" class="at-btn at-btn--dark at-chat__lead-submit" data-chat-lead-submit>{{ block.settings.lead_submit_label | default: 'Start chatting' }}</button>
-                    {%- if lead_allow_skip -%}
-                      <button type="button" class="at-link at-chat__lead-skip" data-chat-lead-skip>Skip for now</button>
-                    {%- endif -%}
-                  </form>
-                </div>
+      {%- if item_count > 1 -%}
+        </div>
+        {%- assign toggle_icon = section.settings.toggle_icon | default: 'message-circle' -%}
+        {%- assign toggle_label = section.settings.toggle_label | default: 'Contact' -%}
+        <button type="button" class="a-fab__btn a-fab__tone--primary" data-fab-toggle aria-expanded="false" aria-controls="ContactMenu-{{ section.id }}" aria-label="{{ toggle_label | escape }}">
+          <span class="a-fab__open">{% render 'icon', name: toggle_icon %}</span><span class="a-fab__shut">{% render 'icon', name: 'close' %}</span>
+        </button>
+      {%- endif -%}
+    </floating-contact>
+
+    {%- if has_chat -%}
+    <div class="a-ov a-chat" id="CustomerChatDrawer" data-chat-drawer data-overlay data-panel-style="{{ ai_panel_style }}" aria-hidden="true">
+      <div class="a-ov__scrim" data-close-overlay></div>
+      <div class="a-chat__panel" data-overlay-panel role="dialog" aria-modal="true" aria-labelledby="ChatTitle-{{ section.id }}">
+        <div class="a-ov__head a-chat__head" data-chat-header>
+          <h2 id="ChatTitle-{{ section.id }}">{{ chat_title | escape }}</h2>
+          <button type="button" class="a-icon-btn" data-close-overlay aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button>
+        </div>
+        <div class="a-chat__scroll" data-chat-scroll>
+          {%- if lead_enabled -%}
+          <div class="a-chat__gate" data-chat-lead-gate hidden>
+            <h3>{{ lead_heading | escape }}</h3>
+            <p data-chat-lead-prompt>{{ contact_prompt | escape }}</p>
+            <form data-chat-lead-form novalidate>
+              {%- if lead_name_mode != 'hidden' -%}
+              <label for="ChatLeadName"><span>{{ 'Full name' | t }}{% if lead_name_mode == 'optional' %} <small>{{ 'Optional' | t }}</small>{% endif %}</span>
+                <input id="ChatLeadName" type="text" autocomplete="name" data-chat-lead-name {% if lead_name_mode == 'required' %}required{% endif %}></label>
               {%- endif -%}
-              <div class="at-chat__messages" data-chat-messages aria-live="polite"></div>
-              <div class="at-chat__action-icons" data-chat-action-icons></div>
-            </div>
-            <div class="at-chat__footer" data-chat-footer>
-              <div class="at-chat__preview" data-chat-preview hidden>
-                <img data-chat-preview-img alt="Attachment preview" width="48" height="48">
-                <button type="button" data-chat-preview-remove aria-label="Remove attachment">{% render 'icon', name: 'close', class: 'at-icon at-icon--16' %}</button>
-              </div>
-              <form class="at-chat__form" data-chat-form>
-                <button type="button" class="at-chat__attach" data-chat-attach aria-label="Attach an image">{% render 'icon', name: 'attachment', class: 'at-icon at-icon--18' %}</button>
-                <input type="file" accept="image/*" class="sr-only" data-chat-file aria-label="Attach an image">
-                <label class="sr-only" for="ChatInput-{{ section.id }}">Message</label>
-                <textarea id="ChatInput-{{ section.id }}" class="at-chat__input" rows="1" placeholder="Write a message" data-chat-input></textarea>
-                <button type="submit" class="at-chat__send" data-chat-submit aria-label="Send message">{% render 'icon', name: 'send', class: 'at-icon at-icon--18' %}</button>
-              </form>
-              <p class="at-chat__note">Powered by {{ shop.name }} · English · USD</p>
+              {%- if lead_phone_mode != 'hidden' -%}
+              <label for="ChatLeadPhone"><span>{{ 'Phone number' | t }}{% if lead_phone_mode == 'optional' %} <small>{{ 'Optional' | t }}</small>{% endif %}</span>
+                <input id="ChatLeadPhone" type="tel" autocomplete="tel" inputmode="tel" data-chat-lead-phone {% if lead_phone_mode == 'required' %}required{% endif %}></label>
+              {%- endif -%}
+              {%- if lead_email_mode != 'hidden' -%}
+              <label for="ChatLeadEmail"><span>{{ 'Email address' | t }}{% if lead_email_mode == 'optional' %} <small>{{ 'Optional' | t }}</small>{% endif %}</span>
+                <input id="ChatLeadEmail" type="email" autocomplete="email" data-chat-lead-email {% if lead_email_mode == 'required' %}required{% endif %}></label>
+              {%- endif -%}
+              <p class="a-chat__error" data-chat-lead-error role="alert" hidden></p>
+              <button type="submit" class="a-btn a-btn--solid" data-chat-lead-submit>{{ lead_submit_label | escape }}</button>
+              {%- if lead_allow_skip -%}<button type="button" class="a-chat__skip" data-chat-lead-skip>{{ 'Skip for now' | t }}</button>{%- endif -%}
+            </form>
+          </div>
+          {%- endif -%}
+          <div class="a-chat__hero" data-chat-hero>
+            <h3>{{ 'How can we help you?' | t }}</h3>
+            <p>{{ 'Ask about products, sizing, delivery or returns.' | t }}</p>
+            <div class="a-chat__quick" data-chat-quick>
+              <button type="button" data-chat-quick-btn data-question="{{ 'What are your new arrivals?' | t }}">{{ 'What are your new arrivals?' | t }}{% render 'icon', name: 'arrow-right' %}</button>
+              <button type="button" data-chat-quick-btn data-question="{{ 'Can you help me find my size?' | t }}">{{ 'Can you help me find my size?' | t }}{% render 'icon', name: 'arrow-right' %}</button>
+              <button type="button" data-chat-quick-btn data-question="{{ 'What are the delivery and return options?' | t }}">{{ 'What are the delivery and return options?' | t }}{% render 'icon', name: 'arrow-right' %}</button>
             </div>
           </div>
+          <div class="a-chat__messages" data-chat-messages aria-live="polite" hidden></div>
         </div>
-      </customer-chat>
+        {%- if shop.turnstileSiteKey != blank -%}
+          <div class="a-chat__turnstile" data-chat-turnstile><div class="cf-turnstile" data-sitekey="{{ shop.turnstileSiteKey }}" data-appearance="interaction-only"></div></div>
+          <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        {%- endif -%}
+        <div class="a-chat__footer" data-chat-footer>
+          <div class="a-chat__preview" data-chat-preview hidden>
+            <img data-chat-preview-img alt="{{ 'Attachment preview' | t }}">
+            <button type="button" class="a-icon-btn" data-chat-preview-remove aria-label="{{ 'Remove image' | t }}">{% render 'icon', name: 'close' %}</button>
+          </div>
+          <form class="a-chat__form" data-chat-form>
+            <input type="file" accept="image/*" data-chat-file hidden>
+            <button type="button" class="a-icon-btn" data-chat-attach aria-label="{{ 'Attach image' | t }}">{% render 'icon', name: 'attachment' %}</button>
+            <textarea rows="1" data-chat-input placeholder="{{ 'Write a message' | t }}" aria-label="{{ 'Write a message' | t }}"></textarea>
+            <button type="submit" class="a-chat__send" data-chat-submit aria-label="{{ 'Send' | t }}" disabled>{% render 'icon', name: 'arrow-up' %}</button>
+          </form>
+        </div>
+        <template data-chat-action-icons>
+          <span data-chat-icon="copy">{% render 'icon', name: 'copy' %}</span>
+          <span data-chat-icon="check">{% render 'icon', name: 'check' %}</span>
+          <span data-chat-icon="like">{% render 'icon', name: 'thumbs-up' %}</span>
+          <span data-chat-icon="dislike">{% render 'icon', name: 'thumbs-down' %}</span>
+        </template>
+      </div>
+    </div>
     {%- endif -%}
-  {%- endfor -%}
-  <span hidden data-blocks="{{ section.blocks.size }}"></span>
-</floating-contact>
-<script>
-(function(){var el=document.getElementById('FloatingContact-{{ section.id }}');if(!el)return;var ticking=false;function sync(){ticking=false;el.toggleAttribute('data-visible',window.scrollY>600||el.querySelector('[data-overlay][data-open="true"]')!==null);}window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(sync);}},{passive:true});sync();})();
-</script>
+  </customer-chat>
+</div>
+{%- endif -%}
+
+<script src="{{ 'chat-entry.js' | asset_url }}" defer></script>
+
 {% schema %}
 {
   "name": "Floating contact & chat",

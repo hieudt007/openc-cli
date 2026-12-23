@@ -17,7 +17,7 @@
     }
     const n = Number(amount);
     if (Number.isNaN(n)) return String(amount || '');
-    return `${Math.round(n).toLocaleString('vi-VN')}₫`;
+    return `${Math.round(n).toLocaleString('vi-VN')}\u00a0₫`;
   }
 
   class CustomerChat extends HTMLElement {

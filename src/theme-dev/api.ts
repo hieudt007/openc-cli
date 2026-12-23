@@ -375,6 +375,11 @@ const MOCK_PAYMENT_METHODS = [
   { method: "cod", title: "Cash on Delivery", icon: null },
   { method: "bank_transfer", title: "Bank Transfer", icon: null },
 ];
+function mockProvinces(country: string | null): string[] {
+  const name = (country ?? "").trim().toLowerCase();
+  return ["", "vn", "vietnam", "viet nam", "việt nam"].includes(name) ? MOCK_PROVINCES : [];
+}
+
 const MOCK_PROVINCES = [
   "Ho Chi Minh City", "Ha Noi", "Da Nang", "Can Tho", "Hai Phong",
   "Binh Duong", "Dong Nai", "Khanh Hoa", "Lam Dong", "Quang Ninh",
@@ -896,9 +901,9 @@ export async function handleMockApi(
       return true;
     }
 
-    // --- Provinces (stub: no province data in the demo package) ---
+    // --- Provinces: Vietnam only, like the web-base backend ---
     if (method === "GET" && pathname === "/api/provinces") {
-      sendJson(res, 200, { provinces: [] });
+      sendJson(res, 200, { provinces: mockProvinces(query.get("country")) });
       return true;
     }
 
@@ -908,7 +913,7 @@ export async function handleMockApi(
       return true;
     }
     if (method === "GET" && pathname === "/api/cart/fulfillment-methods") {
-      sendJson(res, 200, { methods: ["delivery", "pickup"], provinces: MOCK_PROVINCES, stores: MOCK_PICKUP_STORES });
+      sendJson(res, 200, { methods: ["delivery", "pickup"], provinces: mockProvinces(query.get("country")), stores: MOCK_PICKUP_STORES });
       return true;
     }
     if (method === "GET" && pathname === "/api/cart/shipping-preview") {
@@ -1073,8 +1078,17 @@ export async function handleMockApi(
       sendJson(res, 200, { urls: files.map(() => FAKE_UPLOAD_URL) });
       return true;
     }
+    // The preview has no sign-in, so the visitor is always a guest.
+    if (method === "GET" && pathname === "/api/customer/me") {
+      sendJson(res, 401, { authenticated: false, customer: null });
+      return true;
+    }
     const reviewMatch = /^\/products\/([^/]+)\/reviews$/.exec(pathname);
     if (method === "POST" && reviewMatch) {
+      if (process.env.OPENC_REVIEW_REQUIRE_LOGIN === "1") {
+        sendError(res, 401, "Please sign in to write a review.");
+        return true;
+      }
       const product = store.getProductBySlug(decodeURIComponent(reviewMatch[1])) as ProductView | null;
       if (!product) {
         sendError(res, 404, "Product not found");

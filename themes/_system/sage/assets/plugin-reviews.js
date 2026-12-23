@@ -83,6 +83,7 @@
             body: JSON.stringify({ customerName, rating, comment: comment || undefined, attachmentUrls }),
           });
           const data = await res.json().catch(() => ({}));
+          if (res.status === 401) return toLogin();
           if (!res.ok) throw new Error(data.error || 'Could not submit review.');
 
           setStatus('Thank you! Your review has been submitted for approval.', false);
@@ -98,6 +99,27 @@
       });
     });
   }
+
+  // `data-require-login`: the shop setting is printed by Liquid (safe to cache), the visitor is asked at click time.
+  const toLogin = () => {
+    const back = `${location.pathname}${location.search}#ProductReviews`;
+    window.location.href = `/account/login?return_to=${encodeURIComponent(back)}`;
+  };
+  const signedIn = () => fetch('/api/customer/me', { credentials: 'same-origin' }).then((res) => res.ok, () => false);
+
+  // Capture phase: runs before the theme opens its form or modal.
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-review-toggle]');
+    const host = trigger && trigger.closest('product-reviews[data-require-login]');
+    if (!host || host._signedIn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    signedIn().then((ok) => {
+      if (!ok) return toLogin();
+      host._signedIn = true;
+      trigger.click();
+    });
+  }, true);
 
   document.addEventListener('click', (e) => {
     const mediaTrigger = e.target.closest('[data-review-media-trigger]');

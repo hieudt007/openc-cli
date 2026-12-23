@@ -1,23 +1,32 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: collapsible-content.liquid (Collapsible content)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (2): block.shopify_attributes, section.blocks
+  Local assigns in source (0): -
+  Content settings (3): heading[text], subheading[text], open_first[checkbox]
+  Block collapsible_row (2): heading[text], row_content[richtext]
+  data-* hooks (2): data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/collapsible-content.css' | asset_url | stylesheet_tag }}
-<section class="at-faq" data-reveal data-reveal-override aria-label="{{ section.settings.heading | escape }}">
-  <div class="at-container at-faq__grid">
-    <div class="at-faq__head">
-      <h2 class="at-title">{{ section.settings.heading | default: 'Frequently asked questions' | escape }}</h2>
-      {%- if section.settings.subheading != blank -%}<p class="at-faq__sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
-    </div>
-    <div class="at-faq__list">
-      {%- for block in section.blocks -%}
-        <details class="at-faq__row" {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
-          <summary class="at-faq__summary">
-            <span>{{ block.settings.heading | escape }}</span>
-            <span class="at-icon at-faq__icon">{% icon 'plus' %}</span>
-          </summary>
-          <div class="at-faq__body">{{ block.settings.row_content }}</div>
-        </details>
-      {%- endfor -%}
-    </div>
-  </div>
-</section>
+<div class="a-faq a-wrap" data-contract-section="collapsible-content" data-reveal="none" data-reveal-override="true">
+  {%- if section.settings.heading != blank -%}<h2 class="a-title">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+  {%- if section.settings.subheading != blank -%}<p class="a-faq__sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
+  {%- for block in section.blocks -%}
+    <details class="a-faq__row" {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
+      <summary><h3>{{ block.settings.heading | escape }}</h3>{% render 'icon', name: 'chevron-down' %}</summary>
+      <div>{{ block.settings.row_content }}</div>
+    </details>
+  {%- endfor -%}
+</div>
 
 {% schema %}
 {

@@ -3,14 +3,14 @@
     "main": {
       "type": "main-product",
       "settings": {
-        "enable_sticky_info": true,
-        "image_zoom": "lightbox"
+        "enable_sticky_info": true
       },
       "blocks": {
         "vendor": {
           "type": "vendor",
           "settings": {
-            "show_label": false
+            "show_label": true,
+            "badge": "New season"
           }
         },
         "title": {
@@ -25,6 +25,22 @@
             "show_tax_note": true
           }
         },
+        "promo": {
+          "type": "promo",
+          "settings": {
+            "link_label": "Download the app for 10% off",
+            "text": "App-only: use code APP10 at checkout",
+            "content": "<p>10% off your first order placed in the app with code APP10. One use per customer. Not valid on sale items or gift cards, and cannot be combined with other codes.</p>"
+          }
+        },
+        "size_guide": {
+          "type": "popup",
+          "settings": {
+            "text": "Size guide",
+            "heading": "Size guide",
+            "content": "<p>Sizes follow European tailoring. Measure your chest under the arms. Between sizes, take the larger one.</p><table><thead><tr><th>Size</th><th>Chest (cm)</th><th>Waist (cm)</th><th>EU</th></tr></thead><tbody><tr><td>XS</td><td>82-86</td><td>62-66</td><td>34</td></tr><tr><td>S</td><td>87-91</td><td>67-71</td><td>36</td></tr><tr><td>M</td><td>92-96</td><td>72-76</td><td>38</td></tr><tr><td>L</td><td>97-102</td><td>77-82</td><td>40</td></tr></tbody></table>"
+          }
+        },
         "variants": {
           "type": "variant_picker",
           "settings": {}
@@ -36,29 +52,29 @@
             "show_stock_notify": true
           }
         },
-        "details_acc": {
-          "type": "description",
-          "settings": {
-            "heading": "The details",
-            "collapsible": true
-          }
-        },
-        "size_fit": {
+        "t1": {
           "type": "collapsible_tab",
           "settings": {
-            "heading": "Size & fit",
-            "icon": "none",
-            "content": "<p>True to size. Between sizes, take the larger size. Model wears size S.</p>",
-            "open_by_default": false
+            "heading": "Estimated delivery",
+            "icon": "truck",
+            "content": "<p>Standard delivery in 3–5 business days<br>Express delivery in 1–2 business days</p>",
+            "open_by_default": true
           }
         },
-        "delivery_acc": {
+        "t2": {
           "type": "collapsible_tab",
           "settings": {
-            "heading": "Delivery & returns",
-            "icon": "none",
-            "content": "<p>Estimated delivery 3–7 business days. Free returns within 14 days of delivery; duties are included in the price shown.</p>",
-            "open_by_default": false
+            "heading": "Free returns within 14 days",
+            "icon": "package",
+            "content": "<p>Return unused items in their original packaging within 14 days of delivery, free of charge.</p>",
+            "open_by_default": true,
+            "popup_content": "<p>You can return unused items within 14 days of delivery, free of charge. Send them back in their original packaging with all tags attached.</p><p>Refunds go to the original payment method once the parcel is checked.</p>"
+          }
+        },
+        "similar": {
+          "type": "complementary",
+          "settings": {
+            "heading": "Similar styles"
           }
         }
       },
@@ -66,19 +82,14 @@
         "vendor",
         "title",
         "price",
+        "promo",
+        "size_guide",
         "variants",
         "buy",
-        "details_acc",
-        "size_fit",
-        "delivery_acc"
+        "t1",
+        "t2",
+        "similar"
       ]
-    },
-    "size-guide": {
-      "type": "size-guide",
-      "settings": {
-        "heading": "Size guide",
-        "intro": "<p>Find your size below. Measurements refer to body measurements, not the garment.</p>"
-      }
     },
     "details": {
       "type": "product-details",
@@ -87,48 +98,50 @@
         "description": {
           "type": "description",
           "settings": {
-            "heading": "Product details"
+            "heading": "The details"
           }
         },
         "specs": {
           "type": "specs",
           "settings": {
-            "heading": "Specifications"
+            "heading": "Composition and care"
+          }
+        },
+        "fit": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Size and fit",
+            "content": "<p>Fits true to size. See the size guide above for measurements.</p>",
+            "open_by_default": false
+          }
+        },
+        "delivery": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Delivery and returns",
+            "content": "<p>Orders are dispatched within 24 business hours with tracking. Returns are free within 14 days of delivery.</p>",
+            "open_by_default": false
           }
         },
         "faq": {
           "type": "faq",
           "settings": {
-            "heading": "Frequently asked questions"
-          }
-        },
-        "tags": {
-          "type": "tags",
-          "settings": {
-            "heading": "Tags"
+            "heading": "Questions and answers"
           }
         }
       },
       "block_order": [
         "description",
         "specs",
-        "faq",
-        "tags"
+        "fit",
+        "delivery",
+        "faq"
       ]
-    },
-    "reviews": {
-      "type": "product-reviews",
-      "settings": {
-        "heading": "Reviews",
-        "enable_upload": true,
-        "always_show": false
-      }
     },
     "related": {
       "type": "related-products",
       "settings": {
-        "heading": "You may also like",
-        "enable_lazy_load": false
+        "heading": "Recommendations"
       }
     },
     "sticky-cart": {
@@ -137,21 +150,96 @@
         "show_on_desktop": true,
         "show_on_mobile": true,
         "always_visible": false,
-        "show_product_info": true,
-        "show_variant_picker": true,
+        "show_product_info": false,
+        "show_variant_picker": false,
         "show_quantity": false,
         "show_add_to_cart": true,
         "show_buy_now": false,
         "show_rating": false
       }
+    },
+    "bestsellers": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "shoes",
+        "heading": "Meet the bestsellers",
+        "eyebrow": "",
+        "subheading": "",
+        "slider_engine": "native",
+        "show_view_all": false
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Never miss a thing",
+        "subheading": "Sign up for new arrivals, stock updates and more – straight to your inbox",
+        "button_label": "Sign up"
+      }
+    },
+    "recent": {
+      "type": "recently-viewed",
+      "settings": {
+        "heading": "Recently viewed"
+      }
+    },
+    "help": {
+      "type": "multicolumn",
+      "settings": {
+        "heading": "",
+        "subheading": ""
+      },
+      "blocks": {
+        "a": {
+          "type": "column",
+          "settings": {
+            "icon": "package",
+            "heading": "How to shop",
+            "text": "<p>Your guide to placing orders</p>"
+          }
+        },
+        "b": {
+          "type": "column",
+          "settings": {
+            "icon": "check-circle",
+            "heading": "FAQs",
+            "text": "<p>Your questions answered</p>"
+          }
+        },
+        "c": {
+          "type": "column",
+          "settings": {
+            "icon": "message-square",
+            "heading": "Live chat",
+            "text": "<p><a href=\"#CustomerChatDrawer\">Chat with us</a></p>"
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    "reviews": {
+      "type": "product-reviews",
+      "settings": {
+        "heading": "Customer reviews",
+        "enable_upload": true,
+        "always_show": false
+      }
     }
   },
   "order": [
     "main",
-    "size-guide",
     "details",
     "reviews",
+    "bestsellers",
     "related",
+    "recent",
+    "newsletter",
+    "help",
     "sticky-cart"
   ]
 }

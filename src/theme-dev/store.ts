@@ -36,6 +36,8 @@ export interface DemoVariant {
   status: string | null;
 }
 export interface DemoProduct {
+  vendor?: string | null;
+  brand?: string | null;
   slug: string;
   name: string;
   sku: string | null;
@@ -335,7 +337,8 @@ CREATE TABLE IF NOT EXISTS products (
   image_urls TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT 'active',
   layout TEXT, has_variants INTEGER NOT NULL DEFAULT 0,
   content_blocks TEXT, flat TEXT NOT NULL DEFAULT '{}',
-  review_count INTEGER NOT NULL DEFAULT 0, avg_rating REAL NOT NULL DEFAULT 0
+  review_count INTEGER NOT NULL DEFAULT 0, avg_rating REAL NOT NULL DEFAULT 0,
+  vendor TEXT, brand TEXT
 );
 CREATE TABLE IF NOT EXISTS variants (
   id TEXT PRIMARY KEY, product_slug TEXT NOT NULL REFERENCES products(slug),
@@ -446,8 +449,8 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
   db.exec(SCHEMA);
 
   const insertProduct = db.prepare(
-    `INSERT INTO products (slug, name, name_en, sku, price, sale_price, stock, excerpt, excerpt_en, description, description_en, image_urls, status, layout, has_variants, content_blocks, flat)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO products (slug, name, name_en, sku, price, sale_price, stock, excerpt, excerpt_en, description, description_en, image_urls, status, layout, has_variants, content_blocks, flat, vendor, brand)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   const insertVariant = db.prepare(
     `INSERT INTO variants (id, product_slug, sku, attributes, price, sale_price, stock, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -502,7 +505,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
         p.slug, p.name, en?.name ?? p.name, p.sku ?? null, price, toVnd(p.salePrice, manifest), p.stock ?? null,
         p.excerpt, en?.excerpt ?? p.excerpt, p.description, en?.description ?? p.description,
         JSON.stringify(p.imageUrls ?? []), p.status ?? "active", p.layout ?? null,
-        p.hasVariants ? 1 : 0, JSON.stringify(p.contentBlocks ?? null), JSON.stringify(p.flat ?? {}),
+        p.hasVariants ? 1 : 0, JSON.stringify(p.contentBlocks ?? null), JSON.stringify(p.flat ?? {}), p.vendor ?? null, p.brand ?? null,
       );
       for (const v of p.variants ?? []) {
         const vPrice = toVnd(v.price, manifest);
@@ -651,7 +654,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     const metafields = { ...seededMf, reviews: reviewsNs };
     return {
       id: slug, slug, handle: slug, title: String(row.name), name: String(row.name), name_en: row.name_en ?? null,
-      sku: row.sku ?? null,
+      sku: row.sku ?? null, vendor: row.vendor ?? null, brand: row.brand ?? null,
       // Shopify semantics: `price` is the CURRENT price (the sale price when
       // on sale), `compare_at_price` the regular price. The view previously
       // exposed the regular price as `price`, so sale products rendered at

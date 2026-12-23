@@ -1,5 +1,6 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-<product-reviews class="pg-voices" data-reveal data-reviews data-product-id="{{ product.handle }}" data-product-handle="{{ product.handle }}">
+{%- if active_plugins contains 'product-review' or section.settings.always_show -%}
+<product-reviews id="ProductReviews" class="pg-voices" data-reveal data-reviews data-product-id="{{ product.id }}" data-product-handle="{{ product.handle }}"{% if product_reviews.require_login %} data-require-login{% endif %}>
   <div class="pg-voices__head">
     <h2>{{ section.settings.heading | escape }}{% if product.review_count > 0 %} ({{ product.review_count }}){% endif %}</h2>
     {% if product.review_count > 0 %}<p class="pg-stars" aria-label="{{ product.avg_rating | round: 1 }} out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733; <span>{{ product.avg_rating | round: 1 }}</span></p>{% endif %}
@@ -62,6 +63,7 @@
     </form>
   </div>
 </product-reviews>
+{%- endif -%}
 
 {% schema %}
 {
@@ -72,7 +74,8 @@
       "id": "heading",
       "label": "Heading",
       "default": "Reviews"
-    }
+    },
+    { "type": "checkbox", "id": "always_show", "label": "Show even when review addon is inactive", "default": false }
   ],
   "presets": [
     {

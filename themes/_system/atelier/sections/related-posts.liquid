@@ -1,52 +1,49 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: related-posts.liquid (Related articles)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (4): article.id, blog.articles, blog.url, routes.blogs_url
+  Local assigns in source (1): rendered_count
+  Content settings (7): heading[text], blog[blog], show_image[checkbox], show_date[checkbox], show_author[checkbox], show_excerpt[checkbox], show_view_all[checkbox]
+  data-* hooks (9): data-button-hover-override, data-card-hover-override, data-card-media, data-hover, data-product-card, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/related-posts.css' | asset_url | stylesheet_tag }}
-{%- assign picked_blog = blogs[section.settings.blog] -%}
-{%- assign related_articles = picked_blog.articles -%}
-{%- if related_articles == blank -%}{%- assign related_articles = blog.articles -%}{%- endif -%}
+
+{%- assign source_blog = blog -%}
+{%- if section.settings.blog != blank and blogs[section.settings.blog] -%}{%- assign source_blog = blogs[section.settings.blog] -%}{%- endif -%}
 {%- assign rendered_count = 0 -%}
-{%- for post in related_articles -%}
-  {%- if post.id != article.id -%}{%- assign rendered_count = rendered_count | plus: 1 -%}{%- endif -%}
-{%- endfor -%}
+{%- capture cards -%}
+  {%- for post in source_blog.articles -%}
+    {%- if post.id != article.id and rendered_count < 3 -%}
+      {%- assign rendered_count = rendered_count | plus: 1 -%}
+      <article class="a-related__card" data-product-card data-reveal="none">
+        <a href="{{ post.url }}">
+          {%- if section.settings.show_image -%}<div class="a-related__media" data-card-media>{%- if post.image != blank -%}<img src="{{ post.image | image_url: width: 800 }}" alt="{{ post.title | escape }}" loading="lazy">{%- endif -%}</div>{%- endif -%}
+          <h3>{{ post.title | escape }}</h3>
+        </a>
+        {%- if section.settings.show_date and post.published_at != blank -%}<time datetime="{{ post.published_at | date: '%Y-%m-%d' }}">{{ post.published_at | date: '%b %d, %Y' }}</time>{%- endif -%}
+        {%- if section.settings.show_author and post.author != blank -%}<span>{{ post.author | escape }}</span>{%- endif -%}
+        {%- if section.settings.show_excerpt and post.excerpt != blank -%}<p>{{ post.excerpt | strip_html | escape }}</p>{%- endif -%}
+      </article>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
 {%- if rendered_count > 0 -%}
-  <section class="at-related at-section" data-button-hover-override="" data-card-hover-override="" data-reveal-override="">
-    <div class="at-container">
-      <div class="at-related__head" data-reveal="">
-        <h2 class="at-title">{{ section.settings.heading }}</h2>
-        {%- if section.settings.show_view_all -%}
-          {%- assign blog_url = blog.url -%}{%- if blog_url == blank -%}{%- assign blog_url = routes.blogs_url -%}{%- endif -%}{%- if blog_url == blank -%}{%- assign blog_url = '/blogs/news' -%}{%- endif -%}<a class="at-related__all" href="{{ blog_url }}">View all <span class="at-icon">{% icon 'arrow-right' %}</span></a>
-        {%- endif -%}
-      </div>
-      <div class="at-related__grid" data-reveal-group="" data-stagger="">
-        {%- assign rendered_count = 0 -%}
-        {%- for post in related_articles -%}
-          {%- if post.id != article.id and rendered_count < 3 -%}
-            {%- assign rendered_count = rendered_count | plus: 1 -%}
-            <article class="at-related__card" data-product-card="" data-hover="" data-reveal="">
-              {%- if section.settings.show_image -%}
-                <a class="at-related__media" href="{{ post.url }}" data-card-media="" aria-label="{{ post.title | escape }}">
-                  {%- if post.image -%}
-                    <img src="{{ post.image | image_url: width: 800 }}" alt="{{ post.title | escape }}" width="800" height="600" loading="lazy">
-                  {%- endif -%}
-                </a>
-              {%- endif -%}
-              <div class="at-related__body">
-                {%- if section.settings.show_date and post.published_at -%}
-                  <time class="at-related__date" datetime="{{ post.published_at | date: '%Y-%m-%d' }}">{{ post.published_at | date: '%B %d, %Y' }}</time>
-                {%- endif -%}
-                <h3 class="at-related__title"><a href="{{ post.url }}">{{ post.title }}</a></h3>
-                {%- if section.settings.show_author and post.author != blank -%}
-                  <p class="at-related__author">{{ post.author }}</p>
-                {%- endif -%}
-                {%- if section.settings.show_excerpt and post.excerpt != blank -%}
-                  <p class="at-related__excerpt">{{ post.excerpt | strip_html | truncate: 120 }}</p>
-                {%- endif -%}
-                <a class="at-related__more" href="{{ post.url }}">Read more <span class="at-icon">{% icon 'arrow-right' %}</span></a>
-              </div>
-            </article>
-          {%- endif -%}
-        {%- endfor -%}
-      </div>
+  <div class="a-related a-wrap" data-contract-section="related-posts" data-reveal="none" data-reveal-override="true" data-button-hover-override="none" data-card-hover-override="none" data-hover="none">
+    <div class="a-head">
+      <h2 class="a-title">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.show_view_all -%}<a class="a-btn a-btn--sm" href="{{ source_blog.url | default: routes.blogs_url | default: '/blogs/news' }}">{{ 'Read all' | t }}</a>{%- endif -%}
     </div>
-  </section>
+    <div class="a-related__grid" data-reveal-group data-stagger="0">{{ cards }}</div>
+  </div>
 {%- endif -%}
 
 {% schema %}
@@ -54,13 +51,47 @@
   "name": "Related articles",
   "tag": "section",
   "settings": [
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Related articles" },
-    { "type": "blog", "id": "blog", "label": "Fallback blog category" },
-    { "type": "checkbox", "id": "show_image", "label": "Show featured image", "default": true },
-    { "type": "checkbox", "id": "show_date", "label": "Show publish date", "default": true },
-    { "type": "checkbox", "id": "show_author", "label": "Show author", "default": false },
-    { "type": "checkbox", "id": "show_excerpt", "label": "Show excerpt", "default": true },
-    { "type": "checkbox", "id": "show_view_all", "label": "Show read all button", "default": true }
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Related articles"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Fallback blog category"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show featured image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show read all button",
+      "default": true
+    }
   ],
   "presets": [
     {

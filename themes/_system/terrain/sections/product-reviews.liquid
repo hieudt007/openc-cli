@@ -1,8 +1,9 @@
+{%- if active_plugins contains 'product-review' or section.settings.always_show -%}
 {{ 'sections/subpages.css' | asset_url | stylesheet_tag }}
 
 <div id="ProductReviews" class="t-sub" data-section-id="{{ section.id }}" data-reveal data-reveal-group data-reveal-override>
   <div class="t-container">
-    <product-reviews data-product-id="{{ product.id }}"{% unless section.settings.always_show %} data-conditional="true"{% endunless %}>
+    <product-reviews data-product-id="{{ product.id }}"{% if product_reviews.require_login %} data-require-login{% endif %}>
       <div class="t-sub__head t-row-between">
         <div>
           <h2 class="t-section-title">{{ section.settings.heading | default: 'Customer reviews' }}</h2>
@@ -62,6 +63,7 @@
     </product-reviews>
   </div>
 </div>
+{%- endif -%}
 
 {% schema %}
 {

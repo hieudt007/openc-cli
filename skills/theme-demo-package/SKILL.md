@@ -17,6 +17,16 @@ Mỗi theme hệ thống có 1 gói `demo/`; deploy trên web-base chạy `ensur
 - **Slug tenant demo = `<theme>-theme-demo`** (vd `muse-theme-demo`, `copper-theme-demo`, `spin-theme-demo`, `tidewater-theme-demo`; host `<theme>-theme-demo.<APP_DOMAIN>`, `demo_url` tự suy từ `manifest.shop.slug`). Theme mặc định `openc` KHÔNG có gói demo/tenant demo (không tạo gói `demo/` cho theme mặc định `openc`. Đổi slug tenant demo đã tồn tại thì đổi tại chỗ (tự động bởi `renameDemoShopInPlace` ở `demoRename.ts` khi seed gặp tenant demo slug cũ) (`TenantShop.slug`+`defaultSubdomain`+`ShopStaff/BillingInvoice/TenantPaymentConfig.shopSlug`+`Option.domain`, giữ schema, xoá cache Redis `route:domain:*`/`tenant:shop:*`/key theo shopId), KHÔNG tạo tenant mới. Helper `demoShopSlug(theme)` ở `src/services/themes/demo/demoSlug.ts`; `validate` chặn `manifest.shop.slug` sai quy ước. Tên theme tự đặt, không dùng tên site mẫu. (Toàn bộ cơ chế tenant demo / rename / Redis cache này thuộc web-base production; trong openc-cli chỉ cần giữ đúng quy ước `manifest.shop.slug` và cấu trúc gói.)
 - **Tên theme và tên danh mục sản phẩm CẤM chứa `&`, `and`, `và`.** Mỗi danh mục một khái niệm (`Wheels`/`Mâm xe`, không phải `Wheels & Tires`/`Mâm & Lốp`). Áp cho cả bản EN, bản VI, nhãn menu và `locales/vi.json`. `npx tsx scripts/theme-demo.ts validate <slug>` chặn tên danh mục và tên shop vi phạm (cổng `validate:demo` đã port sang openc-cli; chạy từ thư mục chứa `themes/_system/<slug>`).
 
+## Ảnh sản phẩm tách nền (chỉ dùng trên máy)
+Theme kiểu cửa hàng thời trang cần ảnh sản phẩm đã tách nền (nền xám của thẻ lộ ra sau sản phẩm). Nguồn đã thử: `https://dummyjson.com/products?limit=0&select=title,category,price,discountPercentage,images`, ảnh ở `cdn.dummyjson.com`.
+
+- **Bản quyền chưa rõ**, nhiều món là hàng hiệu thật. Đây KHÔNG phải nguồn free-licence: chỉ để xem thử trên máy, CẤM đưa vào `demo/`, commit hay phát hành. Gói `demo/` vẫn theo luật ảnh ở trên.
+- **Hỏi người dùng trước khi tải** (nguồn, số file, dung lượng). Đợt 2026-12: 49 sản phẩm thời trang, 172 ảnh WebP 1000×1000 nền trong suốt, 12,4 MB.
+- Nhóm có: `womens-dresses`, `tops`, `womens-shoes`, `womens-bags`, `womens-jewellery`, `womens-watches`, `mens-shirts`, `mens-shoes`, `mens-watches`, `sunglasses`. **Không có** áo khoác, blazer, vest, jeans: tên và dữ liệu sản phẩm phải viết theo ảnh.
+- Cách làm: copy `demo/` sang `<theme-dir>/.cache/demo-local/` (gitignored), thay sản phẩm và ảnh ở đó, chạy `openc serve <theme-dir> --port 3100 --data <theme-dir>/.cache/demo-local`.
+- Ảnh vuông đặt giữa canvas 3:4 (900×1200, giữ trong suốt) để `object-fit: cover` không cắt mất hai bên.
+- Hai sản phẩm có thể trùng tên: thêm hậu tố vào slug, nếu không ảnh ghi đè nhau.
+
 ## Cấu trúc `demo/`
 ```
 manifest.json            theme, shop{slug,name}, locales, sourceCurrency(USD), vndPerUnit, plugins, contentHash

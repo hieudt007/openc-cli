@@ -1,31 +1,37 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: product-zoom-modal.liquid (product-zoom-modal)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (13): data-close-overlay, data-overlay, data-overlay-panel, data-product-zoom-modal, data-zoom-counter, data-zoom-in-icon, data-zoom-next, data-zoom-out-icon, data-zoom-prev, data-zoom-swiper, data-zoom-thumbs, data-zoom-toggle, data-zoom-wrapper
+  Custom elements (0): -
+  IDs to emit (1): ProductZoomModal
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
-{{ 'sections/product-zoom-modal.css' | asset_url | stylesheet_tag }}
-<div id="ProductZoomModal" class="at-zoom" data-overlay="modal" data-product-zoom-modal
-  role="dialog" aria-modal="true" aria-label="Product image zoom" aria-hidden="true">
-  <div class="at-zoom__panel" data-overlay-panel>
-    <div class="at-zoom__head">
-      <span class="at-zoom__counter" data-zoom-counter>1 / 1</span>
-      <div class="at-zoom__actions">
-        <button type="button" class="at-zoom__btn" aria-label="Toggle zoom" data-zoom-toggle>
-          <span class="at-icon" data-zoom-in-icon>{% icon 'zoom-in' %}</span>
-          <span class="at-icon hidden" data-zoom-out-icon>{% icon 'zoom-out' %}</span>
-        </button>
-        <button type="button" class="at-zoom__btn" aria-label="Close zoom" data-close-overlay>
-          <span class="at-icon">{% icon 'close' %}</span>
-        </button>
-      </div>
+{{ 'sections/snippet-product-zoom-modal.css' | asset_url | stylesheet_tag }}
+<div class="a-ov a-zoom" id="ProductZoomModal" data-contract-section="product-zoom-modal" data-product-zoom-modal data-overlay aria-hidden="true">
+  <div class="a-ov__scrim" data-close-overlay></div>
+  <div class="a-zoom__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Product images' | t }}">
+    <div class="a-zoom__bar">
+      <span data-zoom-counter></span>
+      <span>
+        <button type="button" class="a-icon-btn" data-zoom-toggle aria-label="{{ 'Zoom image' | t }}"><span data-zoom-in-icon>{% render 'icon', name: 'zoom-in' %}</span><span class="hidden" data-zoom-out-icon>{% render 'icon', name: 'zoom-out' %}</span></button>
+        <button type="button" class="a-icon-btn" data-close-overlay aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button>
+      </span>
     </div>
-    <div class="at-zoom__stage">
-      <button type="button" class="at-zoom__nav at-zoom__nav--prev" aria-label="Previous image" data-zoom-prev>
-        <span class="at-icon">{% icon 'chevron-left' %}</span>
-      </button>
-      <div class="swiper at-zoom__swiper" data-zoom-swiper>
-        <div class="swiper-wrapper" data-zoom-wrapper></div>
-      </div>
-      <button type="button" class="at-zoom__nav at-zoom__nav--next" aria-label="Next image" data-zoom-next>
-        <span class="at-icon">{% icon 'chevron-right' %}</span>
-      </button>
+    <div class="a-zoom__stage">
+      <div class="swiper" data-zoom-swiper><div class="swiper-wrapper" data-zoom-wrapper></div></div>
+      <button type="button" class="a-icon-btn a-zoom__nav a-zoom__nav--prev" data-zoom-prev aria-label="{{ 'Previous' | t }}">{% render 'icon', name: 'chevron-left' %}</button>
+      <button type="button" class="a-icon-btn a-zoom__nav a-zoom__nav--next" data-zoom-next aria-label="{{ 'Next' | t }}">{% render 'icon', name: 'chevron-right' %}</button>
     </div>
-    <div class="at-zoom__thumbs" data-zoom-thumbs></div>
+    <div class="a-zoom__thumbs" data-zoom-thumbs></div>
   </div>
 </div>

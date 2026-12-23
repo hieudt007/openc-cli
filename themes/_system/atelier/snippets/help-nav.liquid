@@ -1,0 +1,12 @@
+{%- comment -%}Help links column for content pages. Params: menu (link_list handle or object).{%- endcomment -%}
+{%- assign help_menu = linklists[menu] -%}
+{%- if help_menu == blank -%}{%- assign help_menu = menu -%}{%- endif -%}
+{%- if help_menu.links.size > 0 -%}
+  <nav class="a-helpnav" aria-label="{{ 'Help' | t }}">
+    <ul>
+      {%- for link in help_menu.links -%}
+        <li><a href="{{ link.url }}"{% if link.url == request.path %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+      {%- endfor -%}
+    </ul>
+  </nav>
+{%- endif -%}

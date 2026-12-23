@@ -1,53 +1,54 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: product-card.liquid (product-card)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (18): first_variant, product.available, product.avgRating, product.compare_at_price, product.featured_image, product.images, product.isFlashSale, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviewCount, product.selected_or_first_available_variant, product.title, product.url, product.variants.first, product.vendor, show_quick_add, show_quick_view
+  Local assigns in source (2): card_rating, card_rev_count
+  Content settings (0): -
+  data-* hooks (9): data-card-media, data-card-quick, data-card-rating, data-hover, data-media-secondary, data-product-card, data-quick-add, data-quick-view-trigger, data-quick-view-url
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/snippet-product-card.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  assign first_variant = product.selected_or_first_available_variant | default: product.variants.first
-  assign card_vendor = product.vendor | default: product.flat.vendor
-  assign card_rating = product.metafields.reviews.rating.value | default: product.avgRating
-  assign card_rev_count = product.metafields.reviews.rating_count | default: product.reviewCount
-  assign on_sale = false
-  if product.compare_at_price > product.price
-    assign on_sale = true
-    assign sale_percent = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round
-  endif
--%}
-<article class="at-card" data-product-card data-hover>
-  <div class="at-card__media" data-card-media>
-    <a class="at-card__media-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
-      {%- if product.featured_image -%}
-        <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy" width="640" height="800">
-      {%- endif -%}
-      {%- if product.images.size > 1 -%}
-        <img class="at-card__media-secondary" data-media-secondary src="{{ product.images[1] | image_url: width: 800 }}" alt="" loading="lazy" width="640" height="800" aria-hidden="true">
-      {%- endif -%}
+
+{%- assign first_variant = product.selected_or_first_available_variant | default: product.variants.first -%}
+<article class="a-card" data-contract-section="product-card" data-product-card data-hover="none">
+  <div class="a-card__media" data-card-media>
+    <a href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+      {%- if product.featured_image != blank -%}<img src="{{ product.featured_image | image_url: width: 700 }}" alt="{{ product.title | escape }}" width="332" height="443" loading="lazy">{%- endif -%}
+      {%- if product.images.size > 1 -%}<img class="a-card__alt" data-media-secondary src="{{ product.images[1] | image_url: width: 700 }}" alt="" loading="lazy">{%- endif -%}
     </a>
-    {%- if on_sale -%}
-      <span class="at-card__badge">-{{ sale_percent }}%</span>
-    {%- elsif product.available == false -%}
-      <span class="at-card__badge">Sold out</span>
-    {%- endif -%}
-    <button type="button" class="at-card__wishlist" data-wishlist-toggle data-product-id="{{ product.id }}" data-wishlisted="false" aria-pressed="false" aria-label="Save {{ product.title | escape }} to wishlist">
-      {% icon 'heart' %}
-    </button>
-    <div class="at-card__quick" data-card-quick>
-      {%- if show_quick_view -%}
-        <button type="button" class="at-card__quick-btn" data-quick-view-trigger data-quick-view-url="{{ product.url }}">Quick view</button>
-      {%- endif -%}
-      {%- if show_quick_add and first_variant -%}
-        <button type="button" class="at-card__quick-btn" data-quick-add="{{ first_variant.id }}" {% if product.available == false %}disabled{% endif %}>Add to Bag</button>
-      {%- endif -%}
-    </div>
+    <button type="button" class="a-icon-btn a-card__wish" data-wishlist-toggle data-product-id="{{ product.id }}" aria-pressed="false" aria-label="{{ 'Add to wishlist' | t }}">{% render 'icon', name: 'heart' %}</button>
+    {%- if show_quick_view -%}<button type="button" class="a-btn a-btn--sm a-card__quick" data-card-quick data-quick-view-trigger data-quick-view-url="{{ product.url }}">{{ 'Quick view' | t }}</button>{%- endif -%}
+    {%- if show_quick_add and product.available -%}<button type="button" class="a-icon-btn a-card__add" data-quick-add="{{ first_variant.id }}" aria-label="{{ 'Add to bag' | t }}">{% render 'icon', name: 'plus' %}</button>{%- endif -%}
   </div>
-  <div class="at-card__info"{% if card_rating > 0 and card_rev_count > 0 %} data-card-rating aria-label="Rated {{ card_rating }} out of 5 from {{ card_rev_count }} reviews"{% endif %}>
-    {%- if card_vendor != blank -%}
-      <p class="at-card__brand">{{ card_vendor }}</p>
-    {%- endif -%}
-    <h3 class="at-card__name"><a href="{{ product.url }}">{{ product.title }}</a></h3>
-    <p class="at-card__price{% if on_sale %} at-card__price--sale{% endif %}">
-      {{ product.price | money }}
-      {%- if on_sale %} <s>{{ product.compare_at_price | money }}</s>{% endif -%}
+  <div class="a-card__info">
+    <span class="a-card__flag">{% if product.available == false %}{{ 'Sold out' | t }}{% elsif product.compare_at_price > product.price %}{{ 'Sale' | t }}{% else %}{{ 'New season' | t }}{% endif %}</span>
+    {%- assign card_sizes = '' -%}
+    {%- for pair in product.variants.first.attributes -%}{%- if pair[0] == 'Size' -%}
+      {%- for v in product.variants -%}{%- if v.available != false -%}{%- assign card_sizes = card_sizes | append: v.options[0] | append: ', ' -%}{%- endif -%}{%- endfor -%}
+    {%- endif -%}{%- endfor -%}
+    <div class="a-card__names">
+      <div class="a-card__name">
+        <strong>{{ product.vendor | default: product.brand | escape }}</strong>
+        <a href="{{ product.url }}">{{ product.title | escape }}</a>
+      </div>
+      {%- if card_sizes != '' -%}{%- assign size_list = card_sizes | split: ', ' -%}<p class="a-card__sizes"><strong>{{ 'Available in' | t }}</strong><span>{{ size_list | join: ', ' | escape }}</span></p>{%- endif -%}
+    </div>
+    <p class="a-card__price">
+      {%- if product.compare_at_price > product.price -%}<s>{{ product.compare_at_price | money }}</s> <span class="a-sale">{{ product.price | money }}</span>
+      {%- assign card_off = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price | round -%}<span class="a-card__off a-sale">-{{ card_off }}%</span>
+      {%- else -%}{{ product.price | money }}{%- endif -%}
     </p>
-    {%- if product.isFlashSale and product.flashSaleEndTime -%}
-      <p class="at-card__flash">Flash sale ends soon</p>
-    {%- endif -%}
+    {%- assign card_rating = product.metafields.reviews.rating.value.rating | default: product.avgRating -%}
+    {%- assign card_rev_count = product.metafields.reviews.rating_count | default: product.reviewCount -%}
+    {%- if card_rev_count > 0 -%}<span data-card-rating>★ {{ card_rating }} ({{ card_rev_count }})</span>{%- endif -%}
   </div>
 </article>
+

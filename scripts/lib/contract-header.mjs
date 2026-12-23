@@ -35,7 +35,7 @@ export function contentSettings(list) {
 const ROOTS = [
   "product", "collection", "collections", "all_products", "cart", "shop",
   "section", "block", "settings", "routes", "request", "template",
-  "customer", "search", "blog", "article", "page", "pages", "linklists",
+  "customer", "product_reviews", "search", "blog", "article", "page", "pages", "linklists",
   "localization", "recommendations", "active_plugins", "paginate",
   "canonical_url", "page_title", "page_description", "content_for_layout",
   "content_for_header", "gift_card", "order", "checkout", "form",
@@ -109,6 +109,25 @@ export function chromeContractExtra(file) {
         notes: [
           MINIMAL_CHROME_NOTE,
           "Rendered by layout INSTEAD of footer-group when footer_variant == 'minimal', with minimal_menu param (link_list handle or menu object; fall back to linklists['footer']). Keep data-footer-minimal hook.",
+        ],
+      };
+    case "main-checkout.liquid":
+      return {
+        hooks: ["data-sheet-select"],
+        apis: ["GET /api/address-autocomplete?input=", "GET /api/cart", "GET /api/cart/fulfillment-methods?country=", "GET /api/provinces?country=", "GET /api/cart/payment-methods", "GET /api/cart/coupons", "GET /api/cart/shipping-preview?fulfillmentMethod=&province=&subtotal=", "POST /api/cart/apply-coupon", "POST /cart/checkout", "POST /api/cart/clear"],
+        notes: [
+          "GET /api/address-autocomplete?input= -> {predictions:[{description, compound?:{province}}]}; called from 2 characters, 260ms debounce",
+          "GET /api/cart -> {items[], items_subtotal_price, total_price, total_discount, coupon_code}",
+          "GET /api/provinces?country= -> {provinces:[string]}; fetched when the country field changes. Empty or Vietnam -> VN list; other countries -> [] and the province field is hidden",
+          "GET /api/cart/fulfillment-methods?country= -> {methods:[\"delivery\"|\"pickup\"], provinces:[string], stores:[{id,name,address}]}",
+          "GET /api/cart/payment-methods -> {methods:[{method,title,...}]}",
+          "GET /api/cart/coupons -> {coupons:[{code,discountType,discountValue,minOrderTotal}]}",
+          "GET /api/cart/shipping-preview?fulfillmentMethod=&province=&subtotal= -> {shippingFee}",
+          "POST /api/cart/apply-coupon -> body {code, subtotal}; returns {ok, discountAmount?, error?}",
+          "POST /cart/checkout -> returns {redirectUrl?, orderId?}",
+          "POST /api/cart/clear -> called after a successful checkout",
+          "Known gap: the web-base backend returns fulfillment `methods` as objects ({method, enabled}) and sends no provinces/stores. The shapes above are what plugin-checkout.js reads (and what theme preview returns).",
+          "data-sheet-select on a <select>: phones (<=56.25rem) open it as the searchable bottom sheet #SelectSheet (select-sheet.js; data-picksheet-title, data-picksheet-search, data-picksheet-list, data-picksheet-empty).",
         ],
       };
     default:
@@ -211,6 +230,10 @@ export function renderContractSection(parsed, extra = {}) {
   lines.push("  color/motion/layout schema; effects live in code per reference.");
   lines.push("  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.");
   for (const note of extra.notes || []) lines.push(`  ${note}`);
+  if (hooks.includes("data-require-login")) {
+    lines.push("  Sign-in: `product_reviews.require_login` (shop setting) puts data-require-login on <product-reviews>;");
+    lines.push("  plugin-reviews.js then sends guests to /account/login?return_to=... Do not test `customer` in Liquid (page cache).");
+  }
   list("Liquid variables", variables);
   list("Local assigns in source", parsed.locals || []);
   list("Content settings", schema.settings.map((s) => `${s.id}[${s.type}]`));
@@ -220,7 +243,7 @@ export function renderContractSection(parsed, extra = {}) {
   list("data-* hooks", hooks);
   list("Custom elements", elements);
   list("IDs to emit", parsed.ids);
-  list("API endpoints", parsed.apiEndpoints);
+  list("API endpoints", extra.apis || parsed.apiEndpoints);
   list("Locale keys", parsed.localeKeys);
   list("Snippets rendered by source", renders);
   lines.push("{% endcomment %}");

@@ -1,105 +1,96 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: product-reviews.liquid (Product reviews)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (6): active_plugins, product.avgRating, product.id, product.reviews, product_reviews.require_login, section.id
+  Local assigns in source (3): is_video, media_lower, star_id
+  Content settings (3): heading[text], enable_upload[checkbox], always_show[checkbox]
+  data-* hooks (22): data-button-hover-override, data-card-hover-override, data-product-card, data-product-id, data-reveal, data-reveal-group, data-reveal-override, data-review-card, data-review-comment, data-review-files, data-require-login, data-review-form, data-review-form-wrap, data-review-media-trigger, data-review-name, data-review-status, data-review-submit, data-review-toggle, data-stagger, data-upload-cta, data-upload-hint, data-zoom-src
+  Custom elements (1): product-reviews
+  IDs to emit (1): ProductReviews
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Sign-in: `product_reviews.require_login` (shop setting) puts data-require-login on <product-reviews>;
+  plugin-reviews.js then sends guests to /account/login?return_to=... Do not test `customer` in Liquid (page cache).
+{% endcomment %}
+{%- if section.settings.always_show or active_plugins contains 'product-review' -%}
 {{ 'sections/product-reviews.css' | asset_url | stylesheet_tag }}
-{%- if active_plugins contains 'product-review' or section.settings.always_show -%}
-  {%- liquid
-    assign total_reviews = product.reviews.size | default: 0
-    assign avg_rating = product.avgRating | default: 0
-  -%}
-  <div id="ProductReviews" class="at-reviews" data-reveal>
-    <div class="at-container">
-      <product-reviews class="at-reviews__root" data-product-id="{{ product.id | escape }}">
-        <details class="at-reviews__acc" open>
-          <summary class="at-reviews__summary">
-            <span class="at-reviews__summary-title">{{ section.settings.heading | default: 'Reviews' | escape }}</span>
-            <span class="at-reviews__summary-meta">
-              {%- if total_reviews > 0 -%}
-                <span class="at-reviews__stars" aria-label="Rated {{ avg_rating | round: 1 | escape }} out of 5">
-                  {%- for i in (1..5) -%}<span class="at-icon at-reviews__star{% if i > avg_rating %} at-reviews__star--dim{% endif %}">{% icon 'star' %}</span>{%- endfor -%}
-                </span>
-                <span>{{ avg_rating | round: 1 | escape }} ({{ total_reviews | escape }})</span>
-              {%- endif -%}
-              <span class="at-link at-reviews__see">See Reviews</span>
-              <span class="at-icon at-reviews__chev">{% icon 'chevron-down' %}</span>
-            </span>
-          </summary>
-          <div class="at-reviews__body">
-            <div class="at-reviews__head">
-              {%- if total_reviews > 0 -%}
-                <p class="at-reviews__avg"><strong>{{ avg_rating | round: 1 | escape }} / 5</strong><span class="at-muted">Based on {{ total_reviews | escape }} reviews</span></p>
-              {%- else -%}
-                <p class="at-muted">No reviews yet. Be the first to share your thoughts on this piece.</p>
-              {%- endif -%}
-              <button type="button" class="at-btn at-reviews__write" data-review-toggle aria-expanded="false">Write a review</button>
-            </div>
-
-            <div class="at-reviews__form-wrap" data-review-form-wrap hidden>
-              <form class="at-reviews__form" data-review-form>
-                <fieldset class="at-reviews__rating-field">
-                  <legend>Your rating</legend>
-                  <div class="at-reviews__rating-row">
-                    {%- for r in (1..5) reversed -%}
-                      {%- assign star_id = 'RevStar-' | append: section.id | append: '-' | append: r -%}
-                      <span>
-                        <input type="radio" id="{{ star_id }}" name="rating" value="{{ r }}" class="sr-only" {% if r == 5 %}checked{% endif %}>
-                        <label for="{{ star_id }}">{{ r }} ★</label>
-                      </span>
-                    {%- endfor -%}
-                  </div>
-                </fieldset>
-                <div class="at-field">
-                  <label class="at-label" for="RevName-{{ section.id }}">Your name</label>
-                  <input id="RevName-{{ section.id }}" class="at-input" type="text" name="customerName" required autocomplete="name" placeholder="Full name" data-review-name>
-                </div>
-                <div class="at-field">
-                  <label class="at-label" for="RevComment-{{ section.id }}">Review</label>
-                  <textarea id="RevComment-{{ section.id }}" class="at-textarea" name="comment" rows="3" placeholder="Share your experience with fit, fabric or delivery..." data-review-comment></textarea>
-                </div>
-                {%- if section.settings.enable_upload != false -%}
-                  <div class="at-field">
-                    <label class="at-label" for="RevFiles-{{ section.id }}">Photos or video (up to 5 files)</label>
-                    <span hidden data-upload-cta>Choose files</span>
-                    <span hidden data-upload-hint>Click or drag images/video here (max 5 files)</span>
-                    <input id="RevFiles-{{ section.id }}" type="file" name="files" accept="image/*,video/*" multiple data-review-files>
-                  </div>
-                {%- endif -%}
-                <p class="at-reviews__status" data-review-status role="status" hidden></p>
-                <button type="submit" class="at-btn at-btn--dark at-reviews__submit" data-review-submit>Submit review</button>
-              </form>
-            </div>
-
-            {%- if total_reviews > 0 -%}
-              <div class="at-reviews__grid" data-reveal-group data-stagger="40">
-                {%- for rev in product.reviews -%}
-                  <article class="at-reviews__card" data-product-card data-review-card>
-                    <div class="at-reviews__card-head">
-                      <strong>{{ rev.customerName | default: 'Customer' | escape }}</strong>
-                      <span class="at-reviews__card-rating"><span class="at-icon at-reviews__star">{% icon 'star' %}</span>{{ rev.rating | default: 5 | escape }}</span>
-                    </div>
-                    {%- if rev.comment != blank -%}<p class="at-reviews__comment">{{ rev.comment | escape }}</p>{%- endif -%}
-                    {%- if rev.attachmentUrls.size > 0 -%}
-                      <div class="at-reviews__media">
-                        {%- for media_url in rev.attachmentUrls -%}
-                          {%- assign media_lower = media_url | downcase -%}
-                          {%- assign is_video = false -%}
-                          {%- if media_lower contains '.mp4' or media_lower contains '.webm' or media_lower contains '.mov' -%}{%- assign is_video = true -%}{%- endif -%}
-                          {%- if is_video -%}
-                            <video src="{{ media_url | escape }}" controls></video>
-                          {%- else -%}
-                            <button type="button" class="at-reviews__thumb" data-review-media-trigger data-zoom-src="{{ media_url | escape }}" aria-label="Zoom review photo">
-                              <img src="{{ media_url | escape }}" alt="Review attachment" loading="lazy">
-                            </button>
-                          {%- endif -%}
-                        {%- endfor -%}
-                      </div>
-                    {%- endif -%}
-                  </article>
+<script src="{{ 'review-steps.js' | asset_url }}" defer></script>
+<div class="a-reviews a-wrap" id="ProductReviews" data-contract-section="product-reviews" data-reveal="none" data-reveal-override="true" data-button-hover-override="none" data-card-hover-override="none">
+  <product-reviews data-product-id="{{ product.id }}"{% if product_reviews.require_login %} data-require-login{% endif %}>
+    <div class="a-head">
+      <div>
+        <h2 class="a-title">{{ section.settings.heading | escape }}</h2>
+        {%- if product.reviews.size > 0 -%}<p class="a-reviews__sum">★ {{ product.avgRating | round: 1 }} · {{ product.reviews.size }} {{ 'reviews' | t }}</p>{%- else -%}<p class="a-reviews__sum">{{ 'No reviews yet' | t }}</p>{%- endif -%}
+      </div>
+      <button type="button" class="a-btn a-btn--sm" data-review-toggle data-modal-open="ReviewForm-{{ section.id }}" aria-haspopup="dialog" aria-controls="ReviewForm-{{ section.id }}">{{ 'Write a review' | t }}</button>
+    </div>
+    <div class="a-ov a-reviews-modal" id="ReviewForm-{{ section.id }}" data-overlay aria-hidden="true">
+      <div class="a-ov__scrim" data-close-overlay></div>
+      <div class="a-pdp-modal__panel" data-overlay-panel role="dialog" aria-modal="true" aria-labelledby="ReviewTitle-{{ section.id }}">
+        <div class="a-ov__head"><h2 id="ReviewTitle-{{ section.id }}">{{ 'Write a review' | t }}</h2><button type="button" class="a-icon-btn" data-close-overlay aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button></div>
+    <div class="a-reviews__formwrap" data-review-form-wrap hidden>
+      <form class="a-reviews__form" data-review-form novalidate>
+        <div class="a-reviews__progress" aria-hidden="true"><span></span></div>
+        <div data-review-step="1" data-missing="{{ 'Please choose a rating.' | t }}">
+        <fieldset class="a-reviews__stars">
+          <legend>{{ 'How would you rate it?' | t }} <b class="a-reviews__req" aria-hidden="true">*</b></legend>
+          {%- assign moods = 'Very dissatisfied,Dissatisfied,Okay,Satisfied,Very satisfied' | split: ',' -%}
+          {%- for i in (1..5) -%}
+            {%- assign star_id = 'Star-' | append: section.id | append: '-' | append: i -%}
+            {%- assign mood = moods[forloop.index0] -%}
+            <input class="a-sr" type="radio" name="rating" id="{{ star_id }}" value="{{ i }}" required><label for="{{ star_id }}">{% render 'icon', name: 'star' %}<span class="a-reviews__mood">{{ mood | t }}</span></label>
+          {%- endfor -%}
+        </fieldset>
+        </div>
+        <div data-review-step="2" data-missing="{{ 'Please write a few words about it.' | t }}" hidden>
+        <label><span>{{ 'Comment' | t }} <b class="a-reviews__req" aria-hidden="true">*</b></span><textarea rows="4" data-review-comment required></textarea></label>
+        {%- if section.settings.enable_upload -%}
+          <div class="a-reviews__upload"><span class="a-sr" data-upload-cta>{{ 'Add photos or video' | t }}</span><input type="file" accept="image/*,video/*" multiple data-review-files aria-label="{{ 'Add photos or video' | t }}"><small class="a-sr" data-upload-hint>{{ 'Up to 5 files' | t }}</small></div>
+        {%- endif -%}
+        </div>
+        <div data-review-step="3" data-missing="{{ 'Please enter your name.' | t }}" hidden>
+          <label><span>{{ 'Name' | t }} <b class="a-reviews__req" aria-hidden="true">*</b></span><input type="text" data-review-name required autocomplete="name"></label>
+        </div>
+        <div data-review-step="done" hidden><p>{{ 'Thank you! Your review has been submitted for approval.' | t }}</p><button type="button" class="a-btn a-btn--solid" data-close-overlay>{{ 'Close' | t }}</button></div>
+        <p data-review-status role="status" hidden></p>
+        <div class="a-reviews__nav">
+          <button type="button" class="a-btn" data-review-back hidden>{{ 'Back' | t }}</button>
+          <button type="button" class="a-btn a-btn--solid" data-review-next>{{ 'Continue' | t }}</button>
+          <button type="submit" class="a-btn a-btn--solid" data-review-submit hidden>{{ 'Submit review' | t }}</button>
+        </div>
+      </form>
+    </div>
+      </div>
+    </div>
+    {%- if product.reviews.size > 0 -%}
+      <ul class="a-reviews__list" data-reveal-group data-stagger="0">
+        {%- for review in product.reviews -%}
+          <li data-review-card data-product-card>
+            <p class="a-reviews__rating" aria-label="{{ review.rating }}/5">{% for i in (1..5) %}{% if i <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</p>
+            <strong>{{ review.customerName | escape }}</strong>
+            {%- if review.comment != blank -%}<p>{{ review.comment | escape }}</p>{%- endif -%}
+            {%- if review.attachmentUrls.size > 0 -%}
+              <div class="a-reviews__media">
+                {%- for url in review.attachmentUrls -%}
+                  {%- assign media_lower = url | downcase -%}
+                  {%- assign is_video = false -%}
+                  {%- if media_lower contains '.mp4' or media_lower contains '.webm' or media_lower contains '.mov' -%}{%- assign is_video = true -%}{%- endif -%}
+                  {%- if is_video -%}<video src="{{ url }}" controls preload="metadata"></video>
+                  {%- else -%}<button type="button" data-review-media-trigger data-zoom-src="{{ url }}"><img src="{{ url }}" alt="{{ 'Review photo' | t }}" loading="lazy"></button>{%- endif -%}
                 {%- endfor -%}
               </div>
             {%- endif -%}
-          </div>
-        </details>
-      </product-reviews>
-    </div>
-  </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </product-reviews>
+</div>
 {%- endif -%}
 
 {% schema %}

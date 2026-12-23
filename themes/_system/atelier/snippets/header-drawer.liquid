@@ -1,4 +1,3 @@
-{{ 'sections/snippet-header-drawer.css' | asset_url | stylesheet_tag }}
 {% comment %}
   CONTRACT-HEADER SECTION: header-drawer.liquid (header-drawer)
   DOM/CSS intentionally absent. Code them from the reference site.
@@ -16,67 +15,44 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-{%- liquid
-  assign drawer_menu = menu
-  if drawer_menu.links == blank
-    assign drawer_menu = linklists['main-menu']
-  endif
-  if drawer_menu.links == blank
-    assign drawer_menu = linklists.main_menu
-  endif
--%}
-<div class="at-drawer" id="MobileNavDrawer" data-overlay data-nav-drawer aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
-  <div class="at-drawer__panel" data-overlay-panel>
-    <div class="at-drawer__head">
-      <span class="at-drawer__logo">{{ shop.name | upcase }}</span>
-      <button type="button" class="at-drawer__close" data-close-overlay aria-label="Close menu">{% render 'icon', name: 'close', class: 'at-icon' %}</button>
-    </div>
-    <div class="at-drawer__audience">
-      {%- for link in drawer_menu.links -%}
-        {%- assign t = link.title | downcase -%}
-        {%- if t == 'women' or t == 'womenswear' -%}<a href="{{ link.url }}">Womenswear</a>{%- endif -%}
-        {%- if t == 'men' or t == 'menswear' -%}<a href="{{ link.url }}">Menswear</a>{%- endif -%}
-      {%- endfor -%}
-      <a href="/collections/all">Kidswear</a>
-    </div>
-    <nav class="at-drawer__nav" aria-label="Menu">
-      {%- for link in drawer_menu.links -%}
-        {%- assign t = link.title | downcase -%}
+{{ 'sections/snippet-header-drawer.css' | asset_url | stylesheet_tag }}
+
+<div class="a-drawer" id="MobileNavDrawer" data-contract-section="header-drawer" data-nav-drawer data-overlay aria-hidden="true">
+  <div class="a-drawer__scrim" data-close-overlay></div>
+  <div class="a-menu__body" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ shop.name | escape }}">
+    <div class="a-ov__head"><span class="a-menu__mark" aria-hidden="true">{{ shop.name | slice: 0 }}</span><button type="button" class="a-icon-btn" data-close-overlay aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button></div>
+    {%- comment -%} One list per department: its own child links, else the main menu. {%- endcomment -%}
+    {%- assign departments = linklists['departments'].links -%}
+    {%- assign active = 'men' -%}
+    {%- for department in departments limit: 3 -%}{%- if request.path == department.url -%}{%- assign active = department.url | split: '/' | last -%}{%- endif -%}{%- endfor -%}
+    <div class="a-menu__panels" data-tabs-root>
+      <div class="a-menu__tabs" role="tablist">
+        {%- for department in departments limit: 3 -%}
+          {%- assign key = department.url | split: '/' | last -%}
+          <button type="button" role="tab" data-tab-trigger="{{ key }}" aria-selected="{% if key == active %}true{% else %}false{% endif %}">{{ department.title | escape }}</button>
+        {%- endfor -%}
+      </div>
+      {%- for department in departments limit: 3 -%}
+        {%- assign key = department.url | split: '/' | last -%}
+        {%- if department.links.size > 0 -%}{%- assign items = department.links -%}{%- else -%}{%- assign items = menu.links -%}{%- endif -%}
+        <nav role="tabpanel" data-tab-panel="{{ key }}"{% unless key == active %} hidden{% endunless %}>
+          <a href="{{ department.url }}">{{ department.title | append: ' homepage' | t | escape }}</a>
+      {%- for link in items -%}
         {%- if link.links.size > 0 -%}
-          <details class="at-drawer__group" data-drawer-accordion>
-            <summary class="at-drawer__row{% if t == 'sale' %} at-drawer__row--sale{% endif %}">
-              <span>{% if t == 'women' %}Womenswear{% elsif t == 'men' %}Menswear{% else %}{{ link.title }}{% endif %}</span>
-              {% render 'icon', name: 'chevron-down', class: 'at-icon at-icon--16' %}
-            </summary>
-            <ul class="at-drawer__sub">
-              {%- for child in link.links -%}
-                <li><a href="{{ child.url }}">{{ child.title }}</a></li>
-              {%- endfor -%}
-              <li><a class="at-drawer__all" href="{{ link.url }}">Shop all</a></li>
-            </ul>
-          </details>
-        {%- else -%}
-          <a class="at-drawer__row{% if t == 'sale' %} at-drawer__row--sale{% endif %}" href="{{ link.url }}"><span>{{ link.title }}</span></a>
-        {%- endif -%}
+          <details data-drawer-accordion><summary>{{ link.title | escape }}{% render 'icon', name: 'chevron-right' %}</summary>{%- for column in link.links -%}{%- if column.links.size > 0 -%}{%- for child in column.links -%}<a href="{{ child.url }}">{{ child.title | escape }}</a>{%- endfor -%}{%- else -%}<a href="{{ column.url }}">{{ column.title | escape }}</a>{%- endif -%}{%- endfor -%}</details>
+        {%- else -%}<a href="{{ link.url }}">{{ link.title | escape }}{% render 'icon', name: 'chevron-right' %}</a>{%- endif -%}
       {%- endfor -%}
-    </nav>
-    <div class="at-drawer__foot">
-      <a class="at-drawer__account" href="{{ routes.account_url }}">{% render 'icon', name: 'user', class: 'at-icon at-icon--18' %}<span>Sign in</span></a>
-      <form class="at-drawer__locale" method="post" action="{{ request.path }}">
-        <label class="sr-only" for="MobileDrawerLocale">Language</label>
-        {% render 'icon', name: 'globe', class: 'at-icon at-icon--18' %}
-        <select id="MobileDrawerLocale" name="locale" data-locale-select data-native-select>
-          {%- if localization.available_languages.size > 0 -%}
-            {%- for language in localization.available_languages -%}
-              <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.name }} ({{ language.iso_code | upcase }})</option>
-            {%- endfor -%}
-          {%- else -%}
-            <option value="en" selected>English (EN)</option>
-          {%- endif -%}
-        </select>
-        <span class="at-drawer__currency">USD</span>
-      </form>
-      <p class="at-drawer__ship">Shipping to Vietnam</p>
+        </nav>
+      {%- endfor -%}
     </div>
+    <h2 class="a-menu__account">{{ 'My account' | t }}</h2>
+    <a class="a-btn a-btn--solid" href="{% if customer == blank or settings.preview_signed_out %}{{ routes.account_login_url }}{% else %}{{ routes.account_url }}{% endif %}">{{ 'Sign in' | t }}</a>
+    <a class="a-btn" href="/account/register">{{ 'Register' | t }}</a>
+    {%- if localization.available_languages.size > 1 -%}
+      <select id="MobileDrawerLocale" data-locale-select data-path="{{ request.path }}" aria-label="{{ 'Language' | t }}">
+        {%- for language in localization.available_languages -%}<option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.name }}</option>{%- endfor -%}
+      </select>
+    {%- endif -%}
   </div>
 </div>
+

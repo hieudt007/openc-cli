@@ -1,61 +1,63 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: related-products.liquid (Related products)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (4): collections.all, product.collections.first, product.id, recommendations.products
+  Local assigns in source (2): overflow_index, visible_count
+  Content settings (2): heading[text], enable_lazy_load[checkbox]
+  data-* hooks (16): data-batch-size, data-button-hover-override, data-card-hover-override, data-lazy-batch-items, data-lazy-steps, data-load-label, data-loading-label, data-paginated-grid, data-pagination-label, data-pagination-loader, data-pagination-mode, data-pagination-progress, data-pagination-trigger, data-reveal, data-reveal-override, data-total-items
+  Custom elements (1): pagination-loader
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
 {{ 'sections/related-products.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  assign items = recommendations.products
-  if items == blank or items.size == 0
-    assign fallback_col = product.collections.first | default: collections.all
-    assign items = fallback_col.products
-  endif
-  assign total_eligible = 0
-  for item in items
-    unless item.id == product.id
-      assign total_eligible = total_eligible | plus: 1
-    endunless
-  endfor
-  assign initial_limit = 4
-  if section.settings.enable_lazy_load and total_eligible > 4
-    assign initial_limit = 4
-  endif
--%}
-{%- if total_eligible > 0 -%}
-  <div class="at-related" data-reveal>
-    <div class="at-container">
-      <div class="at-related__head">
-        <h2 class="at-title">{{ section.settings.heading | default: 'You may also like' | escape }}</h2>
-      </div>
-      <div class="at-related__grid" data-paginated-grid>
-        {%- assign visible_count = 0 -%}
-        {%- for item in items -%}
-          {%- unless item.id == product.id -%}
-            {%- if visible_count < initial_limit -%}
-              {%- assign visible_count = visible_count | plus: 1 -%}
-              {% render 'product-card', product: item %}
-            {%- endif -%}
-          {%- endunless -%}
-        {%- endfor -%}
-      </div>
-      {%- if section.settings.enable_lazy_load and total_eligible > initial_limit -%}
-        <pagination-loader class="at-related__loader" data-pagination-loader data-pagination-mode="load_more"
-          data-lazy-steps="3" data-batch-size="4" data-total-items="{{ total_eligible | escape }}">
-          <template data-lazy-batch-items>
-            {%- assign overflow_index = 0 -%}
-            {%- for item in items -%}
-              {%- unless item.id == product.id -%}
-                {%- assign overflow_index = overflow_index | plus: 1 -%}
-                {%- if overflow_index > initial_limit and overflow_index <= 12 -%}
-                  {% render 'product-card', product: item %}
-                {%- endif -%}
-              {%- endunless -%}
-            {%- endfor -%}
-          </template>
-          <button type="button" class="at-btn" data-pagination-trigger data-load-label="Load more" data-loading-label="Loading...">
-            <span data-pagination-label>Load more</span>
-          </button>
-          <span class="at-muted" data-pagination-progress>Showing {{ initial_limit | escape }} of {{ total_eligible | escape }}</span>
-        </pagination-loader>
-      {%- endif -%}
-    </div>
-  </div>
+
+{%- assign pool = recommendations.products -%}
+{%- if pool == blank or pool.size == 0 -%}
+  {%- assign handle = product.collections.first.handle -%}
+  {%- assign pool = collections[handle].products -%}
 {%- endif -%}
+{%- if pool.size < 2 -%}{%- assign pool = collections.all.products -%}{%- endif -%}
+{%- assign visible_count = 12 -%}
+{%- assign overflow_index = 0 -%}
+<div class="a-recs a-wrap" data-contract-section="related-products" data-reveal="none" data-reveal-override="true" data-button-hover-override="none" data-card-hover-override="none">
+  <div class="a-head">
+    <h2 class="a-title">{{ section.settings.heading | escape }}</h2>
+    {%- unless section.settings.enable_lazy_load -%}<a class="a-btn a-btn--sm" href="{{ product.collections.first.url | default: '/collections/all' }}">{{ 'Show more' | t }}</a>{%- endunless -%}
+  </div>
+  <ui-slider data-slider-engine="native">
+  <div class="a-recs__track" data-paginated-grid data-slider-track>
+    {%- for item in pool -%}
+      {%- if item.id != product.id and overflow_index < visible_count -%}
+        {%- assign overflow_index = overflow_index | plus: 1 -%}
+        <div class="a-recs__item">{% render 'product-card', product: item, show_quick_add: false, show_quick_view: false %}</div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+  <button type="button" class="a-car__arrow a-car__arrow--prev" data-slider-prev aria-label="{{ 'Previous' | t }}">{% render 'icon', name: 'chevron-left' %}</button><button type="button" class="a-car__arrow a-car__arrow--next" data-slider-next aria-label="{{ 'Next' | t }}">{% render 'icon', name: 'chevron-right' %}</button>
+  </ui-slider>
+  {%- if section.settings.enable_lazy_load -%}
+    <pagination-loader class="a-recs__loader" data-pagination-loader data-pagination-mode="{{ settings.pagination_mode | default: 'load_more' }}" data-lazy-steps="{{ settings.pagination_auto_load_steps | default: 0 }}" data-batch-size="4" data-total-items="{{ pool.size | minus: 1 }}">
+      <p data-pagination-progress></p>
+      <button type="button" class="a-btn" data-pagination-trigger data-load-label="{{ 'Show more' | t }}" data-loading-label="{{ 'Loading...' | t }}"><span data-pagination-label>{{ 'Show more' | t }}</span></button>
+      <template data-lazy-batch-items>
+        {%- assign overflow_index = 0 -%}
+        {%- for item in pool -%}
+          {%- if item.id != product.id -%}
+            {%- assign overflow_index = overflow_index | plus: 1 -%}
+            {%- if overflow_index > visible_count -%}<div class="a-recs__item">{% render 'product-card', product: item, show_quick_add: false, show_quick_view: false %}</div>{%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </template>
+    </pagination-loader>
+  {%- endif -%}
+</div>
+<script src="{{ 'rail-arrows.js' | asset_url }}" defer></script>
 
 {% schema %}
 {

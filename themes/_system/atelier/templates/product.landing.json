@@ -27,14 +27,13 @@
     "main": {
       "type": "main-product",
       "settings": {
-        "enable_sticky_info": true,
-        "image_zoom": "lightbox"
+        "enable_sticky_info": true
       },
       "blocks": {
         "vendor": {
           "type": "vendor",
           "settings": {
-            "show_label": false
+            "show_label": true
           }
         },
         "title": {
@@ -43,10 +42,24 @@
             "show_vendor": false
           }
         },
+        "rating": {
+          "type": "rating",
+          "settings": {
+            "show_zero_rating": false
+          }
+        },
         "price": {
           "type": "price",
           "settings": {
             "show_tax_note": true
+          }
+        },
+        "size_guide": {
+          "type": "popup",
+          "settings": {
+            "text": "Size guide",
+            "heading": "Size guide",
+            "content": "<p>Sizes follow European tailoring. Measure your chest under the arms. Between sizes, take the larger one.</p><table><thead><tr><th>Size</th><th>Chest (cm)</th><th>Waist (cm)</th><th>EU</th></tr></thead><tbody><tr><td>XS</td><td>82-86</td><td>62-66</td><td>34</td></tr><tr><td>S</td><td>87-91</td><td>67-71</td><td>36</td></tr><tr><td>M</td><td>92-96</td><td>72-76</td><td>38</td></tr><tr><td>L</td><td>97-102</td><td>77-82</td><td>40</td></tr></tbody></table>"
           }
         },
         "variants": {
@@ -60,49 +73,36 @@
             "show_stock_notify": true
           }
         },
-        "details_acc": {
-          "type": "description",
-          "settings": {
-            "heading": "The details",
-            "collapsible": true
-          }
-        },
-        "size_fit": {
+        "t1": {
           "type": "collapsible_tab",
           "settings": {
-            "heading": "Size & fit",
-            "icon": "none",
-            "content": "<p>True to size. Between sizes, take the larger size. Model wears size S.</p>",
-            "open_by_default": false
+            "heading": "Estimated delivery",
+            "icon": "truck",
+            "content": "<p>Standard delivery in 3–5 business days<br>Express delivery in 1–2 business days</p>",
+            "open_by_default": true
           }
         },
-        "delivery_acc": {
+        "t2": {
           "type": "collapsible_tab",
           "settings": {
-            "heading": "Delivery & returns",
-            "icon": "none",
-            "content": "<p>Estimated delivery 3–7 business days. Free returns within 14 days of delivery; duties are included in the price shown.</p>",
-            "open_by_default": false
+            "heading": "Free returns within 14 days",
+            "icon": "package",
+            "content": "<p>Return unused items in their original packaging within 14 days of delivery, free of charge.</p>",
+            "open_by_default": true
           }
         }
       },
       "block_order": [
         "vendor",
         "title",
+        "rating",
         "price",
+        "size_guide",
         "variants",
         "buy",
-        "details_acc",
-        "size_fit",
-        "delivery_acc"
+        "t1",
+        "t2"
       ]
-    },
-    "size-guide": {
-      "type": "size-guide",
-      "settings": {
-        "heading": "Size guide",
-        "intro": "<p>Find your size below. Measurements refer to body measurements, not the garment.</p>"
-      }
     },
     "highlights": {
       "type": "multicolumn",
@@ -168,33 +168,44 @@
         "description": {
           "type": "description",
           "settings": {
-            "heading": "Product details"
+            "heading": "The details"
           }
         },
         "specs": {
           "type": "specs",
           "settings": {
-            "heading": "Specifications"
+            "heading": "Composition and care"
+          }
+        },
+        "fit": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Size and fit",
+            "content": "<p>Fits true to size. See the size guide above for measurements.</p>",
+            "open_by_default": false
+          }
+        },
+        "delivery": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Delivery and returns",
+            "content": "<p>Orders are dispatched within 24 business hours with tracking. Returns are free within 14 days of delivery.</p>",
+            "open_by_default": false
           }
         },
         "faq": {
           "type": "faq",
           "settings": {
-            "heading": "Product FAQ"
-          }
-        },
-        "tags": {
-          "type": "tags",
-          "settings": {
-            "heading": "Tags"
+            "heading": "Questions and answers"
           }
         }
       },
       "block_order": [
         "description",
         "specs",
-        "faq",
-        "tags"
+        "fit",
+        "delivery",
+        "faq"
       ]
     },
     "faq": {
@@ -236,7 +247,7 @@
     "reviews": {
       "type": "product-reviews",
       "settings": {
-        "heading": "Reviews",
+        "heading": "Verified customer reviews",
         "enable_upload": true,
         "always_show": false
       }
@@ -244,8 +255,7 @@
     "related": {
       "type": "related-products",
       "settings": {
-        "heading": "You may also like",
-        "enable_lazy_load": false
+        "heading": "Pairs well with"
       }
     },
     "sticky-cart": {
@@ -254,8 +264,8 @@
         "show_on_desktop": true,
         "show_on_mobile": true,
         "always_visible": false,
-        "show_product_info": true,
-        "show_variant_picker": true,
+        "show_product_info": false,
+        "show_variant_picker": false,
         "show_quantity": false,
         "show_add_to_cart": true,
         "show_buy_now": false,
@@ -272,7 +282,6 @@
     "faq",
     "reviews",
     "main",
-    "size-guide",
     "related",
     "sticky-cart"
   ],

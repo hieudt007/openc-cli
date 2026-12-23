@@ -1,71 +1,68 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: sticky-cart.liquid (Sticky Add to Cart)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (17): product.available, product.avgRating, product.compare_at_price, product.featured_image, product.has_only_default_variant, product.id, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviews.size, product.selected_or_first_available_variant, product.title, product.variants, product.variants.first, product.variants.size, routes.checkout_url, section.id
+  Local assigns in source (1): v_img
+  Content settings (9): show_on_desktop[checkbox], show_on_mobile[checkbox], always_visible[checkbox], show_product_info[checkbox], show_variant_picker[checkbox], show_quantity[checkbox], show_add_to_cart[checkbox], show_buy_now[checkbox], show_rating[checkbox]
+  data-* hooks (27): data-add-text, data-always-visible, data-available, data-button-hover-override, data-buy-text, data-checkout-url, data-compare-raw, data-image-src, data-options, data-price-raw, data-product-id, data-qty-step, data-reveal, data-reveal-override, data-soldout-text, data-sticky-add, data-sticky-add-label, data-sticky-buy-label, data-sticky-buy-now, data-sticky-cart, data-sticky-compare, data-sticky-img, data-sticky-price, data-sticky-qty, data-sticky-variant, data-variant-id, data-visible
+  Custom elements (1): quantity-input
+  IDs to emit (0): -
+  API endpoints (1): /checkout
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/sticky-cart.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
-  assign rating_val = product.metafields.reviews.rating.value | default: product.avgRating
-  assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size | default: 0
-  assign v_img = current_variant.featured_image | default: product.featured_image
--%}
-<div class="at-sticky{% unless section.settings.show_on_desktop %} at-sticky--no-desktop{% endunless %}{% unless section.settings.show_on_mobile %} at-sticky--no-mobile{% endunless %}"
-  data-sticky-cart data-product-id="{{ product.id | escape }}"
-  data-always-visible="{{ section.settings.always_visible | default: false }}"
-  data-checkout-url="{{ routes.checkout_url | default: '/checkout' | escape }}"
-  aria-hidden="true">
-  <div class="at-container at-sticky__inner">
+
+{%- assign variant = product.selected_or_first_available_variant | default: product.variants.first -%}
+{%- assign is_available = product.available -%}
+{%- if product.variants.size > 0 -%}
+  {%- assign is_available = false -%}
+  {%- for v in product.variants -%}{%- if v.available -%}{%- assign is_available = true -%}{%- endif -%}{%- endfor -%}
+{%- elsif product.stock == 0 -%}
+  {%- assign is_available = false -%}
+{%- elsif is_available != false -%}
+  {%- assign is_available = true -%}
+{%- endif -%}
+{%- assign multi = false -%}
+{%- if product.variants.size > 1 and product.has_only_default_variant != true and is_available -%}{%- assign multi = true -%}{%- endif -%}
+{%- assign variant_id = variant.id | default: product.id -%}
+<div class="a-sticky{% unless section.settings.show_on_desktop %} a-sticky--no-desktop{% endunless %}{% unless section.settings.show_on_mobile %} a-sticky--no-mobile{% endunless %}" data-contract-section="sticky-cart" data-sticky-cart data-always-visible="{{ section.settings.always_visible }}" data-checkout-url="{{ routes.checkout_url | default: '/checkout' }}"{% unless multi %} data-product-id="{{ variant_id }}"{% endunless %} aria-hidden="true" data-reveal="none" data-reveal-override="true" data-button-hover-override="none">
+  <div class="a-sticky__inner a-wrap">
     {%- if section.settings.show_product_info -%}
-      <div class="at-sticky__info">
-        {%- if v_img != blank -%}
-          <img class="at-sticky__img" data-sticky-img src="{{ v_img | image_url: width: 160 | escape }}" alt="">
-        {%- endif -%}
-        <div class="at-sticky__meta">
-          <span class="at-sticky__title">{{ product.title | escape }}</span>
-          <span class="at-sticky__price-row">
-            <span data-sticky-price>{{ current_variant.price | default: product.price | money | escape }}</span>
-            <span class="at-sticky__compare" data-sticky-compare {% unless current_variant.compare_at_price > current_variant.price %}hidden{% endunless %}>{{ current_variant.compare_at_price | money | escape }}</span>
-            {%- if section.settings.show_rating and rating_count > 0 -%}
-              <span class="at-muted"><span class="at-icon at-sticky__star">{% icon 'star' %}</span>{{ rating_val | round: 1 | escape }} ({{ rating_count | escape }})</span>
-            {%- endif -%}
-          </span>
+      <div class="a-sticky__info">
+        {%- if product.featured_image != blank -%}<img data-sticky-img src="{{ product.featured_image | image_url: width: 120 }}" alt="" width="48" height="64">{%- endif -%}
+        <div>
+          <p class="a-sticky__title">{{ product.title | escape }}</p>
+          <p><s data-sticky-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s> <strong data-sticky-price>{{ product.price | money }}</strong>
+          {%- if section.settings.show_rating -%}
+            {%- assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size | default: 0 -%}
+            {%- if rating_count > 0 %} <span>★ {{ product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value | default: product.avgRating }} ({{ rating_count }})</span>{% endif -%}
+          {%- endif -%}</p>
         </div>
       </div>
     {%- endif -%}
-    <div class="at-sticky__actions">
-      {%- if section.settings.show_variant_picker and product.variants.size > 1 -%}
-        <label class="sr-only" for="StickyVariant-{{ section.id }}">Select variant</label>
-        <select id="StickyVariant-{{ section.id }}" class="at-sticky__select" data-sticky-variant>
-          {%- for variant in product.variants -%}
-            <option value="{{ variant.id | escape }}"
-              data-options="{{ variant.options | join: '||' | escape }}"
-              data-available="{{ variant.available }}"
-              data-price-raw="{{ variant.price | escape }}"
-              data-compare-raw="{{ variant.compare_at_price | default: 0 | escape }}"
-              data-image-src="{% if variant.featured_image != blank %}{{ variant.featured_image | image_url: width: 160 | escape }}{% endif %}"
-              {% if variant.id == current_variant.id %}selected{% endif %}
-              {% unless variant.available %}disabled{% endunless %}>
-              {{ variant.title | escape }}{% unless variant.available %} — Sold out{% endunless %}
-            </option>
+    <div class="a-sticky__actions">
+      {%- if section.settings.show_variant_picker and multi -%}
+        <select data-sticky-variant aria-label="{{ 'Select size' | t }}">
+          <option value="" disabled selected>{{ 'Select size' | t }}</option>
+          {%- for v in product.variants -%}
+            {%- assign v_img = v.featured_image.src | default: v.featured_image -%}
+            <option value="{{ v.id }}" data-options="{{ v.options | join: '||' | escape }}" data-available="{{ v.available }}" data-price-raw="{{ v.price }}" data-compare-raw="{{ v.compare_at_price }}" data-image-src="{{ v_img }}"{% if v.available == false %} disabled{% endif %}>{{ v.title | escape }}</option>
           {%- endfor -%}
         </select>
       {%- endif -%}
       {%- if section.settings.show_quantity -%}
-        <div class="at-sticky__qty"><quantity-input>
-          <button type="button" aria-label="Decrease quantity" data-qty-step="-1"><span class="at-icon">{% icon 'minus' %}</span></button>
-          <input type="number" value="1" min="1" aria-label="Quantity" data-sticky-qty>
-          <button type="button" aria-label="Increase quantity" data-qty-step="1"><span class="at-icon">{% icon 'plus' %}</span></button>
-        </quantity-input></div>
+        <quantity-input class="cart-qty"><button type="button" data-qty-step="-1" aria-label="{{ 'Decrease quantity' | t }}">−</button><input type="number" value="1" min="1" data-sticky-qty aria-label="{{ 'Quantity' | t }}"><button type="button" data-qty-step="1" aria-label="{{ 'Increase quantity' | t }}">+</button></quantity-input>
       {%- endif -%}
-      {%- if section.settings.show_add_to_cart != false -%}
-        <button type="button" class="at-btn at-btn--dark at-sticky__add" data-sticky-add
-          data-variant-id="{{ current_variant.id | escape }}" data-add-text="Add To Bag" data-soldout-text="Sold out"
-          {% if current_variant.available == false or product.available == false %}disabled{% endif %}>
-          <span data-sticky-add-label>{% if current_variant.available == false or product.available == false %}Sold out{% else %}Add To Bag{% endif %}</span>
-        </button>
+      {%- if section.settings.show_add_to_cart -%}
+        <button type="button" class="a-btn a-btn--solid" data-sticky-add data-variant-id="{% unless multi %}{{ variant_id }}{% endunless %}" data-add-text="{{ 'Add to bag' | t }}" data-soldout-text="{{ 'Sold out' | t }}"{% unless is_available %} disabled{% endunless %}><span data-sticky-add-label>{% if is_available %}{{ 'Add to bag' | t }}{% else %}{{ 'Sold out' | t }}{% endif %}</span></button>
       {%- endif -%}
-      {%- if section.settings.show_buy_now -%}
-        <button type="button" class="at-btn at-sticky__buy" data-sticky-buy-now
-          data-variant-id="{{ current_variant.id | escape }}" data-buy-text="Buy now" data-soldout-text="Sold out"
-          {% if current_variant.available == false or product.available == false %}disabled{% endif %}>
-          <span data-sticky-buy-label>Buy now</span>
-        </button>
+      {%- if section.settings.show_buy_now and is_available -%}
+        <button type="button" class="a-btn a-sticky__buy" data-sticky-buy-now data-variant-id="{% unless multi %}{{ variant_id }}{% endunless %}" data-buy-text="{{ 'Buy now' | t }}" data-soldout-text="{{ 'Sold out' | t }}"><span data-sticky-buy-label>{{ 'Buy now' | t }}</span></button>
       {%- endif -%}
     </div>
   </div>

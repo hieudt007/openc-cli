@@ -1,0 +1,7 @@
+{% comment %} Category links for listing pages: items (collections), current (url to skip), class_name. {% endcomment %}
+{%- assign departments = '' -%}
+{%- for link in linklists['departments'].links -%}{%- assign departments = departments | append: link.url | append: ' ' -%}{%- endfor -%}
+{%- assign departments = departments | split: ' ' -%}
+{%- for item in items -%}
+  {%- if item.url != current and item.handle != 'all' and item.products_count > 0 -%}{%- unless departments contains item.url -%}<a class="{{ class_name }}" href="{{ item.url }}">{{ item.title | escape }}</a>{%- endunless -%}{%- endif -%}
+{%- endfor -%}

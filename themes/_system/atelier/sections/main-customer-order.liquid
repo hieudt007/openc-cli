@@ -1,76 +1,56 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-customer-order.liquid (Customer order)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (17): order.created_at, order.financial_status, order.fulfillment_status, order.line_items, order.name, order.order_number, order.payment_method, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, routes.account_url
+  Local assigns in source (0): -
+  Content settings (1): heading[text]
+  data-* hooks (3): data-button-hover-override, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/main-customer-order.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  if order == blank and customer.orders.size > 0
-    assign order = customer.orders.first
-  endif
--%}
-<section class="cor" data-reveal data-reveal-override="" data-button-hover-override="">
-  <div class="at-container">
-    {%- if order == blank -%}
-      <div class="cor-empty">
-        <h1>No order found</h1>
-        <p>We could not find this order.</p>
-        <a class="at-btn at-btn--dark" href="{{ routes.account_url | default: '/account' }}">Back to account</a>
-      </div>
-    {%- else -%}
-      <div class="cor-inner">
-        <a class="cor-back" href="{{ routes.account_url | default: '/account' }}">
-          {% icon 'chevron-left' %}
-          Back to account
-        </a>
-        <h1>{{ section.settings.heading | default: 'Order' | escape }} {{ order.name | default: order.order_number | escape }}</h1>
-        <p class="cor-meta">
-          {%- if order.created_at != blank -%}Placed {{ order.created_at | date: '%d %b %Y' }}{% endif -%}
-          {%- if order.financial_status != blank -%} · Payment {{ order.financial_status | replace: '_', ' ' | capitalize }}{% endif -%}
-          {%- if order.fulfillment_status != blank -%} · {{ order.fulfillment_status | replace: '_', ' ' | capitalize }}{% endif -%}
-        </p>
-
-        <div class="cor-block">
-          <h2>Items</h2>
-          {%- for item in order.line_items -%}
-            <div class="cor-item">
-              <span class="cor-item-media">
-                {%- if item.image != blank -%}<img src="{{ item.image.src | default: item.image }}" alt="{{ item.title | default: item.product_title | escape }}" loading="lazy">{%- endif -%}
-                <span class="cor-item-qty">{{ item.quantity }}</span>
-              </span>
-              <div>
-                <p class="cor-item-title">{{ item.title | default: item.product_title | escape }}</p>
-                {%- if item.variant_title != blank and item.variant_title != 'Default Title' -%}<p class="cor-item-variant">{{ item.variant_title | escape }}</p>{%- endif -%}
-              </div>
-              <p class="cor-item-price">{{ item.line_price | default: item.price | money }}</p>
-            </div>
-          {%- endfor -%}
-        </div>
-
-        <div class="cor-block cor-totals">
-          <div class="cor-row"><span>Subtotal</span><strong>{{ order.subtotal_price | money }}</strong></div>
-          {%- if order.total_discounts > 0 -%}<div class="cor-row"><span>Discount</span><strong>-{{ order.total_discounts | money }}</strong></div>{%- endif -%}
-          <div class="cor-row"><span>Shipping</span><strong>{% if order.total_shipping_price > 0 %}{{ order.total_shipping_price | money }}{% else %}Free{% endif %}</strong></div>
-          <div class="cor-row cor-row--total"><span>Total</span><strong>{{ order.total_price | money }}</strong></div>
-        </div>
-
-        <div class="cor-block cor-cols">
-          <div>
-            <h2>Delivery</h2>
-            {%- if order.shipping_address != blank -%}
-              <p>
-                {%- if order.shipping_address.name != blank -%}<strong>{{ order.shipping_address.name | escape }}</strong><br>{%- endif -%}
-                {{ order.shipping_address.address1 | escape }}{% if order.shipping_address.province != blank %}, {{ order.shipping_address.province | escape }}{% endif %}
-                {%- if order.shipping_address.phone != blank -%}<br>{{ order.shipping_address.phone | escape }}{%- endif -%}
-              </p>
-            {%- else -%}
-              <p>Delivery details will be confirmed by email.</p>
-            {%- endif -%}
-          </div>
-          <div>
-            <h2>Payment</h2>
-            <p>{% if order.payment_method != blank or order.paymentMethod != blank %}<strong>{{ order.payment_method | default: order.paymentMethod | replace: '_', ' ' | capitalize }}</strong><br>{% endif %}{% if order.financial_status != blank %}{{ order.financial_status | replace: '_', ' ' | capitalize }}{% endif %}</p>
-          </div>
-        </div>
-      </div>
-    {%- endif -%}
-  </div>
-</section>
+<div class="a-ord a-wrap" data-contract-section="main-customer-order" data-reveal="none" data-reveal-override="true" data-button-hover-override="none">
+  <a class="a-ord__back" href="{{ routes.account_url }}">{% render 'icon', name: 'chevron-left' %}{{ 'Back to my account' | t }}</a>
+  {%- if order -%}
+    <h1>{{ section.settings.heading | escape }} {{ order.name | default: order.order_number | escape }}</h1>
+    <p class="a-ord__meta">{{ order.created_at | date: '%d/%m/%Y' }}</p>
+    <dl class="a-ord__status">
+      <div><dt>{{ 'Payment status' | t }}</dt><dd>{% case order.financial_status %}{% when 'paid' %}{{ 'Paid' | t }}{% when 'pending' %}{{ 'Payment pending' | t }}{% else %}{{ order.financial_status | default: '—' | escape }}{% endcase %}</dd></div>
+      <div><dt>{{ 'Fulfilment status' | t }}</dt><dd>{% case order.fulfillment_status %}{% when 'fulfilled' %}{{ 'Shipped' | t }}{% when 'partial' %}{{ 'Partially shipped' | t }}{% else %}{{ 'Processing' | t }}{% endcase %}</dd></div>
+      <div><dt>{{ 'Payment method' | t }}</dt><dd>{% case order.payment_method %}{% when 'cod' %}{{ 'Cash on delivery' | t }}{% when 'bank_transfer' %}{{ 'Bank transfer' | t }}{% else %}{{ order.payment_method | default: '—' | escape }}{% endcase %}</dd></div>
+    </dl>
+    <div class="a-ord__grid">
+      <ul class="a-ord__lines">
+        {%- for item in order.line_items -%}
+          <li>
+            <span class="a-ord__media">{% if item.image != blank %}<img src="{{ item.image | image_url: width: 300 }}" alt="">{% endif %}</span>
+            <span class="a-ord__name">{{ item.title | escape }}<small>{{ 'Qty' | t }}: {{ item.quantity }}</small></span>
+            <span>{{ item.line_price | money }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+      <aside>
+        <p class="a-ord__row"><span>{{ 'Subtotal' | t }}</span><span>{{ order.subtotal_price | money }}</span></p>
+        {%- if order.total_discounts > 0 -%}<p class="a-ord__row"><span>{{ 'Discount' | t }}</span><span>-{{ order.total_discounts | money }}</span></p>{%- endif -%}
+        <p class="a-ord__row"><span>{{ 'Shipping' | t }}</span><span>{% if order.total_shipping_price > 0 %}{{ order.total_shipping_price | money }}{% else %}{{ 'Free' | t }}{% endif %}</span></p>
+        <p class="a-ord__row a-ord__total"><span>{{ 'Total' | t }}</span><span>{{ order.total_price | money }}</span></p>
+        {%- if order.shipping_address -%}
+          <h2>{{ 'Delivery address' | t }}</h2>
+          <p>{{ order.shipping_address.name | escape }}<br>{{ order.shipping_address.phone | escape }}<br>{{ order.shipping_address.address1 | escape }}{% if order.shipping_address.province != blank %}, {{ order.shipping_address.province | escape }}{% endif %}</p>
+        {%- endif -%}
+      </aside>
+    </div>
+  {%- else -%}
+    <h1>{{ 'Order not found' | t }}</h1>
+  {%- endif -%}
+</div>
 
 {% schema %}
 {

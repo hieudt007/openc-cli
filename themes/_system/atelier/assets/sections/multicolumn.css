@@ -1,16 +1,21 @@
-
-.at-multi{padding-block:calc(var(--space-1) * 8)}
-.at-multi__head{display:grid;gap:calc(var(--space-1) * 1.5);margin-bottom:calc(var(--space-1) * 8)}
-.at-multi__sub{color:var(--token-text-secondary)}
-.at-multi__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--space-1) * 6)}
-.at-multi__col{border-top:var(--border-hairline) solid var(--token-border);padding-top:calc(var(--space-1) * 5);display:grid;align-content:start;gap:calc(var(--space-1) * 2.5)}
-.at-multi__media{aspect-ratio:var(--aspect-4-3);background:var(--token-surface);overflow:hidden}
-.at-multi__media img{width:100%;height:100%;object-fit:cover}
-.at-multi__icon{width:calc(var(--space-1) * 5);height:calc(var(--space-1) * 5)}
-.at-multi__title{font-size:var(--font-size-16px);font-weight:var(--font-weight-medium)}
-.at-multi__text{color:var(--token-text-secondary);font-size:var(--font-size-14px);line-height:1.55}
-@media(max-width:749px){
- .at-multi{padding-block:calc(var(--space-1) * 5)}
- .at-multi__grid{grid-template-columns:repeat(2,1fr);gap:calc(var(--space-1) * 6) calc(var(--space-1) * 4)}
- .at-multi__head{margin-bottom:calc(var(--space-1) * 5)}
-}
+.a-help{margin-top:calc(var(--space-1) * 19);margin-bottom:calc(var(--space-1) * 13.5)}
+.a-help__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--space-1) * 6)}
+.a-help__box{border:var(--border-hairline) solid var(--token-rule-strong);padding:calc(var(--space-1) * 4);font-size:var(--font-size-base)}
+.a-help__box svg{width:1.25rem;height:1.25rem}
+.a-help__box h3{margin:calc(var(--space-1) * 2) 0}
+.a-help__box p{margin:0}
+@media(max-width:56.25rem){.a-help{margin-top:calc(var(--space-1) * 12)}.a-help__grid{grid-template-columns:1fr;gap:calc(var(--space-1) * 3)}}
+@media(min-width:901px){.a-help{margin-top:calc(var(--space-1) * 27)}}
+.a-help__box h3{display:block;text-transform:uppercase;font-size:var(--font-size-base)}
+.a-help__box svg{display:block}
+.a-help__box h3{margin:calc(var(--space-1) * 1.5) 0 0;font-weight:var(--font-weight-normal)}
+.a-help__box{font-size:var(--font-size-15)}
+@media(max-width:56.25rem){.a-help{margin-top:calc(var(--space-1) * 35);margin-bottom:calc(var(--space-1) * 6)}.a-help__grid{gap:calc(var(--space-1) * 4)}}
+.a-help{margin-top:var(--space-16)}
+@media(max-width:56.25rem){.a-help{margin-top:var(--space-12)}}
+.a-help h2{margin-bottom:var(--space-6)}
+@media(max-width:56.25rem){.a-help{margin-bottom:var(--space-12)}}
+/* The chat box opens the chat from anywhere inside it. */
+.a-help__box:has(a[href="#CustomerChatDrawer"]){position:relative}
+.a-help__box a[href="#CustomerChatDrawer"]{color:inherit;text-decoration:none}
+.a-help__box a[href="#CustomerChatDrawer"]::after{content:"";position:absolute;inset:0}

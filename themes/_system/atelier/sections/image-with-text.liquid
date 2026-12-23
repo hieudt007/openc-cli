@@ -1,27 +1,38 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: image-with-text.liquid (Image with text)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (7): block.shopify_attributes, block.type, product.featured_image, product.images, routes.all_products_collection_url, section.blocks, section.id
+  Local assigns in source (0): -
+  Content settings (6): image[image_picker], eyebrow[text], heading[text], text[richtext], button_label[text], button_link[url]
+  Block custom_liquid (1): custom_liquid[liquid]
+  data-* hooks (5): data-banner, data-banner-media, data-hover, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/image-with-text.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  assign promo_image = section.settings.image | default: product.featured_image
--%}
-<section class="at-promo" id="promo-{{ section.id }}" data-reveal data-reveal-override data-banner data-hover aria-label="{{ section.settings.heading | escape }}">
-  <div class="at-container at-promo__grid">
-    <div class="at-promo__media" data-banner-media>
-      {%- if promo_image != blank -%}
-        <img src="{{ promo_image | image_url: width: 1400 | escape }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
-      {%- elsif product.images.first != blank -%}
-        <img src="{{ product.images.first | image_url: width: 1400 | escape }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
-      {%- endif -%}
-    </div>
-    <div class="at-promo__copy">
-      {%- if section.settings.eyebrow != blank -%}<p class="at-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
-      <h2 class="at-promo__heading">{{ section.settings.heading | escape }}</h2>
-      {%- if section.settings.text != blank -%}<div class="at-promo__text">{{ section.settings.text }}</div>{%- endif -%}
-      {%- if section.settings.button_label != blank -%}<a class="at-btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url | escape }}">{{ section.settings.button_label | escape }}</a>{%- endif -%}
-      {%- for block in section.blocks -%}
-        {%- if block.type == 'custom_liquid' -%}<div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>{%- endif -%}
-      {%- endfor -%}
-    </div>
+
+<div class="a-imgtext a-wrap" data-contract-section="image-with-text" data-reveal="none" data-reveal-override="true" data-hover="none" data-banner>
+  <div class="a-imgtext__media" data-banner-media>
+    {%- assign media = section.settings.image | default: product.featured_image | default: product.images.first | default: page.cover_image -%}
+    {%- if media != blank -%}<img src="{{ media | image_url: width: 1200 }}" alt="{{ section.settings.heading | escape }}" loading="lazy">{%- endif -%}
   </div>
-</section>
+  <div class="a-imgtext__copy">
+    {%- if section.settings.eyebrow != blank -%}<span class="a-label">{{ section.settings.eyebrow | escape }}</span>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    {{ section.settings.text }}
+    {%- if section.settings.button_label != blank -%}<a class="a-btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label | escape }}</a>{%- endif -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'custom_liquid' -%}<div id="Block-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>{%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
 
 {% schema %}
 {

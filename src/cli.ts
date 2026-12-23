@@ -515,6 +515,8 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
     // is present or the section's always_show is on). Add a key here only
     // together with its stub, so a gated section never renders broken.
     active_plugins: ["product-review"],
+    // Shop setting "sign in to review": `OPENC_REVIEW_REQUIRE_LOGIN=1 openc serve ...` previews it.
+    product_reviews: { require_login: process.env.OPENC_REVIEW_REQUIRE_LOGIN === "1" },
     routes: {
       root_url: "/",
       all_products_collection_url: "/collections/all",

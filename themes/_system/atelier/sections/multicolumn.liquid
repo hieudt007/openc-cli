@@ -1,31 +1,37 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: multicolumn.liquid (Multicolumn)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (3): block.shopify_attributes, routes.all_products_collection_url, section.blocks
+  Local assigns in source (0): -
+  Content settings (2): heading[text], subheading[text]
+  Block column (6): image[image_picker], icon[select], heading[text], text[richtext], link_label[text], link[url]
+  data-* hooks (5): data-card-hover-override, data-card-media, data-product-card, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/multicolumn.css' | asset_url | stylesheet_tag }}
-<section class="at-multi" data-reveal data-reveal-override data-card-hover-override aria-label="{{ section.settings.heading | default: 'Why shop with us' | escape }}">
-  <div class="at-container">
-    <div class="at-multi__head">
-      <h2 class="at-title">{{ section.settings.heading | default: 'Why shop with us' | escape }}</h2>
-      {%- if section.settings.subheading != blank -%}<p class="at-multi__sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
-    </div>
-    <div class="at-multi__grid">
-      {%- for block in section.blocks -%}
-        <div class="at-multi__col" data-product-card {{ block.shopify_attributes }}>
-          {%- if block.settings.image != blank -%}
-            <div class="at-multi__media" data-card-media><img src="{{ block.settings.image | image_url: width: 800 | escape }}" alt="{{ block.settings.heading | escape }}" loading="lazy"></div>
-          {%- elsif block.settings.icon != blank -%}
-            {%- case block.settings.icon -%}
-            {%- when 'truck' -%}<span class="at-icon at-multi__icon">{% icon 'truck' %}</span>
-            {%- when 'shield-check' -%}<span class="at-icon at-multi__icon">{% icon 'shield-check' %}</span>
-            {%- when 'check-circle' -%}<span class="at-icon at-multi__icon">{% icon 'check-circle' %}</span>
-            {%- when 'star' -%}<span class="at-icon at-multi__icon">{% icon 'star' %}</span>
-            {%- endcase -%}
-          {%- endif -%}
-          <h3 class="at-multi__title">{{ block.settings.heading | escape }}</h3>
-          {%- if block.settings.text != blank -%}<div class="at-multi__text">{{ block.settings.text }}</div>{%- endif -%}
-          {%- if block.settings.link_label != blank -%}<a class="at-link" href="{{ block.settings.link | default: routes.all_products_collection_url | escape }}">{{ block.settings.link_label | escape }}</a>{%- endif -%}
-        </div>
-      {%- endfor -%}
-    </div>
+
+<div class="a-help a-wrap" data-contract-section="multicolumn" data-reveal="none" data-reveal-override="true" data-card-hover-override="none">
+  {%- if section.settings.heading != blank -%}<h2 class="a-title">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+  {%- if section.settings.subheading != blank -%}<p>{{ section.settings.subheading | escape }}</p>{%- endif -%}
+  <div class="a-help__grid">
+    {%- for block in section.blocks -%}
+      <div class="a-help__box" data-product-card {{ block.shopify_attributes }}>
+        {%- if block.settings.image != blank -%}<img data-card-media src="{{ block.settings.image | image_url: width: 600 }}" alt="">{%- elsif block.settings.icon != blank -%}<span data-card-media>{% icon block.settings.icon %}</span>{%- endif -%}
+        <h3 class="a-label">{{ block.settings.heading | escape }}</h3>
+        {{ block.settings.text }}
+        {%- if block.settings.link_label != blank -%}<a href="{{ block.settings.link | default: routes.all_products_collection_url }}">{{ block.settings.link_label | escape }}</a>{%- endif -%}
+      </div>
+    {%- endfor -%}
   </div>
-</section>
+</div>
 
 {% schema %}
 {

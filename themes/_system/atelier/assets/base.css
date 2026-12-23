@@ -1,25 +1,127 @@
-/* Atelier base primitives: reset + shared controls only. Section layout lives in assets/sections/*.css. */
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--token-bg);color:var(--token-text);font-family:var(--token-font-body);font-size:var(--font-size-14px);line-height:1.45;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;padding:0}ul,ol{margin:0;padding:0;list-style:none}h1,h2,h3,h4,p{margin:0}
-.at-container{width:100%;max-width:calc(var(--space-1) * 360);margin-inline:auto;padding-inline:var(--page-pad)}
-.at-section{padding-block:var(--section-space)}
-.at-eyebrow{font-size:var(--font-size-12px);letter-spacing:var(--tracking-08em);text-transform:uppercase;color:var(--token-text-secondary)}
-.at-title{font-family:var(--token-font-heading);font-size:var(--font-size-24px);line-height:1.2;font-weight:var(--font-weight-medium)}
-.at-btn{display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--space-1) * 2);min-height:var(--btn-small-h);padding:0 calc(var(--space-1) * 4.5);border:var(--border-hairline) solid var(--token-text);border-radius:var(--token-radius);font-size:var(--font-size-14px);font-weight:var(--font-weight-medium);background:var(--color-fff);color:var(--token-text);transition:background var(--duration-180ms),color var(--duration-180ms),border-color var(--duration-180ms)}
-.at-btn:hover{background:var(--token-text);color:var(--color-fff)}.at-btn--dark{background:var(--token-text);color:var(--color-fff)}.at-btn--dark:hover{background:var(--color-333)}
-.at-btn--primary{width:100%;min-height:var(--btn-primary-h);font-size:var(--font-size-15px)}.at-btn--ghost{border-color:transparent}.at-btn--ghost:hover{background:var(--token-surface);color:var(--token-text)}
-.at-link{text-decoration:underline;text-underline-offset:3px}.at-link:hover{color:var(--token-text-secondary)}
-.at-input,.at-select,.at-textarea{width:100%;min-height:calc(var(--space-1) * 12);padding:calc(var(--space-1) * 3) calc(var(--space-1) * 3.5);border:var(--border-hairline) solid var(--color-bdbdbd);border-radius:var(--token-radius);background:var(--color-fff);outline:none}
-.at-input:focus,.at-select:focus,.at-textarea:focus{border-color:var(--token-text)}
-.at-field{display:grid;gap:calc(var(--space-1) * 1.5)}.at-label{font-size:var(--font-size-13px);font-weight:var(--font-weight-medium)}.at-muted{color:var(--token-text-secondary)}.at-sale{color:var(--token-sale)}
-.at-icon{width:var(--icon-size);height:var(--icon-size);flex:none}.at-icon svg{width:100%;height:100%;display:block}
-.sr-only{position:absolute!important;width:calc(var(--space-1) * 0.25);height:calc(var(--space-1) * 0.25);padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.hidden{display:none!important}.overflow-hidden{overflow:hidden!important}
-[data-overlay]{position:fixed;inset:0;z-index:var(--z-80);visibility:hidden;pointer-events:none}
-[data-overlay]::before{content:"";position:absolute;inset:0;background:var(--color-rgba-17-17-17-45);opacity:0;transition:opacity var(--duration-250ms)}
-[data-overlay][data-open="true"]{visibility:visible;pointer-events:auto}
-[data-overlay][data-open="true"]::before{opacity:1}
-[data-overlay-panel]{position:relative;z-index:1;background:var(--color-fff);transition:transform var(--duration-320ms) var(--ease-default),opacity var(--duration-250ms)}
-@media(max-width:749px){.at-title{font-size:var(--font-size-20px)}.at-btn{padding-inline:calc(var(--space-1) * 3.5)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* Minimal primitives. The agent replaces/extends these from the
+   reference site; do not restore a sample theme base.css wholesale. */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--token-bg); color: var(--token-text);
+  font-family: var(--token-font-body); }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+
+/* Atelier primitives: flat catalogue, square edges, weight 400. */
+body { font-size:var(--font-size-base); line-height: 1.5; }
+.a-wrap { padding-left:var(--a-gutter); padding-right:var(--a-gutter); }
+.a-label { display: inline-block; font-size:var(--font-size-base); font-weight:var(--font-weight-normal); }
+.a-title { margin:0; font-size:var(--font-size-lg); line-height:var(--line-height-normal); font-weight:var(--font-weight-normal); }
+.a-head { display: flex; justify-content: space-between; align-items: center; gap:calc(var(--space-1) * 4); min-height:2rem; margin-bottom:calc(var(--space-1) * 3); }
+.a-head p { margin:calc(var(--space-1) * 1) 0 0; }
+.a-btn { display: inline-flex; align-items: center; justify-content: center; height:2.75rem; padding:0 calc(var(--space-1) * 4); border:var(--border-hairline) solid var(--token-text); border-radius: 0; background: transparent; color: var(--token-text); font: inherit; font-weight:var(--font-weight-medium); font-size:var(--font-size-15); text-decoration: none; cursor: pointer; }
+.a-btn--sm { height:2rem; white-space: nowrap; }
+.a-btn--solid { background: var(--token-accent); color: var(--token-accent-fg); }
+.a-icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width:2rem; height:2rem; padding:0; border: 0; background: none; color: inherit; cursor: pointer; }
+.a-icon-btn svg, .a-search svg { width:1.25rem; height:1.25rem; flex: none; stroke-width: 1.25; }
+/* The count sits in the body of the bag icon, which is drawn a little below the middle. */
+.a-count { position: absolute; top:50%; left:50%; transform:translate(-50%, calc(-50% + var(--border-emphasis))); font-size:var(--font-size-3xs); line-height:1; }
+.a-sr { position: absolute; width:0.0625rem; height:0.0625rem; overflow: hidden; clip-path: inset(50%); }
+:focus-visible { outline:var(--border-emphasis) solid var(--token-link); outline-offset:var(--border-emphasis); }
+/* Content column caps at 1440px + gutters; backgrounds stay full bleed. */
+.a-wrap, .a-hero { width: 100%; max-width: var(--page-max); margin-left: auto; margin-right: auto; }
+/* plugin-ui hides the native <select> with this class. */
+.sr-only { position:absolute; width:var(--border-hairline); height:var(--border-hairline); overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.a-title { font-size:var(--font-size-22); }
+.a-btn { font-weight:var(--font-weight-bold); }
+@media(max-width:56.25rem){.a-title{font-size:var(--font-size-lg)}}
+/* plugin-ui custom select (footer language picker). */
+ui-select { position:relative; display:inline-block; }
+.ui-select__trigger { display:inline-flex; align-items:center; gap:calc(var(--space-1) * 1.5); padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+.ui-select__trigger svg, .ui-select__option svg { width:0.875rem; height:0.875rem; }
+.ui-select__popup { position:absolute; left:0; top:100%; z-index:var(--z-dropdown); min-width:10rem; padding:var(--space-1) 0; background:var(--token-bg); border:var(--border-hairline) solid var(--token-border); }
+ui-select[data-placement="top"] .ui-select__popup { top:auto; bottom:100%; }
+.ui-select__popup[hidden] { display:none; }
+.ui-select__option { display:flex; width:100%; align-items:center; justify-content:space-between; gap:calc(var(--space-1) * 4); padding:calc(var(--space-1) * 2) calc(var(--space-1) * 3); border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.ui-select__option:hover, .ui-select__option:focus-visible { background:var(--token-surface); }
+.ui-select__option[aria-selected="true"] { font-weight:var(--font-weight-bold); }
+/* Overlays: visibility follows plugin-ui data-open. */
+.hidden { display:none; }
+.a-ov { position:fixed; inset:0; z-index:var(--z-drawer); visibility:hidden; }
+.a-ov[data-open="true"] { visibility:visible; }
+.a-ov__scrim { position:absolute; inset:0; background:var(--overlay-backdrop-bg); }
+.a-ov__head { display:flex; align-items:center; justify-content:space-between; gap:calc(var(--space-1) * 4); }
+.a-ov__head h2 { margin:0; font-size:var(--font-size-lg); font-weight:var(--font-weight-normal); }
+.cart-remove{border:0;background:none;padding:0;font:inherit;color:var(--token-text-secondary);text-decoration:underline;cursor:pointer;align-self:flex-start}
+.cart-qty{display:flex;align-items:center;border:var(--border-hairline) solid var(--token-rule-strong)}
+.cart-qty button{width:2.25rem;height:2.25rem;border:0;background:none;cursor:pointer}
+.cart-qty__val{min-width:2rem;text-align:center}
+/* Overlay motion: close delay matches the 280ms plugin-ui timer. */
+.a-ov,.a-drawer { transition:visibility 0s var(--ease-drawer) var(--motion-overlay); }
+.a-ov[data-open="true"],.a-drawer[data-open="true"] { transition-delay:0s; }
+.a-ov__scrim,.a-drawer__scrim { opacity:0; transition:opacity var(--motion-overlay) var(--ease-smooth); }
+[data-open="true"] > .a-ov__scrim,[data-open="true"] > .a-drawer__scrim { opacity:1; }
+@media(prefers-reduced-motion:reduce){:root{--motion-overlay:0s}}
+html.overflow-hidden{overflow:hidden}
+
+/* Motion, values read from the original's computed styles. */
+a{transition:color var(--motion-fast) var(--ease-standard),text-decoration-color var(--motion-fast) var(--ease-standard)}
+.a-btn,.a-icon-btn{transition:background-color var(--motion-overlay) var(--ease-default),border-color var(--motion-overlay) var(--ease-default),color var(--motion-overlay) var(--ease-default),opacity var(--motion-overlay) var(--ease-default)}
+.a-btn:hover,.a-icon-btn:hover{opacity:var(--opacity-hover)}
+/* Accordions open by height, as the original's do. */
+:root{interpolate-size:allow-keywords}
+details::details-content{height:0;overflow:clip;opacity:0;transition:height var(--motion-panel) var(--ease-drawer),opacity var(--motion-panel) var(--ease-drawer),content-visibility var(--motion-panel) allow-discrete}
+details[open]::details-content{height:auto;opacity:1;transition-duration:var(--motion-overlay);transition-timing-function:var(--ease-default)}
+/* Dropdowns grow from 95%. */
+.ui-select__popup:not([hidden]),[data-header-menu][data-open="true"] [data-header-menu-panel]{animation:a-pop var(--motion-fast) var(--ease-default);transform-origin:left top}
+@keyframes a-pop{from{opacity:0;transform:scale(.95)}}
+/* Dialogs and the image zoom: 600ms grow from 75%, their content fades in half way; 150ms out. */
+.a-pdp-modal__panel,.a-qv__panel,.a-zoom__panel{opacity:0;transition:opacity var(--motion-exit) var(--ease-exit)}
+[data-open="true"] > .a-pdp-modal__panel,[data-open="true"] > .a-qv__panel,[data-open="true"] > .a-zoom__panel{opacity:1;transition:none;animation:a-modal var(--motion-modal) var(--ease-default) both}
+@keyframes a-modal{0%{opacity:0}25%{opacity:0;transform:scale(.75)}75%,100%{opacity:1;transform:none}}
+.a-pdp-modal__panel > *,.a-qv__panel > *,.a-zoom__panel > *{opacity:0;transition:opacity var(--motion-exit) var(--ease-exit)}
+[data-open="true"] > .a-pdp-modal__panel > *,[data-open="true"] > .a-qv__panel > *,[data-open="true"] > .a-zoom__panel > *{opacity:1;transition:opacity var(--motion-overlay) var(--ease-default) var(--motion-content-delay)}
+.a-ov__scrim,.a-drawer__scrim{transition:opacity var(--motion-exit) var(--ease-exit)}
+[data-open="true"] > .a-ov__scrim,[data-open="true"] > .a-drawer__scrim{transition:opacity var(--motion-modal) var(--ease-default)}
+/* Carousel arrows. */
+.a-car__arrow{position:absolute;top:36%;display:flex;width:var(--space-8);height:var(--space-8);align-items:center;justify-content:center;padding:0;border:var(--border-hairline) solid var(--token-text);background:var(--token-bg);color:inherit;cursor:pointer;transition:opacity var(--motion-overlay) var(--ease-default)}
+.a-car__arrow svg{width:var(--space-5);height:var(--space-5)}
+.a-car__arrow--prev{left:var(--space-2)}
+.a-car__arrow--next{right:var(--space-2)}
+@media(max-width:56.25rem){.a-car__arrow{display:none}}
+@media(prefers-reduced-motion:reduce){[data-open="true"] > .a-pdp-modal__panel,[data-open="true"] > .a-qv__panel,[data-open="true"] > .a-zoom__panel{animation:none}details::details-content,.a-btn,.a-icon-btn,a{transition:none}.ui-select__popup,[data-header-menu-panel]{animation:none}}
+/* The original shows its sections at once: no scroll reveal. */
+[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important;transition:none!important}
+/* Bag, filter and chat drawers: not measurable on the original (its bag is a page), so they follow its dialog timing. */
+.a-bag .a-bag__body,.a-filter .a-filter__panel,.a-chat .a-chat__panel,.a-sheet .a-sheet__body{transition:transform var(--motion-overlay) var(--ease-exit)}
+[data-open="true"] .a-bag__body,[data-open="true"] .a-filter__panel,[data-open="true"] .a-chat__panel,[data-open="true"] .a-sheet__body{transition:transform var(--motion-modal) var(--ease-default)}
+@media(prefers-reduced-motion:reduce){.a-bag__body,.a-filter__panel,.a-chat__panel,.a-sheet__body,[data-open="true"] .a-bag__body,[data-open="true"] .a-filter__panel,[data-open="true"] .a-chat__panel,[data-open="true"] .a-sheet__body{transition:none}}
+
+/* .icon-button controls written by the core plugins (bag lines, suggestions). */
+.icon-button{display:inline-flex;width:calc(var(--space-1) * 8);height:calc(var(--space-1) * 8);flex:none;align-items:center;justify-content:center;padding:0;border:0;background:none;color:var(--token-text);cursor:pointer}
+.icon-button svg{width:var(--space-4);height:var(--space-4)}
+.icon-button--outline{border:var(--border-hairline) solid var(--token-rule-strong)}
+/* Reference rails: arrows appear only while the pointer is on the rail, and never at an end already reached. */
+.a-car__arrow{opacity:0;pointer-events:none;transition:opacity var(--motion-card) var(--ease-standard)}
+ui-slider:hover .a-car__arrow,.a-car__arrow:focus-visible{opacity:1;pointer-events:auto}
+.a-car__arrow.swiper-button-disabled,.a-car__arrow[data-at-end]{display:none}
+.a-ov{z-index:var(--z-drawer)}
+input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.a-blog p,.a-article p{text-wrap:pretty}
+.a-count{color:var(--token-text);text-decoration:none}
+p,li{text-wrap:pretty}
+a .a-count,a.a-count{color:var(--token-text)}
+/* Bottom sheet: size picker on the product page, long selects at checkout. */
+.a-sheet__body{position:absolute;left:0;right:0;bottom:0;max-height:85%;display:flex;flex-direction:column;padding:var(--space-2) var(--space-4) var(--space-4);background:var(--token-bg);transform:translateY(100%);transition:transform var(--motion-overlay) var(--ease-drawer)}
+.a-sheet[data-open="true"] .a-sheet__body{transform:none}
+.a-sheet__handle{align-self:center;width:2.75rem;height:var(--space-1);background:var(--token-border)}
+.a-sheet h2{margin:var(--space-4) 0 var(--space-2);font-size:var(--font-size-22);font-weight:var(--font-weight-normal)}
+.a-sheet__list{overflow-y:auto;overscroll-behavior:contain}
+.a-sheet__row{display:flex;width:100%;min-height:2.75rem;align-items:center;justify-content:space-between;gap:var(--space-4);padding:0;border:0;background:none;color:inherit;font:inherit;font-size:var(--font-size-15);cursor:pointer}
+.a-sheet__row span{color:var(--token-text-secondary);font-size:var(--font-size-sm)}
+.a-sheet__row[aria-pressed="true"]{background:var(--token-surface)}
+.a-sheet__row:disabled{color:var(--token-text-secondary);cursor:not-allowed}
+.a-sheet__close{position:absolute;top:var(--space-3);right:var(--space-3)}
+.a-picksheet{display:none}
+@media(max-width:56.25rem){.a-picksheet{display:block}}
+.a-picksheet .a-sheet__body{height:85%}
+.a-picksheet__search{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-2);padding:0 var(--space-3);border:var(--border-hairline) solid var(--token-rule-strong)}
+.a-picksheet__search input{width:100%;min-height:calc(var(--space-1) * 11);border:0;background:none;color:inherit;font:inherit;font-size:var(--font-size-base);outline:0}
+.a-picksheet__search:focus-within{border-color:var(--token-text)}
+.a-picksheet .a-sheet__row{flex-shrink:0;padding:0 var(--space-2)}
+.a-picksheet .a-sheet__row[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.a-sheet__body{transition:none}}

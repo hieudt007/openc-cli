@@ -1,4 +1,3 @@
-{{ 'sections/announcement-bar.css' | asset_url | stylesheet_tag }}
 {% comment %}
   CONTRACT-HEADER SECTION: announcement-bar.liquid (Announcement bar)
   DOM/CSS intentionally absent. Code them from the reference site.
@@ -16,15 +15,16 @@
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
-{%- if section.settings.text != blank -%}
-<div class="at-announce" data-reveal data-reveal-override>
+{{ 'sections/announcement-bar.css' | asset_url | stylesheet_tag }}
+
+<div class="a-announce" data-contract-section="announcement-bar" data-reveal="none" data-reveal-override="true">
   {%- if section.settings.link != blank -%}
-    <a class="at-announce__link" href="{{ section.settings.link }}">{{ section.settings.text }}</a>
+    <a href="{{ section.settings.link }}">{{ section.settings.text | escape }}</a>
   {%- else -%}
-    <span class="at-announce__link">{{ section.settings.text }}</span>
+    <p>{{ section.settings.text | escape }}</p>
   {%- endif -%}
 </div>
-{%- endif -%}
+
 {% schema %}
 {
   "name": "Announcement bar",
@@ -34,7 +34,7 @@
       "type": "text",
       "id": "text",
       "label": "Announcement text",
-      "default": "Extra 20% off sale styles | Shop now"
+      "default": "Complimentary shipping on orders over 500.000₫"
     },
     {
       "type": "url",
@@ -46,7 +46,7 @@
     {
       "name": "Announcement bar",
       "settings": {
-        "text": "Extra 20% off sale styles | Shop now"
+        "text": "Complimentary shipping on orders over 500.000₫"
       }
     }
   ]

@@ -1,0 +1,22 @@
+/* Reference zoom: white full screen, only a close cross, side arrows near the image and a segmented hairline underneath.
+   The thumbnail hooks draw that hairline; the counter stays in the DOM for the script, hidden. */
+.a-zoom{background:var(--overlay-backdrop-bg)}
+.a-zoom__panel{position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4) var(--space-4) var(--space-3);background:var(--token-bg)}
+.a-zoom__bar{position:absolute;top:var(--space-4);right:var(--space-4);z-index:var(--z-10)}
+.a-zoom__bar > span:last-child{display:flex;gap:var(--space-3)}
+.a-zoom__bar > [data-zoom-counter]{display:none}
+.a-zoom__stage{position:relative;flex:1;min-height:0;margin:8vh 0 6vh}
+.a-zoom__stage .swiper,.a-zoom__stage .swiper-slide img{height:100%}
+.a-zoom__stage img{max-height:100%;object-fit:contain}
+.a-zoom__nav{position:absolute;top:50%;z-index:var(--z-10);translate:0 -50%}
+.a-zoom__nav svg{width:var(--space-8);height:var(--space-8)}
+.a-zoom__nav--prev{left:max(0px,50% - calc(var(--space-1) * 100))}
+.a-zoom__nav--next{right:max(0px,50% - calc(var(--space-1) * 100))}
+.a-zoom__nav[hidden],.a-zoom__nav.swiper-button-disabled{display:none}
+.a-zoom__thumbs{display:flex;width:100%;max-width:calc(var(--space-1) * 98);margin:0 auto}
+.a-zoom__thumbs[hidden]{display:none}
+.zoom-lightbox__thumb{display:flex;flex:1;height:var(--space-4);align-items:center;padding:0;border:0;background:none;cursor:pointer}
+.zoom-lightbox__thumb img{display:none}
+.zoom-lightbox__thumb::before{content:"";width:100%;border-top:var(--border-hairline) solid var(--token-border)}
+.zoom-lightbox__thumb[aria-current="true"]::before{border-top:var(--border-emphasis) solid var(--token-text)}
+@media(max-width:56.25rem){.a-zoom__stage{margin:calc(var(--space-1) * 12) 0 0}}

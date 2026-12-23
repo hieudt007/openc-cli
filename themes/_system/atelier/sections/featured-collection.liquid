@@ -1,40 +1,47 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: featured-collection.liquid (Featured collection)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (2): collections.all, routes.all_products_collection_url
+  Local assigns in source (0): -
+  Content settings (6): collection[collection], eyebrow[text], heading[text], subheading[text], slider_engine[select], show_view_all[checkbox]
+  data-* hooks (12): data-hover, data-reveal, data-reveal-group, data-reveal-override, data-slider-engine, data-slider-gap, data-slider-next, data-slider-pagination, data-slider-per-view, data-slider-prev, data-slider-track, data-stagger
+  Custom elements (1): ui-slider
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
 {{ 'sections/featured-collection.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  assign col = section.settings.collection
-  if col.title == blank
-    assign col = collections[section.settings.collection] | default: collections.all
-  endif
-  assign heading = section.settings.heading | default: col.title | default: 'Featured collection'
-  assign view_all_url = col.url | default: routes.all_products_collection_url
--%}
-<section class="at-featured" data-reveal data-reveal-override data-hover aria-label="{{ heading | escape }}">
-  <div class="at-container">
-    <ui-slider class="at-featured__slider" data-slider-engine="{{ section.settings.slider_engine | default: 'native' | escape }}" data-slider-per-view="4" data-slider-gap="24" data-slider-loop="false" data-slider-autoplay="0">
-    <div class="at-featured__head">
-      <div class="at-featured__titles">
-        {%- if section.settings.eyebrow != blank -%}<p class="at-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
-        <h2 class="at-title">{{ heading | escape }}</h2>
-        {%- if section.settings.subheading != blank -%}<p class="at-featured__sub">{{ section.settings.subheading | escape }}</p>{%- endif -%}
-      </div>
-      <div class="at-featured__tools">
-        {%- if col.products.size > 4 -%}
-          <button type="button" class="at-featured__arrow" data-slider-prev aria-label="Previous products"><span class="at-icon">{% icon 'arrow-left' %}</span></button>
-          <button type="button" class="at-featured__arrow" data-slider-next aria-label="Next products"><span class="at-icon">{% icon 'arrow-right' %}</span></button>
-        {%- endif -%}
-        {%- if section.settings.show_view_all -%}<a class="at-btn" href="{{ view_all_url | escape }}">Shop now</a>{%- endif -%}
-      </div>
+
+{%- assign col = section.settings.collection -%}
+{%- if col.handle == blank -%}{%- assign col = collections[section.settings.collection] -%}{%- endif -%}
+{%- if col.products.size == 0 -%}{%- assign col = collections.all -%}{%- endif -%}
+<div class="a-rail a-wrap" data-contract-section="featured-collection" data-reveal="none" data-reveal-override="true" data-reveal-group data-stagger="0" data-hover="none">
+  <div class="a-head">
+    <div>
+      {%- if section.settings.eyebrow != blank -%}<span class="a-label">{{ section.settings.eyebrow | escape }}</span>{%- endif -%}
+      <h2 class="a-title">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.subheading != blank -%}<p>{{ section.settings.subheading | escape }}</p>{%- endif -%}
     </div>
-      <div class="at-featured__track" data-slider-track data-reveal-group data-stagger>
-        {%- for product in col.products limit: 8 -%}
-          <div class="at-featured__item">{% render 'product-card', product: product %}</div>
-        {%- else -%}
-          <p class="at-muted">No products in this collection yet.</p>
-        {%- endfor -%}
-      </div>
-      <div class="at-featured__dots" data-slider-pagination hidden></div>
-    </ui-slider>
+    {%- if section.settings.show_view_all -%}<a class="a-btn a-btn--sm" href="{{ col.url | default: routes.all_products_collection_url }}">{{ 'Shop now' | t }}</a>{%- endif -%}
   </div>
-</section>
+  <ui-slider data-slider-engine="{{ section.settings.slider_engine }}" data-slider-per-view="4" data-slider-gap="16">
+    <div data-slider-viewport>
+    <div class="a-rail__track" data-slider-track>
+      {%- for product in col.products limit: 12 -%}
+        <div class="a-rail__item">{% render 'product-card', product: product, show_quick_add: false, show_quick_view: false %}</div>
+      {%- endfor -%}
+    </div>
+    </div>
+    <button type="button" class="a-car__arrow a-car__arrow--prev" data-slider-prev aria-label="{{ 'Previous' | t }}">{% render 'icon', name: 'chevron-left' %}</button><button type="button" class="a-car__arrow a-car__arrow--next" data-slider-next aria-label="{{ 'Next' | t }}">{% render 'icon', name: 'chevron-right' %}</button><div data-slider-pagination hidden></div>
+  </ui-slider>
+  <div class="a-rail__progress" data-rail-progress aria-hidden="true"><span></span></div>
+</div>
+<script src="{{ 'rail-arrows.js' | asset_url }}" defer></script>
 
 {% schema %}
 {

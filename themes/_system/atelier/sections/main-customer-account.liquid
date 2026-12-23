@@ -1,48 +1,69 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-customer-account.liquid (Customer account)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (12): customer.email, customer.name, customer.orders, customer.orders.size, customer.phone, order.created_at, order.customer_url, order.financial_status_label, order.name, order.order_number, order.total_price, routes.all_products_collection_url
+  Local assigns in source (0): -
+  Content settings (1): heading[text]
+  data-* hooks (7): data-account-wishlist, data-account-wishlist-empty, data-account-wishlist-items, data-button-hover-override, data-customer-logout, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
 {{ 'sections/main-customer-account.css' | asset_url | stylesheet_tag }}
-<section class="ca" data-reveal data-reveal-override="" data-button-hover-override="">
-  <div class="at-container">
-    <div class="ca-inner">
-      <div class="ca-head">
-        <div>
-          <h1>{{ section.settings.heading | default: 'My account' | escape }}</h1>
-          <p class="ca-who">
-            {%- if customer.name != blank -%}{{ customer.name | escape }}{% endif -%}
-            {%- if customer.email != blank -%}{% if customer.name != blank %} · {% endif %}{{ customer.email | escape }}{% endif -%}
-            {%- if customer.phone != blank -%}<br>{{ customer.phone | escape }}{% endif -%}
-          </p>
-        </div>
-        <button type="button" class="at-btn" data-customer-logout>Sign out</button>
-      </div>
-
-      <div class="ca-block">
-        <h2>Orders</h2>
+<div class="a-acct a-wrap" data-contract-section="main-customer-account" data-reveal="none" data-reveal-override="true" data-button-hover-override="none">
+  <header class="a-acct__head">
+    <h1>{{ section.settings.heading | escape }}{% if customer.name != blank %}, {{ customer.name | split: ' ' | first | escape }}{% endif %}</h1>
+    {%- if customer -%}<button type="button" class="a-btn a-btn--sm" data-customer-logout>{{ 'Sign out' | t }}</button>{%- endif -%}
+  </header>
+  {%- if customer -%}
+    <div class="a-acct__grid">
+      <nav class="a-acct__nav" aria-label="{{ 'My account' | t }}"><p>{{ 'My account' | t }}</p><a href="#orders">{{ 'Orders and returns' | t }}</a><a href="#details">{{ 'Details' | t }}</a><a href="#wishlist">{{ 'Wishlist' | t }}</a></nav>
+      <div>
+      <section id="orders">
+        <h2>{{ 'Orders and returns' | t }}</h2>
         {%- if customer.orders.size > 0 -%}
-          {%- for order in customer.orders -%}
-            <a class="ca-order" href="{{ order.customer_url | default: '#' }}">
-              <span>
-                <span class="ca-order-name">Order {{ order.name | default: order.order_number | escape }}</span>
-                {%- if order.created_at != blank -%}<span class="ca-order-meta">{{ order.created_at | date: '%d %b %Y' }}</span>{%- endif -%}
-              </span>
-              <span class="ca-order-status">{{ order.financial_status_label | default: order.financial_status | replace: '_', ' ' | capitalize }}</span>
-              <span class="ca-order-total">{{ order.total_price | money }}</span>
-            </a>
-          {%- endfor -%}
+          <ul class="a-acct__orders">
+            {%- for order in customer.orders -%}
+              <li>
+                <a href="{{ order.customer_url }}">
+                  <strong>{{ order.name | default: order.order_number | escape }}</strong>
+                  <span>{{ order.created_at | date: '%d/%m/%Y' }}</span>
+                  <span>{% if order.financial_status_label != blank %}{{ order.financial_status_label | escape }}{% endif %}</span>
+                  <span>{{ order.total_price | money }}</span>
+                  {% render 'icon', name: 'chevron-right' %}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
         {%- else -%}
-          <div class="ca-empty">
-            <p>You have not placed any orders yet.</p>
-            <a class="at-btn" href="{{ routes.all_products_collection_url | default: '/collections/all' }}">Continue shopping</a>
-          </div>
+          <p>{{ 'You have not placed any orders yet.' | t }}</p>
+          <a href="{{ routes.all_products_collection_url }}">{{ 'Start shopping' | t }}</a>
         {%- endif -%}
-      </div>
-
-      <div class="ca-block" data-account-wishlist>
-        <h2><span class="ca-heart" aria-hidden="true">{% icon 'heart' %}</span>Wishlist</h2>
-        <div class="ca-wishlist-items" data-account-wishlist-items hidden></div>
-        <p class="ca-empty" data-account-wishlist-empty hidden>Your wishlist is empty. Tap the heart on a product to save it here.</p>
+      </section>
+      <section class="a-acct__card" id="details">
+        <h2>{{ 'Details' | t }}</h2>
+        <p>{{ customer.name | escape }}</p>
+        <p>{{ customer.email | escape }}</p>
+        <p>{{ customer.phone | escape }}</p>
+      </section>
+    <section class="a-acct__wish" id="wishlist" data-account-wishlist>
+      <h2>{{ 'Wishlist' | t }}</h2>
+      <p data-account-wishlist-empty hidden>{{ 'Your wishlist is empty.' | t }} {{ 'Tap the heart on a product to keep it here.' | t }} <a href="{{ routes.all_products_collection_url }}">{{ 'Start shopping' | t }}</a></p>
+      <div data-account-wishlist-items hidden></div>
+    </section>
       </div>
     </div>
-  </div>
-</section>
+  {%- else -%}
+    <p>{{ 'Sign in to see your orders and details.' | t }}</p>
+    <a class="a-btn a-btn--solid" href="{{ routes.account_login_url | default: '/account/login' }}">{{ 'Sign In' | t }}</a>
+  {%- endif -%}
+</div>
 
 {% schema %}
 {

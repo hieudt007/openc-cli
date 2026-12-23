@@ -382,6 +382,7 @@
       ],
       "requiredDataAttrs": [
         "data-product-id",
+        "data-require-login",
         "data-review-toggle",
         "data-review-form-wrap",
         "data-review-form",
@@ -555,7 +556,22 @@
       "requiredSchemaSettings": [
         "heading",
         "show_coupon_list"
-      ]
+      ],
+      "optionalDataAttrs": [
+        "data-sheet-select"
+      ],
+      "api": {
+        "GET /api/address-autocomplete?input=": "{predictions:[{description, compound?:{province}}]}; called from 2 characters, 260ms debounce",
+        "GET /api/cart": "{items[], items_subtotal_price, total_price, total_discount, coupon_code}",
+        "GET /api/cart/fulfillment-methods?country=": "{methods:[\"delivery\"|\"pickup\"], provinces:[string], stores:[{id,name,address}]}",
+        "GET /api/cart/payment-methods": "{methods:[{method,title,...}]}",
+        "GET /api/cart/coupons": "{coupons:[{code,discountType,discountValue,minOrderTotal}]}",
+        "GET /api/cart/shipping-preview?fulfillmentMethod=&province=&subtotal=": "{shippingFee}",
+        "POST /api/cart/apply-coupon": "body {code, subtotal}; returns {ok, discountAmount?, error?}",
+        "POST /cart/checkout": "returns {redirectUrl?, orderId?}",
+        "POST /api/cart/clear": "called after a successful checkout",
+        "GET /api/provinces?country=": "{provinces:[string]}; fetched when the country field changes. Empty or Vietnam -> VN list; other countries -> [] and the province field is hidden"
+      }
     },
     "sections/main-order-confirmation.liquid": {
       "requiredSchemaSettings": [

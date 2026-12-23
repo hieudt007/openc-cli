@@ -1,12 +1,23 @@
-.at-contact__inner{max-width:calc(var(--space-1) * 180)}
-.at-contact__sub{margin-top:calc(var(--space-1) * 2);color:var(--token-text-secondary);max-width:calc(var(--space-1) * 140)}
-.at-contact__form{display:grid;gap:calc(var(--space-1) * 4);margin-top:calc(var(--space-1) * 8);justify-items:start}
-.at-contact__form .at-field{width:100%}
-.at-contact__row{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--space-1) * 4);width:100%}
-.at-contact__form .at-textarea{min-height:calc(var(--space-1) * 35);resize:vertical}
-.at-contact__status{color:var(--token-text-secondary)}
-.at-contact__status:not(.hidden){display:block}
-.at-contact__submit{padding-inline:calc(var(--space-1) * 6)}
-.at-contact__submit .at-icon{width:calc(var(--space-1) * 5);height:calc(var(--space-1) * 5)}
-.os-section:has(.at-page) + .os-section .at-contact{padding-top:calc(var(--space-1) * 2)}
-@media(max-width:749px){.at-contact__row{grid-template-columns:1fr}}
+/* Reference help centre: underlined side links (first on mobile), title, three columns, 57px uppercase rows; the form sits in a row. */
+.a-contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--space-12);padding-top:var(--space-8);padding-bottom:var(--space-16)}
+.a-contact__nav{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3)}
+.a-contact__nav a{text-decoration:underline}
+.a-contact__nav a[aria-current]{font-weight:var(--font-weight-bold)}
+.a-contact h1{margin:0 0 var(--space-6);font-size:var(--font-size-22);font-weight:var(--font-weight-normal)}
+.a-contact h2{margin:0 0 var(--space-3);font-size:var(--font-size-22);font-weight:var(--font-weight-normal)}
+.a-contact__cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--space-1) * 50),1fr));gap:var(--space-6);margin-bottom:var(--space-8)}
+.a-contact details{border-top:var(--border-hairline) solid var(--token-border)}
+.a-contact details:last-of-type{border-bottom:var(--border-hairline) solid var(--token-border)}
+.a-contact__mail .a-contact__form{padding:var(--space-2) 0 var(--space-6)}
+.a-contact summary{display:flex;justify-content:space-between;align-items:center;min-height:calc(var(--space-1) * 14);list-style:none;text-transform:uppercase;cursor:pointer}
+.a-contact summary svg{width:var(--space-4);height:var(--space-4)}
+.a-contact details[open] summary svg{transform:rotate(180deg)}
+.a-contact__form{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);max-width:calc(var(--space-1) * 160)}
+.a-contact__form label{display:flex;flex-direction:column;gap:var(--space-1);font-size:var(--font-size-sm)}
+.a-contact__form input,.a-contact__form textarea{padding:var(--space-3);border:var(--border-hairline) solid var(--token-rule-strong);font:inherit}
+.a-contact__wide{grid-column:1 / -1;margin:0}
+.a-contact__form .a-btn{justify-self:start}
+@media(max-width:56.25rem){.a-contact{grid-template-columns:minmax(0,1fr)}.a-contact__form{grid-template-columns:minmax(0,1fr)}}
+.a-contact[data-contract-section="contact-form"] ul{list-style:none;margin:0;padding:0}
+[data-contract-section="contact-form"]:has(+ .a-help){padding-bottom:0}
+[data-contract-section="contact-form"] h1{font-size:var(--font-size-2xl)}
