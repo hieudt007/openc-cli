@@ -32,6 +32,8 @@
   border: var(--border-hairline) solid var(--token-border);
   padding: var(--space-5) var(--space-9); box-shadow: var(--shadow-lg); }
 .tempo-promo__panel[hidden] { display: none; }
+.tempo-promo__dropdown.is-open .tempo-promo__panel { animation: tempo-promo-in var(--duration-fast) var(--ease-standard); }
+@keyframes tempo-promo-in { from { opacity: 0; transform: translateY(calc(var(--space-2) * -1)); } to { opacity: 1; transform: none; } }
 .tempo-promo__panel--locale { left: 0; }
 .tempo-promo__panel--help { right: 0; }
 .tempo-promo__menu, .tempo-promo__submenu { list-style: none; margin: 0; padding: 0; }
@@ -45,9 +47,8 @@
 .tempo-promo__option.is-current { font-weight: var(--font-weight-bold); }
 .tempo-promo__option-code { font-size: var(--font-size-xs); color: var(--token-text-secondary); }
 @media (max-width: 46.8125rem) {
-  /* Compact, not hidden: locale + Help stay usable, centre ellipsises. */
-  .tempo-promo { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-7);
+  /* Mobile: message only, centred. Locale switch + Help are desktop-only. */
+  .tempo-promo { grid-template-columns: minmax(0, 1fr);
     padding: var(--space-2) var(--space-9); font-size: var(--font-size-xs); }
-  .tempo-promo__help { font-size: var(--font-size-xs); }
-  .tempo-promo__panel { min-width: 11rem; }
+  .tempo-promo__locale, .tempo-promo__help-wrap, .tempo-promo__help { display: none; }
 }

@@ -134,11 +134,20 @@
 .tempo-pdp__acc summary span { display: inline-flex; align-items: center; gap: var(--space-4); }
 .tempo-pdp__acc summary span svg { color: var(--token-text-secondary); }
 .tempo-pdp__acc summary svg { width: var(--icon-sm); height: var(--icon-sm); flex: none; }
-.tempo-pdp__acc summary .tempo-pdp__acc-icon { flex: none; }
+.tempo-pdp__acc summary .tempo-pdp__acc-icon { flex: none;
+  transition: transform var(--duration-medium) var(--ease-standard); }
 .tempo-pdp__acc summary .tempo-pdp__acc-icon svg { color: var(--token-text); }
 .tempo-pdp__acc-icon svg:last-child { display: none; }
-.tempo-pdp__acc[open] .tempo-pdp__acc-icon svg:first-child { display: none; }
-.tempo-pdp__acc[open] .tempo-pdp__acc-icon svg:last-child { display: block; }
+.tempo-pdp__acc[open] .tempo-pdp__acc-icon { transform: rotate(45deg); }
+/* Smooth open/close for native <details> (no JS hook needed):
+   interpolate-size lets height animate to/from auto where supported;
+   older engines fall back to instant toggle. */
+.tempo-pdp__acc { interpolate-size: allow-keywords; }
+.tempo-pdp__acc::details-content { height: 0; overflow: hidden; opacity: 0;
+  transition: height var(--duration-medium) var(--ease-standard),
+    opacity var(--duration-medium) var(--ease-standard),
+    content-visibility var(--duration-medium) allow-discrete; }
+.tempo-pdp__acc[open]::details-content { height: auto; opacity: 1; }
 .tempo-pdp__acc-body { padding-bottom: var(--space-9); font-size: var(--font-size-base); line-height: 1.7; color: var(--token-text-secondary); }
 .tempo-pdp__acc-body p + p { margin-top: var(--space-5); }
 .tempo-pdp__acc-link { display: inline-block; margin-top: var(--space-6); padding: 0;

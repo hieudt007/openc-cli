@@ -25,15 +25,22 @@
 .tempo-footer__col .tempo-footer__social li a:hover { text-decoration: none;
   border-color: var(--token-text); }
 .tempo-footer__social svg { width: 1.125rem; height: 1.125rem; flex: none; }
-.tempo-footer__bar { display: flex; flex-wrap: wrap; gap: var(--space-7); align-items: center;
+.tempo-footer__bar { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-14); align-items: center;
   justify-content: space-between; border-top: var(--border-hairline) solid var(--token-border);
-  padding-top: var(--space-9); padding-bottom: var(--space-11); font-size: var(--font-size-sm); color: var(--token-text-secondary); }
-.tempo-footer__bar-links { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
-.tempo-footer__bar-links button { font-size: var(--font-size-sm); padding: 0; }
+  padding-top: var(--space-10); padding-bottom: var(--space-14); font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.tempo-footer__bar-links { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-11); align-items: center; }
+.tempo-footer__bar-links a, .tempo-footer__bar-links button {
+  font-size: var(--font-size-sm); padding: var(--space-3) 0; line-height: 1.5; }
 .tempo-footer__bar-links a:hover, .tempo-footer__bar-links button:hover {
   text-decoration: underline; text-underline-offset: 0.1875rem; }
-.tempo-footer select { border: var(--border-hairline) solid var(--token-border); background: var(--token-bg);
-  min-height: 2rem; border-radius: var(--token-radius); font-size: var(--font-size-sm); }
+.tempo-footer select { border: var(--border-hairline) solid var(--token-border);
+  background-color: var(--token-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23231f20' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right var(--space-6) center;
+  background-size: var(--space-8) var(--space-8);
+  appearance: none; -webkit-appearance: none; flex: none; width: auto; min-width: 8.75rem;
+  min-height: 2.375rem; padding: var(--space-3) var(--space-18) var(--space-3) var(--space-8);
+  border-radius: var(--token-radius); font-size: var(--font-size-sm); line-height: 1.5; cursor: pointer; }
 @media (max-width: 61.8125rem) {
   .tempo-footer__grid { grid-template-columns: repeat(3, 1fr); }
 }
@@ -41,4 +48,39 @@
   .tempo-footer__grid { grid-template-columns: repeat(2, 1fr);
     gap: var(--space-14) var(--space-10); padding-top: var(--space-16); }
   .tempo-footer__col--brand { grid-column: span 2; }
+}
+/* Menu columns: plain headings on desktop, accordion rows on mobile. */
+.tempo-footer__toggle { display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 0; font: inherit; color: inherit; text-align: left; cursor: default; }
+.tempo-footer__toggle-icon { display: none; flex: none; }
+.tempo-footer__toggle-icon svg { width: 1rem; height: 1rem; display: block;
+  transition: transform var(--duration-fast) var(--ease-default); }
+@media (max-width: 46.8125rem) {
+  .tempo-footer__grid { grid-template-columns: 1fr; gap: 0; }
+  .tempo-footer__col--brand { grid-column: auto; margin-bottom: var(--space-10); }
+  .tempo-footer__col--menu { border-top: var(--border-hairline) solid var(--token-border); }
+  .tempo-footer__col--menu h3 { margin-bottom: 0; }
+  .tempo-footer__toggle { padding: var(--space-8) 0; cursor: pointer; min-height: var(--target-touch-xl); }
+  .tempo-footer__toggle-icon { display: block; }
+  .tempo-footer__menu-wrap { display: grid; grid-template-rows: 0fr;
+    visibility: hidden; opacity: 0;
+    transition: grid-template-rows var(--duration-medium) var(--ease-standard),
+      opacity var(--duration-medium) var(--ease-standard),
+      visibility 0s var(--duration-medium); }
+  .tempo-footer__menu-wrap > ul { overflow: hidden; min-height: 0; }
+  .tempo-footer__menu-wrap > ul > li:last-child { padding-bottom: var(--space-8); }
+  .tempo-footer__col--menu.is-open .tempo-footer__menu-wrap { grid-template-rows: 1fr;
+    visibility: visible; opacity: 1;
+    transition: grid-template-rows var(--duration-medium) var(--ease-standard),
+      opacity var(--duration-medium) var(--ease-standard), visibility 0s; }
+  .tempo-footer__col--menu.is-open .tempo-footer__toggle-icon svg { transform: rotate(45deg); }
+  .tempo-footer__col:last-child { margin-top: var(--space-10); }
+  /* Sub-footer stacks: copyright row, then links wrap with breathing
+     room; extra bottom padding keeps the fixed chat launcher (52px,
+     bottom-right) from covering the last link row at page end. */
+  .tempo-footer__bar { flex-direction: column; align-items: flex-start;
+    gap: var(--space-6); padding-top: var(--space-10);
+    padding-bottom: calc(var(--space-24) + var(--space-16)); }
+  .tempo-footer__bar-links { width: 100%; gap: var(--space-5) var(--space-10);
+    padding-right: calc(var(--space-24) + var(--space-12)); }
 }

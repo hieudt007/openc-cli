@@ -49,10 +49,10 @@
           {%- if footer_menu.links == blank and menu_handle != blank -%}
             {%- assign footer_menu = linklists[menu_handle] -%}
           {%- endif -%}
-          <nav class="tempo-footer__col" {{ block.shopify_attributes }} aria-label="{{ block.settings.heading | escape }}">
+          <nav class="tempo-footer__col tempo-footer__col--menu" {{ block.shopify_attributes }} aria-label="{{ block.settings.heading | escape }}">
             {%- assign col_title = block.settings.heading -%}
-            <h3>{{ col_title }}</h3>
-            <ul>
+            <h3><button type="button" class="tempo-footer__toggle" aria-expanded="false" aria-controls="FooterMenu-{{ block.id }}"><span>{{ col_title }}</span><span class="tempo-footer__toggle-icon" aria-hidden="true">{% render 'icon', name: 'plus' %}</span></button></h3>
+            <div class="tempo-footer__menu-wrap"><ul id="FooterMenu-{{ block.id }}">
               {%- if footer_menu.links != blank -%}
                 {%- for link in footer_menu.links -%}
                   <li><a href="{{ link.url }}">{{ link.title }}</a></li>
@@ -79,7 +79,7 @@
                   <li><a href="/pages/contact">Contact us</a></li>
                 {%- endif -%}
               {%- endif -%}
-            </ul>
+            </ul></div>
           </nav>
         {%- when 'newsletter' -%}
           <div class="tempo-footer__col" {{ block.shopify_attributes }}>
@@ -135,12 +135,15 @@
         <button type="button" data-cookie-consent-reopen="">{{ section.settings.cookie_preferences_label | default: 'Cookie preferences' }}</button>
       {%- endif -%}
       {%- if section.settings.show_locale_selector and localization.available_languages.size > 1 -%}
-        <label class="visually-hidden" for="FooterLocale-{{ section.id }}">Language</label>
-        <select id="FooterLocale-{{ section.id }}" data-locale-select="" data-current-path="{{ request.path }}">
-          {%- for language in localization.available_languages -%}
-            <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.iso_code }}</option>
-          {%- endfor -%}
-        </select>
+        {%- form 'localization', class: 'tempo-footer__locale-form' -%}
+          <input type="hidden" name="return_to" value="{{ request.path }}">
+          <label class="visually-hidden" for="FooterLocale-{{ section.id }}">Language</label>
+          <select id="FooterLocale-{{ section.id }}" name="locale_code" data-locale-select="" data-current-path="{{ request.path }}">
+            {%- for language in localization.available_languages -%}
+              <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.iso_code }}</option>
+            {%- endfor -%}
+          </select>
+        {%- endform -%}
       {%- endif -%}
       {%- assign minimal_setting = section.settings.minimal_menu -%}
       {%- assign minimal_handle = minimal_setting.handle | default: minimal_setting.slug | default: minimal_setting -%}
@@ -160,6 +163,20 @@
     </div>
   </div>
 </footer>
+<script>
+  (function () {
+    var footer = document.getElementById('footer-{{ section.id }}');
+    if (!footer) return;
+    footer.querySelectorAll('.tempo-footer__toggle').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (window.matchMedia('(min-width: 46.875rem)').matches) return;
+        var col = btn.closest('.tempo-footer__col--menu');
+        var open = col.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+  })();
+</script>
 
 {% schema %}
 {

@@ -162,6 +162,19 @@ ui-slider { display: block; position: relative; }
 [data-slider-pagination] { display: flex; gap: var(--space-3); justify-content: center; }
 [data-slider-pagination] button, [data-slider-pagination] span {
   width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--token-border); padding: 0; }
+/* Accordion animation for every native <details> (PDP, drawer submenu,
+   collection filter groups, collapsible content, article FAQ, size guide):
+   height/opacity transition instead of popping. Browsers without
+   ::details-content fall back to instant open. */
+details { interpolate-size: allow-keywords; }
+details::details-content { height: 0; overflow: hidden; opacity: 0;
+  transition: height var(--duration-medium) var(--ease-standard),
+    opacity var(--duration-medium) var(--ease-standard),
+    content-visibility var(--duration-medium) allow-discrete; }
+details[open]::details-content { height: auto; opacity: 1; }
+details > summary { cursor: pointer; }
+details > summary svg { transition: transform var(--duration-fast) var(--ease-standard); }
+details[open]:not(.tempo-pdp__acc) > summary svg { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }

@@ -108,12 +108,15 @@
     <div class="tempo-drawer__foot">
       <a href="{{ routes.account_url }}">{% render 'icon', name: 'user' %} Account</a>
       {%- if localization.available_languages.size > 1 -%}
-        <label class="visually-hidden" for="MobileDrawerLocale">Language</label>
-        <select id="MobileDrawerLocale" data-locale-select="" data-native-select="" data-current-path="{{ request.path }}">
-          {%- for language in localization.available_languages -%}
-            <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.iso_code }}</option>
-          {%- endfor -%}
-        </select>
+        {%- form 'localization', class: 'tempo-drawer__locale-form' -%}
+          <input type="hidden" name="return_to" value="{{ request.path }}">
+          <label class="visually-hidden" for="MobileDrawerLocale">Language</label>
+          <select id="MobileDrawerLocale" name="locale_code" data-locale-select="" data-native-select="" data-current-path="{{ request.path }}">
+            {%- for language in localization.available_languages -%}
+              <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.iso_code }}</option>
+            {%- endfor -%}
+          </select>
+        {%- endform -%}
       {%- endif -%}
     </div>
   </div>
