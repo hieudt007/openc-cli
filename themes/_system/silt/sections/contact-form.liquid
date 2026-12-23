@@ -19,7 +19,7 @@
 <div class="contact-form section-pad" data-reveal data-reveal-override="" data-button-hover-override="">
   <div class="container container--narrow">
     <div class="section-head">
-      <h2 class="h2">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.heading != blank -%}<h2 class="h2">{{ section.settings.heading | escape }}</h2>{%- endif -%}
       {%- if section.settings.subheading != blank -%}<p class="lede">{{ section.settings.subheading | escape }}</p>{%- endif -%}
     </div>
     <storefront-form>

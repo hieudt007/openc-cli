@@ -36,8 +36,8 @@
       -%}
       <div class="shipping-bar" data-cart-shipping-bar data-threshold="{{ threshold }}" {% if cart.item_count == 0 %}hidden{% endif %}>
         <p class="shipping-bar__msg" data-shipping-msg>
-          {%- if cart.total_price >= threshold -%}You unlocked free shipping!
-          {%- else -%}Add {{ threshold | minus: cart.total_price | money }} more for free shipping{%- endif -%}
+          {%- if cart.total_price >= threshold -%}Free shipping unlocked — your order is over {{ threshold | money }}.
+          {%- else -%}Add {{ threshold | minus: cart.total_price | money }} more to reach {{ threshold | money }} for free shipping{%- endif -%}
         </p>
         <div class="shipping-bar__track"><span class="shipping-bar__fill" data-shipping-fill data-pct="{{ ship_pct }}" style="width: {{ ship_pct }}%"></span></div>
       </div>
@@ -71,7 +71,7 @@
           <button type="button" class="link-underline cart-page__clear" data-cart-clear>Clear basket</button>
           {%- if cart.cross_sells.size > 0 -%}
             <div class="cart-page__cross">
-              <h2 class="h3">Pairs well with</h2>
+              <h2 class="h3">More from the shelves</h2>
               <div class="cart-page__cross-grid">
                 {%- for item in cart.cross_sells limit: 4 -%}
                   {% render 'product-card', product: item, show_quick_view: true, show_quick_add: true %}
@@ -113,10 +113,10 @@
       <div class="empty-state cart-page__empty">
         {% icon 'shopping-cart', class: 'icon empty-state__icon' %}
         <h2>Your basket is empty</h2>
-        <p>The field is full and the shelf is waiting. Start with this season's harvest.</p>
+        <p>The field is full and the shelf is waiting. Start with this week's fresh picks.</p>
         <div class="cluster">
           <a class="button" href="{{ routes.all_products_collection_url | escape }}">Browse all products</a>
-          <a class="button button--sky" href="/collections/mineral-harvest">Mineral harvest</a>
+          <a class="link-underline" href="/collections/mineral-harvest">Fresh this week</a>
         </div>
       </div>
       <form data-cart-coupon-form hidden>

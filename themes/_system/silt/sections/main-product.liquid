@@ -270,7 +270,7 @@
               -%}
               {%- if complementary.size > 0 -%}
                 <div class="pdp__complementary" {{ block.shopify_attributes }}>
-                  <h2 class="pdp__complementary-heading">{{ block.settings.heading | default: 'Pairs well with' | escape }}</h2>
+                  <h2 class="pdp__complementary-heading">{{ block.settings.heading | default: 'More from this shelf' | escape }}</h2>
                   <ul class="pdp__complementary-list">
                     {%- for item in complementary limit: 3 -%}
                       <li><a href="{{ item.url | escape }}">{{ item.title | escape }}</a> <span class="price">{{ item.price | money }}</span></li>
@@ -591,7 +591,7 @@
           "type": "text",
           "id": "heading",
           "label": "Heading",
-          "default": "Pairs well with"
+          "default": "More from this shelf"
         }
       ]
     },

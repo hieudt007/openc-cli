@@ -33,10 +33,11 @@
       if (fillEl) fillEl.style.width = `${pct}%`;
       if (msgEl) {
         const rem = threshold - total;
+        const fmt = (v) => (window.ThemeMoney ? window.ThemeMoney.format(v) : v);
         msgEl.textContent =
           rem <= 0
-            ? 'You unlocked free shipping!'
-            : `Add ${window.ThemeMoney ? window.ThemeMoney.format(rem) : rem} more for free shipping`;
+            ? `Free shipping unlocked — your order is over ${fmt(threshold)}.`
+            : `Add ${fmt(rem)} more to reach ${fmt(threshold)} for free shipping`;
       }
     });
   }

@@ -1,7 +1,7 @@
 # Silt
 
-Soil-first pantry storefront: groceries and field tools from
-regenerative farms. Design DNA translated from Arva (arva.com) via
+Soil-first pantry storefront: seasonal produce, pantry staples and
+kitchen tools from regenerative farms. Design DNA translated from Arva (arva.com) via
 Refero style `cc2b9ffb-249e-454f-983c-cd0313899753` ("fieldwork meets
 editorial"): forest `#07503f`, oat cream `#f1efdf`, sky `#b2cee7`,
 electric lime `#e8fe85`, Newsreader serif display + Inter, framed

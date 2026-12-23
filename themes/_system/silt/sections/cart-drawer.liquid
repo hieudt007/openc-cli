@@ -38,8 +38,8 @@
       -%}
       <div class="shipping-bar" data-cart-shipping-bar data-threshold="{{ threshold }}" {% if cart.item_count == 0 %}hidden{% endif %}>
         <p class="shipping-bar__msg" data-shipping-msg>
-          {%- if cart.total_price >= threshold -%}You unlocked free shipping!
-          {%- else -%}Add {{ threshold | minus: cart.total_price | money }} more for free shipping{%- endif -%}
+          {%- if cart.total_price >= threshold -%}Free shipping unlocked — your order is over {{ threshold | money }}.
+          {%- else -%}Add {{ threshold | minus: cart.total_price | money }} more to reach {{ threshold | money }} for free shipping{%- endif -%}
         </p>
         <div class="shipping-bar__track"><span class="shipping-bar__fill" data-shipping-fill data-pct="{{ ship_pct }}" style="width: {{ ship_pct }}%"></span></div>
       </div>
