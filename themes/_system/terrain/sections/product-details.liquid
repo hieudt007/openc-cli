@@ -10,7 +10,7 @@
           {%- case block.type -%}
             {%- when 'description' -%}
               {%- if product.description != blank -%}
-                <button type="button" role="tab" class="t-details__tab{% if first_tab %} is-active{% endif %}" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
+                <button type="button" role="tab" class="t-details__tab" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
                   {{ block.settings.heading | default: 'Product details' }}
                 </button>
                 {%- assign first_tab = false -%}
@@ -18,7 +18,7 @@
             {%- when 'specs' -%}
               {%- assign specs_val = product.metafields.custom.specs.value | default: product.metafields.custom.specs -%}
               {%- if specs_val != blank -%}
-                <button type="button" role="tab" class="t-details__tab{% if first_tab %} is-active{% endif %}" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
+                <button type="button" role="tab" class="t-details__tab" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
                   {{ block.settings.heading | default: 'Specifications' }}
                 </button>
                 {%- assign first_tab = false -%}
@@ -26,28 +26,28 @@
             {%- when 'faq' -%}
               {%- assign faq_val = product.metafields.custom.faq.value | default: product.metafields.custom.faq -%}
               {%- if faq_val != blank -%}
-                <button type="button" role="tab" class="t-details__tab{% if first_tab %} is-active{% endif %}" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
+                <button type="button" role="tab" class="t-details__tab" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
                   {{ block.settings.heading | default: 'Frequently asked questions' }}
                 </button>
                 {%- assign first_tab = false -%}
               {%- endif -%}
             {%- when 'collapsible_tab' -%}
               {%- if block.settings.content != blank -%}
-                <button type="button" role="tab" class="t-details__tab{% if first_tab %} is-active{% endif %}" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
+                <button type="button" role="tab" class="t-details__tab" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
                   {{ block.settings.heading | default: 'Care instructions' }}
                 </button>
                 {%- assign first_tab = false -%}
               {%- endif -%}
             {%- when 'tags' -%}
               {%- if product.tags.size > 0 -%}
-                <button type="button" role="tab" class="t-details__tab{% if first_tab %} is-active{% endif %}" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
+                <button type="button" role="tab" class="t-details__tab" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
                   {{ block.settings.heading | default: 'Tags' }}
                 </button>
                 {%- assign first_tab = false -%}
               {%- endif -%}
             {%- when 'custom_liquid' -%}
               {%- if block.settings.custom_liquid != blank -%}
-                <button type="button" role="tab" class="t-details__tab{% if first_tab %} is-active{% endif %}" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
+                <button type="button" role="tab" class="t-details__tab" data-tab-trigger="{{ tab_id }}" aria-selected="{% if first_tab %}true{% else %}false{% endif %}" data-button-hover-override {{ block.shopify_attributes }}>
                   {{ block.settings.heading | default: 'Details' }}
                 </button>
                 {%- assign first_tab = false -%}

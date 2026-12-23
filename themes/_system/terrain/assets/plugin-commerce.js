@@ -1179,7 +1179,6 @@
           triggers.forEach((t) => {
             const active = t === btn;
             t.setAttribute('aria-selected', active ? 'true' : 'false');
-            t.classList.toggle('is-active', active);
             t.classList.toggle('button--primary', active);
             t.classList.toggle('button--ghost', !active);
           });
