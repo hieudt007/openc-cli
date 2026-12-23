@@ -1,5 +1,5 @@
 .pn-npopup{overflow:hidden}
-.pn-npopup__close{position:absolute;top:calc(var(--space-1) * 3.5);right:calc(var(--space-1) * 3.5);z-index:var(--z-overlay);}
+.pn-npopup__close{position:absolute;top:calc(var(--space-1) * 3.5);right:calc(var(--space-1) * 3.5);z-index:var(--z-overlay)}
 .pn-npopup__media{background:var(--pn-stone);aspect-ratio:var(--aspect-wide)}
 .pn-npopup__media img{width:100%;height:100%;object-fit:contain;padding:8%}
 .pn-npopup__body{padding:calc(var(--space-1) * 8);display:flex;flex-direction:column;gap:calc(var(--space-1) * 4);align-items:flex-start}
@@ -12,7 +12,10 @@
     max-width:100dvw;max-height:calc(100dvh - 2.5rem);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0!important;
     transform:translateY(102%)!important;opacity:1!important}
   #NewsletterPopupModal[data-open="true"] .pn-npopup{transform:none!important}
-  .pn-npopup__body{padding:calc(var(--space-1) * 6.5) calc(var(--space-1) * 5) calc(var(--space-1) * 8)}
+  .pn-npopup__close{top:calc(var(--space-1) * 4);right:var(--page-gutter)}
+  .pn-npopup__body{padding:calc(var(--space-1) * 6.5) var(--page-gutter) calc(var(--space-1) * 8)}
+  /* reserve the close button's column so the heading never runs under it */
+  .pn-npopup__heading{padding-right:calc(var(--space-1) * 14.5)}
 }
 
 .pn-npopup{width:min(34rem,calc(100vw - 2rem))}
