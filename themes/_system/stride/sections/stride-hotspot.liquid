@@ -1,0 +1,136 @@
+{% comment %}
+  Stride hotspot — shop-the-look chapter: full-width look image with
+  pulsing product dots. A dot opens a product popover (native details,
+  no extra JS); Quick view inside uses the plugin-commerce hooks
+  data-quick-view-trigger / data-quick-view-url opening QuickViewModal.
+  Blocks pick products; with no blocks the first collection products
+  are used so the section never renders empty.
+{% endcomment %}
+<div class="stride-chapter stride-hotspot" data-reveal>
+  <div class="stride-section-head">
+    <div>
+      <h2 class="stride-title">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<p class="stride-chapter__text">{{ section.settings.text | escape }}</p>{% endif %}
+    </div>
+  </div>
+  {% assign look_handle = section.settings.collection.handle | default: section.settings.collection | default: 'all' %}
+  {% assign look = collections[look_handle] %}
+  {% if look == nil or look.products.size == 0 %}{% assign look = collections['all'] %}{% endif %}
+  <div class="stride-hotspot__stage">
+    {% if section.settings.image != blank %}
+      <img class="stride-hotspot__image" src="{{ section.settings.image }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
+    {% elsif look.products.first.featured_image %}
+      <img class="stride-hotspot__image" src="{{ look.products.first.featured_image | image_url: width: 1600 }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
+    {% endif %}
+    {% if section.blocks.size > 0 %}
+      {% for block in section.blocks %}
+        {% assign spot_product = all_products[block.settings.product] | default: block.settings.product %}
+        {% if spot_product.title != blank %}
+          <details class="stride-hotspot__point" {{ block.shopify_attributes }}>
+            <summary class="stride-hotspot__dot" aria-label="{{ spot_product.title | escape }}">{% render 'stride-icon', name: 'plus', class: 'stride-hotspot__plus' %}</summary>
+            <a class="stride-hotspot__pop pg-lookpop" href="{{ spot_product.url }}">
+              <span>
+                <span class="pg-lookpop__name">{{ spot_product.title | escape }}</span>
+                {% if block.settings.label != blank %}<span class="pg-lookpop__sub">{{ block.settings.label | escape }}</span>{% elsif spot_product.excerpt != blank %}<span class="pg-lookpop__sub">{{ spot_product.excerpt | truncate: 42 | escape }}</span>{% endif %}
+                {% render 'stride-price', product: spot_product %}
+              </span>
+              <span class="pg-lookpop__chev" aria-hidden="true">{% icon 'nav-arrow-right' %}</span>
+            </a>
+          </details>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      {% for spot_product in look.products limit: 3 %}
+        <details class="stride-hotspot__point">
+          <summary class="stride-hotspot__dot" aria-label="{{ spot_product.title | escape }}">{% render 'stride-icon', name: 'plus', class: 'stride-hotspot__plus' %}</summary>
+          <a class="stride-hotspot__pop pg-lookpop" href="{{ spot_product.url }}">
+            <span>
+              <span class="pg-lookpop__name">{{ spot_product.title | escape }}</span>
+              {% if spot_product.excerpt != blank %}<span class="pg-lookpop__sub">{{ spot_product.excerpt | truncate: 42 | escape }}</span>{% endif %}
+              {% render 'stride-price', product: spot_product %}
+            </span>
+            <span class="pg-lookpop__chev" aria-hidden="true">{% icon 'nav-arrow-right' %}</span>
+          </a>
+        </details>
+      {% endfor %}
+    {% endif %}
+    <button class="pg-lookcard__eye pg-lookcard__eye--stage pg-lookcard__viewall" type="button" data-modal-open="ShopModelModal-{{ section.id }}">{% icon 'eye' %} View entire look</button>
+  </div>
+  <aside id="ShopModelModal-{{ section.id }}" class="stride-overlay pg-seereviews-overlay" data-overlay hidden>
+    <div class="stride-overlay__backdrop" data-overlay-backdrop data-close-overlay></div>
+    <div class="stride-overlay__panel pg-seereviews-panel pg-looksheet" data-overlay-panel role="dialog" aria-modal="true" aria-label="Shop the Model">
+      <button class="pg-seereviews__close" type="button" data-close-overlay aria-label="{{ 'stride.close' | t }}">{% icon 'x' %}</button>
+      <h2 class="pg-looksheet__title">Shop the Model</h2>
+      <div class="pg-looksheet__list">
+        {% for look_product in look.products limit: 6 %}
+          {% if look_product.handle == product.handle %}{% continue %}{% endif %}
+          <article class="pg-looksheet__item">
+            {% if look_product.featured_image %}<img src="{{ look_product.featured_image | image_url: width: 300 }}" alt="">{% endif %}
+            <div>
+              <p class="pg-looksheet__name">{{ look_product.title | escape }}</p>
+              {% if look_product.excerpt != blank %}<p class="pg-looksheet__sub">{{ look_product.excerpt | truncate: 48 | escape }}</p>{% endif %}
+              {% if look_product.variants.first.title != blank %}<p class="pg-looksheet__sub">{{ look_product.variants.first.title | escape }}</p>{% endif %}
+              {% render 'stride-price', product: look_product %}
+              <a class="pg-looksheet__shop" href="{{ look_product.url }}">SHOP</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+{% schema %}
+{
+  "name": "Stride hotspot",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop the Look"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Tap a dot to shop the pieces in the look."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Look image"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection (fallback products)"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Hotspot",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": ""
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stride hotspot"
+    }
+  ]
+}
+{% endschema %}

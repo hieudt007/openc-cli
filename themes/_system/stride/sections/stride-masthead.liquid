@@ -11,17 +11,16 @@
 <div class="stride-utility">
   <span class="stride-utility__brand">{{ settings.logo_text | default: shop.name }} {{ 'stride.club' | t }}</span>
   <nav class="stride-utility__links" aria-label="{{ 'stride.help' | t }}">
-    <a href="/pages/about-us">{{ 'stride.find_a_store' | t }}</a>
-    <a href="/pages/contact">{{ 'stride.help' | t }}</a>
-    <a href="/account/login">{{ 'stride.join_us' | t }}</a>
-    <a href="/account/login">{{ 'stride.sign_in' | t }}</a>
+    {% assign utility_handle = settings.utility_menu.handle | default: settings.utility_menu.slug | default: settings.utility_menu | default: 'utility-menu' %}
+    {% assign utility_menu = linklists[utility_handle] %}
+    {% for link in utility_menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}
   </nav>
 </div>
 
 <header class="stride-masthead" data-header-root data-sticky-header="always">
   <div class="stride-masthead__inner">
     <a class="stride-masthead__logo" href="/">{{ settings.logo_text | default: shop.name }}</a>
-    {% assign menu_handle = section.settings.menu | default: settings.menu | default: 'main-menu' %}
+    {% assign menu_handle = section.settings.menu.handle | default: section.settings.menu.slug | default: section.settings.menu | default: settings.menu.handle | default: settings.menu.slug | default: settings.menu | default: 'main-menu' %}
     {% assign main_menu = linklists[menu_handle] %}
     {% if main_menu.links == nil or main_menu.links.size == 0 %}{% assign main_menu = linklists['main-menu'] %}{% endif %}
     <nav class="stride-masthead__nav" aria-label="{{ 'stride.main_navigation' | t }}">
@@ -45,13 +44,6 @@
             <a class="stride-masthead__link" href="{{ link.url }}">{{ link.title | escape }}</a>
           {% endif %}
         {% endfor %}
-      {% else %}
-        <a class="stride-masthead__link" href="/collections/all">Sale</a>
-        <a class="stride-masthead__link" href="/collections/all">New</a>
-        <a class="stride-masthead__link" href="/collections/all">Men</a>
-        <a class="stride-masthead__link" href="/collections/all">Women</a>
-        <a class="stride-masthead__link" href="/collections/all">Kids</a>
-        <a class="stride-masthead__link" href="/collections/all">Collections</a>
       {% endif %}
     </nav>
     <div class="stride-masthead__actions">
@@ -81,13 +73,7 @@
 
 {% if section.settings.promo_text != blank %}
   <div class="stride-delivery">
-    <p>{{ section.settings.promo_text | escape }}</p>
-    {% if section.settings.cta_label != blank or section.settings.promo_link != blank %}
-      <p class="stride-delivery__links">
-        {% if section.settings.cta_label != blank %}<a href="{{ section.settings.cta_link | default: '/account/login' }}">{{ section.settings.cta_label | escape }}</a>{% endif %}
-        {% if section.settings.promo_link != blank %}<a href="{{ section.settings.promo_link }}">View Details</a>{% endif %}
-      </p>
-    {% endif %}
+    <p class="stride-delivery__line">{{ section.settings.promo_text | escape }}{% if section.settings.cta_label != blank %} <a href="{{ section.settings.cta_link | default: '/pages/contact' }}">{{ section.settings.cta_label | escape }}</a>{% endif %}</p>
   </div>
 {% endif %}
 
@@ -99,13 +85,7 @@
       "type": "text",
       "id": "promo_text",
       "label": "Delivery strip text",
-      "default": "Free Standard Delivery & 30-Day Free Returns"
-    },
-    {
-      "type": "url",
-      "id": "promo_link",
-      "label": "Delivery strip details link",
-      "default": "/pages/contact"
+      "default": "Free delivery, 30-day returns"
     },
     {
       "type": "link_list",
@@ -116,14 +96,14 @@
     {
       "type": "text",
       "id": "cta_label",
-      "label": "Delivery strip CTA label",
-      "default": "Join Now"
+      "label": "Announcement link label",
+      "default": "View Details"
     },
     {
       "type": "url",
       "id": "cta_link",
-      "label": "Delivery strip CTA link",
-      "default": "/account/login"
+      "label": "Announcement link",
+      "default": "/pages/contact"
     }
   ],
   "presets": [

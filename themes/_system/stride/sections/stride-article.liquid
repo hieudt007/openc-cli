@@ -1,14 +1,16 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+{% comment %} Nike editorial article: eyebrow, headline, meta, full-width cover, narrow body. {% endcomment %}
 <article class="pg-article">
-  <nav class="pg-crumbs" aria-label="Breadcrumb">
-    <a href="{{ routes.root_url }}">Home</a><span>/</span><a href="/blogs/news">Journal</a><span>/</span>
-    <span aria-current="page">{{ article.title | escape }}</span>
-  </nav>
-  <h1>{{ article.title | escape }}</h1>
-  {% if article.excerpt != blank %}<p class="pg-article__lead">{{ article.excerpt | escape }}</p>{% endif %}
-  {% if article.cover_image != blank %}<img class="pg-article__cover" src="{{ article.cover_image }}" alt="{{ article.title | escape }}" loading="eager">{% endif %}
-  <div class="pg-article__body">{{ article.body }}</div>
-  <a class="pg-btn pg-btn--outline" href="/blogs/news">Back to Journal</a>
+  <header class="pg-article__head">
+    <p class="pg-eyebrow"><a href="/blogs/news">Journal</a>{% if article.category %} · {{ article.category.title | escape }}{% endif %}</p>
+    <h1>{{ article.title | escape }}</h1>
+    {% if article.excerpt != blank %}<p class="pg-article__lead">{{ article.excerpt | escape }}</p>{% endif %}
+    <p class="pg-article__meta">{% if article.author %}{{ article.author | escape }}{% endif %}{% if article.published_at %} · {{ article.published_at | date: '%d %b %Y' }}{% endif %}</p>
+  </header>
+  {% assign article_image = article.image.url | default: article.cover_image | default: article.coverImage | default: article.image %}
+  {% if article_image != blank %}<img class="pg-article__cover" src="{{ article_image }}" alt="{{ article.title | escape }}" loading="eager">{% endif %}
+  <div class="pg-article__body">{{ article.body | default: article.content }}</div>
+  <a class="pg-journal__more" href="/blogs/news">Back to Journal</a>
 </article>
 
 {% schema %}

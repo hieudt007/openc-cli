@@ -28,15 +28,36 @@
         {% for related in look.products %}
           {% if related.handle == product.handle %}{% continue %}{% endif %}
           {% if look_shown >= section.settings.product_count %}{% break %}{% endif %}
-          <div class="stride-rail__slide" data-slider-slide>
-            {% render 'stride-card', product: related %}
+          <div class="stride-rail__slide pg-lookcard" data-slider-slide>
+            {% render 'stride-card', product: related, hide_thumbs: true %}
           </div>
           {% assign look_shown = look_shown | plus: 1 %}
         {% endfor %}
       </div>
     </div>
-    <div class="stride-rail__dots" data-slider-pagination></div>
   </ui-slider>
+  <aside id="ShopModelModal-{{ section.id }}" class="stride-overlay pg-seereviews-overlay" data-overlay hidden>
+    <div class="stride-overlay__backdrop" data-overlay-backdrop data-close-overlay></div>
+    <div class="stride-overlay__panel pg-seereviews-panel pg-looksheet" data-overlay-panel role="dialog" aria-modal="true" aria-label="Shop the Model">
+      <button class="pg-seereviews__close" type="button" data-close-overlay aria-label="{{ 'stride.close' | t }}">{% icon 'x' %}</button>
+      <h2 class="pg-looksheet__title">Shop the Model</h2>
+      <div class="pg-looksheet__list">
+        {% for look_product in look.products limit: 6 %}
+          {% if look_product.handle == product.handle %}{% continue %}{% endif %}
+          <article class="pg-looksheet__item">
+            {% if look_product.featured_image %}<img src="{{ look_product.featured_image | image_url: width: 300 }}" alt="">{% endif %}
+            <div>
+              <p class="pg-looksheet__name">{{ look_product.title | escape }}</p>
+              {% if look_product.excerpt != blank %}<p class="pg-looksheet__sub">{{ look_product.excerpt | truncate: 48 | escape }}</p>{% endif %}
+              {% if look_product.variants.first.title != blank %}<p class="pg-looksheet__sub">{{ look_product.variants.first.title | escape }}</p>{% endif %}
+              {% render 'stride-price', product: look_product %}
+              <a class="pg-looksheet__shop" href="{{ look_product.url }}">SHOP</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
 </div>
 
 {% schema %}
@@ -47,7 +68,7 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Complete the Look"
+      "default": "Shop the Model"
     },
     {
       "type": "textarea",

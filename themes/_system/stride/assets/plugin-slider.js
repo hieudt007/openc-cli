@@ -69,11 +69,40 @@
     slider._swiperInstance = new window.Swiper(viewport, config);
     const pauseBtn = slider.querySelector('[data-slider-pause]');
     if (pauseBtn && slider._swiperInstance.autoplay) {
+      const sw = slider._swiperInstance;
+      const ringWrap = pauseBtn.querySelector('[data-slider-progress-ring]');
+      const ring = ringWrap?.querySelector('svg')?.children[1];
+      let userPaused = false;
+      const setProgress = (elapsed) => {
+        const value = Math.min(1, Math.max(0, elapsed));
+        pauseBtn.setAttribute('data-slider-progress', value.toFixed(4));
+        if (ring) {
+          const length = ring.getTotalLength();
+          ring.style.strokeDasharray = String(length);
+          ring.style.strokeDashoffset = String(length * (1 - value));
+        }
+      };
+      setProgress(0);
+      // Swiper reports the fraction of the delay still left on every
+      // frame; the ring fills with the elapsed fraction, freezes while
+      // autoplay is paused (no events), resumes on play, and resets
+      // when the slide changes.
+      sw.on('autoplayTimeLeft', (_swiper, _timeLeft, ratioLeft) => setProgress(1 - ratioLeft));
+      sw.on('slideChange', () => setProgress(0));
+      sw.on('autoplayResume', () => { if (userPaused) sw.autoplay.pause(); });
       pauseBtn.addEventListener('click', () => {
-        const sw = slider._swiperInstance;
         const paused = pauseBtn.getAttribute('aria-pressed') === 'true';
-        if (paused) { sw.autoplay.start(); pauseBtn.setAttribute('aria-pressed', 'false'); pauseBtn.setAttribute('data-paused', 'false'); }
-        else { sw.autoplay.stop(); pauseBtn.setAttribute('aria-pressed', 'true'); pauseBtn.setAttribute('data-paused', 'true'); }
+        if (paused) {
+          userPaused = false;
+          sw.autoplay.resume();
+          pauseBtn.setAttribute('aria-pressed', 'false');
+          pauseBtn.setAttribute('data-paused', 'false');
+        } else {
+          userPaused = true;
+          sw.autoplay.pause();
+          pauseBtn.setAttribute('aria-pressed', 'true');
+          pauseBtn.setAttribute('data-paused', 'true');
+        }
       });
     }
   }

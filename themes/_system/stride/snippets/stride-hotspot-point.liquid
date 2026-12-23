@@ -1,0 +1,21 @@
+{% comment %}
+  One shop-the-look dot: native details popover with the product and
+  a Quick view trigger on the plugin-commerce contract.
+{% endcomment %}
+<details class="stride-hotspot__point" {{ block_attributes }}>
+  <summary class="stride-hotspot__dot" aria-label="{{ product.title | escape }}">
+    {% icon 'plus' %}
+  </summary>
+  <div class="stride-hotspot__pop">
+    {% if product.featured_image %}
+      <img src="{{ product.featured_image | image_url: width: 240 }}" alt="{{ product.title | escape }}" loading="lazy">
+    {% endif %}
+    <div class="stride-hotspot__pop-info">
+      {% if label != blank %}<p class="stride-hotspot__pop-label">{{ label | escape }}</p>{% endif %}
+      <a class="stride-hotspot__pop-title" href="{{ product.url }}">{{ product.title | escape }}</a>
+      {% if product.excerpt != blank %}<p class="stride-hotspot__pop-sub">{{ product.excerpt | truncate: 42 | escape }}</p>{% endif %}
+      {% render 'stride-price', product: product %}
+      <button class="stride-btn stride-hotspot__quick" type="button" data-quick-view-trigger data-quick-view-url="{{ product.url | escape }}">{{ 'stride.quick_view' | t }}</button>
+    </div>
+  </div>
+</details>

@@ -56,8 +56,10 @@
     </div>
     {% if section.blocks.size > 1 %}
       <div class="stride-hero__dots" data-slider-pagination></div>
-      <button class="stride-hero__pause" type="button" data-slider-pause aria-pressed="false" aria-label="{{ 'stride.pause_slideshow' | t }}">
-        {% icon 'pause' %}
+      <button class="stride-hero__pause" type="button" data-slider-pause data-slider-progress="0" aria-pressed="false" data-paused="false" aria-label="{{ 'stride.pause_slideshow' | t }}">
+        <span class="stride-hero__progress" data-slider-progress-ring>{% icon 'progress-ring' %}</span>
+        <span class="stride-hero__pause-icon">{% icon 'pause' %}</span>
+        <span class="stride-hero__play-icon">{% icon 'play' %}</span>
       </button>
     {% endif %}
   </ui-slider>

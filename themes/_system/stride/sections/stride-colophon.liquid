@@ -4,24 +4,19 @@
   ~36px pitch), "Vietnam" at the right of the column row, legal row
   14px at the bottom. Mobile: columns become accordion rows, first
   group open, chevron right (DNA .cache/design_dna.md, footer).
-  Columns come from the footer menu (top-level links with children);
-  a flat or empty menu falls back to Resources/Help/Company, with the
-  flat menu links used as the Resources column so merchant links are
-  not lost. Accordion is a checkbox toggle per column (no JS): desktop
+  Columns come only from the footer linklist
+  (linklists[settings.footer_menu], top-level links with children);
+  a flat menu renders as one column of its own links. No hardcoded
+  fallback columns (removed 21/12/2026). Accordion is a checkbox toggle per column (no JS): desktop
   always shows links, mobile shows them only while checked.
   Cookie consent card is fixed bottom-left.
-  Newsletter signup sits above the link columns: Nike VN has no
-  footer email field, so this is a minimal white/black platform
-  block (thin-bordered email field, black pill button, 12px grey
-  privacy line; Refero signup 6977b1ba-46a2-415d-945b-badfe9bf7ea9),
-  recorded as a DNA deviation in .cache/compare-progress.md.
-  Contract: storefront-form > form[action="/contact"] with
-  [data-success-msg] on the form, hidden form_type=customer,
-  input contact[email], [data-form-status] inside the form;
-  [data-newsletter-popup-open] trigger stays in the legal row.
+  No footer newsletter email field (removed per merchant request,
+  Nike VN has none); [data-newsletter-popup-open] trigger stays
+  in the legal row, popup section keeps the signup form.
 {% endcomment %}
 <footer class="stride-colophon">
-  {% assign footer_menu = linklists[settings.footer_menu | default: 'footer-menu'] %}
+  {% assign footer_handle = settings.footer_menu.handle | default: settings.footer_menu.slug | default: settings.footer_menu | default: 'footer-menu' %}
+  {% assign footer_menu = linklists[footer_handle] %}
   {% assign has_columns = false %}
   {% for link in footer_menu.links %}
     {% if link.links.size > 0 %}{% assign has_columns = true %}{% endif %}
@@ -30,26 +25,10 @@
     <h2>{{ section.settings.heading | escape }}</h2>
     {% if section.settings.text != blank %}<p class="stride-colophon__text">{{ section.settings.text | escape }}</p>{% endif %}
     <div class="stride-colophon__social">
-      {% if settings.instagram_url != blank %}<a href="{{ settings.instagram_url }}">{{ 'stride.instagram' | t }}</a>{% endif %}
-      {% if settings.youtube_url != blank %}<a href="{{ settings.youtube_url }}">{{ 'stride.youtube' | t }}</a>{% endif %}
-      {% if settings.tiktok_url != blank %}<a href="{{ settings.tiktok_url }}">{{ 'stride.tiktok' | t }}</a>{% endif %}
+      {% if settings.instagram_url != blank %}<a href="{{ settings.instagram_url }}" target="_blank" rel="noopener" aria-label="{{ 'stride.instagram' | t }}">{% render 'stride-icon', name: 'instagram', class: 'stride-colophon__social-icon' %}</a>{% endif %}
+      {% if settings.youtube_url != blank %}<a href="{{ settings.youtube_url }}" target="_blank" rel="noopener" aria-label="{{ 'stride.youtube' | t }}">{% render 'stride-icon', name: 'youtube', class: 'stride-colophon__social-icon' %}</a>{% endif %}
+      {% if settings.tiktok_url != blank %}<a href="{{ settings.tiktok_url }}" target="_blank" rel="noopener" aria-label="{{ 'stride.tiktok' | t }}">{% render 'stride-icon', name: 'tiktok', class: 'stride-colophon__social-icon' %}</a>{% endif %}
     </div>
-  </div>
-  <div class="stride-colophon__signup">
-    <div class="stride-colophon__signup-copy">
-      <h2>{{ section.settings.newsletter_heading | escape }}</h2>
-      {% if section.settings.newsletter_text != blank %}<p>{{ section.settings.newsletter_text | escape }}</p>{% endif %}
-    </div>
-    <storefront-form>
-      <form class="stride-colophon__signup-form" method="post" action="/contact" data-newsletter-form data-success-msg="{{ 'stride.newsletter_success' | t }}">
-        <input type="hidden" name="form_type" value="customer">
-        <input type="hidden" name="contact[tags]" value="newsletter,footer">
-        <input type="email" name="contact[email]" placeholder="{{ 'stride.email_placeholder' | t }}" aria-label="{{ 'stride.email_placeholder' | t }}" autocomplete="email" required>
-        <button type="submit">{{ section.settings.newsletter_button_label | escape }}</button>
-        <p class="stride-colophon__signup-status" data-form-status aria-live="polite"></p>
-        <p class="stride-colophon__signup-privacy">{{ 'stride.newsletter_privacy' | t }}</p>
-      </form>
-    </storefront-form>
   </div>
   <div class="stride-colophon__cols">
     {% if has_columns %}
@@ -62,40 +41,12 @@
           </div>
         </nav>
       {% endfor %}
-    {% else %}
-      <nav class="stride-colophon__col" aria-label="Resources">
+    {% elsif footer_menu.links.size > 0 %}
+      <nav class="stride-colophon__col" aria-label="{{ footer_menu.title | default: 'Footer' | escape }}">
         <input class="stride-colophon__toggle" type="checkbox" id="StrideFooterCol-1" checked>
-        <h3><label for="StrideFooterCol-1"><span>Resources</span>{% render 'stride-icon', name: 'chevron-down', class: 'stride-colophon__chev' %}</label></h3>
+        <h3><label for="StrideFooterCol-1"><span>{{ footer_menu.title | default: 'Footer' | escape }}</span>{% render 'stride-icon', name: 'chevron-down', class: 'stride-colophon__chev' %}</label></h3>
         <div class="stride-colophon__links">
-          {% if footer_menu.links.size > 0 %}
-            {% for link in footer_menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}
-          {% else %}
-            <a href="/pages/about-us">Find a Store</a>
-            <a href="/account/login">Become a Member</a>
-            <a href="/blogs/news">Journal</a>
-            <a href="/pages/size-guide">Size Guide</a>
-          {% endif %}
-        </div>
-      </nav>
-      <nav class="stride-colophon__col" aria-label="Help">
-        <input class="stride-colophon__toggle" type="checkbox" id="StrideFooterCol-2">
-        <h3><label for="StrideFooterCol-2"><span>Help</span>{% render 'stride-icon', name: 'chevron-down', class: 'stride-colophon__chev' %}</label></h3>
-        <div class="stride-colophon__links">
-          <a href="/pages/contact">Get Help</a>
-          <a href="/account">Order Status</a>
-          <a href="/pages/contact">Delivery</a>
-          <a href="/pages/contact">Returns</a>
-          <a href="/pages/contact">Contact Us</a>
-        </div>
-      </nav>
-      <nav class="stride-colophon__col" aria-label="Company">
-        <input class="stride-colophon__toggle" type="checkbox" id="StrideFooterCol-3">
-        <h3><label for="StrideFooterCol-3"><span>Company</span>{% render 'stride-icon', name: 'chevron-down', class: 'stride-colophon__chev' %}</label></h3>
-        <div class="stride-colophon__links">
-          <a href="/pages/about-us">About Stride</a>
-          <a href="/collections">Collections</a>
-          <a href="/blogs/news">News</a>
-          <a href="/pages/about-us">Careers</a>
+          {% for link in footer_menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}
         </div>
       </nav>
     {% endif %}
@@ -109,7 +60,7 @@
     <button type="button" data-newsletter-popup-open>{{ 'stride.join_the_list' | t }}</button>
     <button type="button" data-cookie-consent-reopen>{{ 'stride.cookie_settings' | t }}</button>
   </div>
-  <cookie-consent class="stride-cookie" data-cookie-consent hidden>
+  <cookie-consent class="stride-cookie" data-cookie-consent data-delay="20000" hidden>
     <p>{{ 'stride.cookie_text' | t }}</p>
     <div class="stride-cookie__prefs" data-cookie-prefs hidden>
       <label data-cookie-analytics><input type="checkbox" checked> Analytics</label>
@@ -139,24 +90,6 @@
       "id": "text",
       "label": "Text",
       "default": "Shoes and apparel built for every road, court and trail."
-    },
-    {
-      "type": "text",
-      "id": "newsletter_heading",
-      "label": "Newsletter heading",
-      "default": "Stay in the loop"
-    },
-    {
-      "type": "textarea",
-      "id": "newsletter_text",
-      "label": "Newsletter text",
-      "default": "New drops, member offers and training stories. No spam."
-    },
-    {
-      "type": "text",
-      "id": "newsletter_button_label",
-      "label": "Newsletter button label",
-      "default": "Sign Up"
     }
   ],
   "presets": [

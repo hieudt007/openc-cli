@@ -1,18 +1,27 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-<div class="pg-page">
-  <h1 class="pg-page__title">{{ section.settings.heading | default: blog.title | default: 'Journal' | escape }}</h1>
+{% comment %} Nike Journal editorial: big title, category row, featured story, then grid. {% endcomment %}
+<div class="pg-journal-page">
+  {% assign journal_articles = articles %}
+  {% if blog and blog.articles.size > 0 %}{% assign journal_articles = blog.articles %}{% endif %}
+  {% assign journal_handle = blog.handle | default: 'news' %}
+  <header class="pg-journal-head">
+    <p class="pg-eyebrow">Stride Journal</p>
+    <h1 class="pg-journal-title">{% if journal_handle != 'news' and blog.title != blank %}{{ blog.title | escape }}{% else %}{{ section.settings.heading | default: 'Journal' | escape }}{% endif %}</h1>
+    <nav class="pg-journal-cats" aria-label="Journal categories">
+      <a href="/blogs/news"{% if journal_handle == 'news' %} aria-current="page"{% endif %}>All stories</a>
+      <a href="/blogs/guides"{% if journal_handle == 'guides' %} aria-current="page"{% endif %}>Guides</a>
+    </nav>
+  </header>
   <div class="pg-journal">
-    {% assign journal_articles = articles %}
-    {% if blog and blog.articles.size > 0 %}{% assign journal_articles = blog.articles %}{% endif %}
-    {% assign journal_handle = blog.handle | default: 'news' %}
     {% for article in journal_articles %}
-      <article class="pg-journal__card">
+      {% assign article_image = article.image.url | default: article.cover_image | default: article.coverImage | default: article.image %}
+      <article class="pg-journal__card{% if forloop.first %} pg-journal__card--featured{% endif %}">
         <a class="pg-journal__media" href="/blogs/{{ journal_handle }}/{{ article.handle }}">
-          {% if article.cover_image != blank %}<img src="{{ article.cover_image }}" alt="{{ article.title | escape }}" loading="lazy">{% endif %}
+          {% if article_image != blank %}<img src="{{ article_image }}" alt="{{ article.title | escape }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">{% endif %}
         </a>
-        <p class="pg-journal__meta">Journal</p>
+        <p class="pg-journal__meta">{{ article.category.title | default: 'Journal' | escape }}{% if article.published_at %} · {{ article.published_at | date: '%d %b %Y' }}{% endif %}</p>
         <h2><a href="/blogs/{{ journal_handle }}/{{ article.handle }}">{{ article.title | escape }}</a></h2>
-        <p>{{ article.excerpt | escape }}</p>
+        {% if article.excerpt != blank %}<p>{{ article.excerpt | escape }}</p>{% endif %}
         <a class="pg-journal__more" href="/blogs/{{ journal_handle }}/{{ article.handle }}">Read more</a>
       </article>
     {% endfor %}

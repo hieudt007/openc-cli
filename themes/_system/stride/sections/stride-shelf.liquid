@@ -1,16 +1,63 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-<div class="pg-page">
+{% comment %}
+  Stride collections shelf — Nike-style category grid.
+  Only collections linked from the main menu are listed (deduped, in menu
+  order, "all" excluded) so stale tenant categories never leak in.
+  Image: production exposes featured_image; local CLI exposes
+  cover_image/image; fall back to the first product image.
+{% endcomment %}
+{% assign shelf_menu_handle = settings.menu.handle | default: settings.menu.slug | default: settings.menu | default: 'main-menu' %}
+{% assign shelf_menu = linklists[shelf_menu_handle] %}
+{% assign shelf_handles = '|' %}
+{% for link in shelf_menu.links %}
+  {% assign shelf_handle = link.url | split: '/collections/' | last | split: '/' | first | split: '?' | first %}
+  {% assign shelf_key = '|' | append: shelf_handle | append: '|' %}
+  {% if link.url contains '/collections/' and shelf_handle != 'all' and shelf_handle != blank %}
+    {% unless shelf_handles contains shelf_key %}{% assign shelf_handles = shelf_handles | append: shelf_handle | append: '|' %}{% endunless %}
+  {% endif %}
+  {% for child in link.links %}
+    {% assign shelf_handle = child.url | split: '/collections/' | last | split: '/' | first | split: '?' | first %}
+    {% assign shelf_key = '|' | append: shelf_handle | append: '|' %}
+    {% if child.url contains '/collections/' and shelf_handle != 'all' and shelf_handle != blank %}
+      {% unless shelf_handles contains shelf_key %}{% assign shelf_handles = shelf_handles | append: shelf_handle | append: '|' %}{% endunless %}
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+<div class="pg-page pg-shelf-page">
   <h1 class="pg-page__title">{{ section.settings.heading | escape }}</h1>
   <div class="pg-shelf">
-    {% for collection in collections %}
-      <article class="pg-shelf__card">
-        <a class="pg-shelf__media" href="{{ collection.url }}">
-          {% if collection.image %}<img src="{{ collection.image | image_url: width: 900 }}" alt="{{ collection.title | escape }}" loading="lazy">{% endif %}
-        </a>
-        <h2><a href="{{ collection.url }}">{{ collection.title | escape }}</a></h2>
-        <p>{{ collection.products_count }} products</p>
-      </article>
+    {% assign shelf_rendered = 0 %}
+    {% assign shelf_order = shelf_handles | split: '|' %}
+    {% for shelf_handle in shelf_order %}
+      {% if shelf_handle != blank %}
+        {% assign collection = collections[shelf_handle] %}
+        {% if collection and collection.products_count > 0 %}
+          {% assign shelf_rendered = shelf_rendered | plus: 1 %}
+          {% assign shelf_image = collection.featured_image | default: collection.cover_image | default: collection.image.url | default: collection.image | default: collection.products.first.featured_image %}
+          <article class="pg-shelf__card">
+            <a class="pg-shelf__media" href="{{ collection.url }}" aria-label="{{ collection.title | escape }}">
+              {% if shelf_image != blank %}<img src="{{ shelf_image | image_url: width: 900 }}" alt="{{ collection.title | escape }}" loading="lazy">{% endif %}
+            </a>
+            <h2><a href="{{ collection.url }}">{{ collection.title | escape }}</a></h2>
+            <p>{{ collection.products_count }} {{ 'stride.products' | t }}</p>
+          </article>
+        {% endif %}
+      {% endif %}
     {% endfor %}
+    {% if shelf_rendered == 0 %}
+      {% for collection in collections %}
+        {% if collection.handle != 'all' and collection.products_count > 0 %}
+          {% assign shelf_image = collection.featured_image | default: collection.cover_image | default: collection.image.url | default: collection.image | default: collection.products.first.featured_image %}
+          <article class="pg-shelf__card">
+            <a class="pg-shelf__media" href="{{ collection.url }}" aria-label="{{ collection.title | escape }}">
+              {% if shelf_image != blank %}<img src="{{ shelf_image | image_url: width: 900 }}" alt="{{ collection.title | escape }}" loading="lazy">{% endif %}
+            </a>
+            <h2><a href="{{ collection.url }}">{{ collection.title | escape }}</a></h2>
+            <p>{{ collection.products_count }} {{ 'stride.products' | t }}</p>
+          </article>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
   </div>
 </div>
 

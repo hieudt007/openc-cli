@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="{{ 'stride-pages.css' | asset_url }}">
     <link rel="stylesheet" href="{{ 'stride-chapters.css' | asset_url }}">
     {{ content_for_header }}
-    {% comment %} Plugin runtime: keep this load order. {% endcomment %}
+    {% comment %} Plugin runtime copied from templates/openc/assets — same load order as the openc layout. {% endcomment %}
     <script src="{{ 'plugin-preloader.js' | asset_url }}" defer></script>
     <script src="{{ 'base-core.js' | asset_url }}" defer></script>
     <script src="{{ 'plugin-ui.js' | asset_url }}" defer></script>
@@ -35,6 +35,8 @@
   <body
     class="stride-body"
     data-template="{{ template }}"
+    data-header-variant="{{ header_variant | default: 'standard' }}"
+    data-footer-variant="{{ footer_variant | default: 'standard' }}"
     data-cart-type="page"
     data-preloader="top-bar"
     data-motion-preset="editorial"
@@ -48,11 +50,23 @@
       <div class="preloader__track"><span class="preloader__fill"></span></div>
     </page-preloader>
     <a class="stride-skip" href="#MainContent">{{ 'stride.skip_to_content' | t }}</a>
-    {% sections 'header-group' %}
+    {% assign stride_focused = false %}
+    {% if header_variant == 'minimal' or is_focused_layout or template.name contains 'login' or template.name contains 'checkout' or template.name contains 'order-confirmation' %}{% assign stride_focused = true %}{% endif %}
+    {% if stride_focused %}
+      {% render 'header-minimal' %}
+    {% else %}
+      {% sections 'header-group' %}
+    {% endif %}
     <main class="stride-main" id="MainContent">
       {{ content_for_layout }}
     </main>
-    {% sections 'footer-group' %}
-    {% sections 'overlay-group' %}
+    {% if stride_focused %}
+      {% render 'footer-minimal' %}
+    {% else %}
+      {% sections 'footer-group' %}
+    {% endif %}
+    {% unless stride_focused %}
+      {% sections 'overlay-group' %}
+    {% endunless %}
   </body>
 </html>

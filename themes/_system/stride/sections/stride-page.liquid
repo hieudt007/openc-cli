@@ -1,17 +1,26 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-<div class="pg-page pg-page--narrow">
-  <h1 class="pg-page__title">{{ page.title | escape }}</h1>
+{% comment %} Nike help/about page: eyebrow, headline, lead, cover, narrow body; contact form only on contact page. {% endcomment %}
+<div class="pg-page pg-page--editorial">
+  <header class="pg-article__head">
+    <p class="pg-eyebrow">Stride</p>
+    <h1 class="pg-page__title">{{ page.title | escape }}</h1>
+    {% if page.excerpt != blank %}<p class="pg-article__lead">{{ page.excerpt | escape }}</p>{% endif %}
+  </header>
+  {% assign page_image = page.image.url | default: page.cover_image | default: page.coverImage | default: page.image %}
+  {% if page_image != blank %}<img class="pg-article__cover" src="{{ page_image }}" alt="{{ page.title | escape }}" loading="eager">{% endif %}
   <div class="pg-article__body">{{ page.body | default: page.content }}</div>
+  {% if page.handle == 'contact' or page.slug == 'contact' %}
   <storefront-form>
     <form class="pg-contact" method="post" action="/contact" data-contact-form>
       <h2>Send us a message</h2>
       <label class="pg-field"><span>Name</span><input class="pg-input" type="text" name="contact[name]" placeholder="Name" autocomplete="name"></label>
       <label class="pg-field"><span>Email</span><input class="pg-input" type="email" name="contact[email]" placeholder="Email" required autocomplete="email"></label>
       <label class="pg-field"><span>Message</span><textarea class="pg-input" name="contact[body]" placeholder="Message" rows="5"></textarea></label>
-      <button class="pg-btn pg-btn--black pg-btn--56" type="submit">{{ section.settings.button_label | escape }}</button>
+      <button class="pg-btn pg-btn--black" type="submit">{{ section.settings.button_label | escape }}</button>
       <p data-form-status aria-live="polite"></p>
     </form>
   </storefront-form>
+  {% endif %}
 </div>
 
 {% schema %}

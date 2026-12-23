@@ -7,8 +7,11 @@
   Ship / Pick Up rectangular toggle boxes, rectangular inputs
   (radius 8), black Continue pill; right "In Your Bag" on white with
   50px thumbnails and divider totals. No grey sticky summary card.
-  Steps are one form (platform contract), Edit links scroll back to
-  the step; Continue submits the order.
+  One page, no invented step bar (user rejected 21/12/2026):
+  Delivery open first, Payment and Order Review collapsed/locked
+  accordion headings below it, Continue to Payment unlocks the
+  next section, Edit reopens a completed one. Summary after the
+  form on mobile, collapsed behind a toggle. One form contract.
 
   Contract (plugin-checkout, do not rename): <checkout-flow> wraps
   [data-checkout-items] JSON + form[data-checkout-form]; inputs
@@ -22,20 +25,16 @@
   Coupon + totals hooks kept. Settings are content only.
 {% endcomment %}
 <div class="stride-checkout">
-  <h1 class="stride-checkout__title">{{ section.settings.heading | escape }}</h1>
   <checkout-flow>
     <script type="application/json" data-checkout-items>[{% for item in cart.items %}{"productId": {{ item.product_id | default: item.id | json }}, "variantId": {{ item.variant_id | json }}, "quantity": {{ item.quantity | default: 1 }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
     <form class="stride-checkout__grid" data-checkout-form method="post" action="/checkout">
       <div class="stride-checkout__main">
-        <section class="stride-checkout__step" id="StrideCheckoutDelivery">
+        <section class="stride-checkout__step is-open" id="StrideCheckoutDelivery" data-checkout-step="delivery" data-state="open">
           <div class="stride-checkout__step-head">
-            <h2>{{ 'stride.delivery_options' | t }}</h2>
-            <a href="#StrideCheckoutDelivery">{{ 'stride.edit' | t }}</a>
+            <h2>{{ 'stride.contact' | t }}</h2>
+            <a class="stride-checkout__signin" href="/account/login?return_url=/checkout">{{ 'stride.sign_in' | t }}</a>
           </div>
-          <div class="stride-checkout__toggle" data-fulfillment-options role="radiogroup" aria-label="{{ 'stride.delivery_options' | t }}">
-            <label class="stride-checkout__toggle-option"><input type="radio" name="fulfillmentMethod" value="delivery" data-fulfillment-method checked><span>{{ 'stride.ship' | t }}</span></label>
-            <label class="stride-checkout__toggle-option"><input type="radio" name="fulfillmentMethod" value="pickup" data-fulfillment-method><span>{{ 'stride.pick_up' | t }}</span></label>
-          </div>
+          <div class="stride-checkout__step-body" data-step-body>
           <div class="stride-checkout__fields">
             <label class="stride-checkout__field"><span>{{ 'stride.full_name' | t }}</span>
               <input type="text" name="customerName" data-checkout-name autocomplete="name" required></label>
@@ -44,6 +43,11 @@
             <label class="stride-checkout__field stride-checkout__field--wide"><span>{{ 'stride.email' | t }}</span>
               <input type="email" name="customerEmail" data-checkout-email autocomplete="email"></label>
           </div>
+          <h2 class="stride-checkout__subhead">{{ 'stride.delivery' | t }}</h2>
+          <div class="stride-checkout__toggle" data-fulfillment-options role="radiogroup" aria-label="{{ 'stride.delivery' | t }}">
+            <label class="stride-checkout__toggle-option"><input type="radio" name="fulfillmentMethod" value="delivery" data-fulfillment-method checked><span>{{ 'stride.ship' | t }}</span></label>
+            <label class="stride-checkout__toggle-option"><input type="radio" name="fulfillmentMethod" value="pickup" data-fulfillment-method><span>{{ 'stride.pick_up' | t }}</span></label>
+          </div>
           <div data-delivery-fields>
             <div class="stride-checkout__fields">
               <label class="stride-checkout__field stride-checkout__field--wide stride-checkout__field--address"><span>{{ 'stride.address' | t }}</span>
@@ -51,43 +55,51 @@
                 <button class="stride-checkout__addr-clear hidden" type="button" data-address-clear aria-label="{{ 'stride.clear_address' | t }}">{{ 'stride.clear_address' | t }}</button>
                 <span class="stride-checkout__addr-suggestions hidden" data-address-suggestions role="listbox" aria-label="{{ 'stride.address' | t }}"></span></label>
               <label class="stride-checkout__field stride-checkout__field--wide"><span>{{ 'stride.province_city' | t }}</span>
-                <select name="customerProvince" data-checkout-province>
+                <select name="customerProvince" data-checkout-province data-native-select>
                   <option value="">{{ 'stride.select_province' | t }}</option>
                 </select></label>
             </div>
           </div>
           <div data-pickup-fields hidden>
             <label class="stride-checkout__field"><span>{{ 'stride.pickup_store' | t }}</span>
-              <select name="storeId" data-checkout-store>
+              <select name="storeId" data-checkout-store data-native-select>
                 <option value="">{{ 'stride.select_store' | t }}</option>
+                <option value="{{ section.settings.pickup_store_id | escape }}">{{ section.settings.pickup_store_name | escape }} — {{ section.settings.pickup_store_address | escape }}</option>
               </select></label>
           </div>
+          </div>
         </section>
-        <section class="stride-checkout__step" id="StrideCheckoutPayment">
+        <section class="stride-checkout__step is-open" id="StrideCheckoutShipping">
+          <h2 class="stride-checkout__subhead stride-checkout__subhead--first">{{ 'stride.shipping_method' | t }}</h2>
+          <div class="stride-checkout__payments">
+            <label class="stride-checkout__payment"><input type="radio" name="shippingMethod" value="standard" checked><span>{{ 'stride.standard_delivery' | t }}</span></label>
+          </div>
+        </section>
+        <section class="stride-checkout__step is-open" id="StrideCheckoutPayment" data-checkout-step="payment" data-state="open">
           <div class="stride-checkout__step-head">
             <h2>{{ 'stride.payment' | t }}</h2>
-            <a href="#StrideCheckoutPayment">{{ 'stride.edit' | t }}</a>
           </div>
+          <div class="stride-checkout__step-body" data-step-body>
           <div class="stride-checkout__payments" data-payment-methods>
             <label class="stride-checkout__payment"><input type="radio" name="paymentMethod" value="cod" checked><span>{{ 'stride.cash_on_delivery' | t }}</span></label>
-            <label class="stride-checkout__payment"><input type="radio" name="paymentMethod" value="card"><span>{{ 'stride.card' | t }}</span></label>
+          </div>
           </div>
         </section>
-        <section class="stride-checkout__step" id="StrideCheckoutReview">
-          <div class="stride-checkout__step-head">
-            <h2>{{ 'stride.order_review' | t }}</h2>
-            <a href="#StrideCheckoutDelivery">{{ 'stride.edit' | t }}</a>
-          </div>
-          <p class="stride-checkout__review-note">{{ section.settings.review_text | escape }}</p>
+        <section class="stride-checkout__step is-open" id="StrideCheckoutReview" data-checkout-step="review" data-state="open">
+          <div class="stride-checkout__step-body" data-step-body>
           <p class="stride-checkout__error" data-checkout-error aria-live="polite"></p>
-          <button class="stride-checkout__continue" type="submit" data-checkout-submit>{{ section.settings.submit_label | escape }}</button>
+          <button class="stride-checkout__continue" type="submit" data-checkout-submit>{{ 'stride.pay_now' | t }}</button>
+          </div>
         </section>
       </div>
       <aside class="stride-checkout__bag">
         <div class="stride-checkout__bag-head">
-          <h2>{{ 'stride.in_your_bag' | t }}</h2>
+          <h2>{{ 'stride.order_summary' | t }}</h2>
+          <button class="stride-checkout__summary-toggle" type="button" data-summary-toggle aria-expanded="false" aria-label="{{ 'stride.order_summary' | t }}">{% render 'stride-icon', name: 'chevron-down', class: 'stride-checkout__summary-chevron' %}</button>
+          <span class="stride-checkout__summary-total" data-checkout-total></span>
           <a href="/cart">{{ 'stride.edit' | t }}</a>
         </div>
+        <div class="stride-checkout__bag-body" data-summary-body>
         <div class="stride-checkout__lines" data-checkout-lines>
           {% for item in cart.items %}
             {% assign line_image = item.image.url | default: item.image %}
@@ -113,10 +125,26 @@
         <p class="stride-checkout__row"><span>{{ 'stride.shipping' | t }}</span><span data-checkout-shipping></span></p>
         <p class="stride-checkout__row stride-checkout__row--total"><span>{{ 'stride.total' | t }}</span><span data-checkout-total></span></p>
         <a class="stride-checkout__return" href="/cart">{{ 'stride.return_to_bag' | t }}</a>
+        </div>
       </aside>
     </form>
   </checkout-flow>
 </div>
+
+<script>
+(function () {
+  var root = document.querySelector('.stride-checkout');
+  if (!root || root.dataset.summaryBound) return;
+  root.dataset.summaryBound = '1';
+  root.addEventListener('click', function (e) {
+    var toggle = e.target.closest('[data-summary-toggle]');
+    if (!toggle) return;
+    var bag = root.querySelector('.stride-checkout__bag');
+    var open = bag.classList.toggle('is-summary-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+</script>
 
 {% schema %}
 {
@@ -124,21 +152,21 @@
   "settings": [
     {
       "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Checkout"
-    },
-    {
-      "type": "textarea",
-      "id": "review_text",
-      "label": "Order review text",
-      "default": "Check your delivery and payment details, then continue to place your order."
+      "id": "pickup_store_id",
+      "label": "Pickup store ID",
+      "default": "stride-flagship-hcm"
     },
     {
       "type": "text",
-      "id": "submit_label",
-      "label": "Submit label",
-      "default": "Continue"
+      "id": "pickup_store_name",
+      "label": "Pickup store name",
+      "default": "Stride Flagship"
+    },
+    {
+      "type": "text",
+      "id": "pickup_store_address",
+      "label": "Pickup store address",
+      "default": "District 1, Ho Chi Minh City"
     }
   ],
   "presets": [

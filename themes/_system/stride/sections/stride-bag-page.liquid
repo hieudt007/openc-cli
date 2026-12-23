@@ -51,7 +51,7 @@
                     <span class="stride-bag-line__qty-num">{{ item.quantity }}</span>
                     <button class="stride-bag-line__icon" type="button" data-cart-qty="{{ forloop.index }}:{{ item.quantity | plus: 1 }}" aria-label="{{ 'stride.increase_quantity' | t }}">{% render 'stride-icon', name: 'plus', class: 'stride-bag-line__svg' %}</button>
                   </span>
-                  <button class="stride-bag-line__icon" type="button" data-wishlist-toggle data-product-id="{{ item.product_id | default: item.id }}" aria-pressed="false" aria-label="{{ 'stride.favourite' | t }}">{% render 'stride-icon', name: 'heart', class: 'stride-bag-line__svg' %}</button>
+                  <button class="stride-bag-line__icon" type="button" data-wishlist-toggle data-product-id="{{ item.product_id | default: item.id }}" aria-pressed="false" aria-label="{{ 'stride.favourite' | t }}" data-toast-saved="{{ 'stride.wishlist_saved' | t }}" data-toast-removed="{{ 'stride.wishlist_removed' | t }}">{% render 'stride-icon', name: 'heart', class: 'stride-bag-line__svg' %}</button>
                 </div>
               </div>
             </article>

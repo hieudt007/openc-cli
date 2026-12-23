@@ -6,13 +6,17 @@
   an id plus data-overlay/data-overlay-panel like every other overlay.
 {% endcomment %}
 <customer-chat data-marked-url="{{ 'marked.min.js' | asset_url }}" data-require-contact="none">
-  <button class="pg-chattoggle" type="button" data-chat-toggle aria-label="Chat" aria-expanded="false" aria-controls="CustomerChatDrawer">Chat</button>
+  <button class="pg-chattoggle" type="button" data-chat-toggle data-chat-visible="false" data-chat-scroll-threshold="600" aria-label="Chat" aria-hidden="true" tabindex="-1" aria-expanded="false" aria-controls="CustomerChatDrawer">{% render 'stride-icon', name: 'message-circle', class: 'pg-icon pg-icon--22' %}</button>
   <aside id="CustomerChatDrawer" class="stride-overlay pg-overlay" data-overlay data-chat-drawer hidden aria-hidden="true">
     <div class="stride-overlay__backdrop pg-backdrop" data-overlay-backdrop data-close-overlay></div>
     <div class="stride-overlay__panel pg-drawer pg-drawer--chat" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
-      <div class="pg-drawer__head">
-        <h2>{{ section.settings.heading | escape }}</h2>
-        <button class="pg-iconbtn" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
+      <div class="pg-drawer__head pg-chat__head">
+        <span class="pg-chat__avatar" aria-hidden="true">S<span class="pg-chat__dot"></span></span>
+        <span class="pg-chat__title">
+          <h2>{{ section.settings.heading | escape }}</h2>
+          <span class="pg-chat__status">{{ 'stride.chat_status' | t }}</span>
+        </span>
+        <button class="pg-iconbtn pg-chat__close" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--20' %}</button>
       </div>
       <div class="pg-chat__scroll" data-chat-scroll>
         <div class="pg-chat__hero" data-chat-hero>
@@ -33,13 +37,37 @@
             <button type="button" aria-label="Remove image" data-chat-preview-remove>{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--18' %}</button>
           </div>
           <button class="pg-iconbtn" type="button" data-chat-attach aria-label="Attach image">{% render 'stride-icon', name: 'plus', class: 'pg-icon pg-icon--20' %}</button>
-          <textarea data-chat-input rows="1" name="message" placeholder="Message" autocomplete="off" aria-label="Message"></textarea>
-          <button class="pg-btn pg-btn--black" type="submit" data-chat-submit disabled>Send</button>
+          <textarea data-chat-input rows="1" name="message" placeholder="{{ 'stride.chat_placeholder' | t }}" autocomplete="off" aria-label="{{ 'stride.chat_placeholder' | t }}"></textarea>
+          <button class="pg-chat__send" type="submit" data-chat-submit disabled aria-label="{{ 'stride.chat_send' | t }}">{% render 'stride-icon', name: 'arrow-up', class: 'pg-icon pg-icon--20' %}</button>
         </form>
       </div>
     </div>
   </aside>
 </customer-chat>
+<script>
+  (function () {
+    var toggle = document.querySelector('[data-chat-toggle]');
+    if (!toggle || toggle.dataset.scrollBound) return;
+    toggle.dataset.scrollBound = '1';
+    var threshold = Number(toggle.getAttribute('data-chat-scroll-threshold')) || 600;
+    var ticking = false;
+    function sync() {
+      ticking = false;
+      var visible = window.scrollY > threshold;
+      toggle.setAttribute('data-chat-visible', visible ? 'true' : 'false');
+      toggle.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      toggle.tabIndex = visible ? 0 : -1;
+    }
+    function requestSync() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(sync);
+    }
+    window.addEventListener('scroll', requestSync, { passive: true });
+    window.addEventListener('resize', requestSync, { passive: true });
+    sync();
+  })();
+</script>
 
 {% schema %}
 {

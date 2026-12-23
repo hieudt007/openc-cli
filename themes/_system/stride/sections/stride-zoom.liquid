@@ -20,15 +20,44 @@
     </div>
     <div class="pg-zoom__thumbs" data-zoom-thumbs hidden></div>
     <p class="pg-zoom__counter" data-zoom-counter></p>
+    <div class="pg-zoom__dots" data-zoom-dots aria-hidden="true"></div>
     <div class="pg-zoom__tools">
       <button class="pg-iconbtn pg-iconbtn--light" type="button" data-zoom-toggle aria-label="Toggle zoom">
         <span data-zoom-in-icon>{% render 'stride-icon', name: 'plus', class: 'pg-icon pg-icon--22' %}</span>
         <span data-zoom-out-icon class="hidden">{% render 'stride-icon', name: 'minus', class: 'pg-icon pg-icon--22' %}</span>
       </button>
-      <button class="pg-iconbtn pg-iconbtn--light" type="button" data-close-overlay aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
+      <button class="pg-iconbtn pg-iconbtn--light pg-zoom__close" type="button" data-close-overlay aria-label="Close"><span class="pg-zoom__close-label">Close</span>{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
     </div>
   </div>
 </aside>
+
+<script>
+  (function () {
+    var modal = document.getElementById('ProductZoomModal');
+    if (!modal || modal.dataset.dotsBound) return;
+    modal.dataset.dotsBound = '1';
+    var counter = modal.querySelector('[data-zoom-counter]');
+    var dots = modal.querySelector('[data-zoom-dots]');
+    function renderDots() {
+      var m = (counter.textContent || '').match(/(\d+)\s*\/\s*(\d+)/);
+      if (!m) { dots.innerHTML = ''; return; }
+      var cur = Number(m[1]), total = Number(m[2]), html = '';
+      for (var i = 1; i <= total; i++) html += '<span class="pg-zoom__dot' + (i === cur ? ' is-active' : '') + '"></span>';
+      dots.innerHTML = html;
+    }
+    new MutationObserver(renderDots).observe(counter, { childList: true, characterData: true, subtree: true });
+    renderDots();
+    var downX = null;
+    modal.addEventListener('pointerdown', function (e) { downX = e.clientX; });
+    modal.addEventListener('click', function (e) {
+      if (window.innerWidth > 767) return;
+      if (!e.target.closest('.swiper-zoom-container img')) return;
+      if (downX !== null && Math.abs(e.clientX - downX) > 8) return;
+      var t = modal.querySelector('[data-zoom-toggle]');
+      if (t) t.click();
+    });
+  })();
+</script>
 
 {% schema %}
 {

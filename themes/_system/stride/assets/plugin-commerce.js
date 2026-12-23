@@ -632,19 +632,51 @@
       const input = el.querySelector('input[type="search"]');
       const results = el.querySelector('[data-predictive-results]');
       if (!input || !results) return;
+      const popular = el.querySelector('[data-popular-terms]');
+      const suggestions = el.querySelector('[data-search-suggestions]');
+      const loading = el.querySelector('[data-predictive-loading]');
+      const form = el.querySelector('form');
+      const suggestBase = `${(form?.getAttribute('action') || '/search').replace(/\/$/, '')}/suggest`;
       let timer = null;
+      let controller = null;
+      let sequence = 0;
+      const setState = (state) => {
+        el.setAttribute('data-search-state', state);
+        const idle = state === 'idle';
+        if (popular) popular.hidden = !idle;
+        if (suggestions) suggestions.hidden = idle;
+        if (loading) loading.hidden = state !== 'loading';
+        results.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+        el.classList.toggle('is-searching', state === 'loading');
+      };
+      setState(input.value.trim() ? 'results' : 'idle');
       input.addEventListener('input', () => {
         clearTimeout(timer);
+        controller?.abort();
         const q = input.value.trim();
-        if (q.length < 2) {
+        const current = ++sequence;
+        if (!q) {
           results.innerHTML = '';
+          setState('idle');
           return;
         }
+        setState('loading');
         timer = setTimeout(async () => {
+          controller = new AbortController();
           try {
-            const res = await fetch(`/search/suggest?q=${encodeURIComponent(q)}&section_id=predictive-search`);
-            if (res.ok) results.innerHTML = await res.text();
-          } catch {}
+            const res = await fetch(`${suggestBase}?q=${encodeURIComponent(q)}&section_id=predictive-search`, {
+              signal: controller.signal,
+              credentials: 'same-origin',
+            });
+            const html = res.ok ? await res.text() : '';
+            if (current !== sequence) return;
+            results.innerHTML = html;
+            setState('results');
+          } catch (err) {
+            if (err?.name === 'AbortError' || current !== sequence) return;
+            results.innerHTML = '';
+            setState('results');
+          }
         }, 220);
       });
     });
@@ -805,6 +837,8 @@
       const active = pid ? set.has(String(pid)) : false;
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.setAttribute('data-wishlisted', active ? 'true' : 'false');
+      btn.classList.toggle('is-active', active);
+      btn.classList.toggle('active', active);
     });
   }
 
@@ -816,7 +850,7 @@
       const res = await fetch('/api/customer/wishlist', { credentials: 'same-origin' });
       const data = await res.json().catch(() => null);
       if (data && data.authenticated && Array.isArray(data.items)) {
-        paintWishlistButtons(data.items);
+        paintWishlistButtons(data.items.map((it) => (it && typeof it === 'object' ? (it.productId || it.id) : it)).filter(Boolean));
       }
     } catch {}
   }
@@ -1318,9 +1352,11 @@
         });
         const data = await res.json().catch(() => null);
         if (data && data.authenticated && Array.isArray(data.items)) {
-          paintWishlistButtons(data.items);
+          paintWishlistButtons(data.items.map((it) => (it && typeof it === 'object' ? (it.productId || it.id) : it)).filter(Boolean));
         }
-        window.ThemeToast?.show(exists ? 'Removed from wishlist' : 'Saved to wishlist');
+        window.ThemeToast?.show(exists
+          ? (wishlistBtn.getAttribute('data-toast-removed') || 'Removed from wishlist')
+          : (wishlistBtn.getAttribute('data-toast-saved') || 'Saved to wishlist'));
       } catch {}
       return;
     }

@@ -1,0 +1,98 @@
+{{ 'stride-pages.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  Added-to-bag confirmation, Nike pattern (Refero screen
+  0419484b-da84-452c-8929-db2b5203ad51, flow 2033): white panel
+  floating top-right under the header, check + "Added to Bag",
+  product thumb/name/variant/price, View Bag outline pill and
+  Checkout black pill. Nike has no cart drawer; this panel is the
+  only confirmation. Listens to the plugin ThemeBus cart:updated
+  event emitted by ThemeCart.add (openDrawer flag), renders the
+  last cart line. Content settings only.
+{% endcomment %}
+<div class="stride-added__scrim" data-added-scrim hidden></div>
+<aside id="AddedToBag" class="stride-added" data-added-panel hidden aria-hidden="true" role="dialog" aria-label="{{ section.settings.heading | escape }}">
+  <div class="stride-added__head">
+    <p class="stride-added__title">{% render 'stride-icon', name: 'check', class: 'stride-added__check' %} {{ section.settings.heading | escape }}</p>
+    <button class="stride-added__close" type="button" data-added-close aria-label="Close">{% render 'stride-icon', name: 'x', class: 'pg-icon pg-icon--22' %}</button>
+  </div>
+  <div class="stride-added__item">
+    <img class="stride-added__img" data-added-img src="" alt="">
+    <div class="stride-added__meta">
+      <p class="stride-added__name" data-added-name></p>
+      <p class="stride-added__variant" data-added-variant></p>
+      <p class="stride-added__price" data-added-price></p>
+    </div>
+  </div>
+  <div class="stride-added__actions">
+    <a class="stride-added__btn stride-added__btn--outline" href="/cart"><span data-added-viewbag>{{ section.settings.view_bag_label | escape }}</span></a>
+    <a class="stride-added__btn stride-added__btn--black" href="/checkout">{{ section.settings.checkout_label | escape }}</a>
+  </div>
+</aside>
+<script>
+  (function () {
+    var panel = document.getElementById('AddedToBag');
+    var scrim = document.querySelector('[data-added-scrim]');
+    if (!panel || panel.dataset.bound) return;
+    panel.dataset.bound = '1';
+    var timer = null;
+    function close() {
+      panel.classList.remove('is-open');
+      if (scrim) { scrim.classList.remove('is-open'); setTimeout(function(){ scrim.hidden = true; }, 260); }
+      panel.setAttribute('aria-hidden', 'true');
+      setTimeout(function () { panel.hidden = true; }, 260);
+    }
+    panel.querySelector('[data-added-close]').addEventListener('click', close);
+    if (scrim) scrim.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) close(); });
+    function show(cart) {
+      var items = (cart && cart.items) || [];
+      var item = items[items.length - 1];
+      if (!item) return;
+      var raw = item.image || item.featured_image;
+      var src = typeof raw === 'string' ? raw : ((raw && (raw.src || raw.url)) || '');
+      panel.querySelector('[data-added-img]').src = src;
+      panel.querySelector('[data-added-name]').textContent = item.product_title || '';
+      var vt = item.variant_title && item.variant_title !== 'Default Title' ? item.variant_title : '';
+      panel.querySelector('[data-added-variant]').textContent = vt ? ('Size ' + vt) : '';
+      var vb = panel.querySelector('[data-added-viewbag]');
+      if (vb) vb.textContent = {{ section.settings.view_bag_label | json }} + ' (' + (cart.item_count || item.quantity || 1) + ')';
+      panel.querySelector('[data-added-price]').textContent =
+        window.ThemeMoney ? window.ThemeMoney.format(item.line_price != null ? item.line_price : item.price * item.quantity) : '';
+      if (scrim) { scrim.hidden = false; requestAnimationFrame(function(){ scrim.classList.add('is-open'); }); }
+      panel.hidden = false;
+      panel.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { panel.classList.add('is-open'); }); });
+      clearTimeout(timer);
+      timer = setTimeout(close, 6000);
+    }
+    function bind() {
+      if (window.ThemeBus && window.ThemeBus.on) {
+        var lastCount = Number((document.querySelector('[data-cart-count]') || {}).textContent || 0);
+        window.ThemeBus.on('cart:updated', function (detail) {
+          var cart = detail && detail.cart;
+          var count = cart ? Number(cart.item_count || 0) : 0;
+          var grew = lastCount !== null && count > lastCount;
+          lastCount = count;
+          if ((detail && detail.openDrawer) || grew) {
+            if (!document.querySelector('[data-cart-page-root]')) show(cart);
+          }
+        });
+      } else {
+        setTimeout(bind, 300);
+      }
+    }
+    bind();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Stride added to bag",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Added to Bag" },
+    { "type": "text", "id": "view_bag_label", "label": "View bag label", "default": "View Bag" },
+    { "type": "text", "id": "checkout_label", "label": "Checkout label", "default": "Checkout" }
+  ],
+  "presets": [{ "name": "Stride added to bag" }]
+}
+{% endschema %}

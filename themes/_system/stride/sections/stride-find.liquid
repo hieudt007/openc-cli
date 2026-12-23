@@ -10,27 +10,28 @@
   <div class="stride-overlay__backdrop pg-backdrop" data-overlay-backdrop data-close-overlay></div>
   <div class="stride-overlay__panel pg-searchsheet" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | escape }}">
     <div class="pg-searchsheet__inner">
-      <predictive-search>
+      <predictive-search data-search-state="idle">
         <form class="pg-searchbar" method="get" action="{{ routes.search_url }}" role="search">
           <label class="pg-searchfield">
             {% render 'stride-icon', name: 'search', class: 'pg-icon pg-icon--22' %}
-            <input type="search" name="q" placeholder="Search" autocomplete="off" aria-label="Search products">
+            <input type="search" name="q" placeholder="{{ 'stride.search' | t }}" autocomplete="off" aria-label="{{ 'stride.search' | t }}">
           </label>
-          <button class="pg-searchcancel" type="button" data-close-overlay>Cancel</button>
+          <button class="pg-searchcancel" type="button" data-close-overlay>{{ 'stride.cancel' | t }}</button>
         </form>
         <div class="pg-searchbody">
-          <div class="pg-popular">
-            <h3>Popular Search Terms</h3>
-            <a href="{{ routes.search_url }}?q=running">running</a>
-            <a href="{{ routes.search_url }}?q=lifestyle">lifestyle</a>
-            <a href="{{ routes.search_url }}?q=trail">trail</a>
-            <a href="{{ routes.search_url }}?q=court">court</a>
-            <a href="{{ routes.search_url }}?q=training">training</a>
-            <a href="{{ routes.search_url }}?q=walking">walking</a>
+          <div class="pg-popular" data-popular-terms>
+            <h3>{{ 'stride.popular_search_terms' | t }}</h3>
+            <a href="{{ routes.search_url }}?q=velocity">Velocity</a>
+            <a href="{{ routes.search_url }}?q=trail">Trail</a>
+            <a href="{{ routes.search_url }}?q=court">Court</a>
+            <a href="{{ routes.search_url }}?q=canvas">Canvas</a>
+            <a href="{{ routes.search_url }}?q=summit">Summit</a>
+            <a href="{{ routes.search_url }}?q=baseline">Baseline</a>
           </div>
-          <div class="pg-suggest">
-            <h3>{{ section.settings.heading | escape }}</h3>
-            <div data-predictive-results></div>
+          <div class="pg-suggest" data-search-suggestions hidden>
+            <h3>{{ 'stride.suggestions' | t }}</h3>
+            <p class="pg-suggest__loading" data-predictive-loading hidden>{{ 'stride.searching' | t }}</p>
+            <div data-predictive-results aria-live="polite"></div>
           </div>
         </div>
       </predictive-search>

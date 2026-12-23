@@ -1,8 +1,7 @@
 /**
  * OpenSale Base Theme — Complete Storefront Checkout Controller (assets/plugin-checkout.js)
  * Connects directly with:
- *   GET  /api/cart/fulfillment-methods?country=
- *   GET  /api/provinces?country=
+ *   GET  /api/cart/fulfillment-methods
  *   GET  /api/cart/payment-methods
  *   GET  /api/cart/coupons
  *   POST /api/cart/apply-coupon
@@ -53,7 +52,6 @@
       const deliveryFields = wrap.querySelector('[data-delivery-fields]');
       const pickupFields = wrap.querySelector('[data-pickup-fields]');
       const provinceSelect = wrap.querySelector('[data-checkout-province]');
-      const countryInput = wrap.querySelector('[name="shippingCountry"]');
       const storeSelect = wrap.querySelector('[data-checkout-store]');
       const addressInput = wrap.querySelector('[data-checkout-address]');
       const addressClearBtn = wrap.querySelector('[data-address-clear]');
@@ -108,7 +106,7 @@
           const method = form.querySelector('input[name="fulfillmentMethod"]:checked')?.value || 'delivery';
           if (method === 'pickup') {
             shippingEl.textContent = fmt(0);
-          } else if (provinceSelect && !provinceSelect.disabled && !provinceSelect.value) {
+          } else if (provinceSelect && !provinceSelect.value) {
             shippingEl.textContent = 'Select province';
           } else {
             shippingEl.textContent = shippingFee === 0 ? 'Free' : fmt(shippingFee);
@@ -125,7 +123,7 @@
         const isPickup = method === 'pickup';
         if (deliveryFields) deliveryFields.hidden = isPickup;
         if (pickupFields) pickupFields.hidden = !isPickup;
-        if (provinceSelect) provinceSelect.required = !isPickup && !provinceSelect.disabled;
+        if (provinceSelect) provinceSelect.required = !isPickup;
         if (addressInput) addressInput.required = !isPickup;
         if (storeSelect) storeSelect.required = isPickup;
         if (isPickup) {
@@ -414,35 +412,10 @@
         });
       }
 
-      // Provinces depend on the country (empty field means Vietnam). A country without a list
-      // hides the province field, so it is neither required nor submitted.
-      const countryQuery = () => `country=${encodeURIComponent(countryInput?.value.trim() || 'VN')}`;
-      const setProvinces = (names) => {
-        if (!provinceSelect) return;
-        while (provinceSelect.options.length > 1) provinceSelect.remove(1);
-        names.forEach((name) => provinceSelect.add(new Option(name, name)));
-        provinceSelect.selectedIndex = 0;
-        provinceSelect.disabled = names.length === 0;
-        const field = provinceSelect.closest('label, div');
-        if (field) field.hidden = names.length === 0;
-        syncFulfillmentMode();
-        provinceSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      };
-      countryInput?.addEventListener('change', async () => {
-        const query = countryQuery();
-        try {
-          const data = await window.ThemeRequests.requestJson(`/api/provinces?${query}`);
-          // Ignore an answer for a country the customer has already replaced.
-          if (query === countryQuery()) setProvinces(Array.isArray(data?.provinces) ? data.provinces : []);
-        } catch {
-          // Keep the current list when the request fails.
-        }
-      });
-
       // Bootstrap fulfillment methods, provinces, stores, payment gateways, coupons & cart fallback
       void (async () => {
         const [fulfillRes, payRes, couponRes, cartRes] = await Promise.allSettled([
-          window.ThemeRequests.requestJson(`/api/cart/fulfillment-methods?${countryQuery()}`),
+          window.ThemeRequests.requestJson('/api/cart/fulfillment-methods'),
           window.ThemeRequests.requestJson('/api/cart/payment-methods'),
           couponListEl ? window.ThemeRequests.requestJson('/api/cart/coupons') : Promise.resolve(null),
           checkoutItems.length === 0 ? window.ThemeRequests.requestJson('/api/cart') : Promise.resolve(null),
@@ -480,7 +453,14 @@
             fulfillHost.classList.toggle('grid-cols-1', visibleCount <= 1);
           }
 
-          if (Array.isArray(fData.provinces)) setProvinces(fData.provinces);
+          if (provinceSelect && Array.isArray(fData.provinces)) {
+            fData.provinces.forEach((prov) => {
+              const opt = document.createElement('option');
+              opt.value = prov;
+              opt.textContent = prov;
+              provinceSelect.appendChild(opt);
+            });
+          }
 
           if (storeSelect && Array.isArray(fData.stores)) {
             fData.stores.forEach((st) => {

@@ -1,69 +1,174 @@
 {{ 'stride-pages.css' | asset_url | stylesheet_tag }}
-{%- if active_plugins contains 'product-review' or section.settings.always_show -%}
-<product-reviews id="ProductReviews" class="pg-voices" data-reveal data-reviews data-product-id="{{ product.id }}" data-product-handle="{{ product.handle }}"{% if product_reviews.require_login %} data-require-login{% endif %}>
-  <div class="pg-voices__head">
-    <h2>{{ section.settings.heading | escape }}{% if product.review_count > 0 %} ({{ product.review_count }}){% endif %}</h2>
-    {% if product.review_count > 0 %}<p class="pg-stars" aria-label="{{ product.avg_rating | round: 1 }} out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733; <span>{{ product.avg_rating | round: 1 }}</span></p>{% endif %}
-    <button class="pg-btn pg-btn--outline" type="button" data-review-toggle>Write a review</button>
-  </div>
-  <div class="pg-voices__list" data-review-list>
-    {% for review in product.reviews %}
-      <article class="pg-review" data-review-card>
-        <p class="pg-stars" aria-label="{{ review.rating }} out of 5 stars">{% for i in (1..5) %}{% if i <= review.rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}</p>
-        <p class="pg-review__comment">{{ review.comment | escape }}</p>
-        <p class="pg-review__meta">{{ review.customer_name | default: review.customerName | escape }}</p>
-        {% if review.attachmentUrls.size > 0 %}
-          <div class="pg-review__media">
-            {% for url in review.attachmentUrls %}
-              <button type="button" data-review-media-trigger data-src="{{ url }}" data-zoom-src="{{ url }}" aria-label="View review photo">
-                <img src="{{ url }}" alt="" loading="lazy">
-              </button>
-            {% endfor %}
+{% comment %}
+  Stride voices — Reviews accordion inline on PDP (Nike VN PDP real:
+  accordion opens in place, stars right, list below, no popup for
+  reading) + Write a Review modal only for writing (Refero
+  flow 2035 Submit Product Review; screens 6bce9e24-6888-463a-8c1f-
+  6d0db44916df open, f4a17c0d-b104-4bf0-9290-a050860f3b0f rating,
+  53deb820-175a-40bf-b760-e889ebfa161b text/title, 173a5b6b-9f76-
+  4781-a10e-54ecb5f5ab1b fit/comfort/photos, 9d963ac4-c8db-4e8f-
+  be92-c4fc00bbbe20 confirmation). Centred white column over a dark
+  scrim (full-screen on mobile), not a right drawer: list view with
+  average + distribution + reviews, Write a review switches to the
+  single-column form on the plugin-reviews hooks.
+{% endcomment %}
+<product-reviews class="pg-voices pg-voices--inline" id="ReviewsAccordion" data-reviews data-product-id="{{ product.handle }}" data-product-handle="{{ product.handle }}">
+  <details class="pg-bigacc pg-voices__acc">
+    <summary>
+      <span>{{ section.settings.heading | escape }}{% if product.review_count > 0 %} ({{ product.review_count }}){% endif %}</span>
+      <span class="pg-voices__summary-stars" aria-label="{{ product.avg_rating | round: 1 }} out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+      <span class="pg-bigacc__icon" aria-hidden="true">{% render 'stride-icon', name: 'chevron-down', class: 'pg-icon pg-icon--20' %}</span>
+    </summary>
+    <div class="pg-bigacc__panel pg-voices__panel">
+    <div class="pg-voices__head">
+      {% if product.review_count > 0 %}<p class="pg-stars" aria-label="{{ product.avg_rating | round: 1 }} out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733; <span>{{ product.avg_rating | round: 1 }}</span></p>{% endif %}
+      <span class="pg-voices__actions">
+        <button class="pg-btn pg-btn--outline pg-voices__see" type="button" data-modal-open="SeeReviewsModal">See Reviews</button>
+        <button class="pg-btn pg-btn--outline pg-voices__write" type="button" data-review-toggle data-modal-open="WriteReviewModal" aria-expanded="false">Write a review</button>
+      </span>
+    </div>
+    {% if product.review_count > 0 %}
+      <div class="pg-voices__dist" aria-label="Rating distribution">
+        {% for star in (1..5) reversed %}
+          {% assign star_count = 0 %}
+          {% for review in product.reviews %}{% if review.rating == star %}{% assign star_count = star_count | plus: 1 %}{% endif %}{% endfor %}
+          {% assign star_pct = star_count | times: 100 | divided_by: product.review_count %}
+          <div class="pg-voices__dist-row">
+            <span>{{ star }} &#9733;</span>
+            <span class="pg-voices__dist-bar"><span style="width: {{ star_pct }}%"></span></span>
+            <span>{{ star_count }}</span>
           </div>
-        {% endif %}
-      </article>
-    {% endfor %}
-  </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="pg-voices__list" data-review-list>
+      {% for review in product.reviews %}
+        <article class="pg-review" data-review-card>
+          <p class="pg-review__title">{{ review.title | default: review.comment | truncatewords: 7 | escape }}</p>
+          <p class="pg-review__meta"><span class="pg-stars" aria-label="{{ review.rating }} out of 5 stars">{% for i in (1..5) %}{% if i <= review.rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}</span> {{ review.customer_name | default: review.customerName | escape }}{% if review.created_at %} - {{ review.created_at | date: "%d %b %Y" }}{% endif %}</p>
+          <p class="pg-review__comment">{{ review.comment | escape }}</p>
+          <details class="pg-review__more"><summary>More</summary><p>{{ review.comment | escape }}</p></details>
+          {% if review.attachmentUrls.size > 0 %}
+            <div class="pg-review__media">
+              {% for url in review.attachmentUrls %}
+                <button type="button" data-review-media-trigger data-src="{{ url }}" data-zoom-src="{{ url }}" aria-label="View review photo">
+                  <img src="{{ url }}" alt="" loading="lazy">
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+    <div class="pg-voices__wearing">
+      <h3>How Others Are Wearing It</h3>
+      <div class="pg-voices__wearing-rail">
+        {% for review in product.reviews %}{% for url in review.attachmentUrls %}
+          <button type="button" data-review-media-trigger data-src="{{ url }}" data-zoom-src="{{ url }}" aria-label="View review photo"><img src="{{ url }}" alt="" loading="lazy"></button>
+        {% endfor %}{% endfor %}
+      </div>
+    </div>
+    </div>
+  </details>
+  <aside id="WriteReviewModal" class="stride-overlay pg-reviews-overlay" data-overlay hidden>
+    <div class="stride-overlay__backdrop" data-overlay-backdrop data-close-overlay></div>
+    <div class="stride-overlay__panel pg-reviews-panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="Write a Review">
+      <button class="pg-reviews-panel__close" type="button" data-close-overlay aria-label="{{ 'stride.close' | t }}">{% icon 'x' %}</button>
   <div class="pg-voices__formwrap" data-review-form-wrap hidden>
+    <h2 class="pg-voices__formtitle">Write a Review</h2>
+    <p class="pg-voices__formsub">Share your thoughts with the community.</p>
+    <div class="pg-voices__product">
+      {% if product.featured_image != blank %}<img src="{{ product.featured_image | image_url: width: 160 }}" alt="">{% endif %}
+      <p>{{ product.title | escape }}</p>
+    </div>
     <form data-review-form data-product-handle="{{ product.handle }}">
       <div data-review-step="rating">
-        <h3>Your rating</h3>
+        <h3>Overall rating <span aria-hidden="true">*</span></h3>
         <div class="pg-starpick">
-          {% for i in (1..5) %}
-            <label class="pg-starpick__star"><input type="radio" name="rating" value="{{ i }}" aria-label="{{ i }} stars"{% if i == 5 %} checked{% endif %}><span aria-hidden="true">&#9733;</span></label>
+          {% for i in (1..5) reversed %}
+            <label class="pg-starpick__star"><input type="radio" name="rating" value="{{ i }}" aria-label="{{ i }} stars"><span aria-hidden="true">&#9733;</span></label>
           {% endfor %}
         </div>
       </div>
       <div data-review-step="comment">
-        <h3>Your review</h3>
-        <textarea class="pg-input" name="comment" data-review-comment placeholder="How do they fit? How do they feel on the move?" rows="4"></textarea>
-        <div class="pg-stepnav">
-        </div>
+        <h3><label for="ReviewComment-{{ section.id }}">Your Review <span aria-hidden="true">*</span></label></h3>
+        <textarea class="pg-input pg-voices__textarea" id="ReviewComment-{{ section.id }}" name="comment" data-review-comment rows="5"></textarea>
+        <p class="pg-voices__hint">Describe what you liked, what you didn't like, and other key things shoppers should know. Minimum 30 characters.</p>
+        <h3><label for="ReviewTitle-{{ section.id }}">Review title</label></h3>
+        <input class="pg-input" id="ReviewTitle-{{ section.id }}" type="text" name="title" maxlength="153">
+        <p class="pg-voices__hint">Summarize your review in 153 characters or less.</p>
+      </div>
+      <div data-review-step="fit">
+        <h3>How did this product fit? <span aria-hidden="true">*</span></h3>
+        <label class="pg-voices__radio"><input type="radio" name="fit" value="small"> Runs Small</label>
+        <label class="pg-voices__radio"><input type="radio" name="fit" value="true"> True to Size</label>
+        <label class="pg-voices__radio"><input type="radio" name="fit" value="big"> Runs Big</label>
+        <h3>How comfortable was this product? <span aria-hidden="true">*</span></h3>
+        <label class="pg-voices__radio"><input type="radio" name="comfort" value="uncomfortable"> Uncomfortable</label>
+        <label class="pg-voices__radio"><input type="radio" name="comfort" value="average"> Average</label>
+        <label class="pg-voices__radio"><input type="radio" name="comfort" value="very"> Very Comfortable</label>
+        <h3>Would you recommend this product? <span aria-hidden="true">*</span></h3>
+        <label class="pg-voices__radio"><input type="radio" name="recommend" value="yes"> Yes</label>
+        <label class="pg-voices__radio"><input type="radio" name="recommend" value="no"> No</label>
       </div>
       <div data-review-step="files">
-        <h3>Add photos</h3>
-        <div class="pg-field">
-          <p>Photos or video (up to 5 files)</p>
+        <h3>Share your photos</h3>
+        <p class="pg-voices__hint">Add up to 5 photos that show how you wear and style this product.</p>
+        <label class="pg-voices__upload">
+          <span aria-hidden="true">+</span>
           <span hidden data-upload-cta>Choose files</span>
           <span hidden data-upload-hint>Click or drag images here (max 5 files)</span>
           <input type="file" name="files" data-review-files multiple accept="image/*,video/*">
-        </div>
-        <div class="pg-stepnav">
-        </div>
+        </label>
       </div>
       <div data-review-step="name">
-        <h3>Your name</h3>
-        <input class="pg-input" type="text" name="customerName" data-review-name placeholder="Your name" autocomplete="name">
+        <h3><label for="ReviewName-{{ section.id }}">Your name <span aria-hidden="true">*</span></label></h3>
+        <input class="pg-input" id="ReviewName-{{ section.id }}" type="text" name="customerName" data-review-name placeholder="Your name" autocomplete="name">
+        <label class="pg-voices__consent"><input type="checkbox" name="consent"> I agree to the terms and understand my review may be published.</label>
         <div class="pg-stepnav">
-          <button class="pg-btn pg-btn--black" type="submit" data-review-submit>Submit review</button>
+          <button class="pg-btn pg-btn--black pg-voices__submit" type="submit" data-review-submit>Submit</button>
         </div>
       </div>
       <p data-review-status aria-live="polite" hidden></p>
       <p data-form-status aria-live="polite"></p>
     </form>
   </div>
+    </div>
+  </aside>
+  <aside id="SeeReviewsModal" class="stride-overlay pg-seereviews-overlay" data-overlay hidden>
+    <div class="stride-overlay__backdrop" data-overlay-backdrop data-close-overlay></div>
+    <div class="stride-overlay__panel pg-seereviews-panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="Reviews">
+      <button class="pg-seereviews__close" type="button" data-close-overlay aria-label="{{ 'stride.close' | t }}">{% icon 'x' %}</button>
+      <div class="pg-seereviews__product">
+        {% if product.featured_image != blank %}<img src="{{ product.featured_image | image_url: width: 240 }}" alt="">{% endif %}
+        <div><p class="pg-seereviews__name">{{ product.title | escape }}</p>{% render 'stride-price', product: product %}</div>
+      </div>
+      <p class="pg-seereviews__score">{{ product.avg_rating | round: 1 }} out of 5 stars</p>
+      <p class="pg-seereviews__stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+      <p class="pg-seereviews__count">{{ product.review_count }} reviews</p>
+      <button class="pg-btn pg-btn--black pg-seereviews__write" type="button" data-review-toggle data-modal-open="WriteReviewModal" aria-expanded="false">&#9998; Write a Review</button>
+      <div class="pg-seereviews__slider">
+        <p>How did this product fit?</p>
+        <input type="range" min="0" max="100" value="50" aria-label="Fit">
+        <div><span>Runs Small</span><span>Runs Big</span></div>
+      </div>
+      <div class="pg-seereviews__slider">
+        <p>How comfortable was this product?</p>
+        <input type="range" min="0" max="100" value="75" aria-label="Comfort">
+        <div><span>Uncomfortable</span><span>Very Comfortable</span></div>
+      </div>
+      <div class="pg-voices__list">
+        {% for review in product.reviews %}
+          <article class="pg-review" data-review-card>
+            <p class="pg-review__title">{{ review.title | default: review.comment | truncatewords: 7 | escape }}</p>
+            <p class="pg-review__meta"><span class="pg-stars">{% for i in (1..5) %}{% if i <= review.rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}</span> {{ review.customer_name | default: review.customerName | escape }}</p>
+            <p class="pg-review__comment">{{ review.comment | escape }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
 </product-reviews>
-{%- endif -%}
 
 {% schema %}
 {
@@ -74,8 +179,7 @@
       "id": "heading",
       "label": "Heading",
       "default": "Reviews"
-    },
-    { "type": "checkbox", "id": "always_show", "label": "Show even when review addon is inactive", "default": false }
+    }
   ],
   "presets": [
     {

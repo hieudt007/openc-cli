@@ -7,11 +7,6 @@
   hides non-matching cards via data-gender/data-on-sale on the card.
 {% endcomment %}
 <collection-facets class="pg-cat" data-filter-popover data-products-per-page="{{ section.settings.products_per_page }}">
-  <nav class="pg-crumbs" aria-label="Breadcrumb">
-    <a href="{{ routes.root_url }}">Home</a><span>/</span>
-    <a href="{{ routes.all_products_collection_url }}">Shoes</a><span>/</span>
-    <span aria-current="page">{{ collection.title | escape }}</span>
-  </nav>
   <div class="pg-cat__titlerow">
     <h1 class="pg-cat__title">{{ section.settings.heading | default: collection.title | escape }}{% if collection.products_count %} ({{ collection.products_count }}){% endif %}</h1>
     <div class="pg-cat__tools">
@@ -32,21 +27,33 @@
       </label>
     </div>
   </div>
+  {% assign cat_menu_handle = settings.menu.handle | default: settings.menu.slug | default: settings.menu | default: 'main-menu' %}
+  {% assign cat_menu = linklists[cat_menu_handle] %}
+  {% assign cat_urls = '|' %}
+  {% for link in cat_menu.links %}
+    {% assign cat_handle = link.url | split: '/collections/' | last | split: '/' | first | split: '?' | first %}
+    {% assign cat_urls = cat_urls | append: cat_handle | append: '|' %}
+    {% for child in link.links %}
+      {% assign cat_handle = child.url | split: '/collections/' | last | split: '/' | first | split: '?' | first %}
+      {% assign cat_urls = cat_urls | append: cat_handle | append: '|' %}
+    {% endfor %}
+  {% endfor %}
   <nav class="pg-cat__mobilecats" aria-label="Categories">
-    {% for c in collections %}<a href="{{ c.url }}">{{ c.title | escape }}</a>{% endfor %}
+    {% for c in collections %}{% assign cat_key = '|' | append: c.handle | append: '|' %}{% if cat_urls contains cat_key %}<a href="{{ c.url }}">{{ c.title | escape }}</a>{% endif %}{% endfor %}
   </nav>
   <div class="pg-cat__pills">
-    <label class="pg-pill" for="StrideFilterToggle" aria-controls="StrideFilters">{% render 'stride-icon', name: 'sliders', class: 'pg-icon pg-icon--18' %} Filters</label>
-    <a class="pg-pill" href="?sort_by=price-ascending">Price: Low to High</a>
-    <a class="pg-pill" href="?sort_by=best-selling">Best Selling</a>
-    <a class="pg-pill" href="?sort_by=created-descending">Newest</a>
+    <label class="pg-pill" for="StrideFilterToggle" aria-controls="StrideFilters" aria-label="Filters">{% render 'stride-icon', name: 'sliders', class: 'pg-icon pg-icon--18' %}</label>
+    <label class="pg-pill" for="StrideFilterToggle" aria-controls="StrideFilters">Gender</label>
+    <label class="pg-pill" for="StrideFilterToggle" aria-controls="StrideFilters">Shop By Price</label>
+    <label class="pg-pill" for="StrideFilterToggle" aria-controls="StrideFilters">Colour</label>
   </div>
   <div class="pg-cat__body">
     <div class="pg-pop">
       <aside class="pg-filters" id="StrideFilters" data-filter-panel hidden aria-label="Filters">
         <nav class="pg-filters__cats" aria-label="Categories">
           {% for c in collections %}
-            <a href="{{ c.url }}"{% if c.handle == collection.handle %} class="is-on" aria-current="page"{% endif %}>{{ c.title | escape }}</a>
+            {% assign cat_key = '|' | append: c.handle | append: '|' %}
+            {% if cat_urls contains cat_key %}<a href="{{ c.url }}"{% if c.handle == collection.handle %} class="is-on" aria-current="page"{% endif %}>{{ c.title | escape }}</a>{% endif %}
           {% endfor %}
         </nav>
         <details class="pg-acc" open>
