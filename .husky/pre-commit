@@ -1,11 +1,6 @@
 #!/bin/sh
 # Pre-commit hook (husky v9): fail-closed — any failure below blocks the commit.
-# Runs the transpile-only syntax check for the TypeScript sources:
-#   npm run check  (node scripts/check-transpile.mjs)
-#
-# NOTE: theme contract validation (src/vendor/validateThemeContracts.mjs)
-# is deliberately NOT run here. That validator needs a real theme directory
-# containing section-contracts.json, and this repo ships no theme at all —
-# it cannot run standalone. Check contracts against a real theme instead:
-#   openc serve <theme> --check
-npm run check
+# Runs the transpile-only syntax check for the TypeScript sources, then
+# `openc check` on every theme (and the skeleton) with staged changes.
+npm run check || exit 1
+node scripts/check-staged-themes.mjs
