@@ -33,7 +33,7 @@ Quy định tiêu chuẩn kiến trúc, quy tắc Liquid, Design Tokens CSS, Web
 
 4. **Kế Thừa Master Platform Locales Độc Lập:**
    - Trong web-base, từ điển chuẩn dùng chung cấp nền tảng được quản lý độc lập tại `src/services/themes/locales/` (`lingui.vi.json`, `vi.json`, `en.default.json`) — hoàn toàn độc lập khỏi mọi theme (kể cả khi xóa Dawn hay bất kỳ theme nào thì hệ thống đa ngôn ngữ vẫn chạy bền vững 100%).
-   - Trong openc-cli, từ điển được vendor theo (`src/vendor/` của openc-cli) và theo từng theme (`<theme-dir>/locales/lingui.vi.json`, quản lý bằng `openc extract <theme-dir> [--write]`); filter `| t` dịch từ `locales/<locale>.json` của theme.
+   - Trong openc-cli, từ điển được vendor theo (`src/vendor/` của openc-cli) và theo từng theme (`<theme-dir>/locales/vi.json`, quản lý bằng `openc extract <theme-dir> [--todo|--merge]`); filter `| t` dịch từ `locales/<locale>.json` của theme.
    - Theme con có quyền override từ ngữ riêng tại `<theme-dir>/locales/{lang}.json`; nếu thiếu key, engine tự động fallback về Platform Core.
 
 5. **Zero Server HTML Injection:** Server backend tuyệt đối **CẤM** tiêm bất kỳ HTML nào (`<link>`, `<select>`, `<button>`) vào `<head>` hay `<body>`. Giao diện do theme Liquid làm chủ 100% qua `{% form 'localization' %}`.
@@ -139,7 +139,7 @@ Nút bấm và dropdown hiển thị đồng thời cả tên ngôn ngữ và k�
 Xuất `window.Shopify.currency` trong `<head>` tại `layout/theme.liquid` để client JS đọc được tỷ giá. (Trong preview openc-cli, tiền tệ cố định VND — không đổi tiền tệ theo locale; kiểm tra đa tiền tệ trên server web-base thật.)
 
 ### 6. Quản Lý Từ Điển Lingui Storefront
-- Bổ sung các cụm từ mới vào `<theme-dir>/locales/lingui.vi.json` (trong openc-cli quản lý bằng `openc extract <theme-dir> [--write]`; bản web-base nằm tại `src/services/themes/locales/lingui.vi.json`) theo dạng `Message tiếng Anh -> Bản dịch tiếng Việt`.
+- Bổ sung các cụm từ mới vào `<theme-dir>/locales/vi.json` (trong openc-cli quản lý bằng `openc extract <theme-dir> [--todo|--merge]`; bản web-base nằm tại `src/services/themes/locales/lingui.vi.json`) theo dạng `Message tiếng Anh -> Bản dịch tiếng Việt`.
 - Hệ thống tự động dịch toàn bộ các theme mà **không cần chọc vào sửa code Liquid**.
 
 ---
