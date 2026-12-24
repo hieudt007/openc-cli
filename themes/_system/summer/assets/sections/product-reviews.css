@@ -1,0 +1,26 @@
+.reviews__list { display: flex; flex-wrap: wrap; gap: var(--gap-component); list-style: none; margin: 0; padding: 0; }
+.reviews__stars { display: flex; gap: var(--space-1); color: var(--token-accent); }
+.reviews__star--on svg, .reviews__summary svg, .reviews-pop__rating svg { fill: currentColor; }
+.reviews__card { flex: 1 1 16rem; padding: var(--space-6); }
+.reviews__thumb { padding: 0; border: 0; background: transparent; cursor: pointer; }
+.reviews__media { width: var(--space-14); height: var(--space-14); object-fit: cover; border-radius: var(--radius-sm, var(--space-2)); }
+.reviews-pop { position: fixed; inset: 0; z-index: var(--z-90, 90); display: flex; align-items: flex-end; justify-content: center; visibility: hidden; opacity: 0; transition: opacity var(--duration-base) var(--ease-base), visibility var(--duration-base); }
+.reviews-pop[data-open="true"] { visibility: visible; opacity: 1; }
+.reviews-pop__scrim { position: absolute; inset: 0; background: var(--overlay-backdrop-bg, color-mix(in srgb, var(--token-text) 40%, transparent)); }
+.reviews-pop__panel { position: relative; width: 100%; max-width: var(--modal-width-lg, 520px); max-height: 90vh; overflow-y: auto; padding: var(--space-8) var(--space-6); background: var(--token-bg); border-radius: var(--token-radius) var(--token-radius) 0 0; }
+.reviews-pop__close { position: absolute; top: var(--space-3); right: var(--space-3); }
+.reviews-pop__progress { width: 100%; height: var(--space-1); accent-color: var(--token-accent); }
+.reviews-pop__step { border: 0; margin: 0; padding: 0; }
+.reviews-pop__rating { display: flex; justify-content: center; gap: var(--gap-micro); font-size: var(--font-size-h1); }
+.reviews-pop__rating label { color: var(--token-border); cursor: pointer; }
+.reviews-pop__rating label:has(~ input:checked), .reviews-pop__rating input:checked + label { color: var(--token-accent); }
+.reviews-pop__rating input:focus-visible + label { outline: var(--border-emphasis, medium solid) var(--token-accent); }
+.reviews-pop__error { font-weight: var(--font-weight-bold, bold); }
+.reviews-pop__nav { justify-content: flex-end; }
+@media (min-width: 750px) {
+  .reviews-pop { align-items: center; }
+  .reviews-pop__panel { border-radius: var(--token-radius); }
+}
+.reviews svg { flex-shrink: 0; width: var(--space-4); height: var(--space-4); }
+.reviews-pop__rating svg { width: var(--space-8); height: var(--space-8); }
+.reviews__card p { text-wrap: pretty; }

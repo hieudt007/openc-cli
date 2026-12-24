@@ -1,0 +1,9 @@
+.zoom { position: fixed; inset: 0; z-index: var(--z-100, 100); visibility: hidden; opacity: 0; transition: opacity var(--duration-base) var(--ease-base), visibility var(--duration-base); }
+.zoom[data-open="true"] { visibility: visible; opacity: 1; }
+.zoom__panel { display: flex; flex-direction: column; align-items: center; gap: var(--gap-component); width: 100%; height: 100%; padding: var(--space-14) var(--space-4) var(--space-4); background: var(--token-bg); }
+.zoom__close { position: absolute; top: var(--space-3); right: var(--space-3); }
+.zoom__swiper { flex: 1; width: 100%; min-height: 0; }
+.zoom__swiper .swiper-slide { height: 100%; overflow: hidden; }
+.zoom__swiper .swiper-zoom-container { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.zoom__swiper .swiper-zoom-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.zoom svg { flex-shrink: 0; width: var(--space-4); height: var(--space-4); }

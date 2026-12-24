@@ -1,0 +1,131 @@
+{{ 'sections/quick-view.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: quick-view.liquid (Quick view product)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (23): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.flashSaleEndTime, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
+  Local assigns in source (1): opt_id
+  Content settings (4): show_vendor[checkbox], show_sku[checkbox], show_short_description[checkbox], show_wishlist[checkbox]
+  data-* hooks (23): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-countdown, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
+  Optional hooks (core skips what is absent): data-gallery-main, data-gallery-thumb, data-pdp-sku
+  Custom elements (4): product-form, product-gallery, quantity-input, variant-picker
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Gallery: follow the reference quick view; data-gallery-main / data-gallery-thumb only when it swaps
+  one large image from thumbnails.
+{% endcomment %}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign product_form_id = 'qv-form-' | append: product.id
+  assign main_media = product.featured_image | default: product.images.first
+  assign is_available = product.available
+  if is_available != false
+    assign is_available = true
+  endif
+  assign needs_choice = false
+  if product.variants.size > 1 and product.has_only_default_variant != true
+    assign needs_choice = true
+  endif
+-%}
+<div class="qv" data-contract-section="quick-view" data-pdp-section data-reveal="none" data-reveal-override="true" data-button-hover-override="none" data-section="{{ section.id }}">
+  <product-gallery class="qv__gallery stack" data-zoom-mode="none">
+    <div class="qv__main card" data-gallery-main data-banner data-banner-media data-hover="none">
+      {%- if main_media != blank -%}<img src="{{ main_media | image_url: width: 800 }}" alt="{{ product.title | escape }}">{%- endif -%}
+    </div>
+    {%- if product.images.size > 1 -%}
+      <div class="cluster">{%- for image in product.images limit: 5 -%}<button type="button" class="qv__thumb" data-gallery-thumb data-src="{{ image | image_url: width: 800 }}" aria-label="{{ 'Show image' | t }} {{ forloop.index }}"><img src="{{ image | image_url: width: 160 }}" alt=""></button>{%- endfor -%}</div>
+    {%- endif -%}
+  </product-gallery>
+  <div class="stack" data-product-root>
+    {%- if section.settings.show_vendor and product.vendor != blank -%}<p class="eyebrow">{{ product.vendor | escape }}</p>{%- endif -%}
+    <h2 class="h3"><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>
+    <p class="cluster tabular-nums">
+      <s data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s>
+      <span data-pdp-price>{{ product.price | money }}</span>
+    </p>
+    {%- if product.isFlashSale and product.flashSaleEndTime != blank -%}<p>{{ 'Sale ends in' | t }} <span data-flash-countdown="{{ product.flashSaleEndTime }}"></span></p>{%- endif -%}
+    {%- if section.settings.show_sku and product.sku != blank -%}<p class="qv__meta">{{ 'SKU' | t }}: <span data-pdp-sku>{{ product.sku | escape }}</span></p>{%- endif -%}
+    <p class="qv__meta"><span data-pdp-stock data-stock-state="{% if is_available %}in{% else %}out{% endif %}" data-instock-label="{{ 'In stock' | t }}" data-soldout-label="{{ 'Out of stock' | t }}">{% if is_available %}{{ 'In stock' | t }}{% else %}{{ 'Out of stock' | t }}{% endif %}</span></p>
+    {%- if section.settings.show_short_description and product.excerpt != blank -%}<p class="lede">{{ product.excerpt | strip_html }}</p>{%- endif -%}
+    {%- if needs_choice -%}
+      <variant-picker class="stack">
+        {%- for pair in product.variants.first.attributes -%}
+          {%- assign opt_index = forloop.index0 -%}
+          {%- assign opt_id = 'QvOption-' | append: product.id | append: '-' | append: opt_index -%}
+          {%- assign seen = '|' -%}
+          <label class="field" data-option-group for="{{ opt_id }}"><span class="field__label">{{ pair[0] | escape }}</span>
+            <select data-native-select class="qv__select" id="{{ opt_id }}">
+              {%- for v in product.variants -%}
+                {%- assign value = v.options[opt_index] -%}
+                {%- assign token = value | append: '|' | prepend: '|' -%}
+                {%- unless seen contains token -%}{%- assign seen = seen | append: value | append: '|' -%}<option value="{{ value | escape }}"{% if current_variant.options[opt_index] == value %} selected{% endif %}>{{ value | escape }}</option>{%- endunless -%}
+              {%- endfor -%}
+            </select>
+          </label>
+        {%- endfor -%}
+        <script type="application/json">{{ product.variants | json }}</script>
+      </variant-picker>
+    {%- endif -%}
+    <quantity-input class="qv__qty">
+      <button type="button" data-qty-step="-1" aria-label="{{ 'Decrease quantity' | t }}">{% icon 'minus' %}</button>
+      <input type="number" name="quantity" value="1" min="1" form="{{ product_form_id }}" aria-label="{{ 'Quantity' | t }}">
+      <button type="button" data-qty-step="1" aria-label="{{ 'Increase quantity' | t }}">{% icon 'plus' %}</button>
+    </quantity-input>
+    <product-form data-quick-view-form>
+      <form id="{{ product_form_id }}" action="/cart/add" method="post">
+        <input type="hidden" name="id" value="{{ current_variant.id | default: product.id }}">
+        <button type="submit" class="button button--full" data-add-text="{{ 'Add to cart' | t }}" data-soldout-text="{{ 'Sold out' | t }}"{% unless is_available %} disabled{% endunless %}>{% if is_available %}{{ 'Add to cart' | t }}{% else %}{{ 'Sold out' | t }}{% endif %}</button>
+      </form>
+    </product-form>
+    {%- if section.settings.show_wishlist -%}<button type="button" class="button button--outline button--full" data-wishlist-toggle data-product-id="{{ product.id }}" aria-pressed="false">{% icon 'heart' %}{{ 'Add to wishlist' | t }}</button>{%- endif -%}
+    <a href="{{ product.url }}">{{ 'View full details' | t }}</a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Quick view product",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show SKU",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_short_description",
+      "label": "Show short description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Quick view product",
+      "settings": {
+        "show_vendor": true,
+        "show_sku": true,
+        "show_short_description": true,
+        "show_wishlist": true
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,191 @@
+{{ 'sections/header.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: header.liquid (Header)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing. Layout owns the switch (header_variant/footer_variant/is_focused_layout/layout_mode globals): "minimal" renders the minimal snippet instead of the section group, "none" renders nothing, otherwise the full group.
+  This section is the STANDARD header only (inside header-group with announcement-bar). Do not duplicate minimal DOM here; code snippets/header-minimal.liquid (data-header-minimal, data-cart-count, data-drawer-open) for focused pages.
+  Liquid variables (12): cart.item_count, header_variant, is_focused_layout, layout_mode, linklists.main_menu, request.page_type, routes.account_url, routes.cart_url, routes.root_url, routes.search_url, shop.description, shop.name
+  Local assigns in source (5): desktop_search_on_left, header_actions, header_logo, left_controls, show_left_search_desktop
+  Content settings (11): logo[image_picker], menu[link_list], show_line_separator[checkbox], enable_sticky[checkbox], enable_search[checkbox], enable_predictive_search[checkbox], enable_account[checkbox], enable_cart[checkbox], show_cart_count[checkbox], enable_homepage_h1[checkbox], heading_seo_text[text]
+  data-* hooks (10): data-button-hover-override, data-cart-count, data-drawer-open, data-header-logo, data-logo-position, data-menu-type, data-modal-open, data-reveal, data-reveal-override, data-sticky-header
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (3): header-drawer, header-minimal, header-nav
+{% endcomment %}
+{%- if header_variant == 'minimal' -%}
+  {% render 'header-minimal' %}
+{%- else -%}
+  {%- assign menu = section.settings.menu -%}
+  {%- if menu.links == blank -%}{%- assign menu = linklists[section.settings.menu] | default: linklists['main-menu'] | default: linklists.main_menu -%}{%- endif -%}
+  {%- assign logo_alt = section.settings.heading_seo_text | default: shop.name -%}
+  {%- assign sticky = 'none' -%}
+  {%- if section.settings.enable_sticky -%}{%- assign sticky = 'always' -%}{%- endif -%}
+  {%- assign is_h1 = false -%}
+  {%- if section.settings.enable_homepage_h1 and request.page_type == 'index' -%}{%- assign is_h1 = true -%}{%- endif -%}
+  <div class="header{% if section.settings.show_line_separator %} header--line{% endif %}" data-sticky-header="{{ sticky }}" data-logo-position="center" data-menu-type="drawer" data-button-hover-override="inherit" data-layout-mode="{{ layout_mode | default: 'full' | escape }}"{% if is_focused_layout %} data-focused{% endif %}>
+    <div class="container header__inner" data-reveal="visible" data-reveal-override="inherit">
+      <div class="header__start">
+        <nav class="header__nav" aria-label="{{ 'Menu' | t }}">
+          <ul class="header__menu" role="list">
+            {%- for link in menu.links -%}
+              <li class="header__item">
+                {%- if link.links.size > 0 -%}
+                  <details class="header__mega">
+                    <summary class="header__link">{{ link.title | escape }}{% icon 'chevron-down' %}</summary>
+                    <ul class="header__panel" role="list">
+                      {%- for child in link.links -%}
+                        <li class="header__column"><a class="header__column-title" href="{{ child.url | escape }}">{{ child.title | escape }}</a>
+                          {%- if child.links.size > 0 -%}<ul role="list">{%- for grandchild in child.links -%}<li><a class="header__link" href="{{ grandchild.url | escape }}">{{ grandchild.title | escape }}</a></li>{%- endfor -%}</ul>{%- endif -%}
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  </details>
+                {%- else -%}
+                  <a class="header__link" href="{{ link.url | escape }}">{{ link.title | escape }}</a>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+        <button type="button" class="icon-button header__button header__burger" aria-label="{{ 'Menu' | t }}" data-drawer-open="MobileNavDrawer">
+          <span class="header__icon">{% icon 'menu' %}</span>
+        </button>
+      </div>
+
+      {%- if is_h1 -%}<h1 class="header__logo">{%- else -%}<div class="header__logo">{%- endif -%}
+        <a class="header__logo-link" href="{{ routes.root_url | default: '/' | escape }}" aria-label="{{ logo_alt | escape }}">
+          {%- if section.settings.logo != blank -%}
+            <img class="header__logo-image" src="{{ section.settings.logo | image_url: width: 360 | escape }}" alt="{{ logo_alt | escape }}" data-header-logo loading="eager">
+          {%- else -%}
+            <span class="header__logo-text" data-header-logo{% if shop.description != blank %} title="{{ shop.description | escape }}"{% endif %}>{{ shop.name | escape }}</span>
+          {%- endif -%}
+        </a>
+      {%- if is_h1 -%}</h1>{%- else -%}</div>{%- endif -%}
+
+      <div class="header__end">
+        {%- if section.settings.enable_search -%}
+          {%- if section.settings.enable_predictive_search -%}
+            <button type="button" class="icon-button header__button" aria-label="{{ 'Search' | t }}" data-modal-open="SearchModal">
+              <span class="header__icon">{% icon 'search' %}</span>
+            </button>
+          {%- else -%}
+            <a class="icon-button header__button" href="{{ routes.search_url | escape }}" aria-label="{{ 'Search' | t }}">
+              <span class="header__icon">{% icon 'search' %}</span>
+            </a>
+          {%- endif -%}
+        {%- endif -%}
+        {%- if section.settings.facebook_url != blank -%}<a class="icon-button header__button header__extra" href="{{ section.settings.facebook_url | escape }}" aria-label="Facebook" target="_blank" rel="noopener"><span class="header__icon">{% icon 'facebook' %}</span></a>{%- endif -%}
+        {%- if section.settings.instagram_url != blank -%}<a class="icon-button header__button header__extra" href="{{ section.settings.instagram_url | escape }}" aria-label="Instagram" target="_blank" rel="noopener"><span class="header__icon">{% icon 'instagram' %}</span></a>{%- endif -%}
+        {%- if section.settings.youtube_url != blank -%}<a class="icon-button header__button header__extra" href="{{ section.settings.youtube_url | escape }}" aria-label="Youtube" target="_blank" rel="noopener"><span class="header__icon">{% icon 'youtube' %}</span></a>{%- endif -%}
+        {%- if section.settings.enable_account -%}<a class="icon-button header__button header__extra" href="{{ routes.account_url | escape }}" aria-label="{{ 'Account' | t }}"><span class="header__icon">{% icon 'user' %}</span></a>{%- endif -%}
+        {%- if section.settings.enable_cart -%}
+          <a class="icon-button header__button header__cart" href="{{ routes.cart_url | escape }}" aria-label="{{ 'Cart' | t }}" data-drawer-open="CartDrawer">
+            <span class="header__icon">{% icon 'shopping-cart' %}</span>
+            {%- if section.settings.show_cart_count -%}
+              <span class="badge badge--count header__count tabular-nums{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-count>{{ cart.item_count }}</span>
+            {%- endif -%}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+  {% render 'header-drawer', menu: menu, show_account: section.settings.enable_account, facebook_url: section.settings.facebook_url, instagram_url: section.settings.instagram_url, youtube_url: section.settings.youtube_url %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_line_separator",
+      "label": "Show bottom border",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Sticky header on scroll",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_predictive_search",
+      "label": "Enable spotlight search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_account",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_cart",
+      "label": "Show cart icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart_count",
+      "label": "Show cart item count badge",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_homepage_h1",
+      "label": "Wrap homepage logo in H1",
+      "default": true
+    },
+    { "type": "url", "id": "facebook_url", "label": "Facebook URL" },
+    { "type": "url", "id": "instagram_url", "label": "Instagram URL" },
+    { "type": "url", "id": "youtube_url", "label": "Youtube URL" },
+    {
+      "type": "text",
+      "id": "heading_seo_text",
+      "label": "Custom SEO logo text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header",
+      "settings": {
+        "menu": "main-menu",
+        "show_line_separator": true,
+        "enable_sticky": true,
+        "enable_search": true,
+        "enable_predictive_search": true,
+        "enable_account": true,
+        "enable_cart": true,
+        "show_cart_count": true,
+        "enable_homepage_h1": true
+      }
+    }
+  ]
+}
+{% endschema %}

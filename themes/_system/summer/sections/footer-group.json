@@ -1,0 +1,82 @@
+{
+  "name": "Footer",
+  "type": "footer",
+  "sections": {
+    "announcement-bar-footer": {
+      "type": "announcement-bar",
+      "settings": {
+        "text": "Limited stocks · Summer must haves · Free shipping worldwide"
+      }
+    },
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "minimal_menu": "footer-menu"
+      },
+      "blocks": {
+        "menu-policies": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Policies",
+            "menu": "footer-menu"
+          }
+        },
+        "newsletter": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Join our summer list",
+            "text": ""
+          }
+        },
+        "social-links": {
+          "type": "social_links",
+          "settings": {
+            "facebook_url": "https://www.facebook.com",
+            "instagram_url": "https://www.instagram.com",
+            "tiktok_url": "",
+            "youtube_url": "https://www.youtube.com",
+            "linkedin_url": "",
+            "x_url": ""
+          }
+        },
+        "contact": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<div class=\"footer__block--contact\"><p class=\"footer__title\">{{ 'Contact us' | t }}</p><a class=\"footer__link\" href=\"/pages/contact\">{{ 'Send us a message' | t }}</a></div>"
+          }
+        }
+      },
+      "block_order": [
+        "menu-policies",
+        "contact",
+        "newsletter",
+        "social-links"
+      ]
+    },
+    "floating-contact": {
+      "type": "floating-contact",
+      "settings": {
+        "toggle_icon": "message-circle",
+        "toggle_label": "Contact"
+      },
+      "blocks": {
+        "ai-chat": {
+          "type": "ai_chat",
+          "settings": {
+            "label": "AI Chat",
+            "icon": "message-circle",
+            "button_tone": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "ai-chat"
+      ]
+    }
+  },
+  "order": [
+    "announcement-bar-footer",
+    "footer",
+    "floating-contact"
+  ]
+}

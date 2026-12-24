@@ -1,0 +1,15 @@
+.account__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-component); }
+.account__layout { display: grid; gap: var(--gap-block); align-items: start; }
+@media (min-width: 990px) { .account__layout { grid-template-columns: 20rem minmax(0, 1fr); } }
+.account__panel { padding: var(--space-6); border-radius: var(--token-radius); }
+.account__order { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-component); padding: var(--space-4) var(--space-6); }
+.account__wishlist { display: grid; gap: var(--gap-component); }
+@media (min-width: 750px) { .account__wishlist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.account__wishlist > a { display: flex; align-items: center; gap: var(--gap-component); padding: var(--space-3); border: var(--border-hairline); border-radius: var(--radius-lg, 16px); }
+.account__wishlist > a > :first-child { flex: none; width: var(--space-14); height: var(--space-14); object-fit: cover; border-radius: var(--radius-md, 12px); background: var(--token-surface); }
+.account__empty { padding: var(--space-8) var(--space-6); }
+.account__empty-mark { display: flex; align-items: center; justify-content: center; width: var(--space-20); height: var(--space-20); background: var(--token-surface); }
+.account__empty-mark svg { width: var(--space-8); height: var(--space-8); stroke-width: 1.25; }
+/* Minimal chrome pages are short: keep the footer at the bottom of the screen. */
+body:has(.account) { display: flex; flex-direction: column; min-height: 100dvh; }
+body:has(.account) > #MainContent { flex: 1; }

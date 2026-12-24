@@ -1,0 +1,103 @@
+{{ 'sections/testimonials.css' | asset_url | stylesheet_tag }}
+{{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: testimonials.liquid (Testimonials)
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Content settings (2): heading[text], subheading[text]
+  Block testimonial (3): quote[textarea], author[text], rating[select]
+  data-* hooks: data-slider-*, data-reveal
+  Custom elements (1): ui-slider
+{% endcomment %}
+<div class="testimonials section-pad" data-contract-section="testimonials" data-reveal data-reveal-override="">
+  <div class="container stack--block">
+    <header class="stack--micro stack--center">
+      {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading | escape }}</h2>{%- endif -%}
+      {%- if section.settings.subheading != blank -%}<p class="lede">{{ section.settings.subheading | escape }}</p>{%- endif -%}
+    </header>
+    <ui-slider class="testimonials__slider" data-slider-engine="swiper" data-slider-per-view="3" data-slider-gap="24">
+      <div class="testimonials__track" data-slider-track>
+        {%- for block in section.blocks -%}
+          {%- assign stars = block.settings.rating | plus: 0 -%}
+          <figure class="stack--component stack--center testimonials__card card band--surface" {{ block.shopify_attributes }}>
+            <p class="cluster testimonials__stars" role="img" aria-label="{{ stars }} / 5">
+              {%- for i in (1..stars) -%}{% render 'icon', name: 'star' %}{%- endfor -%}
+            </p>
+            <blockquote class="testimonials__quote">{{ block.settings.quote | escape }}</blockquote>
+            <figcaption class="eyebrow">{{ block.settings.author | escape }}</figcaption>
+          </figure>
+        {%- endfor -%}
+      </div>
+      <div class="cluster testimonials__nav">
+      <button type="button" class="icon-button icon-button--solid" data-slider-prev aria-label="{{ 'Previous slide' | t }}">{% render 'icon', name: 'chevron-left' %}</button>
+      <button type="button" class="icon-button icon-button--solid" data-slider-next aria-label="{{ 'Next slide' | t }}">{% render 'icon', name: 'chevron-right' %}</button>
+    </div>
+    </ui-slider>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Kind words"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "Light, comfortable and exactly as pictured."
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author",
+          "default": "A happy customer"
+        },
+        {
+          "type": "select",
+          "id": "rating",
+          "label": "Stars",
+          "options": [
+            {
+              "value": "3",
+              "label": "3"
+            },
+            {
+              "value": "4",
+              "label": "4"
+            },
+            {
+              "value": "5",
+              "label": "5"
+            }
+          ],
+          "default": "5"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials"
+    }
+  ]
+}
+{% endschema %}

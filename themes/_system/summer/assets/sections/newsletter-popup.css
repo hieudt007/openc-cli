@@ -1,0 +1,13 @@
+.popup__modal { position: fixed; inset: 0; z-index: var(--z-modal, 65); display: flex; align-items: center; justify-content: center; padding: var(--space-4); visibility: hidden; }
+.popup__modal[data-opening], .popup__modal[data-open] { visibility: visible; }
+.popup__scrim { position: absolute; inset: 0; background: var(--overlay-backdrop-bg, color-mix(in srgb, var(--token-text) 40%, transparent)); opacity: 0; transition: opacity var(--duration-base) var(--ease-base); }
+.popup__modal[data-open] .popup__scrim { opacity: 1; }
+.popup__panel { position: relative; width: min(100%, 30rem); max-height: 100%; overflow-y: auto; background: var(--token-bg); border-radius: var(--token-radius); opacity: 0; transform: translateY(var(--space-6)); transition: opacity var(--duration-base) var(--ease-base), transform var(--duration-base) var(--ease-base); }
+.popup__modal[data-open] .popup__panel { opacity: 1; transform: none; }
+.popup__close { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 1; }
+.popup__image { width: 100%; aspect-ratio: var(--aspect-video, 16 / 9); object-fit: cover; }
+.popup__body { padding: var(--space-10) var(--space-6) var(--space-6); }
+.popup__form { display: block; width: 100%; }
+.popup__poster { display: block; }
+.popup__poster img { width: 100%; }
+.popup__poster-text { display: block; padding: var(--space-20) var(--space-6); text-align: center; background: var(--token-surface); }

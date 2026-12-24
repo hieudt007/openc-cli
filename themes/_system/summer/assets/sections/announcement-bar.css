@@ -1,0 +1,13 @@
+.announcement-bar { overflow: hidden; font-size: var(--font-size-sm); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+.announcement-bar__viewport { display: block; overflow: hidden; padding-block: var(--space-2); }
+.announcement-bar__track { display: flex; width: max-content; animation: announcement-bar-marquee calc(var(--duration-1000, 1000ms) * 40) linear infinite; }
+.announcement-bar__group { display: flex; flex-shrink: 0; }
+.announcement-bar__item { padding-inline: var(--space-8); white-space: nowrap; }
+.announcement-bar__viewport:hover .announcement-bar__track,
+.announcement-bar__viewport:focus-visible .announcement-bar__track { animation-play-state: paused; }
+@keyframes announcement-bar-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .announcement-bar__track { width: 100%; animation: none; justify-content: center; }
+  .announcement-bar__group[aria-hidden], .announcement-bar__item[aria-hidden] { display: none; }
+  .announcement-bar__item { white-space: normal; text-align: center; }
+}

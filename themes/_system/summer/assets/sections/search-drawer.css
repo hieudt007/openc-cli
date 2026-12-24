@@ -1,0 +1,10 @@
+.search-drawer { position: fixed; inset: 0; z-index: var(--z-drawer, 60); visibility: hidden; }
+.search-drawer[data-opening], .search-drawer[data-open] { visibility: visible; }
+.search-drawer__scrim { position: absolute; inset: 0; background: var(--overlay-backdrop-bg, color-mix(in srgb, var(--token-text) 40%, transparent)); opacity: 0; transition: opacity var(--duration-base) var(--ease-base); }
+.search-drawer[data-open] .search-drawer__scrim { opacity: 1; }
+.search-drawer__panel { position: relative; max-height: 100dvh; overflow-y: auto; background: var(--token-bg); border-radius: 0 0 var(--token-radius) var(--token-radius); transform: translateY(-100%); transition: transform var(--duration-base) var(--ease-base); }
+.search-drawer[data-open] .search-drawer__panel { transform: none; }
+.search-drawer__inner { padding-block: var(--space-6); }
+.search-drawer__form { display: flex; align-items: center; gap: var(--gap-micro); }
+.search-drawer__form .field__input { flex: 1; min-width: 0; }
+.search-drawer__results:empty { display: none; }

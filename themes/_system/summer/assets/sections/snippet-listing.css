@@ -1,0 +1,27 @@
+.listing { display: flex; flex-direction: column; gap: var(--gap-block); }
+.listing__intro { max-width: var(--max-w-xl, 40rem); }
+.listing__search { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-micro); width: 100%; max-width: var(--max-w-xl, 32rem); }
+.listing__search input { flex: 1; min-width: 0; width: auto; }
+.listing__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-component); }
+.listing__filter { position: relative; }
+.listing__panel { position: absolute; top: calc(100% + var(--space-2)); left: 0; z-index: var(--z-5, 5); width: min(20rem, calc(100vw - 2 * var(--page-gutter))); padding: var(--space-4); background: var(--token-bg); }
+.listing__price { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-micro); }
+.listing__count { margin-inline-start: auto; color: var(--token-text-secondary); font-size: var(--font-size-sm); }
+.listing__grid { column-gap: var(--gap-component); }
+.listing__more { text-decoration: underline; }
+.listing__text { padding: var(--space-6); }
+.listing__filter svg { flex-shrink: 0; width: var(--space-4); height: var(--space-4); }
+.listing__select { width: 100%; }
+.listing__label, .listing__dd-summary svg { display: none; }
+.listing__dd-summary { gap: var(--space-2); }
+.listing__dd-summary svg { display: inline-block; width: var(--space-4); height: var(--space-4); }
+@media (min-width: 990px) {
+  .listing__filter > [data-filter-toggle] { display: none; }
+  .listing__filter { flex: 1; }
+  .listing__filter .listing__panel.listing__panel { position: static; display: flex; flex-direction: row; align-items: center; gap: var(--space-6); width: 100%; max-width: none; padding: 0; border: 0; box-shadow: none; background: transparent; visibility: visible; opacity: 1; transform: none; }
+  .listing__label { display: inline; color: var(--token-text-secondary); }
+  .listing__dd { position: relative; order: 1; }
+  .listing__dd-body { position: absolute; inset-block-start: 100%; inset-inline-start: 0; z-index: var(--z-sticky, 40); width: var(--max-w-lg); padding: var(--space-4); background: var(--token-bg); border: var(--border-hairline); }
+  .listing__panel > .field { order: 2; flex-direction: row; align-items: center; margin-inline-start: auto; }
+}
+.listing__panel .field__label { white-space: nowrap; }

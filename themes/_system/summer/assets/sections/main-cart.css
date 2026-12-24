@@ -1,0 +1,23 @@
+.main-cart__title { text-align: center; }
+.main-cart__layout { display: grid; gap: var(--gap-block); align-items: start; }
+@media (min-width: 990px) { .main-cart__layout { grid-template-columns: minmax(0, 1fr) 23.75rem; } }
+.main-cart__shipping { text-align: center; }
+.main-cart__track { height: var(--space-2); border-radius: var(--radius-pill); background: var(--token-surface); overflow: hidden; }
+.main-cart__fill { width: 0; height: 100%; background: var(--token-accent); }
+.main-cart__lines { display: flex; flex-direction: column; gap: var(--gap-component); }
+.main-cart__line { display: grid; grid-template-columns: var(--space-20) minmax(0, 1fr); gap: var(--gap-component); padding-block: var(--space-4); border-bottom: var(--border-hairline); }
+@media (min-width: 750px) { .main-cart__line { grid-template-columns: 7rem minmax(0, 1fr) auto; align-items: center; } }
+.main-cart__media { display: block; aspect-ratio: var(--aspect-square, 1); border-radius: var(--radius-lg, 16px); overflow: hidden; background: var(--token-surface); }
+.main-cart__media img { width: 100%; height: 100%; object-fit: cover; }
+.main-cart__name { font-family: var(--token-font-heading); font-size: var(--font-size-lg); }
+.main-cart__variant { font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.main-cart__gift { align-self: flex-start; }
+.main-cart__controls { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--gap-component); }
+@media (min-width: 750px) { .main-cart__controls { grid-column: auto; justify-content: flex-end; gap: var(--gap-block); } }
+.main-cart__summary { padding: var(--space-6); border-radius: var(--token-radius); }
+.main-cart__coupon { display: flex; gap: var(--gap-micro); }
+.main-cart__row { display: flex; justify-content: space-between; gap: var(--gap-component); }
+.main-cart__row--total { padding-top: var(--space-4); border-top: var(--border-hairline); font-size: var(--font-size-lg); font-weight: var(--font-weight-bold, 700); }
+.main-cart__legal { font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.main-cart [data-cart-coupon-status] { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold, 700); }
+.main-cart__login { text-decoration: underline; }

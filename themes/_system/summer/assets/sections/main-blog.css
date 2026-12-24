@@ -1,0 +1,15 @@
+.blog__hero { text-align: center; }
+.blog__grid { display: grid; gap: var(--gap-block); }
+@media (min-width: 750px) { .blog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 990px) { .blog__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.blog__card { display: flex; flex-direction: column; border-radius: var(--token-radius); overflow: hidden; }
+.blog__media { display: block; aspect-ratio: var(--aspect-landscape, 4 / 3); background: var(--token-highlight); }
+.blog__media img { width: 100%; height: 100%; object-fit: cover; }
+.blog__body { padding: var(--space-6); text-align: center; }
+.blog__hero--image { position: relative; display: flex; align-items: center; min-height: 36vh; color: var(--token-bg); overflow: hidden; }
+.blog__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7); }
+.blog__hero--image .container { position: relative; }
+.blog__hero--image h1 { color: inherit; }
+.blog__card { border: var(--border-hairline); border-color: var(--token-text); border-radius: var(--radius-lg, 2.5rem); }
+.blog__body { text-align: start; }
+@media (min-width: 990px) { .blog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

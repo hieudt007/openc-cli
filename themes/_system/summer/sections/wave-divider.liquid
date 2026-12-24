@@ -1,0 +1,63 @@
+{{ 'sections/wave-divider.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: wave-divider.liquid (Wave divider)
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Content settings (2): top_band[select], bottom_band[select]
+{% endcomment %}
+<div class="wave-divider wave-divider--top-{{ section.settings.top_band | escape }} wave-divider--bottom-{{ section.settings.bottom_band | escape }}" data-contract-section="wave-divider" aria-hidden="true"></div>
+
+{% schema %}
+{
+  "name": "Wave divider",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "top_band",
+      "label": "Band above",
+      "options": [
+        {
+          "value": "white",
+          "label": "White"
+        },
+        {
+          "value": "mint",
+          "label": "Mint"
+        },
+        {
+          "value": "teal",
+          "label": "Teal"
+        }
+      ],
+      "default": "white"
+    },
+    {
+      "type": "select",
+      "id": "bottom_band",
+      "label": "Band below",
+      "options": [
+        {
+          "value": "white",
+          "label": "White"
+        },
+        {
+          "value": "mint",
+          "label": "Mint"
+        },
+        {
+          "value": "teal",
+          "label": "Teal"
+        }
+      ],
+      "default": "mint"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wave divider"
+    }
+  ]
+}
+{% endschema %}

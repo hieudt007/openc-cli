@@ -1,0 +1,105 @@
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-search.liquid (Search results)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (8): pages.size, routes.all_products_collection_url, routes.search_url, search.performed, search.results, search.results_count, search.terms, section.id
+  Local assigns in source (2): has_search_price_filter, sf
+  Content settings (0): -
+  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/snippet-listing.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'listing-toolbar.js' | asset_url }}" defer></script>
+{%- liquid
+  assign has_search_price_filter = false
+  for f in search.filters
+    if f.type == 'price_range'
+      assign sf = f
+      assign has_search_price_filter = true
+    endif
+  endfor
+  assign current_sort = search.sort_by | default: 'relevance'
+  assign sort_values = 'relevance,price-ascending,price-descending' | split: ','
+-%}
+<div class="listing container section-pad" data-contract-section="main-search" data-reveal="none" data-reveal-override="true" data-button-hover-override="none" data-card-hover-override="none">
+  <header class="stack stack--center listing__head">
+    <h1>{% if search.performed %}{{ 'Search results' | t }}{% else %}{{ 'Search' | t }}{% endif %}</h1>
+    <form class="listing__search" action="{{ routes.search_url }}" method="get" role="search">
+      <input class="field__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'Search products...' | t }}" aria-label="{{ 'Search' | t }}">
+      <button type="submit" class="button">{{ 'Search' | t }}</button>
+    </form>
+  </header>
+  <collection-facets class="stack--block">
+    {%- if search.performed and search.results_count > 0 -%}
+      <div class="listing__bar">
+        <div class="listing__filter filter-popover" data-filter-popover>
+          <button type="button" class="button button--outline button--sm" data-filter-toggle aria-expanded="false">{% icon 'filter' %}{{ 'Filter and sort' | t }}</button>
+          <div class="listing__panel stack card" data-filter-panel hidden>
+            <span class="listing__label">{{ 'Filter:' | t }}</span>
+            <label class="field"><span class="field__label">{{ 'Sort by' | t }}</span>
+              <select data-native-select class="listing__select" data-sort-select>
+                {%- for value in sort_values -%}
+                  {%- case value -%}{%- when 'relevance' -%}{%- assign sort_label = 'Relevance' | t -%}{%- when 'price-ascending' -%}{%- assign sort_label = 'Price: low to high' | t -%}{%- else -%}{%- assign sort_label = 'Price: high to low' | t -%}{%- endcase -%}
+                  <option value="{{ value }}"{% if value == current_sort %} selected{% endif %}>{{ sort_label }}</option>
+                {%- endfor -%}
+              </select>
+            </label>
+            {%- comment -%}Core JS writes filter.v.price params, so the form needs no filter object.{%- endcomment -%}
+              <details class="listing__dd">
+              <summary class="accordion__summary listing__dd-summary">{{ 'Price' | t }}{% icon 'chevron-down' %}</summary>
+              <form class="stack listing__dd-body" data-price-filter-form>
+                <div class="listing__price">
+                  <label class="field"><span class="field__label">{{ 'Min price' | t }}</span><input class="field__input" type="number" min="0" inputmode="decimal" data-price-min></label>
+                  <label class="field"><span class="field__label">{{ 'Max price' | t }}</span><input class="field__input" type="number" min="0" inputmode="decimal" data-price-max></label>
+                </div>
+                <button type="submit" class="button button--sm">{{ 'Apply' | t }}</button>
+              </form>
+              </details>
+          </div>
+        </div>
+        <p class="listing__count tabular-nums">{{ search.results_count }} {% if search.results_count == 1 %}{{ 'result' | t }}{% else %}{{ 'results' | t }}{% endif %}</p>
+      </div>
+      {%- paginate search.results by 16 -%}
+        <div class="grid-4 listing__grid" data-paginated-grid>
+          {%- for item in search.results -%}
+            {%- if item.object_type == 'article' or item.object_type == 'page' -%}
+              <article class="card stack listing__text"><h2 class="h3"><a href="{{ item.url }}">{{ item.title | escape }}</a></h2></article>
+            {%- else -%}
+              {% render 'product-card', product: item %}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        {% render 'pagination', paginate: paginate %}
+      {%- endpaginate -%}
+    {%- else -%}
+      <div class="stack stack--center listing__empty">
+        {%- if search.performed -%}<p>{{ 'No results found' | t }}: {{ search.terms | escape }}</p>{%- endif -%}
+        <a class="button button--outline" href="{{ routes.all_products_collection_url }}">{{ 'All products' | t }}</a>
+        {%- if pages.size > 0 and pages.contact -%}<a class="listing__more" href="{{ pages.contact.url }}">{{ pages.contact.title | escape }}</a>{%- endif -%}
+      </div>
+    {%- endif -%}
+  </collection-facets>
+</div>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

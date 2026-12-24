@@ -1,0 +1,20 @@
+.featured-product__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-section); align-items: center; }
+.featured-product__gallery { min-width: 0; }
+.featured-product__main { aspect-ratio: 1; background: var(--token-bg); }
+.featured-product__main img { width: 100%; height: 100%; object-fit: contain; }
+.featured-product__thumbs { justify-content: center; }
+.featured-product__thumb { width: var(--space-20); height: var(--space-20); padding: 0; overflow: hidden; border: var(--border-hairline); border-radius: var(--token-radius); background: var(--token-bg); cursor: pointer; }
+.featured-product__thumb[aria-current="true"] { border-color: var(--token-accent); }
+.featured-product__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.featured-product__price s { color: var(--token-text-secondary); }
+.featured-product__qty { align-self: flex-start; }
+.featured-product__more { text-decoration: underline; text-align: center; }
+@media (min-width: 990px) { .featured-product__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.featured-product__option { border: 0; margin: 0; padding: 0; min-width: 0; }
+.featured-product__option > legend { padding: 0; margin-bottom: var(--space-2); }
+.featured-product__chip { display: inline-flex; align-items: center; justify-content: center; min-width: var(--control-height-sm); min-height: var(--control-height-sm); padding-inline: var(--space-4); border: var(--border-hairline); border-radius: var(--radius-pill); background: var(--token-bg); cursor: pointer; }
+.featured-product__option input:checked + .featured-product__chip { border-color: var(--token-accent); background: var(--token-accent); color: var(--token-accent-fg); }
+.featured-product__option input:focus-visible + .featured-product__chip { outline: var(--border-emphasis, medium solid) var(--token-accent); }
+.featured-product__qty input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.featured-product__qty input::-webkit-inner-spin-button, .featured-product__qty input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.featured-product__note { display: block; color: var(--token-text-secondary); }

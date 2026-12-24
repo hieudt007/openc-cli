@@ -1,0 +1,58 @@
+{{ 'sections/snippet-header-drawer.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: header-drawer.liquid (header-drawer)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (6): localization.available_languages, localization.available_languages.size, localization.language.iso_code, request.path, routes.account_url, shop.name
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (3): data-close-overlay, data-overlay, data-overlay-panel
+  Optional hooks (core skips what is absent): data-locale-select
+  Custom elements (0): -
+  IDs to emit (2): MobileDrawerLocale, MobileNavDrawer
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Language switcher (check enforces it): a select with data-locale-select and name="locale_code", inside the localization form (form tag 'localization'), with a hidden return_to input set to request.path.
+{% endcomment %}
+<div class="header-drawer" id="MobileNavDrawer" data-overlay="drawer" aria-hidden="true">
+  <div class="header-drawer__backdrop" data-close-overlay></div>
+  <div class="header-drawer__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Menu' | t }}">
+    <div class="header-drawer__head">
+      <span class="header-drawer__title">{{ shop.name | escape }}</span>
+      <button type="button" class="icon-button" aria-label="{{ 'Close' | t }}" data-close-overlay>
+        <span class="header-drawer__icon">{% icon 'close' %}</span>
+      </button>
+    </div>
+    <div class="header-drawer__body">
+      {% render 'header-nav', menu: menu %}
+    </div>
+    <div class="header-drawer__foot">
+      {%- if show_account -%}
+        <a class="header-drawer__account" href="{{ routes.account_url | escape }}">
+          <span class="header-drawer__icon">{% icon 'user' %}</span>
+          <span>{{ 'Account' | t }}</span>
+        </a>
+      {%- endif -%}
+      <div class="cluster">
+        {%- if facebook_url != blank -%}<a class="icon-button" href="{{ facebook_url | escape }}" aria-label="Facebook" target="_blank" rel="noopener"><span class="header-drawer__icon">{% icon 'facebook' %}</span></a>{%- endif -%}
+        {%- if instagram_url != blank -%}<a class="icon-button" href="{{ instagram_url | escape }}" aria-label="Instagram" target="_blank" rel="noopener"><span class="header-drawer__icon">{% icon 'instagram' %}</span></a>{%- endif -%}
+        {%- if youtube_url != blank -%}<a class="icon-button" href="{{ youtube_url | escape }}" aria-label="Youtube" target="_blank" rel="noopener"><span class="header-drawer__icon">{% icon 'youtube' %}</span></a>{%- endif -%}
+      </div>
+      {%- if localization.available_languages.size > 1 -%}
+        {%- form 'localization' -%}
+          <input type="hidden" name="return_to" value="{{ request.path | escape }}">
+          <label class="sr-only" for="MobileDrawerLocale">{{ 'Language' | t }}</label>
+          <select class="header-drawer__locale" data-native-select id="MobileDrawerLocale" name="locale_code" data-locale-select>
+            {%- for language in localization.available_languages -%}
+              <option value="{{ language.iso_code | escape }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.iso_code | escape }}</option>
+            {%- endfor -%}
+          </select>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>

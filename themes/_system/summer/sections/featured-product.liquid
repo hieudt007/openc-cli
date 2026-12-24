@@ -1,0 +1,119 @@
+{{ 'sections/featured-product.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-page.js' | asset_url }}" defer></script>
+{% comment %}
+  CONTRACT-HEADER SECTION: featured-product.liquid (Featured product)
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Content settings (3): product[product], eyebrow[text], show_quantity[checkbox]
+  data-* hooks: data-pdp-section, data-product-root, data-pdp-price, data-pdp-compare, data-option-group, data-product-id, data-variant-id, data-qty-step, data-gallery-*, data-zoom-mode, data-src
+  Custom elements (4): product-gallery, variant-picker, quantity-input, product-form
+{% endcomment %}
+{%- liquid
+  assign fp = section.settings.product
+  if fp == blank or fp.title == blank
+    assign fp = collections['best-sellers'].products.first | default: collections.all.products.first
+  endif
+  assign current_variant = fp.selected_or_first_available_variant | default: fp.variants.first
+  assign product_form_id = 'featured-product-form-' | append: section.id
+  assign main_media = current_variant.featured_image | default: fp.featured_image
+-%}
+<div class="featured-product band--surface section-pad" data-contract-section="featured-product" data-pdp-section data-reveal data-reveal-override="">
+  {%- if fp != blank -%}
+  <div class="container featured-product__grid">
+    <product-gallery class="stack--component featured-product__gallery" data-zoom-mode="none">
+      <script type="application/json" data-gallery-images>[{% for image in fp.images %}{"src":{{ image | image_url: width: 1080 | json }},"thumb":{{ image | image_url: width: 200 | json }},"alt":{{ fp.title | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+      <div class="featured-product__main card" data-gallery-main>
+        {%- if main_media != blank -%}<img src="{{ main_media | image_url: width: 1080 }}" alt="{{ fp.title | escape }}" loading="lazy">{%- endif -%}
+      </div>
+      {%- if fp.images.size > 1 -%}
+        <div class="cluster featured-product__thumbs">
+          {%- for image in fp.images limit: 5 -%}
+            <button type="button" class="featured-product__thumb" data-gallery-thumb data-src="{{ image | image_url: width: 1080 }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ fp.title | escape }} {{ forloop.index }}"><img src="{{ image | image_url: width: 200 }}" alt="" loading="lazy"></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </product-gallery>
+    <div class="stack--block featured-product__info" data-product-root data-product-id="{{ fp.id | escape }}">
+      <div class="stack--micro">
+        {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+        <h2><a href="{{ fp.url | escape }}">{{ fp.title | escape }}</a></h2>
+        {%- if fp.description != blank -%}<p class="lede">{{ fp.description | strip_html | truncate: 160 }}</p>{%- endif -%}
+        <p class="cluster tabular-nums featured-product__price">
+          <s data-pdp-compare{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}>{{ current_variant.compare_at_price | money }}</s>
+          <span data-pdp-price>{{ current_variant.price | money }}</span>
+        </p>
+        <small class="featured-product__note">{{ 'Taxes and shipping calculated at checkout.' | t }}</small>
+      </div>
+      {%- unless fp.has_only_default_variant -%}
+        <variant-picker class="stack--component">
+          <script type="application/json">{{ fp.variants | json }}</script>
+          {%- for option in fp.options_with_values -%}
+            <fieldset class="featured-product__option" data-option-group>
+              <legend class="field__label">{{ option.name | escape }}</legend>
+              <div class="cluster">
+                {%- assign option_index = forloop.index -%}
+                {%- for value in option.values -%}
+                  {%- assign value_name = value.value | default: value.name | default: value -%}
+                  <input class="sr-only" type="radio" name="{{ product_form_id }}-option-{{ option_index }}" id="{{ product_form_id }}-option-{{ option_index }}-{{ forloop.index }}" value="{{ value_name | escape }}"{% if value_name == option.selected_value or option.selected_value == blank and forloop.first %} checked{% endif %}>
+                  <label class="featured-product__chip" for="{{ product_form_id }}-option-{{ option_index }}-{{ forloop.index }}">{{ value_name | escape }}</label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endfor -%}
+        </variant-picker>
+      {%- endunless -%}
+      {%- if section.settings.show_quantity -%}
+        <div class="field">
+          <span class="field__label">{{ 'Quantity' | t }}</span>
+          <quantity-input class="featured-product__qty">
+            <button type="button" data-qty-step="-1" aria-label="{{ 'Decrease quantity' | t }}">{% render 'icon', name: 'minus' %}</button>
+            <input type="number" name="quantity" value="1" min="1" form="{{ product_form_id }}" aria-label="{{ 'Quantity' | t }}">
+            <button type="button" data-qty-step="1" aria-label="{{ 'Increase quantity' | t }}">{% render 'icon', name: 'plus' %}</button>
+          </quantity-input>
+        </div>
+      {%- endif -%}
+      <product-form>
+        <form action="/cart/add" method="post" id="{{ product_form_id }}">
+          <input type="hidden" name="id" value="{{ current_variant.id | escape }}">
+          <button type="submit" class="button button--full" data-variant-id="{{ current_variant.id | escape }}" data-add-text="{{ 'Add to cart' | t }}" data-soldout-text="{{ 'Sold out' | t }}"{% if current_variant.available == false %} disabled{% endif %}>{% if current_variant.available == false %}{{ 'Sold out' | t }}{% else %}{{ 'Add to cart' | t }}{% endif %}</button>
+        </form>
+      </product-form>
+      {%- if current_variant.available != false -%}<button type="button" class="button button--outline button--full" data-buy-now>{{ 'Buy it now' | t }}</button>{%- endif -%}
+      <p><button type="button" class="button button--ghost button--sm" data-share-trigger data-share-url="{{ fp.url | escape }}" data-share-title="{{ fp.title | escape }}">{% render 'icon', name: 'share' %}{{ 'Share' | t }}</button></p>
+      <a class="featured-product__more" href="{{ fp.url | escape }}">{{ 'View full details' | t }}</a>
+    </div>
+  </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Featured product",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Featured"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured product"
+    }
+  ]
+}
+{% endschema %}

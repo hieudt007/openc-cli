@@ -1,0 +1,21 @@
+.sticky { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-40, 40); padding-block: var(--space-3); background: var(--token-bg); border-block-start: var(--border-hairline); visibility: hidden; transform: translateY(100%); transition: transform var(--duration-base) var(--ease-base), visibility var(--duration-base); }
+.sticky[data-visible="true"] { visibility: visible; transform: none; }
+.sticky__row { display: flex; align-items: center; justify-content: flex-end; gap: var(--gap-component); }
+.sticky__product { display: flex; align-items: center; gap: var(--gap-component); flex: 1; min-width: 0; }
+.sticky__image { width: var(--control-height); height: var(--control-height); object-fit: cover; border-radius: var(--radius-sm, var(--space-2)); }
+.sticky__text { min-width: 0; font-size: var(--font-size-sm); }
+.sticky__title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sticky__add { flex-shrink: 0; }
+.sticky-sheet { position: fixed; inset: 0; z-index: var(--z-90, 90); display: flex; align-items: flex-end; visibility: hidden; opacity: 0; transition: opacity var(--duration-base) var(--ease-base), visibility var(--duration-base); }
+.sticky-sheet[data-open="true"] { visibility: visible; opacity: 1; }
+.sticky-sheet__scrim { position: absolute; inset: 0; background: var(--overlay-backdrop-bg, color-mix(in srgb, var(--token-text) 40%, transparent)); }
+.sticky-sheet__panel { position: relative; width: 100%; max-height: 75vh; overflow-y: auto; padding: var(--space-8) var(--space-4); background: var(--token-bg); border-radius: var(--token-radius) var(--token-radius) 0 0; }
+.sticky-sheet__close { position: absolute; top: var(--space-3); right: var(--space-3); }
+.sticky-sheet__option { display: flex; justify-content: space-between; gap: var(--gap-component); padding: var(--space-4); border: var(--border-hairline); border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.sticky-sheet__option:disabled { opacity: var(--opacity-disabled, 0.45); cursor: not-allowed; }
+@media (max-width: 749px) {
+  .sticky--no-mobile { display: none; }
+  .sticky__image, .sticky__qty { display: none; }
+}
+@media (min-width: 750px) { .sticky--no-desktop { display: none; } }
+.sticky svg, .sticky-sheet svg { flex-shrink: 0; width: var(--space-4); height: var(--space-4); }
