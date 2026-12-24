@@ -1,0 +1,46 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: hero-slide.liquid (hero-slide)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (3): collections.first.title, routes.all_products_collection_url, routes.collections_url
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (3): data-banner, data-banner-media, data-hover
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/snippet-hero-slide.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Params: block (slide), index (number) {%- endcomment -%}
+{%- liquid
+  assign slide_image = block.settings.image
+  assign slide_link = block.settings.primary_link | default: routes.all_products_collection_url
+-%}
+<article class="orb-stage{% if index == 2 %} orb-stage--light{% elsif index == 3 %} orb-stage--grey{% endif %}" data-banner data-hover {{ block.shopify_attributes }}>
+  <div class="orb-stage__copy">
+    {%- if block.settings.eyebrow != blank -%}<p class="orb-eyebrow orb-stage__eyebrow">{{ block.settings.eyebrow | escape }}</p>{%- endif -%}
+    <h2 class="orb-stage__title">{{ block.settings.heading | escape }}</h2>
+    {%- if block.settings.subheading != blank -%}<p class="orb-stage__sub">{{ block.settings.subheading | escape }}</p>{%- endif -%}
+    <div class="orb-stage__links">
+      {%- if block.settings.primary_label != blank -%}
+        <a class="orb-link{% if index == 1 %} orb-link--dark{% endif %}" href="{{ slide_link | escape }}">{{ block.settings.primary_label | escape }}{% icon 'chevron-right', class: 'orb-icon' %}</a>
+      {%- endif -%}
+      {%- if block.settings.secondary_label != blank -%}
+        <a class="orb-link{% if index == 1 %} orb-link--dark{% endif %}" href="{{ block.settings.secondary_link | default: routes.collections_url | escape }}">{{ block.settings.secondary_label | escape }}{% icon 'chevron-right', class: 'orb-icon' %}</a>
+      {%- endif -%}
+    </div>
+  </div>
+  {%- if slide_image != blank -%}
+    <div class="orb-stage__media" data-banner-media>
+      <picture>
+        {%- if block.settings.mobile_image != blank -%}<source media="(max-width: 734px)" srcset="{{ block.settings.mobile_image | escape }}">{%- endif -%}
+        <img src="{{ slide_image | escape }}" alt="{{ block.settings.heading | escape }}" {% if index == 1 %}fetchpriority="high"{% else %}loading="lazy"{% endif %} width="1200" height="800">
+      </picture>
+    </div>
+  {%- endif -%}
+</article>

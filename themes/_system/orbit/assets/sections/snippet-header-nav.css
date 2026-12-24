@@ -1,0 +1,17 @@
+.orb-nav { display: flex; align-items: center; gap: var(--space-8); }
+.orb-nav__item { display: flex; }
+.orb-nav__link { font-size: var(--font-size-xs); color: var(--color-text); opacity: var(--opacity-strong); padding-block: var(--space-3); white-space: nowrap; transition: opacity var(--duration-fast) var(--ease-default); }
+.orb-nav__link:hover { opacity: 1; }
+.orb-nav__panel { position: fixed; left: 0; right: 0; top: var(--nav-height); background: var(--color-surface-2); box-shadow: var(--shadow-popup); z-index: var(--z-dropdown); }
+.orb-nav__panel-inner { display: flex; flex-direction: column; gap: var(--space-2); padding-block: var(--space-8) var(--space-10); }
+.orb-nav__panel-eyebrow { font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+.orb-nav__panel-link { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-tight); line-height: var(--line-height-snug); width: fit-content; }
+.orb-nav__panel-link:hover { color: var(--color-link); }
+.orb-mnav { display: flex; flex-direction: column; }
+.orb-mnav__row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding-block: var(--space-4); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-tight); border-bottom: var(--border-hairline) solid var(--color-border-soft); text-align: left; }
+.orb-mnav__chevron { display: inline-flex; color: var(--color-text-secondary); transition: transform var(--duration-fast) var(--ease-default); }
+.orb-mnav__chevron svg { width: var(--icon-md); height: var(--icon-md); }
+.orb-mnav__panel { display: flex; flex-direction: column; padding-block: var(--space-2) var(--space-4); }
+.orb-mnav__sub { padding-block: var(--space-2); font-size: var(--font-size-base); color: var(--color-text-secondary); }
+.orb-mnav__sub:hover { color: var(--color-link); }
+.orb-mnav__row[aria-expanded="true"] .orb-mnav__chevron { transform: rotate(90deg); }

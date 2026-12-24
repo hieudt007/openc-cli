@@ -33,7 +33,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await puppeteer.launch({
   executablePath: findBrowserExecutable(),
-  headless: false,
+  headless: process.env.DISPLAY ? false : "new",
+  args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
   userDataDir: join(themeDir, ".cache", "chrome-profile"),
   defaultViewport: null,
 });
@@ -53,13 +54,13 @@ async function go(path, width, height) {
       await new Promise((r) => setTimeout(r, 200));
     }
     scrollTo(0, 0);
-  });
+  }).catch(() => {});
   await sleep(900);
   return response;
 }
 const links = new Set();
 const collect = async () =>
-  (await page.evaluate(() => [...document.querySelectorAll("a[href]")].filter((a) => a.host === location.host).map((a) => a.pathname))).forEach((l) => links.add(l));
+  (await page.evaluate(() => [...document.querySelectorAll("a[href]")].filter((a) => a.host === location.host).map((a) => a.pathname)).catch(() => [])).forEach((l) => links.add(l));
 
 const overlaysOnly = args.includes("--overlays") || (extra.length > 0 && !Object.keys(chosen).length);
 let pages = chosen;

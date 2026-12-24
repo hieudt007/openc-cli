@@ -1,0 +1,42 @@
+.orb-reviews { background: var(--color-bg); padding-block: var(--space-20); }
+.orb-reviews__root { display: block; }
+.orb-reviews__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); flex-wrap: wrap; margin-bottom: var(--space-10); }
+.orb-reviews__summary { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-secondary); margin-top: var(--space-3); flex-wrap: wrap; }
+.orb-reviews__stars { display: inline-flex; gap: var(--space-1); }
+.orb-reviews__star { display: inline-flex; color: var(--color-border); }
+.orb-reviews__star.is-on { color: var(--color-star); }
+.orb-reviews__star svg { width: var(--icon-md); height: var(--icon-md); }
+.orb-reviews__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); align-items: stretch; }
+.orb-review { background: var(--color-surface); border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); height: 100%; justify-content: flex-start; }
+.orb-review__title { font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); }
+.orb-review__comment { color: var(--color-text-secondary); }
+.orb-review__media { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.orb-review__thumb { width: var(--thumb-size); height: var(--thumb-size); border-radius: var(--radius-sm); overflow: hidden; padding: 0; }
+.orb-review__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.orb-review__meta { font-size: var(--font-size-sm); color: var(--color-text-tertiary); }
+.orb-reviews__empty { color: var(--color-text-secondary); text-align: center; padding-block: var(--space-10); }
+.orb-review-modal { width: min(var(--modal-width-md), calc(100% - var(--space-8))); }
+.orb-review-form { display: flex; flex-direction: column; gap: var(--space-5); }
+.orb-review-form__progress { height: var(--space-1); border-radius: var(--radius-full); background: var(--color-chip-bg); overflow: hidden; }
+.orb-review-form__progress span { display: block; height: 100%; width: 33%; background: var(--color-accent); border-radius: var(--radius-full); transition: width var(--duration-normal) var(--ease-default); }
+.orb-review-form__step-label { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.orb-review-form__step { display: flex; flex-direction: column; gap: var(--space-5); }
+.orb-review-form__stars { display: flex; gap: var(--space-2); }
+.orb-review-form__star { cursor: pointer; color: var(--color-border); }
+.orb-review-form__star input { position: absolute; opacity: 0; width: var(--border-hairline); height: var(--border-hairline); }
+.orb-review-form__star svg { width: var(--icon-lg); height: var(--icon-lg); }
+.orb-review-form__star:has(input:checked), .orb-review-form__star:hover { color: var(--color-star); }
+.orb-review-form__done { align-items: center; text-align: center; padding-block: var(--space-8); }
+.orb-review-form__done-icon { display: inline-flex; color: var(--color-success); }
+.orb-review-form__done-icon svg { width: calc(var(--icon-lg) * 2); height: calc(var(--icon-lg) * 2); }
+.orb-review-form__done-title { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); }
+.orb-review-form__done-text { color: var(--color-text-secondary); }
+.orb-review-form__actions { display: flex; justify-content: space-between; gap: var(--space-3); }
+.orb-review-form__actions .button:last-child { margin-left: auto; }
+@media (max-width: 900px) { .orb-reviews__grid { grid-template-columns: 1fr; } .orb-reviews { padding-block: var(--space-14); } }
+
+.orb-review__meta { display: flex; align-items: center; gap: var(--space-2); }
+.orb-review__avatar { flex: none; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-full); background: var(--color-chip-bg); color: var(--color-text-secondary); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
+
+/* Equal-height review cards: content starts at the same y in every card; only the author row is pinned to the shared bottom */
+.orb-review__meta { margin-top: auto; }

@@ -1,0 +1,18 @@
+.orb-details { background: var(--color-surface); padding-block: var(--space-20); }
+.orb-tabs { display: block; }
+.orb-tabs__list { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: center; margin-bottom: var(--space-10); }
+.orb-tabs__panel { background: var(--color-bg); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); padding: var(--space-10); max-width: calc(var(--container) - var(--space-16)); margin-inline: auto; }
+.orb-tabs__specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-6); margin: 0; }
+.orb-tabs__spec dt { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin-bottom: var(--space-1); }
+.orb-tabs__spec dd { margin: 0; font-size: var(--font-size-base); }
+.orb-tabs__empty { color: var(--color-text-secondary); }
+.orb-tabs__faq { border-bottom: var(--border-hairline) solid var(--color-border-soft); padding-block: var(--space-4); }
+.orb-tabs__faq summary { font-weight: var(--font-weight-semibold); cursor: pointer; }
+.orb-tabs__faq .orb-rte { margin-top: var(--space-2); }
+.orb-tabs__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 734px) {
+  .orb-details { padding-block: var(--space-14); }
+  .orb-tabs__panel { padding: var(--space-6); }
+  /* Four equal tab cells on mobile so label centres are evenly spaced (overrides the desktop flex row above, which loads after base.css) */
+  .orb-tabs__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); justify-content: stretch; }
+}

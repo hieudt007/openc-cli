@@ -1,0 +1,13 @@
+.orb-catrail { background: var(--color-bg); padding-block: var(--space-20) var(--space-16); }
+.orb-catrail__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); margin-bottom: var(--space-10); }
+.orb-catrail__track { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }
+.orb-catrail__item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); }
+.orb-catrail__media { display: block; width: 100%; aspect-ratio: var(--aspect-product); background: var(--color-surface); border-radius: var(--radius-lg); overflow: hidden; }
+.orb-catrail__media img { width: 100%; height: 100%; object-fit: contain; padding: var(--space-6); transition: transform var(--duration-medium) var(--ease-default); }
+.orb-catrail__item:hover .orb-catrail__media img { transform: scale(1.05); }
+.orb-catrail__name { font-size: var(--font-size-base); font-weight: var(--font-weight-medium); }
+.orb-catrail__item:hover .orb-catrail__name { color: var(--color-link); text-decoration: underline; }
+.orb-catrail__desc { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+@media (max-width: 900px) { .orb-catrail__track { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 734px) { .orb-catrail { padding-block: var(--space-14) var(--space-12); } }
+@media (max-width: 734px) { .orb-catrail__head, .orb-journal__head, .orb-related-posts__head { gap: var(--space-4); } }

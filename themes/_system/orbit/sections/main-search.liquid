@@ -1,0 +1,120 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-search.liquid (Search results)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (8): pages.size, routes.all_products_collection_url, routes.search_url, search.performed, search.results, search.results_count, search.terms, section.id
+  Local assigns in source (2): has_search_price_filter, sf
+  Content settings (0): -
+  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+<div class="orb-store" data-reveal data-reveal-override data-button-hover-override data-card-hover-override data-section-id="{{ section.id | escape }}">
+  <div class="orb-container orb-container--wide">
+    <div class="orb-store__head">
+      <h1 class="orb-store__title">Search. <span class="orb-grey">{{ 'Find what you are looking for.' | t }}</span></h1>
+    </div>
+    <form class="orb-searchpage__form" method="get" action="{{ routes.search_url | escape }}" role="search">
+      <span class="orb-searchpage__icon">{% icon 'search', class: 'orb-icon' %}</span>
+      <label class="sr-only" for="SearchPageInput">{{ 'Search' | t }}</label>
+      <input class="orb-searchpage__input" id="SearchPageInput" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'Search products...' | t }}" autocomplete="off">
+      <button type="submit" class="button button--sm">{{ 'Search' | t }}</button>
+    </form>
+    {%- if search.performed -%}
+      <collection-facets class="orb-toolbar">
+        <p class="orb-toolbar__count">{{ search.results_count }} {% if search.results_count == 1 %}{{ 'result for' | t }}{% else %}{{ 'results for' | t }}{% endif %} “{{ search.terms | escape }}”</p>
+        {%- if search.results_count > 0 -%}<div class="orb-toolbar__controls">
+          <div class="orb-filter filter-popover" data-filter-popover>
+            <button type="button" class="orb-filter__toggle" data-filter-toggle aria-expanded="false">{% icon 'filter', class: 'orb-icon' %}{{ 'Filter' | t }}</button>
+            <div class="orb-filter__panel" data-filter-panel hidden>
+              <p class="orb-filter__title">{{ 'Price' | t }} <span class="orb-filter__title-currency">(VND)</span></p>
+              <form data-price-filter-form>
+                <div class="orb-filter__row">
+                  <div class="field">
+                    <label class="field__label" for="SearchPriceMin">{{ 'From' | t }}</label>
+                    <span class="orb-filter__money"><input class="field__input" id="SearchPriceMin" type="number" min="0" data-price-min placeholder="0"><span class="orb-filter__currency" aria-hidden="true">₫</span></span>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="SearchPriceMax">{{ 'To' | t }}</label>
+                    <span class="orb-filter__money"><input class="field__input" id="SearchPriceMax" type="number" min="0" data-price-max placeholder="{{ 'No max' | t }}"><span class="orb-filter__currency" aria-hidden="true">₫</span></span>
+                  </div>
+                </div>
+                <div class="orb-filter__actions">
+                  <button type="submit" class="button button--sm">{{ 'Apply' | t }}</button>
+                  <button type="button" class="button button--ghost button--sm" data-price-clear>{{ 'Clear' | t }}</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <label class="sr-only" for="SearchSort">{{ 'Sort by' | t }}</label>
+          <select id="SearchSort" data-sort-select>
+            <option value="relevance">{{ 'Relevance' | t }}</option>
+            <option value="price-ascending">{{ 'Price, low to high' | t }}</option>
+            <option value="price-descending">{{ 'Price, high to low' | t }}</option>
+          </select>
+        </div>{%- endif -%}
+      </collection-facets>
+      {%- if search.resources.products.size > 0 -%}
+        <div class="orb-grid" data-paginated-grid>
+          {%- for product in search.resources.products -%}
+            {% render 'product-card', product: product %}
+          {%- endfor -%}
+        </div>
+      {%- elsif search.results.size > 0 -%}
+        <div class="orb-grid" data-paginated-grid>
+          {%- for product in search.results -%}
+            {% render 'product-card', product: product %}
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        <div class="orb-empty">
+          <p class="orb-empty__title">{{ 'No results found' | t }}</p>
+          <p class="orb-empty__text">{{ 'Check your spelling or try a more general search.' | t }}</p>
+          <a class="button" href="{{ routes.all_products_collection_url | escape }}">{{ 'Shop all products' | t }}</a>
+        </div>
+      {%- endif -%}
+      {%- if search.resources.collections.size > 0 or search.resources.articles.size > 0 or search.resources.pages.size > 0 -%}
+        <div class="orb-searchpage__more">
+          {%- for cat in search.resources.collections -%}
+            <a class="orb-searchpage__row" href="{{ cat.url | escape }}"><span>{{ cat.title | escape }}</span><span class="orb-searchpage__kind">{{ 'Collection' | t }}</span></a>
+          {%- endfor -%}
+          {%- for article in search.resources.articles -%}
+            <a class="orb-searchpage__row" href="{{ article.url | escape }}"><span>{{ article.title | escape }}</span><span class="orb-searchpage__kind">{{ 'Article' | t }}</span></a>
+          {%- endfor -%}
+          {%- for result_page in search.resources.pages -%}
+            <a class="orb-searchpage__row" href="{{ result_page.url | escape }}"><span>{{ result_page.title | escape }}</span><span class="orb-searchpage__kind">{{ 'Page' | t }}</span></a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      <span class="sr-only">{{ pages.size }}</span>
+      {% render 'pagination', paginate: paginate %}
+    {%- else -%}
+      <div class="orb-empty">
+        <p class="orb-empty__title">{{ 'What are you looking for?' | t }}</p>
+        <p class="orb-empty__text">{{ 'Search phones, laptops, tablets, and accessories.' | t }}</p>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

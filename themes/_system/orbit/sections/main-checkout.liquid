@@ -1,0 +1,429 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-checkout.liquid (Checkout)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (18): cart.coupon_code, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, customer.default_address.address1, customer.default_address.address2, customer.default_address.city, customer.default_address.country, customer.default_address.province, customer.default_address.zip, customer.email, customer.name, customer.phone, product.title, routes.cart_url, shop.turnstileSiteKey
+  Local assigns in source (0): -
+  Content settings (11): heading[text], show_coupon_list[checkbox], show_store_pickup[checkbox], show_province[checkbox], show_order_note[checkbox], email_field[select], address2_field[select], city_field[select], state_field[select], zip_code_field[select], country_field[select]
+  data-* hooks (25): data-appearance, data-button-hover-override, data-checkout-address, data-checkout-coupon-list, data-checkout-discount, data-checkout-discount-row, data-checkout-error, data-checkout-form, data-checkout-items, data-checkout-province, data-checkout-shipping, data-checkout-submit, data-checkout-subtotal, data-checkout-summary-items, data-checkout-total, data-checkout-turnstile, data-delivery-fields, data-fulfillment-options, data-layout-mode, data-payment-methods, data-raw-discount, data-raw-subtotal, data-reveal, data-reveal-override, data-sitekey
+  Optional hooks (core skips what is absent): data-address-clear, data-address-pin-tpl, data-address-suggestions, data-checkout-coupon-apply, data-checkout-coupon-input, data-checkout-coupon-status, data-checkout-store, data-pickup-fields
+  Custom elements (1): checkout-flow
+  IDs to emit (13): CheckoutAddress, CheckoutAddress2, CheckoutAddressSuggestions, CheckoutCity, CheckoutCountry, CheckoutEmail, CheckoutName, CheckoutNote, CheckoutPhone, CheckoutProvince, CheckoutState, CheckoutStore, CheckoutZipCode
+  API endpoints (1): /cart
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Required UX (not optional):
+    - The layout is researched, not remembered. Before writing markup, capture the reference checkout
+      (desktop + phone); if it sits behind a cart or login, pick checkout references on Refero and record
+      which. Take step order, grouping, summary placement, delivery / payment choices and phone behaviour
+      from them.
+    - The hooks above are a data contract, NOT a layout: their order, grouping and wrappers are free.
+      The reference is the only layout source: write the markup and CSS from it.
+    - Long lists (country, province, ward, store) are searchable; on phones they open as a bottom sheet.
+{% endcomment %}
+{{ 'sections/main-checkout.css' | asset_url | stylesheet_tag }}
+<div class="orb-checkout{% if cart.item_count == 0 %} orb-checkout--empty{% endif %}" data-reveal data-reveal-override data-button-hover-override data-layout-mode="focused" data-appearance="light">
+  <div class="orb-container orb-container--wide">
+    <h1 class="orb-checkout__title">{{ section.settings.heading | escape }}</h1>
+    {%- if cart.item_count == 0 -%}
+      <div class="orb-checkout__empty">
+        <p class="orb-checkout__empty-title">{{ 'Your bag is empty.' | t }}</p>
+        <p class="orb-checkout__empty-text">{{ 'Add something you love and it will show up here.' | t }}</p>
+        <a class="button" href="{{ routes.all_products_collection_url | escape }}">{{ 'Shop all products' | t }}</a>
+      </div>
+    {%- else -%}
+    <checkout-flow class="orb-checkout__flow">
+      <script type="application/json" data-checkout-items>
+        [
+          {%- for item in cart.items -%}
+            {"productId": {{ item.product_id | json }}, "variantId": {{ item.variant_id | json }}, "quantity": {{ item.quantity | json }}}{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      </script>
+      <details class="orb-checkout__summary-mobile">
+        <summary>
+          <span class="orb-checkout__summary-toggle">{{ 'Show order summary' | t }}{% icon 'chevron-down', class: 'orb-icon' %}</span>
+          <span class="orb-checkout__summary-total" data-checkout-total-mobile>{{ cart.total_price | money }}</span>
+        </summary>
+        <div class="orb-checkout__summary-body">
+          <div data-checkout-summary-items>
+            {%- for item in cart.items -%}
+              <div class="orb-checkout__line">
+                <span class="orb-checkout__line-media">
+                  <img src="{{ item.image.src | default: item.image | escape }}" alt="{{ item.product_title | default: item.title | escape }}" width="128" height="128">
+                  <span class="orb-checkout__line-qty">{{ item.quantity }}</span>
+                </span>
+                <span class="orb-checkout__line-copy">
+                  <span class="orb-checkout__line-title">{{ item.product_title | default: item.title | escape }}</span>
+                  {%- if item.variant_title != blank and item.variant_title != 'Default Title' -%}<span class="orb-checkout__line-variant">{{ item.variant_title | escape }}</span>{%- endif -%}
+                </span>
+                <span class="price">{{ item.final_line_price | money }}</span>
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+      </details>
+      <form class="orb-checkout__layout" data-checkout-form novalidate>
+        <div class="orb-checkout__main">
+          <section class="orb-checkout__block" aria-labelledby="CheckoutContactTitle">
+            <div class="orb-checkout__block-head">
+              <h2 class="orb-checkout__h2" id="CheckoutContactTitle">{{ 'Contact' | t }}</h2>
+              <a class="orb-link orb-link--sm" href="/account/login">{{ 'Sign in' | t }}</a>
+            </div>
+            <div class="orb-checkout__fields">
+              <div class="field">
+                <label class="field__label" for="CheckoutName">{{ 'Full name' | t }} *</label>
+                <input class="field__input" id="CheckoutName" type="text" name="customerName" value="{{ customer.name | escape }}" autocomplete="name" required>
+              </div>
+              <div class="orb-checkout__row">
+                <div class="field">
+                  <label class="field__label" for="CheckoutPhone">{{ 'Phone' | t }} *</label>
+                  <input class="field__input" id="CheckoutPhone" type="tel" name="customerPhone" value="{{ customer.phone | escape }}" autocomplete="tel" required>
+                </div>
+                {%- if section.settings.email_field != 'hidden' -%}
+                  <div class="field">
+                    <label class="field__label" for="CheckoutEmail">{{ 'Email' | t }}{% if section.settings.email_field == 'required' %} *{% endif %}</label>
+                    <input class="field__input" id="CheckoutEmail" type="email" name="customerEmail" value="{{ customer.email | escape }}" autocomplete="email"{% if section.settings.email_field == 'required' %} required{% endif %}>
+                  </div>
+                {%- else -%}
+                  <input type="hidden" id="CheckoutEmail" name="customerEmail" value="{{ customer.email | escape }}">
+                {%- endif -%}
+              </div>
+            </div>
+          </section>
+          <section class="orb-checkout__block" aria-labelledby="CheckoutDeliveryTitle">
+            <h2 class="orb-checkout__h2" id="CheckoutDeliveryTitle">{{ 'Delivery' | t }}</h2>
+            <div class="orb-checkout__fulfillment" data-fulfillment-options>
+              <label class="choice-card">
+                <input type="radio" name="fulfillmentMethod" value="delivery" checked>
+                <span class="orb-checkout__choice-label">{% icon 'truck', class: 'orb-icon' %}{{ 'Ship to my address' | t }}</span>
+              </label>
+              {%- if section.settings.show_store_pickup -%}
+                <label class="choice-card">
+                  <input type="radio" name="fulfillmentMethod" value="pickup">
+                  <span class="orb-checkout__choice-label">{% icon 'map-pin', class: 'orb-icon' %}{{ 'Pick up in store' | t }}</span>
+                </label>
+              {%- endif -%}
+            </div>
+            <div class="orb-checkout__fields" data-delivery-fields>
+              <div class="field orb-checkout__address-field">
+                <label class="field__label" for="CheckoutAddress">{{ 'Address' | t }} *</label>
+                <input class="field__input" id="CheckoutAddress" type="text" name="customerAddress" value="{{ customer.default_address.address1 | escape }}" autocomplete="street-address" data-checkout-address required>
+                <button type="button" class="icon-button icon-button--sm orb-checkout__address-clear" data-address-clear aria-label="{{ 'Clear address' | t }}">{% icon 'close', class: 'orb-icon' %}</button>
+                <div class="orb-checkout__suggestions" id="CheckoutAddressSuggestions" data-address-suggestions hidden></div>
+                <template data-address-pin-tpl><span class="orb-checkout__pin">{% icon 'map-pin', class: 'orb-icon' %}</span></template>
+              </div>
+              {%- if section.settings.address2_field != 'hidden' -%}
+                <div class="field">
+                  <label class="field__label" for="CheckoutAddress2">{{ 'Apartment, suite, etc.' | t }}{% if section.settings.address2_field == 'required' %} *{% endif %}</label>
+                  <input class="field__input" id="CheckoutAddress2" type="text" name="shippingAddress2" value="{{ customer.default_address.address2 | escape }}" autocomplete="address-line2"{% if section.settings.address2_field == 'required' %} required{% endif %}>
+                </div>
+              {%- else -%}
+                <input type="hidden" id="CheckoutAddress2" name="shippingAddress2" value="{{ customer.default_address.address2 | escape }}">
+              {%- endif -%}
+              <div class="orb-checkout__row{% if section.settings.city_field == 'hidden' %} orb-checkout__row--single{% endif %}">
+                {%- if section.settings.show_province -%}
+                  <div class="field">
+                    <label class="field__label" for="CheckoutProvince">{{ 'Province / City' | t }} *</label>
+                    <select class="field__input" id="CheckoutProvince" name="customerProvince" data-checkout-province required>
+                      <option value="">{{ 'Select province' | t }}</option>
+                      {%- if customer.default_address.province != blank -%}
+                        <option value="{{ customer.default_address.province | escape }}" selected>{{ customer.default_address.province | escape }}</option>
+                      {%- endif -%}
+                    </select>
+                  </div>
+                {%- else -%}
+                  <input type="hidden" id="CheckoutProvince" name="customerProvince" value="{{ customer.default_address.province | escape }}" data-checkout-province>
+                {%- endif -%}
+                {%- if section.settings.city_field != 'hidden' -%}
+                  <div class="field">
+                    <label class="field__label" for="CheckoutCity">{{ 'City' | t }}{% if section.settings.city_field == 'required' %} *{% endif %}</label>
+                    <input class="field__input" id="CheckoutCity" type="text" name="shippingCity" value="{{ customer.default_address.city | escape }}" autocomplete="address-level2"{% if section.settings.city_field == 'required' %} required{% endif %}>
+                  </div>
+                {%- else -%}
+                  <input type="hidden" id="CheckoutCity" name="shippingCity" value="{{ customer.default_address.city | escape }}">
+                {%- endif -%}
+              </div>
+              <div class="orb-checkout__row">
+                {%- if section.settings.state_field != 'hidden' -%}
+                  <div class="field">
+                    <label class="field__label" for="CheckoutState">{{ 'State' | t }}{% if section.settings.state_field == 'required' %} *{% endif %}</label>
+                    <input class="field__input" id="CheckoutState" type="text" name="shippingState" autocomplete="address-level1"{% if section.settings.state_field == 'required' %} required{% endif %}>
+                  </div>
+                {%- else -%}
+                  <input type="hidden" id="CheckoutState" name="shippingState" value="">
+                {%- endif -%}
+                {%- if section.settings.zip_code_field != 'hidden' -%}
+                  <div class="field">
+                    <label class="field__label" for="CheckoutZipCode">{{ 'ZIP code' | t }}{% if section.settings.zip_code_field == 'required' %} *{% endif %}</label>
+                    <input class="field__input" id="CheckoutZipCode" type="text" name="shippingZipCode" value="{{ customer.default_address.zip | escape }}" autocomplete="postal-code"{% if section.settings.zip_code_field == 'required' %} required{% endif %}>
+                  </div>
+                {%- else -%}
+                  <input type="hidden" id="CheckoutZipCode" name="shippingZipCode" value="{{ customer.default_address.zip | escape }}">
+                {%- endif -%}
+                {%- if section.settings.country_field != 'hidden' -%}
+                  <div class="field">
+                    <label class="field__label" for="CheckoutCountry">{{ 'Country' | t }}{% if section.settings.country_field == 'required' %} *{% endif %}</label>
+                    <input class="field__input" id="CheckoutCountry" type="text" name="shippingCountry" value="{{ customer.default_address.country | escape }}" autocomplete="country-name"{% if section.settings.country_field == 'required' %} required{% endif %}>
+                  </div>
+                {%- else -%}
+                  <input type="hidden" id="CheckoutCountry" name="shippingCountry" value="{{ customer.default_address.country | default: 'VN' | escape }}">
+                {%- endif -%}
+              </div>
+            </div>
+            {%- if section.settings.show_store_pickup -%}
+              <div class="orb-checkout__fields" data-pickup-fields hidden>
+                <div class="field">
+                  <label class="field__label" for="CheckoutStore">{{ 'Pickup store' | t }} *</label>
+                  <select class="field__input" id="CheckoutStore" name="storeId" data-checkout-store>
+                    <option value="">{{ 'Select a store' | t }}</option>
+                  </select>
+                </div>
+              </div>
+            {%- else -%}
+              <input type="hidden" id="CheckoutStore" name="storeId" value="" data-checkout-store>
+            {%- endif -%}
+            {%- if section.settings.show_order_note -%}
+              <div class="field orb-checkout__note">
+                <label class="field__label" for="CheckoutNote">{{ 'Order note' | t }}</label>
+                <textarea class="field__input" id="CheckoutNote" name="note" rows="3" placeholder="{{ 'Anything we should know?' | t }}">{{ cart.note | escape }}</textarea>
+              </div>
+            {%- else -%}
+              <input type="hidden" id="CheckoutNote" name="note" value="{{ cart.note | escape }}">
+            {%- endif -%}
+          </section>
+          <section class="orb-checkout__block" aria-labelledby="CheckoutPaymentTitle">
+            <h2 class="orb-checkout__h2" id="CheckoutPaymentTitle">{{ 'Payment' | t }}</h2>
+            <p class="orb-checkout__secure">{% icon 'lock', class: 'orb-icon' %}{{ 'All transactions are secure and encrypted.' | t }}</p>
+            <div class="orb-checkout__payments" data-payment-methods>
+              <label class="choice-card">
+                <input type="radio" name="paymentMethod" value="cod" checked>
+                <span>{{ 'Cash on delivery' | t }}</span>
+              </label>
+            </div>
+          </section>
+          <p class="text-sm text-danger orb-checkout__error" data-checkout-error role="alert" hidden></p>
+          <div data-checkout-turnstile data-sitekey="{{ shop.turnstileSiteKey | escape }}"></div>
+          <button type="submit" class="button button--full button--lg" data-checkout-submit>{{ 'Pay now' | t }}</button>
+          <p class="orb-checkout__back"><a class="orb-link" href="{{ routes.cart_url | escape }}">{% icon 'chevron-left', class: 'orb-icon' %}{{ 'Return to bag' | t }}</a></p>
+        </div>
+        <aside class="orb-checkout__summary">
+          <h2 class="orb-checkout__h2">{{ 'Order summary' | t }}</h2>
+          <div class="orb-checkout__lines" data-checkout-summary-items>
+            {%- for item in cart.items -%}
+              <div class="orb-checkout__line">
+                <span class="orb-checkout__line-media">
+                  <img src="{{ item.image.src | default: item.image | escape }}" alt="{{ item.product_title | default: item.title | escape }}" width="128" height="128">
+                  <span class="orb-checkout__line-qty">{{ item.quantity }}</span>
+                </span>
+                <span class="orb-checkout__line-copy">
+                  <span class="orb-checkout__line-title">{{ item.product_title | default: item.title | escape }}</span>
+                  {%- if item.variant_title != blank and item.variant_title != 'Default Title' -%}<span class="orb-checkout__line-variant">{{ item.variant_title | escape }}</span>{%- endif -%}
+                </span>
+                <span class="price">{{ item.final_line_price | money }}</span>
+              </div>
+            {%- endfor -%}
+          </div>
+          <div class="orb-checkout__coupon">
+            <label class="sr-only" for="CheckoutCoupon">{{ 'Coupon code' | t }}</label>
+            <input class="field__input field__input--sm orb-checkout__coupon-input" id="CheckoutCoupon" type="text" data-checkout-coupon-input value="{{ cart.coupon_code | escape }}" placeholder="{{ 'Coupon code' | t }}" autocomplete="off">
+            <button type="button" class="button button--outline button--sm" data-checkout-coupon-apply>{{ 'Apply' | t }}</button>
+          </div>
+          <p class="text-sm" data-checkout-coupon-status role="status" hidden></p>
+          {%- if section.settings.show_coupon_list -%}
+            <div class="orb-checkout__coupon-list" data-checkout-coupon-list hidden></div>
+          {%- endif -%}
+          <div class="orb-checkout__totals">
+            <div class="orb-checkout__row-total"><span>{{ 'Subtotal' | t }}</span><span data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price }}">{{ cart.items_subtotal_price | money }}</span></div>
+            <div class="orb-checkout__row-total orb-checkout__row-total--discount hidden" data-checkout-discount-row>
+              <span>{{ 'Discount' | t }}</span><span data-checkout-discount data-raw-discount="{{ cart.total_discount }}">-{{ cart.total_discount | money }}</span>
+            </div>
+            <div class="orb-checkout__row-total"><span>{{ 'Shipping' | t }}</span><span data-checkout-shipping>{{ 'Select province' | t }}</span></div>
+            <div class="orb-checkout__row-total orb-checkout__row-total--grand"><span>{{ 'Total' | t }}</span><span data-checkout-total>{{ cart.total_price | money }}</span></div>
+          </div>
+        </aside>
+      </form>
+    </checkout-flow>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Checkout",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Checkout"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_coupon_list",
+      "label": "Show available coupon codes",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_store_pickup",
+      "label": "Allow store pickup",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_province",
+      "label": "Show province / region selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_order_note",
+      "label": "Show order note",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "email_field",
+      "label": "Email address",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "optional"
+    },
+    {
+      "type": "select",
+      "id": "address2_field",
+      "label": "Apartment / Suite",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "hidden"
+    },
+    {
+      "type": "select",
+      "id": "city_field",
+      "label": "City",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "hidden"
+    },
+    {
+      "type": "select",
+      "id": "state_field",
+      "label": "State / Region",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "hidden"
+    },
+    {
+      "type": "select",
+      "id": "zip_code_field",
+      "label": "Postal / ZIP code",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "hidden"
+    },
+    {
+      "type": "select",
+      "id": "country_field",
+      "label": "Country / Region",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "hidden"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Checkout",
+      "settings": {
+        "heading": "Checkout",
+        "show_coupon_list": true,
+        "show_store_pickup": true,
+        "show_province": true,
+        "show_order_note": true,
+        "email_field": "optional",
+        "address2_field": "hidden",
+        "city_field": "hidden",
+        "state_field": "hidden",
+        "zip_code_field": "hidden",
+        "country_field": "hidden"
+      }
+    }
+  ]
+}
+{% endschema %}

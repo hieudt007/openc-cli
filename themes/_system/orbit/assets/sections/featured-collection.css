@@ -1,0 +1,33 @@
+.orb-rail { background: var(--color-surface); padding-block: var(--space-20) var(--space-12); overflow: hidden; }
+.orb-rail__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); margin-bottom: var(--space-10); }
+.orb-rail__head-copy { display: flex; flex-direction: column; gap: var(--space-2); max-width: calc(var(--container) - var(--space-32)); }
+.orb-rail__slider { position: relative; }
+.orb-rail__nav { position: absolute; top: calc(var(--space-14) * -1); right: max(var(--space-5), calc((100% - var(--container-wide)) / 2 + var(--space-5))); display: flex; gap: var(--space-2); }
+.orb-rail__slider { display: block; }
+.orb-rail__track { display: flex; gap: var(--space-5); padding-inline: max(var(--space-5), calc((100% - var(--container-wide)) / 2 + var(--space-5))); scroll-padding-inline: max(var(--space-5), calc((100% - var(--container-wide)) / 2 + var(--space-5))); padding-bottom: var(--space-6); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.orb-rail__track::-webkit-scrollbar { display: none; }
+.orb-rail__item { flex: 0 0 calc(var(--card-width) - var(--space-5)); scroll-snap-align: start; }
+.orb-rail__pagination { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+.orb-rail__dot { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); background: var(--color-border); padding: 0; flex: none; }
+.orb-rail__dot.is-active { background: var(--color-accent); }
+.orb-rail__foot { display: flex; align-items: center; gap: var(--space-6); margin-top: var(--space-2); min-height: var(--space-6); }
+@media (max-width: 734px) {
+  .orb-rail { padding-block: var(--space-14) var(--space-10); }
+  .orb-rail__item { flex-basis: calc(var(--card-width) - var(--space-16)); }
+  .orb-rail__nav { display: none; }
+}
+
+.orb-rail__slider .swiper {
+  padding-inline: max(var(--space-5), calc((100% - var(--container-wide)) / 2 + var(--space-5)));
+}
+.orb-rail__track.swiper-wrapper {
+  padding-inline: 0; overflow: visible; scroll-snap-type: none;
+}
+.orb-rail__pagination .swiper-pagination-bullet { margin: 0; background: var(--color-border); opacity: 1; }
+.orb-rail__pagination .swiper-pagination-bullet-active { background: var(--color-accent); }
+
+.orb-rail__pagination { width: auto; }
+@media (max-width: 734px) {
+  .orb-rail__foot { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+  .orb-rail__pagination { margin-left: 0; }
+}

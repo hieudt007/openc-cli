@@ -1,0 +1,18 @@
+.orb-account { background: var(--color-surface); padding-block: var(--space-16) var(--space-20); }
+.orb-account__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); flex-wrap: wrap; margin-bottom: var(--space-10); }
+.orb-account__title { font-size: var(--font-size-store); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-tighter); }
+.orb-account__meta { color: var(--color-text-secondary); margin-top: var(--space-2); }
+.orb-account__grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-5); align-items: start; }
+.orb-account__card { background: var(--color-bg); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-5); align-items: flex-start; }
+.orb-account__h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-tight); }
+.orb-account__orders { display: flex; flex-direction: column; width: 100%; }
+.orb-account__order { display: flex; align-items: center; gap: var(--space-4); padding-block: var(--space-4); border-bottom: var(--border-hairline) solid var(--color-border-soft); width: 100%; }
+.orb-account__order:last-child { border-bottom: 0; }
+.orb-account__order-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.orb-account__order-copy span { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.orb-account__order svg { width: var(--icon-md); height: var(--icon-md); color: var(--color-text-tertiary); flex: none; }
+.orb-account__empty { color: var(--color-text-secondary); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }
+.orb-account__wishlist { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; }
+.orb-account__wishlist:empty { display: none; }
+.orb-account__wishlist:not(:empty) + .orb-account__empty { display: none; }
+@media (max-width: 900px) { .orb-account__grid { grid-template-columns: 1fr; } .orb-account { padding-block: var(--space-10) var(--space-14); } }

@@ -1,0 +1,26 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+  <head>
+    {% render 'meta-tags' %}
+    {{ 'tokens.css' | asset_url | stylesheet_tag }}
+    {% render 'theme-variables' %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body>
+    <main class="orb-giftcard">
+      <p class="orb-giftcard__brand">{{ shop.name | escape }}</p>
+      <h1 class="orb-giftcard__title">{{ 'Gift card' | t }}</h1>
+      <div class="orb-giftcard__card">
+        <p class="orb-giftcard__balance">{{ gift_card.balance | money }}</p>
+        {%- if gift_card.code != blank -%}
+          <p class="orb-giftcard__code">{{ gift_card.code | escape }}</p>
+        {%- endif -%}
+        <p class="orb-giftcard__note">{{ 'Use this gift card code at checkout to redeem your balance.' | t }}</p>
+      </div>
+      <a href="{{ routes.all_products_collection_url | escape }}" class="button">{{ 'Continue shopping' | t }}</a>
+    </main>
+
+  </body>
+</html>

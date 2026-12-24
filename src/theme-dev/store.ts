@@ -89,6 +89,8 @@ export interface DemoPost {
   taxonomies?: Record<string, string[]>;
   /** Optional per-article metafields: { namespace: { key: value } }. */
   metafields?: Record<string, Record<string, unknown>>;
+  /** Optional ISO publish date; preview falls back to a slug-derived date. */
+  publishedAt?: string | null;
 }
 export interface DemoTaxonomy {
   slug: string;
@@ -210,7 +212,8 @@ function entityKey(kind: string, slug: string, type?: string): string {
   return `${kind}:${slug}`;
 }
 
-/** Apply the vi overlay onto a cloned content tree; base data is vi (as in production). */
+/** Apply the vi overlay onto a cloned content tree (production importer shape; preview base is EN). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function applyViOverlay<T extends Record<string, unknown>>(content: T, vi: DemoOverlay): T {
   const out = clone(content);
   const apply = (key: string, entity: Record<string, unknown>, paths: string[]) => {
@@ -290,11 +293,11 @@ function loadDemoDir(demoDir: string): LoadedDemo {
     },
     themeOverrides: readJsonIfExists<Record<string, Record<string, unknown>>>(path.join(demoDir, "content", "theme-overrides.json"), {}),
   };
-  // Keep the English copy for *_en fields, apply vi overlay for the base fields.
-  const base = applyViOverlay(
-    { products: en.products, categories: en.categories, posts: en.posts, pages: en.pages, records: en.records },
-    vi,
-  );
+  // Preview renders the English authoring copy as the base content, matching
+  // the preview's default English UI; the vi overlay in demo/i18n/vi.json
+  // stays complete for the production importer (baseLocale vi there).
+  void vi;
+  const base = { products: en.products, categories: en.categories, posts: en.posts, pages: en.pages, records: en.records };
   const resolvedEn = replaceMediaTokens(en);
   const resolvedBase = replaceMediaTokens(base);
   const hash = crypto
@@ -401,7 +404,7 @@ CREATE TABLE IF NOT EXISTS posts (
   slug TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'post',
   title TEXT NOT NULL, title_en TEXT, body TEXT, body_en TEXT,
   excerpt TEXT, excerpt_en TEXT, cover_image TEXT,
-  status TEXT NOT NULL DEFAULT 'published', layout TEXT, categories TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'published', layout TEXT, categories TEXT NOT NULL DEFAULT '[]', published_at TEXT,
   PRIMARY KEY (slug, type)
 );
 CREATE TABLE IF NOT EXISTS menus (
@@ -516,7 +519,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     }
   };
   const insertPost = db.prepare(
-    `INSERT INTO posts (slug, type, title, title_en, body, body_en, excerpt, excerpt_en, cover_image, status, layout, categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO posts (slug, type, title, title_en, body, body_en, excerpt, excerpt_en, cover_image, status, layout, categories, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   const insertMenu = db.prepare(`INSERT INTO menus (handle, entity_id, name) VALUES (?, ?, ?)`);
   const insertMenuLink = db.prepare(`INSERT INTO menu_links (id, menu_handle, label, url, sort_order, parent_id) VALUES (?, ?, ?, ?, ?, ?)`);
@@ -582,7 +585,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       insertPost.run(
         p.slug, p.type, p.title, en?.title ?? p.title, p.body, en?.body ?? p.body,
         p.excerpt, en?.excerpt ?? p.excerpt, p.coverImage ?? null, p.status ?? "published", p.layout ?? null,
-        JSON.stringify(p.categories ?? []),
+        JSON.stringify(p.categories ?? []), p.publishedAt ?? null,
       );
       seedTerms("post", p.slug, { ...p.taxonomies, category: p.categories ?? [] });
       seedMetafields("article", p.slug, p.metafields);
@@ -843,7 +846,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       cover_image: row.cover_image ?? null, image: row.cover_image ?? null, featured_image: row.cover_image ?? null,
       status: row.status, layout: row.layout ?? null,
       categories, tags: categories, blog_handle: blogHandle, blog: blogHandle,
-      author: (db.prepare(`SELECT value FROM meta WHERE key = ?`).get("shop_name") as { value?: string } | undefined)?.value ?? "Editorial", published_at: `2026-12-${String(day).padStart(2, "0")}T08:00:00Z`,
+      author: (db.prepare(`SELECT value FROM meta WHERE key = ?`).get("shop_name") as { value?: string } | undefined)?.value ?? "Editorial", published_at: (row.published_at as string | null) ?? `2026-12-${String(day).padStart(2, "0")}T08:00:00Z`,
       comments: [], comments_count: 0,
       metafields: getMetafields("article", String(row.slug)),
       taxonomies: taxonomiesOf("post", String(row.slug)),

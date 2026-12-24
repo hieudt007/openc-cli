@@ -1,0 +1,137 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-collection.liquid (Collection product grid)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (11): collection.description, collection.filters.first, collection.products, collection.products.size, collection.products_count, collection.sort_by, collection.title, collection.url, routes.all_products_collection_url, routes.root_url, section.id
+  Local assigns in source (2): has_price_filter, pf
+  Content settings (2): enable_sorting[checkbox], enable_price_filter[checkbox]
+  data-* hooks (10): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (1): CollectionSort
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+<div class="orb-store" data-reveal data-reveal-override data-button-hover-override data-card-hover-override data-section-id="{{ section.id | escape }}">
+  <div class="orb-container orb-container--wide">
+    <nav class="orb-store__crumbs" aria-label="{{ 'Breadcrumb' | t }}">
+      <a href="{{ routes.root_url | escape }}">{{ 'Home' | t }}</a><span aria-hidden="true">/</span>
+      <a href="{{ routes.all_products_collection_url | escape }}">{{ 'Store' | t }}</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ collection.title | escape }}</span>
+    </nav>
+    <div class="orb-store__head">
+      {%- if collection.handle == 'all' -%}
+        <h1 class="orb-store__title">Store. <span class="orb-grey">{{ 'The best way to buy the products you love.' | t }}</span></h1>
+      {%- else -%}
+        <h1 class="orb-store__title">{{ collection.title | escape }}. <span class="orb-grey">{{ 'Find the one that fits your life.' | t }}</span></h1>
+      {%- endif -%}
+      {%- if collection.description != blank -%}<div class="orb-store__desc orb-rte">{{ collection.description }}</div>{%- endif -%}
+    </div>
+
+    <nav class="orb-catnav" aria-label="{{ 'Categories' | t }}">
+      {%- for cat in collections -%}
+        {%- if cat.type == 'product' -%}
+          <a class="orb-catnav__item" href="{{ cat.url | escape }}"{% if cat.handle == collection.handle %} aria-current="page"{% endif %}>
+            <span class="orb-catnav__media">{%- if cat.image != blank -%}<img src="{{ cat.image | escape }}" alt="" loading="lazy" width="168" height="168">{%- endif -%}</span>
+            <span>{{ cat.title | escape }}</span>
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+    </nav>
+
+    <collection-facets class="orb-toolbar">
+      <p class="orb-toolbar__count">{{ collection.products_count }} {{ 'products' | t }}</p>
+      <div class="orb-toolbar__controls">
+        {%- if section.settings.enable_price_filter -%}
+          <div class="orb-filter filter-popover" data-filter-popover>
+            <button type="button" class="orb-filter__toggle" data-filter-toggle aria-expanded="false">{% icon 'filter', class: 'orb-icon' %}{{ 'Filter' | t }}</button>
+            <div class="orb-filter__panel" data-filter-panel hidden>
+              <p class="orb-filter__title">{{ 'Price' | t }} <span class="orb-filter__title-currency">(VND)</span></p>
+              <form data-price-filter-form>
+                <div class="orb-filter__row">
+                  <div class="field">
+                    <label class="field__label" for="CollectionSortPriceMin">{{ 'From' | t }}</label>
+                    <span class="orb-filter__money"><input class="field__input" id="CollectionSortPriceMin" type="number" min="0" inputmode="numeric" data-price-min placeholder="0"><span class="orb-filter__currency" aria-hidden="true">₫</span></span>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="CollectionSortPriceMax">{{ 'To' | t }}</label>
+                    <span class="orb-filter__money"><input class="field__input" id="CollectionSortPriceMax" type="number" min="0" inputmode="numeric" data-price-max placeholder="{{ 'No max' | t }}"><span class="orb-filter__currency" aria-hidden="true">₫</span></span>
+                  </div>
+                </div>
+                <div class="orb-filter__actions">
+                  <button type="submit" class="button button--sm">{{ 'Apply' | t }}</button>
+                  <button type="button" class="button button--ghost button--sm" data-price-clear>{{ 'Clear' | t }}</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.enable_sorting -%}
+          <label class="sr-only" for="CollectionSort">{{ 'Sort by' | t }}</label>
+          <select class="orb-toolbar__sort" id="CollectionSort" data-sort-select>
+            <option value="manual"{% if collection.sort_by == 'manual' %} selected{% endif %}>{{ 'Featured' | t }}</option>
+            <option value="best-selling"{% if collection.sort_by == 'best-selling' %} selected{% endif %}>{{ 'Best selling' | t }}</option>
+            <option value="title-ascending"{% if collection.sort_by == 'title-ascending' %} selected{% endif %}>{{ 'Alphabetically, A-Z' | t }}</option>
+            <option value="title-descending"{% if collection.sort_by == 'title-descending' %} selected{% endif %}>{{ 'Alphabetically, Z-A' | t }}</option>
+            <option value="price-ascending"{% if collection.sort_by == 'price-ascending' %} selected{% endif %}>{{ 'Price, low to high' | t }}</option>
+            <option value="price-descending"{% if collection.sort_by == 'price-descending' %} selected{% endif %}>{{ 'Price, high to low' | t }}</option>
+            <option value="created-descending"{% if collection.sort_by == 'created-descending' %} selected{% endif %}>{{ 'Newest' | t }}</option>
+            <option value="created-ascending"{% if collection.sort_by == 'created-ascending' %} selected{% endif %}>{{ 'Oldest' | t }}</option>
+          </select>
+        {%- endif -%}
+      </div>
+    </collection-facets>
+
+    {%- if collection.products.size > 0 -%}
+      <div class="orb-grid" data-paginated-grid data-reveal-group data-stagger>
+        {%- for product in collection.products -%}
+          {% render 'product-card', product: product %}
+        {%- endfor -%}
+      </div>
+      {% render 'pagination', paginate: paginate %}
+    {%- else -%}
+      <div class="orb-empty">
+        <p class="orb-empty__title">{{ 'No products found' | t }}</p>
+        <p class="orb-empty__text">{{ 'Try a different category or check back soon.' | t }}</p>
+        <a class="button" href="{{ routes.all_products_collection_url | escape }}">{{ 'Shop all products' | t }}</a>
+      </div>
+    {%- endif -%}
+    {%- if collection.filters.first != blank -%}<span class="sr-only">{{ collection.filters.first.label | escape }}</span>{%- endif -%}
+    <span class="sr-only">{{ collection.url | escape }}</span>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

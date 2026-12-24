@@ -1,0 +1,63 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: header-nav.liquid (header-nav)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (5): data-header-chevron, data-header-submenu, data-header-submenu-panel, data-header-submenu-trigger, data-menu-mode
+  Optional hooks (core skips what is absent): data-header-menu, data-header-menu-panel, data-header-menu-trigger
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/snippet-header-nav.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Params: menu (linklist drop), mode ('desktop' | 'mobile') {%- endcomment -%}
+{%- if mode == 'mobile' -%}
+  <nav class="orb-mnav" data-menu-mode="mobile" aria-label="{{ 'Menu' | t }}">
+    {%- for link in menu.links -%}
+      {%- if link.links.size > 0 -%}
+        <div class="orb-mnav__item" data-header-submenu>
+          <button type="button" class="orb-mnav__row" data-header-submenu-trigger aria-expanded="false">
+            <span>{{ link.title | escape }}</span>
+            <span class="orb-mnav__chevron" data-header-chevron>{% icon 'chevron-right', class: 'orb-icon' %}</span>
+          </button>
+          <div class="orb-mnav__panel" data-header-submenu-panel hidden>
+            <a class="orb-mnav__sub" href="{{ link.url | escape }}">{{ 'Shop all' | t }}</a>
+            {%- for child in link.links -%}
+              <a class="orb-mnav__sub" href="{{ child.url | escape }}">{{ child.title | escape }}</a>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- else -%}
+        <a class="orb-mnav__row" href="{{ link.url | escape }}"><span>{{ link.title | escape }}</span><span class="orb-mnav__chevron" aria-hidden="true">{% icon 'chevron-right', class: 'orb-icon' %}</span></a>
+      {%- endif -%}
+    {%- endfor -%}
+  </nav>
+{%- else -%}
+  <nav class="orb-nav" data-menu-mode="desktop" aria-label="{{ 'Menu' | t }}">
+    {%- for link in menu.links -%}
+      {%- if link.links.size > 0 -%}
+        <div class="orb-nav__item" data-header-menu>
+          <button type="button" class="orb-nav__link" data-header-menu-trigger aria-expanded="false" aria-haspopup="true">{{ link.title | escape }}</button>
+          <div class="orb-nav__panel" data-header-menu-panel hidden>
+            <div class="orb-container orb-nav__panel-inner">
+              <p class="orb-nav__panel-eyebrow">{{ link.title | escape }}</p>
+              <a class="orb-nav__panel-link orb-nav__panel-link--all" href="{{ link.url | escape }}">{{ 'Shop all' | t }}</a>
+              {%- for child in link.links -%}
+                <a class="orb-nav__panel-link" href="{{ child.url | escape }}">{{ child.title | escape }}</a>
+              {%- endfor -%}
+            </div>
+          </div>
+        </div>
+      {%- else -%}
+        <a class="orb-nav__link" href="{{ link.url | escape }}">{{ link.title | escape }}</a>
+      {%- endif -%}
+    {%- endfor -%}
+  </nav>
+{%- endif -%}

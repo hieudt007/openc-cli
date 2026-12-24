@@ -1,0 +1,24 @@
+.orb-stickybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky); background: var(--color-nav-bg); backdrop-filter: saturate(180%) blur(var(--space-5)); border-top: var(--border-hairline) solid var(--color-border-soft); transform: translateY(110%); opacity: 0; visibility: hidden; pointer-events: none; transition: transform var(--duration-normal) var(--ease-drawer), opacity var(--duration-normal) var(--ease-default), visibility var(--duration-normal); }
+.orb-stickybar[data-visible="true"] { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
+.orb-stickybar__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); padding-block: var(--space-3); }
+.orb-stickybar__info { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.orb-stickybar__img { width: calc(var(--thumb-size) - var(--space-4)); height: calc(var(--thumb-size) - var(--space-4)); object-fit: contain; background: var(--color-surface); border-radius: var(--radius-sm); padding: var(--space-1); flex: none; }
+.orb-stickybar__copy { min-width: 0; }
+.orb-stickybar__title { font-weight: var(--font-weight-semibold); line-height: var(--line-height-snug); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.orb-stickybar__meta { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-text-secondary); flex-wrap: wrap; }
+.orb-stickybar__rating { display: inline-flex; align-items: center; gap: var(--space-1); }
+.orb-stickybar__rating svg { width: var(--icon-sm); height: var(--icon-sm); color: var(--color-star); }
+.orb-stickybar__actions { display: flex; align-items: center; gap: var(--space-3); flex: none; }
+.orb-stickybar__sheet { width: min(var(--modal-width-sm), calc(100% - var(--space-8))); }
+@media (max-width: 734px) {
+  .orb-stickybar__img, .orb-stickybar__qty { display: none; }
+  .orb-stickybar__inner { gap: var(--space-3); }
+  .orb-stickybar__title { font-size: var(--font-size-sm); }
+}
+
+body[data-sticky-cart-visible="true"] { padding-bottom: calc(var(--target-touch) + var(--space-8)); }
+@media (max-width: 734px) {
+  .orb-stickybar__inner { padding-block: var(--space-2); }
+  .orb-stickybar__meta { flex-wrap: nowrap; white-space: nowrap; }
+  .orb-stickybar__rating, .orb-stickybar .price__compare { display: none; }
+}

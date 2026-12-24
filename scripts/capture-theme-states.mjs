@@ -69,9 +69,10 @@ async function save(page, name, pageName, fullPage) {
   const buf = await page.screenshot({ fullPage });
   const { width, height } = await sharp(buf).metadata();
   const parts = Math.ceil(height / TILE);
+  const tileHeight = Math.ceil(height / parts); // balanced: no near-blank remainder slice
   for (let i = 0; i < parts; i++) {
     const file = parts > 1 ? `${name}-${i + 1}of${parts}.png` : `${name}.png`;
-    const tile = await sharp(buf).extract({ left: 0, top: i * TILE, width, height: Math.min(TILE, height - i * TILE) }).png().toBuffer();
+    const tile = await sharp(buf).extract({ left: 0, top: i * tileHeight, width, height: Math.min(tileHeight, height - i * tileHeight) }).png().toBuffer();
     writeFileSync(join(out, file), tile);
     shots.push({ file, page: pageName, sha256: createHash("sha256").update(tile).digest("hex") });
   }

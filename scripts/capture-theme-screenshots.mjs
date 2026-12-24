@@ -14,7 +14,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const themes = process.argv.slice(2);
 if (!themes.length) { console.error("usage: node scripts/capture-theme-screenshots.mjs <theme...>"); process.exit(2); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const browser = await puppeteer.launch({ executablePath: findBrowserExecutable(), headless: "new" });
+const browser = await puppeteer.launch({ executablePath: findBrowserExecutable(), headless: "new", args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"] });
 let port = 3400;
 
 for (const theme of themes) {
