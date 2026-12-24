@@ -1,0 +1,95 @@
+{{ 'sections/cookie-consent.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: cookie-consent.liquid (Cookie consent)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (6): enable[checkbox], text[textarea], policy_text[text], policy_link[url], accept_text[text], decline_text[text]
+  data-* hooks (9): data-button-hover-override, data-cookie-action, data-cookie-analytics, data-cookie-marketing, data-cookie-prefs, data-delay, data-disabled, data-reveal, data-reveal-override
+  Custom elements (1): cookie-consent
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+<cookie-consent class="cookie-consent" hidden aria-hidden="true" data-delay="1500" data-disabled="{% if section.settings.enable %}false{% else %}true{% endif %}" data-reveal="" data-reveal-override="" data-button-hover-override="" role="dialog" aria-label="{{ 'Cookie preferences' | t }}">
+  <div class="container cookie-consent__bar">
+    <p class="cookie-consent__message">{{ section.settings.text | escape }}{% if section.settings.policy_text != blank and section.settings.policy_link != blank %} <a href="{{ section.settings.policy_link | escape }}">{{ section.settings.policy_text | escape }}</a>{% endif %}</p>
+    <div class="cookie-consent__choices">
+      <button type="button" class="cookie-consent__link" data-cookie-action="toggle-prefs">{{ 'Preferences' | t }}</button>
+      <button type="button" class="cookie-consent__link" data-cookie-action="decline">{{ section.settings.decline_text | escape }}</button>
+      <button type="button" class="button button--sm" data-cookie-action="accept">{{ section.settings.accept_text | escape }}</button>
+    </div>
+    <div class="cookie-consent__options" data-cookie-prefs hidden>
+      <label><input type="checkbox" checked disabled> {{ 'Essential' | t }}</label>
+      <label data-cookie-analytics><input type="checkbox"> {{ 'Analytics' | t }}</label>
+      <label data-cookie-marketing><input type="checkbox"> {{ 'Marketing' | t }}</label>
+      <button type="button" class="button button--sm" data-cookie-action="save-prefs">{{ 'Save choices' | t }}</button>
+    </div>
+  </div>
+</cookie-consent>
+
+{% schema %}
+{
+  "name": "Cookie consent",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable",
+      "label": "Enable cookie consent banner",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Message",
+      "default": "We use cookies to improve your browsing experience, personalize content, and analyze traffic."
+    },
+    {
+      "type": "text",
+      "id": "policy_text",
+      "label": "Policy link text",
+      "default": "Privacy Policy"
+    },
+    {
+      "type": "url",
+      "id": "policy_link",
+      "label": "Privacy policy URL"
+    },
+    {
+      "type": "text",
+      "id": "accept_text",
+      "label": "Accept button label",
+      "default": "Accept all"
+    },
+    {
+      "type": "text",
+      "id": "decline_text",
+      "label": "Decline button label",
+      "default": "Reject non-essential"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Cookie consent",
+      "settings": {
+        "enable": true,
+        "text": "We use cookies to improve your browsing experience, personalize content, and analyze traffic.",
+        "policy_text": "Privacy Policy",
+        "accept_text": "Accept all",
+        "decline_text": "Reject non-essential"
+      }
+    }
+  ]
+}
+{% endschema %}

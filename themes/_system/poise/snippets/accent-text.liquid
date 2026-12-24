@@ -1,0 +1,6 @@
+{%- comment -%} Wraps *starred* words in <em>. Params: text. {%- endcomment -%}
+{%- assign parts = text | split: '*' -%}
+{%- for part in parts -%}
+{%- assign odd = forloop.index0 | modulo: 2 -%}
+{%- if odd == 1 -%}<em>{{ part | escape }}</em>{%- else -%}{{ part | escape }}{%- endif -%}
+{%- endfor -%}

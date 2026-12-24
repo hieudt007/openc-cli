@@ -1,0 +1,13 @@
+{{ 'sections/template-article-locked.css' | asset_url | stylesheet_tag }}
+<div class="container section-pad template-article-locked">
+  <article-unlock class="template-article-locked__column" data-slug="{{ slug | escape }}">
+    <p class="eyebrow">{{ 'Members only' | t }}</p>
+    <h1 class="h2">{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+    <p>{{ 'This article is password protected. Enter the password to continue reading.' | t }}</p>
+    <form class="template-article-locked__form" data-unlock-form>
+      <input type="password" name="password" required autocomplete="current-password" placeholder="{{ 'Enter article password' | t }}" aria-label="{{ 'Password' | t }}" data-unlock-input>
+      <p class="template-article-locked__warn" data-unlock-error role="alert" hidden></p>
+      <button type="submit" class="button button--full" data-unlock-submit>{{ 'Unlock article' | t }}</button>
+    </form>
+  </article-unlock>
+</div>

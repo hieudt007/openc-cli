@@ -1,0 +1,18 @@
+.newsletter-popup { position: fixed; inset: 0; z-index: var(--z-overlay); display: grid; place-items: center; padding: var(--space-4); visibility: hidden; color: var(--color-foreground); }
+.newsletter-popup[data-opening], .newsletter-popup[data-open] { visibility: visible; }
+.newsletter-popup__veil { position: absolute; inset: 0; background: var(--overlay-backdrop-bg, color-mix(in srgb, var(--color-background) 70%, transparent)); opacity: 0; transition: opacity var(--duration-slow) var(--ease-out); }
+.newsletter-popup__card { position: relative; width: min(39rem, 100%); max-height: calc(100dvh - var(--space-8)); overflow-y: auto; background: var(--color-background); box-shadow: 0 var(--space-3) var(--space-10) color-mix(in srgb, var(--color-inverse) 18%, transparent); opacity: 0; transform: scale(0.97); transition: opacity var(--duration-slow), transform var(--duration-slow) var(--ease-out); }
+.newsletter-popup[data-open] .newsletter-popup__veil, .newsletter-popup[data-open] .newsletter-popup__card { opacity: 1; transform: none; }
+.newsletter-popup__x { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 1; }
+.newsletter-popup__x svg { width: var(--icon-size); height: var(--icon-size); }
+.newsletter-popup__cover { width: 100%; height: 13.75rem; object-fit: cover; }
+.newsletter-popup__poster, .newsletter-popup__poster img { display: block; width: 100%; }
+.newsletter-popup__copy { display: flex; flex-direction: column; gap: var(--gap-component); padding: var(--space-8) var(--space-5); }
+.newsletter-popup__card--text .newsletter-popup__copy { padding-top: var(--space-16); }
+.newsletter-popup__tag { font-family: var(--font-script); font-size: var(--font-size-3xl); line-height: 1; color: var(--color-accent); }
+.newsletter-popup__title { font-family: var(--font-heading); font-size: var(--font-size-2xl); line-height: var(--line-height-tight); text-transform: uppercase; letter-spacing: var(--tracking-tight); }
+.newsletter-popup__lead { color: var(--color-muted); }
+.newsletter-popup__form { display: flex; flex-direction: column; gap: var(--gap-component); }
+.newsletter-popup__form input[type="text"], .newsletter-popup__form input[type="email"] { border-radius: var(--radius-pill); min-height: var(--control-height-lg); padding-inline: var(--space-5); }
+.newsletter-popup__skip { align-self: center; font-size: var(--font-size-xs); text-decoration: underline; color: var(--color-muted); }
+@media (min-width: 750px) { .newsletter-popup__copy { padding: var(--space-8) var(--space-10) var(--space-10); } }

@@ -1,0 +1,9 @@
+.reading__grid { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8) var(--gap-block); }
+.reading__card { flex: 0 0 100%; display: flex; flex-direction: column; align-items: center; gap: var(--gap-micro); text-align: center; min-width: 0; }
+.reading__media { display: block; width: 100%; aspect-ratio: var(--aspect-landscape, 4 / 3); overflow: hidden; margin-block-end: var(--space-2); }
+.reading__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-slow) var(--ease-out); }
+.reading__card:hover .reading__media img { transform: scale(1.04); }
+.reading__name { font-size: var(--font-size-xl); text-transform: uppercase; }
+.reading__meta { font-size: var(--font-size-2xs); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--color-muted); }
+.reading__all { margin-block-start: var(--space-8); text-align: center; }
+@media (min-width: 750px) { .reading__card { flex-basis: calc((100% - 2 * var(--gap-block)) / 3); } }

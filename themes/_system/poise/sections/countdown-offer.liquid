@@ -1,0 +1,89 @@
+{{ 'sections/countdown-offer.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign end_text = section.settings.end_date
+  assign now_s = 'now' | date: '%s' | plus: 0
+  assign end_s = 0
+  if end_text != blank
+    assign end_s = end_text | date: '%s' | plus: 0
+  endif
+  assign url = section.settings.button_link | default: routes.all_products_collection_url
+-%}
+<div class="co surface section-pad" data-reveal="" data-reveal-override="">
+  <div class="co__inner container">
+    <div class="co__copy">
+      {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="h2">{% render 'accent-text', text: section.settings.heading %}</h2>{%- endif -%}
+      {%- if section.settings.text != blank -%}<p class="co__text">{{ section.settings.text | escape }}</p>{%- endif -%}
+      {%- if end_s > now_s -%}
+        <p class="co__timer tabular-nums" role="timer" data-flash-countdown="{{ end_text | escape }}" data-countdown-end="{{ end_text | escape }}"></p>
+        <p class="co__expired" hidden data-countdown-expired="">{{ section.settings.expired_text | escape }}</p>
+      {%- elsif end_text != blank -%}
+        <p class="co__expired">{{ section.settings.expired_text | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank -%}<a class="button" href="{{ url | escape }}">{{ section.settings.button_label | escape }}</a>{%- endif -%}
+    </div>
+    <div class="co__media">
+      {%- if section.settings.image != blank -%}<img src="{{ section.settings.image | image_url: width: 1000 }}" alt="{{ section.settings.heading | remove: '*' | escape }}" loading="lazy">{%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Countdown offer",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Script kicker",
+      "default": "Smart casual"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Limited time offer"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Get it before it expires!"
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "End date (ISO, e.g. 2027-06-30T23:59:59Z)"
+    },
+    {
+      "type": "text",
+      "id": "expired_text",
+      "label": "Text after expiry",
+      "default": "Offer expired"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Countdown offer",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

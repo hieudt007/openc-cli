@@ -1,0 +1,131 @@
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-collection.liquid (Collection product grid)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (11): collection.description, collection.filters.first, collection.products, collection.products.size, collection.products_count, collection.sort_by, collection.title, collection.url, routes.all_products_collection_url, routes.root_url, section.id
+  Local assigns in source (2): has_price_filter, pf
+  Content settings (2): enable_sorting[checkbox], enable_price_filter[checkbox]
+  data-* hooks (10): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (1): CollectionSort
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{%- liquid
+  assign price = collection.filters.first
+  for filter in collection.filters
+    if filter.type == 'price_range'
+      assign price = filter
+    endif
+  endfor
+-%}
+<div class="listing" data-section-type="main-collection" data-button-hover-override="" data-card-hover-override="" data-reveal-override="">
+  <header class="listing-band">
+    <div class="container listing-band__inner">
+      <nav class="sr-only" aria-label="{{ 'Breadcrumb' | t }}"><a href="{{ routes.root_url | escape }}">{{ 'Home' | t }}</a> <a href="{{ routes.all_products_collection_url | escape }}">{{ 'Shop' | t }}</a></nav>
+      <h1 class="h1">{{ collection.title | escape }}</h1>
+      {%- if collection.description != blank -%}<div class="listing-band__text rte">{{ collection.description }}</div>{%- endif -%}
+    </div>
+  </header>
+  <div class="container listing__body" data-reveal="">
+    <collection-facets class="listing-bar" id="CollectionFacets-{{ section.id }}">
+      <div class="listing-bar__filters">
+        <span class="listing-bar__label">{{ 'Filter:' | t }}</span>
+        {%- for filter in collection.filters -%}
+          {%- if filter.type == 'list' and filter.values.size > 0 -%}
+            <div class="listing-drop filter-popover" data-filter-popover>
+              <button type="button" class="listing-drop__toggle" data-filter-toggle aria-expanded="false">{{ filter.label | escape }}{% icon 'chevron-down' %}</button>
+              <div class="listing-drop__panel" data-filter-panel hidden>
+                <form class="listing-drop__form" action="{{ collection.url | escape }}" method="get">
+                  <ul class="listing-drop__options">
+                    {%- for value in filter.values -%}
+                      <li><label class="listing-drop__option"><input type="checkbox" name="{{ value.param_name | escape }}" value="{{ value.value | escape }}"{% if value.active %} checked{% endif %}>{{ value.label | escape }} <span>({{ value.count }})</span></label></li>
+                    {%- endfor -%}
+                  </ul>
+                  <button type="submit" class="button button--sm button--full">{{ 'Apply' | t }}</button>
+                </form>
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if section.settings.enable_price_filter -%}
+          <div class="listing-drop filter-popover" data-filter-popover>
+            <button type="button" class="listing-drop__toggle" data-filter-toggle aria-expanded="false">{{ 'Price' | t }}{% icon 'chevron-down' %}</button>
+            <div class="listing-drop__panel" data-filter-panel hidden>
+              <form class="listing-drop__form" action="{{ collection.url | escape }}" method="get" data-price-filter-form>
+                <div class="listing-drop__range">
+                  <label class="field"><span class="field__label">{{ 'From' | t }}</span><input class="field__input--sm" type="number" min="0" name="filter.v.price.gte" value="{{ price.min_value.value | escape }}" data-price-min></label>
+                  <label class="field"><span class="field__label">{{ 'To' | t }}</span><input class="field__input--sm" type="number" min="0" name="filter.v.price.lte" value="{{ price.max_value.value | escape }}" data-price-max></label>
+                </div>
+                <button type="submit" class="button button--sm button--full">{{ 'Apply' | t }}</button>
+              </form>
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+      <div class="listing-bar__tail">
+        {%- if section.settings.enable_sorting -%}
+        <div class="listing-bar__sort">
+          <label for="CollectionSort">{{ 'Sort by:' | t }}</label>
+          <select id="CollectionSort" class="listing-bar__select" data-sort-select data-native-select>
+            <option value="manual"{% if collection.sort_by == 'manual' %} selected{% endif %}>{{ 'Featured' | t }}</option>
+            <option value="best-selling"{% if collection.sort_by == 'best-selling' %} selected{% endif %}>{{ 'Best selling' | t }}</option>
+            <option value="title-ascending"{% if collection.sort_by == 'title-ascending' %} selected{% endif %}>{{ 'Alphabetically, A-Z' | t }}</option>
+            <option value="title-descending"{% if collection.sort_by == 'title-descending' %} selected{% endif %}>{{ 'Alphabetically, Z-A' | t }}</option>
+            <option value="price-ascending"{% if collection.sort_by == 'price-ascending' %} selected{% endif %}>{{ 'Price, low to high' | t }}</option>
+            <option value="price-descending"{% if collection.sort_by == 'price-descending' %} selected{% endif %}>{{ 'Price, high to low' | t }}</option>
+            <option value="created-descending"{% if collection.sort_by == 'created-descending' %} selected{% endif %}>{{ 'Newest' | t }}</option>
+          </select>
+        </div>
+        {%- endif -%}
+        <p class="listing-bar__count">{{ collection.products_count | default: collection.products.size }} {{ 'products' | t }}</p>
+      </div>
+    </collection-facets>
+    {%- if collection.products.size > 0 -%}
+      <ul class="listing-grid" data-paginated-grid data-reveal-group data-stagger="60">
+        {%- for product in collection.products -%}
+          <li>{% render 'product-card', product: product, show_quick_view: false, show_quick_add: false %}</li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <p class="listing-empty">{{ 'No products found.' | t }} <a href="{{ routes.all_products_collection_url | escape }}">{{ 'View all products' | t }}</a></p>
+    {%- endif -%}
+    {% render 'pagination', paginate: paginate %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,10 @@
+.gs { padding-block-start: var(--gap-block); }
+.gs--grid { padding: var(--gap-section) var(--page-gutter); }
+.gs__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.gs__item { aspect-ratio: var(--ratio-card); overflow: hidden; background: var(--color-surface); }
+.gs__item img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 990px) { .gs--strip .gs__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.gs--grid .gs__grid { gap: var(--gap-block); }
+.gs--grid .gs__item { aspect-ratio: var(--aspect-portrait, 3 / 4); }
+
+@media (min-width: 990px) { .gs { padding-block: var(--space-20) var(--space-8); } }

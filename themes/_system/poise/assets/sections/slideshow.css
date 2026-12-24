@@ -1,0 +1,9 @@
+.slideshow__slider { display: block; position: relative; overflow: hidden; }
+.slideshow__track { display: flex; }
+[data-slider-engine="native"] .slideshow__track { overflow-x: auto; scroll-snap-type: x mandatory; }
+.slideshow__slide { position: relative; flex: 0 0 100%; height: auto; min-height: min(80svh, 40rem); display: flex; align-items: center; justify-content: center; text-align: center; scroll-snap-align: start; }
+.slideshow__media { position: absolute; inset: 0; }
+.slideshow__media::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-inverse) 45%, transparent); }
+.slideshow__image { width: 100%; height: 100%; object-fit: cover; }
+.slideshow__content { position: relative; align-items: center; }
+.slideshow__dots { position: absolute; z-index: var(--z-10, 2); inset-inline: 0; bottom: var(--space-4); display: flex; justify-content: center; gap: var(--gap-micro); --swiper-pagination-color: var(--color-inverse-fg); --swiper-pagination-bullet-inactive-color: var(--color-inverse-fg); }

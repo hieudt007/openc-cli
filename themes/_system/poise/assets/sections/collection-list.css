@@ -1,0 +1,18 @@
+.cl__grid { display: grid; gap: var(--gap-block); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cl__item { display: flex; flex-direction: column; gap: var(--gap-micro); min-width: 0; }
+.cl__link { position: relative; display: block; flex: 1; overflow: hidden; background: var(--color-surface); aspect-ratio: var(--aspect-portrait, 3 / 4); }
+.cl__media { position: absolute; inset: 0; }
+.cl__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-slow) var(--ease-out); }
+.cl__link:hover img { transform: scale(1.04); }
+.cl__label { position: absolute; bottom: var(--space-4); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.cl__desc { font-size: var(--font-size-sm); text-align: center; }
+.cl__more { display: flex; justify-content: center; margin-block-start: var(--space-8); }
+@media (min-width: 990px) {
+    .cl__grid { grid-template-columns: 2fr 3fr 2fr; grid-auto-flow: dense; }
+  .cl__grid .cl__item:nth-child(4n+1) { grid-column: 1; grid-row: span 2; }
+  .cl__grid .cl__item:nth-child(4n+2), .cl__grid .cl__item:nth-child(4n+3) { grid-column: 2; }
+  .cl__grid .cl__item:nth-child(4n+4) { grid-column: 3; grid-row: span 2; }
+  .cl__grid .cl__item:nth-child(4n+2) .cl__link, .cl__grid .cl__item:nth-child(4n+3) .cl__link { aspect-ratio: var(--aspect-video, 16 / 10); }
+}
+
+@media (min-width: 990px) { .cl { padding-block: var(--space-14); } }

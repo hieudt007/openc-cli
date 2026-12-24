@@ -1,0 +1,53 @@
+{{ 'sections/collage.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign collection = section.settings.collection
+  if collection.products == blank
+    assign collection = collections[section.settings.collection] | default: collections.all
+  endif
+  assign url = collection.url | default: routes.all_products_collection_url
+  assign label = section.settings.label | default: collection.title
+  assign img = section.settings.image | default: collection.image
+-%}
+<div class="cg section-pad" data-reveal="" data-reveal-override="">
+  <div class="cg__inner container">
+    <a class="cg__hero" href="{{ url | escape }}">
+      {%- if img != blank -%}<img src="{{ img | image_url: width: 1200 }}" alt="{{ label | escape }}" loading="lazy">{%- endif -%}
+      <span class="badge badge--lg cg__label">{{ label | escape }}</span>
+    </a>
+    <ul class="cg__grid">
+      {%- for product in collection.products limit: 4 -%}
+        <li>{% render 'product-card', product: product %}</li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collage",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Large image"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Image label"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collage",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

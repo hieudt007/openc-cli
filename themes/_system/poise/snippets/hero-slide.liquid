@@ -1,0 +1,41 @@
+{{ 'sections/snippet-hero-slide.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: hero-slide.liquid (hero-slide)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (3): collections.first.title, routes.all_products_collection_url, routes.collections_url
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (3): data-banner, data-banner-media, data-hover
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- assign primary_url = block.settings.primary_link | default: routes.all_products_collection_url -%}
+{%- assign secondary_url = block.settings.secondary_link | default: routes.collections_url -%}
+<div class="hero-slide" data-banner="" data-hover="">
+  <div class="hero-slide__media" data-banner-media="">
+    {%- if block.settings.image != blank -%}
+      <picture>
+        {%- if block.settings.mobile_image != blank -%}<source media="(max-width: 749px)" srcset="{{ block.settings.mobile_image | image_url: width: 900 }}">{%- endif -%}
+        <img class="hero-slide__image" src="{{ block.settings.image | image_url: width: 2000 }}" alt="{{ block.settings.heading | default: collections.first.title | escape }}">
+      </picture>
+    {%- endif -%}
+  </div>
+  <div class="hero-slide__content container">
+    <div class="hero-slide__copy">
+      {%- if block.settings.eyebrow != blank -%}<p class="eyebrow">{{ block.settings.eyebrow | escape }}</p>{%- endif -%}
+      {%- if block.settings.heading != blank -%}<h2 class="h1 hero-slide__heading">{% render 'accent-text', text: block.settings.heading %}</h2>{%- endif -%}
+      {%- if block.settings.subheading != blank -%}<p class="hero-slide__sub">{{ block.settings.subheading | escape }}</p>{%- endif -%}
+      <div class="cluster hero-slide__actions">
+        {%- if block.settings.primary_label != blank -%}<a class="button button--lg" href="{{ primary_url | escape }}">{{ block.settings.primary_label | escape }}</a>{%- endif -%}
+        {%- if block.settings.secondary_label != blank -%}<a class="button button--ghost button--lg" href="{{ secondary_url | escape }}">{{ block.settings.secondary_label | escape }}</a>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>

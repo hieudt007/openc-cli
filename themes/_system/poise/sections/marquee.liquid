@@ -1,0 +1,34 @@
+{{ 'sections/marquee.css' | asset_url | stylesheet_tag }}
+<div class="mq" data-reveal-override="">
+  <p class="sr-only">{{ section.settings.text | escape }}</p>
+  <div class="mq__track" data-marquee="" aria-hidden="true">
+    {%- for copy in (1..2) -%}
+      <div>
+        {%- for i in (1..4) -%}<span class="mq__text">{{ section.settings.text | escape }}</span>{%- endfor -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Marquee",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Shop by occasion"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Marquee",
+      "settings": {
+        "text": "Shop by occasion"
+      }
+    }
+  ]
+}
+{% endschema %}

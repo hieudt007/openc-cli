@@ -1,0 +1,15 @@
+.vb { position: relative; display: flex; align-items: center; min-height: 30rem; overflow: hidden; text-align: center; }
+.vb__media { position: absolute; inset: 0; }
+.vb__media img, .vb__media video, .vb__media iframe { width: 100%; height: 100%; object-fit: cover; border: 0; }
+.vb__media::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-inverse) 62%, transparent); }
+.vb--playing .vb__media { z-index: var(--z-10, 2); }
+.vb--playing .vb__media::after { display: none; }
+.vb__content { position: relative; display: flex; justify-content: center; padding-block: var(--gap-section); }
+.vb__box { display: flex; flex-direction: column; align-items: center; gap: var(--gap-component); max-width: var(--container-narrow); }
+.vb__actions { justify-content: center; }
+.vb--boxed { min-height: 22rem; }
+.vb--boxed .vb__media::after { background: color-mix(in srgb, var(--color-inverse) 30%, transparent); }
+.vb--boxed .vb__box { padding: var(--space-12) var(--space-12) var(--space-8); background: color-mix(in srgb, var(--color-inverse) 45%, transparent); }
+
+@media (min-width: 990px) { .vb { min-height: 35.5rem; } }
+.vb .eyebrow { color: color-mix(in srgb, var(--color-accent) 25%, var(--color-inverse-fg)); text-shadow: 0 0 var(--space-3) var(--color-inverse), 0 0 var(--space-1) var(--color-inverse); }

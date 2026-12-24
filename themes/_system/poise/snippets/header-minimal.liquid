@@ -1,0 +1,31 @@
+{{ 'sections/snippet-header-minimal.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: header-minimal.liquid (header-minimal)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing. Layout owns the switch (header_variant/footer_variant/is_focused_layout/layout_mode globals): "minimal" renders the minimal snippet instead of the section group, "none" renders nothing, otherwise the full group.
+  Rendered by layout INSTEAD of header-group when header_variant == 'minimal': back link, centered logo (shop.name), cart/secure affordance. Keep data-header-minimal, data-cart-count, data-drawer-open hooks.
+  Liquid variables (8): cart.item_count, header_variant, is_focused_layout, layout_mode, request.page_type, routes.cart_url, routes.root_url, shop.name
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (2): data-cart-count, data-drawer-open
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (1): /cart
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+<header class="header-minimal inverse" data-contract-section="header-minimal" data-header-minimal data-variant="{{ header_variant | default: layout_mode | escape }}">
+  <div class="header-minimal__inner container">
+    <a class="header-minimal__back" href="{% if request.page_type == 'checkout' or request.path contains 'checkout' %}{{ routes.cart_url }}{% else %}{{ routes.root_url }}{% endif %}">{% icon 'chevron-left' %}<span>{{ 'Back' | t }}</span></a>
+    <a class="header-minimal__logo" href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
+    {%- if request.page_type == 'checkout' or request.path contains 'checkout' -%}
+      <span class="header-minimal__secure">{% icon 'lock' %}<span>{{ 'Secure checkout' | t }}</span></span>
+    {%- else -%}
+      <a class="icon-button header-minimal__cart" href="{{ routes.cart_url }}"{% if request.page_type == 'product' %} data-drawer-open="CartDrawer"{% endif %} aria-label="{{ 'Cart' | t }}">{% icon 'shopping-cart' %}<span class="header-minimal__count{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-count>{{ cart.item_count }}</span></a>
+    {%- endif -%}
+  </div>
+</header>

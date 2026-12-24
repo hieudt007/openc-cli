@@ -1,0 +1,16 @@
+.shelf__band { background: var(--color-surface); }
+.shelf__band-inner { padding-block: var(--space-8); }
+.shelf__body { padding-block: var(--space-10) var(--gap-section); }
+.shelf__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-block); }
+.shelf__item { display: grid; }
+.shelf__media { grid-area: 1 / 1; aspect-ratio: var(--aspect-portrait, 4 / 5); overflow: hidden; background: var(--color-surface); }
+.shelf__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-slow) var(--ease-out); }
+.shelf__item:hover .shelf__media img { transform: scale(1.04); }
+.shelf__label { grid-area: 1 / 1; place-self: end center; margin-block-end: var(--space-4); }
+.shelf__empty { text-align: center; }
+.shelf__empty a { text-decoration: underline; }
+@media (min-width: 990px) { .shelf__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 989px) {
+  .shelf__grid > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .shelf__grid > li:last-child:nth-child(odd) .shelf__media { aspect-ratio: var(--aspect-video, 16 / 9); }
+}

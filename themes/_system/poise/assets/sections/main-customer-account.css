@@ -1,0 +1,25 @@
+.main-customer-account__banner { background: var(--color-surface); padding-block: var(--space-12); }
+.main-customer-account__who { display: flex; flex-direction: column; align-items: center; gap: var(--gap-micro); text-align: center; overflow-wrap: anywhere; }
+.main-customer-account__out { font-size: var(--font-size-sm); text-transform: uppercase; letter-spacing: var(--tracking-wide); text-decoration: underline; text-underline-offset: var(--space-1); }
+.main-customer-account__body { display: flex; flex-direction: column; gap: var(--space-16); }
+.main-customer-account__area { display: flex; flex-direction: column; align-items: center; gap: var(--gap-block); text-align: center; }
+.main-customer-account__title { font-size: var(--font-size-2xl); text-transform: uppercase; }
+.main-customer-account__orders { width: 100%; border-top: var(--border-hairline); text-align: left; }
+.main-customer-account__order { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-4); border-bottom: var(--border-hairline); }
+.main-customer-account__number { font-weight: var(--font-weight-bold, 700); }
+.main-customer-account__saved { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-block); width: 100%; }
+.main-customer-account__saved[hidden], .main-customer-account__none[hidden] { display: none; }
+/* Wishlist tiles are built by plugin-account.js. */
+.main-customer-account__saved > a { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.main-customer-account__saved > a > img, .main-customer-account__saved > a > div:first-child:empty { width: 100%; aspect-ratio: var(--ratio-card); object-fit: cover; background: var(--color-surface); }
+.main-customer-account__none { display: flex; flex-direction: column; align-items: center; gap: var(--gap-component); }
+@media (min-width: 750px) {
+  .main-customer-account__order { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .main-customer-account__order > :last-child { text-align: right; }
+  .main-customer-account__saved { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.main-customer-account__meta { display: flex; flex-direction: column; align-items: center; }
+@media (min-width: 750px) {
+  .main-customer-account__meta { flex-direction: row; gap: var(--space-2); }
+  .main-customer-account__meta span + span::before { content: "\00b7"; margin-inline-end: var(--space-2); }
+}

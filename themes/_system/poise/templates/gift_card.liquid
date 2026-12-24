@@ -1,0 +1,28 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ shop.name | escape }} - {{ 'Gift card' | t }}</title>
+    {% render 'theme-variables' %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;1,400&family=Inter:wght@400;700&family=Monsieur+La+Doulaise&display=swap">
+    {{ 'tokens.css' | asset_url | stylesheet_tag }}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'sections/template-gift-card.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body>
+    <main class="template-gift-card">
+      <p class="eyebrow">{{ 'A gift for you' | t }}</p>
+      <h1 class="h1">{{ shop.name | escape }}</h1>
+      <div class="template-gift-card__voucher">
+        <p>{{ 'Gift card' | t }}</p>
+        <p class="template-gift-card__value">{{ gift_card.balance | money }}</p>
+        {%- if gift_card.code != blank -%}<p class="template-gift-card__code">{{ gift_card.code | escape }}</p>{%- endif -%}
+      </div>
+      <p>{{ 'Use this gift card code at checkout to redeem your balance.' | t }}</p>
+      <a class="button button--lg" href="{{ routes.all_products_collection_url | default: '/collections/all' | escape }}">{{ 'Continue shopping' | t }}</a>
+    </main>
+  </body>
+</html>

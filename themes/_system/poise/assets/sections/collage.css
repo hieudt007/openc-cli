@@ -1,0 +1,9 @@
+.cg__inner { display: flex; flex-direction: column; gap: var(--gap-block); }
+.cg__hero { position: relative; display: block; min-height: 26rem; overflow: hidden; background: var(--color-surface); }
+.cg__hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cg__label { position: absolute; bottom: var(--space-6); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.cg__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-block); }
+@media (min-width: 990px) {
+  .cg__inner { flex-direction: row; }
+  .cg__hero, .cg__grid { flex: 1; min-width: 0; }
+}

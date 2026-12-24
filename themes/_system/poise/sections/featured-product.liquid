@@ -1,0 +1,111 @@
+{{ 'sections/featured-product.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign product = section.settings.product
+  if product.title == blank
+    assign product = all_products[section.settings.product]
+  endif
+  if product.title == blank
+    assign fallback = section.settings.collection
+    assign product = fallback.products.first | default: collections.all.products.first
+  endif
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign form_id = 'featured-form-' | append: section.id
+-%}
+{%- if product.title != blank -%}
+<div class="fp section-pad" data-reveal="" data-reveal-override="" data-pdp-section="">
+  <div class="fp__inner container" data-product-root="" data-product-id="{{ product.id | escape }}">
+    <div class="fp__media" data-gallery-main="">
+      {%- if product.featured_image -%}<a href="{{ product.url | escape }}"><img src="{{ product.featured_image | image_url: width: 1000 }}" alt="{{ product.title | escape }}" loading="lazy"></a>{%- endif -%}
+    </div>
+    <div class="fp__info">
+      {%- if section.settings.show_vendor and product.vendor != blank -%}<p class="fp__meta">{{ product.vendor | escape }}</p>{%- endif -%}
+      <h2 class="h2">{{ product.title | escape }}</h2>
+      <p class="price fp__price tabular-nums">
+        <s data-pdp-compare=""{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s>
+        <span data-pdp-price="">{{ current_variant.price | default: product.price | money }}</span>
+      </p>
+      {%- unless product.has_only_default_variant -%}
+        <variant-picker class="fp__options">
+          {%- for option in product.options_with_values -%}
+            <fieldset class="fp__group" data-option-group="">
+              <legend class="field__label">{{ option.name | escape }}</legend>
+              {%- assign selected_value = current_variant.options[forloop.index0] -%}
+              {%- assign group_name = form_id | append: '-' | append: forloop.index -%}
+              {%- for value in option.values -%}
+                <label class="fp__pill">
+                  <input class="sr-only" type="radio" name="{{ group_name | escape }}" value="{{ value | escape }}"{% if value == selected_value %} checked{% endif %}>
+                  <span>{{ value | escape }}</span>
+                </label>
+              {%- endfor -%}
+            </fieldset>
+          {%- endfor -%}
+          <script type="application/json">{{ product.variants | json }}</script>
+        </variant-picker>
+      {%- endunless -%}
+      {%- if section.settings.show_quantity -%}
+        <div class="fp__qty">
+          <span class="field__label">Quantity</span>
+          <quantity-input>
+            <button type="button" data-qty-step="-1" aria-label="Decrease quantity">{% icon 'minus' %}</button>
+            <input type="number" name="quantity" value="1" min="1" form="{{ form_id }}" aria-label="Quantity">
+            <button type="button" data-qty-step="1" aria-label="Increase quantity">{% icon 'plus' %}</button>
+          </quantity-input>
+        </div>
+      {%- endif -%}
+      <product-form>
+        <form class="fp__form" id="{{ form_id }}" method="post" action="/cart/add">
+          <input type="hidden" name="id" value="{{ current_variant.id | escape }}">
+          <button type="submit" class="button button--outline button--full" data-add-text="Add to cart" data-soldout-text="Sold out"{% unless product.available %} disabled{% endunless %}>
+            {%- if product.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+          </button>
+          {%- if section.settings.show_buy_now and product.available -%}<button type="button" class="button button--full" data-buy-now="">Buy it now</button>{%- endif -%}
+        </form>
+      </product-form>
+      <a class="fp__more" href="{{ product.url | escape }}">{{ 'View full details' | t }}</a>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Featured product",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Fallback collection"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buy_now",
+      "label": "Show buy it now",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured product",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

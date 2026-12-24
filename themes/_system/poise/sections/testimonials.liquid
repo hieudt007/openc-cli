@@ -1,0 +1,96 @@
+{{ 'sections/testimonials.css' | asset_url | stylesheet_tag }}
+<div class="tm section-pad surface" data-reveal="" data-reveal-override="">
+  <div class="container">
+    <div class="heading-block">
+    {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h2 class="h2">{% render 'accent-text', text: section.settings.heading %}</h2>{%- endif -%}
+  </div>
+    <ul class="tm__grid" data-reveal-group="" data-stagger="80">
+      {%- for block in section.blocks -%}
+        <li class="tm__item" data-reveal="" {{ block.shopify_attributes }}>
+          <figure class="tm__figure">
+            <figcaption class="tm__author">
+              {%- if block.settings.avatar != blank -%}<img class="tm__avatar" src="{{ block.settings.avatar | image_url: width: 160 }}" alt="" loading="lazy">{%- endif -%}
+              <span class="tm__who">
+                <strong>{{ block.settings.name | escape }}</strong>
+                <span class="tm__stars" role="img" aria-label="{{ block.settings.rating }} out of 5 stars">
+                  {%- for i in (1..block.settings.rating) -%}{% icon 'star' %}{%- endfor -%}
+                </span>
+              </span>
+            </figcaption>
+            <blockquote class="tm__quote">&ldquo;{{ block.settings.quote | escape }}&rdquo;</blockquote>
+          </figure>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Script kicker",
+      "default": "Client reviews"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why customers *love us*"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Avatar"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "default": "Customer name"
+        },
+        {
+          "type": "number",
+          "id": "rating",
+          "label": "Stars (1 to 5)",
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "Share what a customer said."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "settings": {},
+      "blocks": [
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

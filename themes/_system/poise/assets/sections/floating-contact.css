@@ -1,0 +1,54 @@
+.floating-contact__dock { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: var(--z-40, 40); display: flex; flex-direction: column; align-items: flex-end; gap: var(--gap-micro); }
+.floating-contact__channels { display: flex; flex-direction: column; gap: var(--gap-micro); }
+.floating-contact__channels--menu { display: none; }
+.floating-contact__dock[data-fab-open] .floating-contact__channels--menu { display: flex; }
+.floating-contact__dot { display: grid; place-items: center; width: var(--control-height-lg); height: var(--control-height-lg); border: var(--border-hairline); border-radius: var(--radius-circle); background: var(--color-accent); color: var(--color-accent-fg); }
+.floating-contact__dot svg { width: var(--icon-size); height: var(--icon-size); }
+/* The theme has no success or info colour: those channel tones use the dark and warm surfaces. */
+.floating-contact__dot--success { background: var(--color-inverse); color: var(--color-inverse-fg); }
+.floating-contact__dot--info { background: var(--color-surface); color: var(--color-foreground); }
+.floating-contact__dot--surface { background: var(--color-background); color: var(--color-foreground); }
+.floating-contact__chat { position: fixed; inset: 0; z-index: var(--z-overlay); visibility: hidden; pointer-events: none; color: var(--color-foreground); }
+.floating-contact__chat[data-opening], .floating-contact__chat[data-open] { visibility: visible; }
+.floating-contact__window { position: absolute; inset: 0; display: flex; flex-direction: column; width: 100%; height: 100dvh; background: var(--color-background); pointer-events: auto; transform: translateY(100%); transition: transform var(--duration-slow) var(--ease-out), opacity var(--duration-slow); }
+.floating-contact__chat[data-open] .floating-contact__window { transform: none; }
+.floating-contact__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--color-surface); }
+.floating-contact__bar svg, .floating-contact__composer svg { width: var(--icon-size); height: var(--icon-size); }
+.floating-contact__title { font-family: var(--font-heading); font-size: var(--font-size-lg); text-transform: uppercase; }
+.floating-contact__script { font-family: var(--font-script); font-size: var(--font-size-3xl); line-height: 1; color: var(--color-accent); }
+.floating-contact__thread { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4); }
+.floating-contact__welcome { display: flex; flex-direction: column; align-items: center; gap: var(--gap-component); padding-block: var(--space-6); text-align: center; }
+.floating-contact__gate, .floating-contact__log { display: flex; flex-direction: column; gap: var(--gap-component); }
+.floating-contact__gate[hidden], .floating-contact__log[hidden], .floating-contact__welcome[hidden], .floating-contact__attached[hidden] { display: none; }
+.floating-contact__warn { color: var(--color-accent); font-size: var(--font-size-xs); }
+.floating-contact__skip { font-size: var(--font-size-xs); text-decoration: underline; }
+.floating-contact__composer { padding: var(--space-3); border-top: var(--border-hairline); }
+.floating-contact__attached { display: flex; align-items: flex-start; gap: var(--gap-micro); margin-bottom: var(--space-2); }
+.floating-contact__attached img { width: 4rem; height: 4rem; object-fit: cover; }
+.floating-contact__form { display: flex; align-items: flex-end; gap: var(--gap-micro); }
+.floating-contact__form textarea { flex: 1; min-width: 0; min-height: var(--control-height-sm); resize: none; padding: var(--space-1) var(--space-4); border-radius: var(--radius-pill); }
+@media (min-width: 750px) {
+  .floating-contact__window { inset: auto var(--space-6) var(--space-24) auto; width: 24rem; height: min(38rem, calc(100dvh - var(--space-32))); border: var(--border-hairline); opacity: 0; transform: translateY(var(--space-4)); }
+  .floating-contact__chat[data-open] .floating-contact__window { opacity: 1; }
+}
+/* Message nodes are built by customer-chat.js. */
+.customer-chat__msg { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.customer-chat__msg--user { align-items: flex-end; }
+.customer-chat__bubble { max-width: 85%; padding: var(--space-2) var(--space-4); background: var(--color-surface); overflow-wrap: anywhere; }
+.customer-chat__msg--user .customer-chat__bubble { background: var(--color-inverse); color: var(--color-inverse-fg); }
+.customer-chat__images img { max-width: 11rem; }
+.customer-chat__actions { display: flex; align-items: center; gap: var(--space-2); color: var(--color-muted); }
+.customer-chat__actions svg { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.customer-chat__msg[data-feedback="like"] [data-chat-action="like"], .customer-chat__msg[data-feedback="dislike"] [data-chat-action="dislike"] { color: var(--color-accent); }
+.customer-chat__action-time { font-size: var(--font-size-2xs); }
+.customer-chat__typing { display: inline-flex; gap: var(--space-1); }
+.customer-chat__typing span { width: var(--space-1); height: var(--space-1); border-radius: var(--radius-circle); background: currentColor; animation: floating-contact-loading var(--duration-1000, 1s) infinite alternate; }
+.customer-chat__typing span:nth-child(2) { animation-delay: var(--duration-200, 0.2s); }
+.customer-chat__typing span:nth-child(3) { animation-delay: var(--duration-500, 0.4s); }
+@keyframes floating-contact-loading { to { opacity: var(--opacity-subtle, 0.2); } }
+.customer-chat__products-carousel { display: flex; gap: var(--gap-micro); overflow-x: auto; }
+.customer-chat__product-card { flex: none; width: 10rem; display: flex; flex-direction: column; gap: var(--space-1); }
+.customer-chat__card-media img { width: 100%; aspect-ratio: var(--ratio-card); object-fit: cover; }
+.customer-chat__card-title { font-weight: var(--font-weight-bold, 700); font-size: var(--font-size-sm); }
+.customer-chat__card-meta, .customer-chat__card-in-cart { font-size: var(--font-size-2xs); color: var(--color-muted); }
+.floating-contact__chat .visually-hidden { position: absolute; width: 0.0625rem; height: 0.0625rem; overflow: hidden; clip-path: inset(50%); }

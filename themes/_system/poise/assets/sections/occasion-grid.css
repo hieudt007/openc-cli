@@ -1,0 +1,9 @@
+.oc__grid { display: grid; gap: var(--gap-block); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 990px) { .oc__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); } }
+.oc__card { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: var(--aspect-portrait, 2 / 3); overflow: hidden; background: var(--color-surface); }
+.oc__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform var(--duration-slow) var(--ease-out); }
+.oc__card:hover .oc__image { transform: scale(1.04); }
+.oc__label { position: relative; writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--font-body); font-size: var(--font-size-script); line-height: 1; text-transform: uppercase; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px var(--color-background); z-index: 1; color: color-mix(in srgb, var(--color-background) 45%, transparent); }
+.oc__card::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-inverse) 40%, transparent); pointer-events: none; }
+
+@media (min-width: 990px) { .oc { padding-block: var(--space-10); } }

@@ -1,0 +1,11 @@
+.fb__head { display: flex; flex-direction: column; gap: var(--gap-micro); margin-block-end: var(--space-8); }
+.fb__grid { display: grid; gap: var(--gap-block); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 750px) { .fb__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fb__card { display: flex; flex-direction: column; gap: var(--gap-component); min-width: 0; }
+.fb__media { display: block; aspect-ratio: var(--aspect-video, 16 / 10); overflow: hidden; background: var(--color-background); }
+.fb__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-slow) var(--ease-out); }
+.fb__card:hover img { transform: scale(1.04); }
+.fb__body { display: flex; flex-direction: column; gap: var(--gap-micro); padding-inline: var(--space-3); font-size: var(--font-size-sm); }
+.fb__more { display: flex; justify-content: center; margin-block-start: var(--space-8); }
+
+@media (min-width: 990px) { .fb { padding-block: calc(var(--gap-section) + var(--space-24)); } }

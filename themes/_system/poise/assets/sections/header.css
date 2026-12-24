@@ -1,0 +1,26 @@
+/* Sticky and the hero overlay live on the section wrapper: a child cannot stick outside it. */
+#os-section-header { position: relative; z-index: var(--z-header); }
+#os-section-header:has(.header--sticky) { position: sticky; top: 0; }
+#os-section-header:has([data-overlay][data-opening]) { z-index: var(--z-overlay); }
+.header { position: relative; height: var(--space-16); background: var(--color-inverse); color: var(--color-inverse-fg); transition: background-color var(--duration-fast); }
+.header--line { border-bottom: var(--border-hairline); border-color: color-mix(in srgb, var(--color-inverse-fg) 14%, transparent); }
+.header__inner { display: flex; align-items: center; gap: var(--gap-micro); height: 100%; }
+.header__logo { min-width: 0; margin-inline-end: auto; font-family: var(--font-heading); font-size: var(--font-size-xl); font-weight: var(--font-weight-normal, var(--weight-regular)); line-height: 1; text-transform: uppercase; letter-spacing: var(--tracking-wide); white-space: nowrap; }
+.header__logo a { display: block; overflow: hidden; text-overflow: ellipsis; }
+.header__logo-image { max-height: var(--space-12); width: auto; }
+.header__actions { display: flex; align-items: center; gap: var(--space-1); }
+.header__account { display: none; }
+.header__count { position: absolute; top: 0; right: 0; display: grid; place-items: center; min-width: var(--space-4); height: var(--space-4); padding-inline: var(--space-1); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-fg); font-size: var(--font-size-2xs); line-height: 1; letter-spacing: 0; }
+@media (min-width: 990px) {
+  .header__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--gap-block); }
+  .header { height: var(--space-20); }
+  .header__burger { display: none; }
+  .header__logo { justify-self: start; max-width: 100%; margin: 0; font-size: var(--font-size-2xl); }
+  .header__actions { justify-self: end; grid-column: 3; }
+  .header__account { display: inline-grid; }
+  body[data-header-variant="transparent"] #os-section-header { margin-bottom: calc(-1 * var(--space-20)); }
+}
+@media (max-width: 989px) {
+  body[data-header-variant="transparent"] #os-section-header { margin-bottom: calc(-1 * var(--space-16)); }
+}
+body[data-header-variant="transparent"] [data-header-root]:not([data-scrolled]):not(:has([data-header-menu][data-open="true"])) { background: transparent; border-bottom-color: transparent; }
