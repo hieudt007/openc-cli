@@ -1,0 +1,187 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: sticky-cart.liquid (Sticky Add to Cart)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (16): product.available, product.avgRating, product.compare_at_price, product.featured_image, product.has_only_default_variant, product.id, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviews.size, product.selected_or_first_available_variant, product.title, product.variants, product.variants.first, product.variants.size, section.id
+  Local assigns in source (1): v_img
+  Content settings (8): show_on_desktop[checkbox], show_on_mobile[checkbox], always_visible[checkbox], show_product_info[checkbox], show_variant_picker[checkbox], show_quantity[checkbox], show_add_to_cart[checkbox], show_rating[checkbox]
+  data-* hooks (21): data-add-text, data-always-visible, data-available, data-button-hover-override, data-close-overlay, data-overlay, data-overlay-panel, data-product-id, data-reveal, data-reveal-override, data-soldout-text, data-sticky-add, data-sticky-add-label, data-sticky-cart, data-sticky-compare, data-sticky-img, data-sticky-price, data-sticky-qty, data-sticky-sheet-open, data-variant-id, data-visible
+  Optional hooks (core skips what is absent): data-qty-step
+  Custom elements (1): quantity-input
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/sticky-cart.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign active_v = product.selected_or_first_available_variant | default: product.variants.first
+  assign v_img = active_v.featured_image | default: product.featured_image
+  assign has_multi = false
+  if product.has_only_default_variant == false and product.variants.size > 1
+    assign has_multi = true
+  endif
+  assign _rating_val = product.metafields.reviews.rating.value.rating | default: product.avgRating | default: product.metafields.reviews.rating.value | round: 1
+  assign _rating_cnt = product.metafields.reviews.rating_count | default: product.reviews.size
+  assign _show_vp = section.settings.show_variant_picker
+-%}
+<div
+  class="pulse-sticky-cart {% unless section.settings.show_on_desktop %}pulse-sticky-cart--hide-desktop{% endunless %} {% unless section.settings.show_on_mobile %}pulse-sticky-cart--hide-mobile{% endunless %}"
+  data-sticky-cart
+  data-product-id="{{ product.id | escape }}"
+  data-always-visible="{{ section.settings.always_visible }}"
+  data-available="{{ product.available }}"
+  data-multi-variant="{{ has_multi }}"
+  data-reveal
+  data-reveal-override
+>
+  {%- if section.settings.show_product_info -%}
+    <div class="pulse-sticky-cart__info">
+      {%- if v_img != blank -%}
+        <img src="{{ v_img | image_url: width: 160 }}" alt="{{ product.title | escape }}" class="pulse-sticky-cart__thumb" data-sticky-img>
+      {%- endif -%}
+      <div class="pulse-sticky-cart__meta">
+        <span class="pulse-sticky-cart__title">{{ product.title | escape }}</span>
+        <div class="pulse-sticky-cart__price-row">
+          <span data-sticky-price>{{ active_v.price | default: product.price | money }}</span>
+          {%- assign cmp = active_v.compare_at_price | default: product.compare_at_price -%}
+          <span class="pulse-sticky-cart__compare" data-sticky-compare {% unless cmp > active_v.price %}hidden{% endunless %}>
+            {{ cmp | money }}
+          </span>
+          {%- if section.settings.show_rating and _rating_cnt > 0 -%}
+            <span>{% icon 'star' %} {{ _rating_val }}</span>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="pulse-sticky-cart__actions">
+    {%- if section.settings.show_quantity -%}
+      <quantity-input>
+        <button type="button" class="qty-control__btn" data-qty-step="-1" aria-label="{{ 'Decrease quantity' | t }}">{% icon 'minus' %}</button>
+        <input type="number" value="1" min="1" class="qty-control__input" data-sticky-qty aria-label="{{ 'Quantity' | t }}">
+        <button type="button" class="qty-control__btn" data-qty-step="1" aria-label="{{ 'Increase quantity' | t }}">{% icon 'plus' %}</button>
+      </quantity-input>
+    {%- endif -%}
+
+    {%- if section.settings.show_add_to_cart -%}
+      <button
+        type="button"
+        class="button button--primary button--sm"
+        data-sticky-add
+        data-variant-id="{% if has_multi == false %}{{ active_v.id | escape }}{% endif %}"
+        data-add-text="{{ 'Add to cart' | t | escape }}"
+        data-soldout-text="{{ 'Sold out' | t | escape }}"
+        data-button-hover-override
+        {% unless product.available %}disabled{% endunless %}
+      >
+        <span data-sticky-add-label>
+          {%- if product.available -%}{{ 'Add to cart' | t }}{%- else -%}{{ 'Sold out' | t }}{%- endif -%}
+        </span>
+      </button>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- if has_multi -%}
+  <div id="StickyVariantSheet-{{ section.id }}" class="pulse-overlay pulse-overlay--center pulse-sticky-sheet__overlay" data-overlay data-sticky-sheet-open data-open="false" hidden>
+    <div class="pulse-modal-panel pulse-sticky-sheet__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Choose your option' | t }}">
+      <div class="pulse-zoom-modal__bar">
+        <h3 class="pulse-h3">{{ 'Choose your option' | t }}</h3>
+        <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">{% icon 'close' %}</button>
+      </div>
+      <div class="pulse-sticky-sheet__list">
+        {%- for v in product.variants -%}
+          <button
+            type="button"
+            class="pulse-sticky-sheet__opt"
+            data-sticky-pick-variant="{{ v.id | escape }}"
+            data-variant-options="{{ v.options | join: '||' | escape }}"
+            {% unless v.available %}disabled{% endunless %}
+          >
+            <span>{{ v.title | escape }}</span>
+            <span>
+              {%- if v.available -%}{{ v.price | money }}{%- else -%}{{ 'Sold out' | t }}{%- endif -%}
+            </span>
+          </button>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Sticky Add to Cart",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_on_desktop",
+      "label": "Show on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_visible",
+      "label": "Always visible",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_info",
+      "label": "Show product info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_picker",
+      "label": "Show variant selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show Add to cart button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star rating",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sticky Add to Cart",
+      "settings": {
+        "show_on_desktop": true,
+        "show_on_mobile": true,
+        "always_visible": false,
+        "show_product_info": true,
+        "show_variant_picker": true,
+        "show_quantity": false,
+        "show_add_to_cart": true,
+        "show_rating": false
+      }
+    }
+  ]
+}
+{% endschema %}

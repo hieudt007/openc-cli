@@ -1,0 +1,316 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-article.liquid (Blog article)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (35): article.author, article.categories, article.categories.size, article.comments, article.comments_count, article.content, article.excerpt, article.image, article.image.alt, article.metafields.custom.faq, article.metafields.custom.faq.value, article.published_at, article.tags, article.tags.size, article.title, article.url, block.shopify_attributes, block.type, blog.comments_enabled, blog.next_article, blog.next_article.url, blog.previous_article, blog.previous_article.url, blog.title, blog.url, form.posted_successfully, request.path, routes.blogs_url, routes.root_url, section.blocks, section.blocks.size, section.id
+  Local assigns in source (2): author_initial, cat_limit
+  Content settings (1): show_date[checkbox]
+  Block title (3): show_categories[checkbox], show_date[checkbox], show_author[checkbox]
+  Block category (1): label[text]
+  Block author (2): label[text], show_date[checkbox]
+  Block featured_image (0): -
+  Block excerpt (0): -
+  Block content (0): -
+  Block faq (0): -
+  Block tags (0): -
+  Block share (1): share_label[text]
+  Block prev_next (0): -
+  Block comments (0): -
+  Block custom_liquid (1): custom_liquid[liquid]
+  data-* hooks (6): data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-share-title, data-share-trigger, data-share-url
+  Custom elements (0): -
+  IDs to emit (1): comments
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/main-article.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign author_initial = article.author | slice: 0, 1 | upcase
+  assign cat_limit = 3
+  assign _blocks_sz = section.blocks.size
+  assign _req_path = request.path
+  assign _root = routes.root_url
+-%}
+<div class="pulse-section--compact" data-reveal data-reveal-override data-banner-hover-override data-button-hover-override>
+  <article class="pulse-narrow pulse-article__wrap">
+    <a href="{{ blog.url | default: routes.blogs_url | escape }}" class="pulse-article__back">
+      {% icon 'arrow-left' %}
+      <span>{{ 'Back to journal' | t }}</span>
+    </a>
+
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'title' -%}
+          <header {{ block.shopify_attributes }}>
+            {%- if block.settings.show_categories and article.categories.size > 0 -%}
+              <div class="pulse-article__meta">
+                {%- for cat in article.categories limit: cat_limit -%}
+                  <span class="badge">{{ cat | escape }}</span>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+            <h1 class="pulse-display">{{ article.title | escape }}</h1>
+            <div class="pulse-article__meta">
+              {%- if block.settings.show_author and article.author != blank -%}
+                <span>{{ article.author | escape }}</span>
+              {%- endif -%}
+              {%- if block.settings.show_date or section.settings.show_date -%}
+                {%- if article.published_at != blank -%}
+                  <span>{{ article.published_at | date: '%b %d, %Y' }}</span>
+                {%- endif -%}
+              {%- endif -%}
+            </div>
+          </header>
+
+        {%- when 'category' -%}
+          {%- if article.categories.size > 0 -%}
+            <div class="pulse-article__meta" {{ block.shopify_attributes }}>
+              {%- if block.settings.label != blank -%}<span>{{ block.settings.label | t | escape }}</span>{%- endif -%}
+              {%- for cat in article.categories limit: cat_limit -%}
+                <span class="badge">{{ cat | escape }}</span>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+        {%- when 'author' -%}
+          {%- if article.author != blank -%}
+            <div class="pulse-article__author" {{ block.shopify_attributes }}>
+              <span class="pulse-article__avatar" aria-hidden="true">{{ author_initial }}</span>
+              <span>{{ block.settings.label | default: 'Written by' | t | escape }} {{ article.author | escape }}</span>
+              {%- if block.settings.show_date and article.published_at != blank -%}
+                <span>&middot; {{ article.published_at | date: '%b %d, %Y' }}</span>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+        {%- when 'featured_image' -%}
+          {%- if article.image != blank -%}
+            <div class="pulse-article__hero" data-banner data-banner-media {{ block.shopify_attributes }}>
+              <img src="{{ article.image | image_url: width: 1400 }}" alt="{{ article.image.alt | default: article.title | escape }}">
+            </div>
+          {%- endif -%}
+
+        {%- when 'excerpt' -%}
+          {%- if article.excerpt != blank -%}
+            <p class="pulse-article__excerpt" {{ block.shopify_attributes }}>{{ article.excerpt | strip_html | escape }}</p>
+          {%- endif -%}
+
+        {%- when 'content' -%}
+          <div class="pulse-article__body" {{ block.shopify_attributes }}>
+            {{ article.content }}
+          </div>
+
+        {%- when 'faq' -%}
+          {%- assign faq_items = article.metafields.custom.faq.value | default: article.metafields.custom.faq -%}
+          {%- if faq_items != blank -%}
+            <div {{ block.shopify_attributes }}>
+              {%- for f in faq_items -%}
+                <details class="pulse-faq__item">
+                  <summary class="pulse-faq__summary">{{ f.question | escape }}</summary>
+                  <div class="pulse-faq__body">{{ f.answer }}</div>
+                </details>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+        {%- when 'tags' -%}
+          {%- if article.tags.size > 0 -%}
+            <div class="pulse-article__meta" {{ block.shopify_attributes }}>
+              <span>{{ 'Tags:' | t }}</span>
+              {%- for t_item in article.tags -%}
+                <span class="badge">{{ t_item | escape }}</span>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+        {%- when 'share' -%}
+          <div {{ block.shopify_attributes }}>
+            <button type="button" class="button button--outline button--sm" data-share-trigger data-share-title="{{ article.title | escape }}" data-share-url="{{ article.url | escape }}">
+              {% icon 'share' %}
+              <span>{{ block.settings.share_label | default: 'Share article' | t | escape }}</span>
+            </button>
+          </div>
+
+        {%- when 'prev_next' -%}
+          <nav class="pulse-article__prev-next" aria-label="{{ blog.title | escape }}" {{ block.shopify_attributes }}>
+            {%- if blog.previous_article != blank -%}
+              <a href="{{ blog.previous_article.url | escape }}" class="button button--outline button--sm">{% icon 'chevron-left' %} {{ 'Previous article' | t }}</a>
+            {%- else -%}
+              <span></span>
+            {%- endif -%}
+            {%- if blog.next_article != blank -%}
+              <a href="{{ blog.next_article.url | escape }}" class="button button--outline button--sm">{{ 'Next article' | t }} {% icon 'chevron-right' %}</a>
+            {%- endif -%}
+          </nav>
+
+        {%- when 'comments' -%}
+          {%- if blog.comments_enabled -%}
+            <div id="comments" class="pulse-article__comments" {{ block.shopify_attributes }}>
+              <h2 class="pulse-h3">{{ 'Comments' | t }} ({{ article.comments_count | default: 0 }})</h2>
+              {%- for c in article.comments -%}
+                <div class="pulse-article__comment-card">
+                  <strong>{{ c.author | escape }}</strong>
+                  <p>{{ c.content | escape }}</p>
+                </div>
+              {%- endfor -%}
+              {% form 'new_comment', article %}
+                <div class="pulse-article__comment-form">
+                  {%- if form.posted_successfully -%}
+                    <p class="pulse-eyebrow">{{ 'Order confirmed' | t }}</p>
+                  {%- endif -%}
+                  <input type="text" name="comment[author]" placeholder="{{ 'Full name' | t | escape }}" class="field__input" required>
+                  <input type="email" name="comment[email]" placeholder="{{ 'Email address' | t | escape }}" class="field__input" required>
+                  <textarea name="comment[body]" rows="3" placeholder="{{ 'Message' | t | escape }}" class="field__input" required></textarea>
+                  <button type="submit" class="button button--primary button--sm">{{ 'Post comment' | t }}</button>
+                </div>
+              {% endform %}
+            </div>
+          {%- endif -%}
+
+        {%- when 'custom_liquid' -%}
+          <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+      {%- endcase -%}
+    {%- endfor -%}
+  </article>
+</div>
+
+{% schema %}
+{
+  "name": "Blog article",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date (fallback)",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "Title & metadata",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_categories",
+          "label": "Show category badges",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show publish date",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_author",
+          "label": "Show author",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Categories",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        }
+      ]
+    },
+    {
+      "type": "author",
+      "name": "Author",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Written by"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show publish date",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "featured_image",
+      "name": "Featured image",
+      "settings": []
+    },
+    {
+      "type": "excerpt",
+      "name": "Article excerpt",
+      "settings": []
+    },
+    {
+      "type": "content",
+      "name": "Content body",
+      "settings": []
+    },
+    {
+      "type": "faq",
+      "name": "Article FAQ metafields",
+      "settings": []
+    },
+    {
+      "type": "tags",
+      "name": "Article tags",
+      "settings": []
+    },
+    {
+      "type": "share",
+      "name": "Share button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "Label",
+          "default": "Share article"
+        }
+      ]
+    },
+    {
+      "type": "prev_next",
+      "name": "Navigation links",
+      "settings": []
+    },
+    {
+      "type": "comments",
+      "name": "Comments",
+      "settings": []
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog article",
+      "settings": {
+        "show_date": true
+      }
+    }
+  ]
+}
+{% endschema %}

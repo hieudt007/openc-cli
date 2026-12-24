@@ -1,0 +1,43 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: footer-minimal.liquid (footer-minimal)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (9): footer_minimal_menu, footer_variant, is_focused_layout, layout_mode, minimal_menu, routes.all_products_collection_url, routes.root_url, routes.search_url, shop.name
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (0): -
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (2): /collections/all, /search
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- assign min_handle = minimal_menu | default: footer_minimal_menu | default: 'footer' -%}
+{%- assign min_menu = min_handle -%}
+{%- if min_menu == blank or min_menu.links == blank -%}
+  {%- assign min_menu = linklists[min_handle] | default: linklists['footer'] -%}
+{%- endif -%}
+<footer class="pulse-footer-minimal" data-footer-minimal data-footer-variant="{{ footer_variant | escape }}" data-layout-mode="{{ layout_mode | escape }}">
+  <div class="pulse-narrow pulse-footer-minimal__inner">
+    <p class="pulse-footer-minimal__copy">
+      &copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. {{ 'All rights reserved.' | t }}
+    </p>
+    <nav class="pulse-footer-minimal__links" aria-label="{{ 'Information' | t }}">
+      {%- if min_menu.links.size > 0 -%}
+        {%- for link in min_menu.links -%}
+          <a href="{{ link.url | escape }}">{{ link.title | escape }}</a>
+        {%- endfor -%}
+      {%- else -%}
+        <a href="{{ routes.all_products_collection_url | escape }}">{{ 'All products' | t }}</a>
+        <a href="{{ routes.search_url | escape }}">{{ 'Search' | t }}</a>
+        <a href="{{ routes.root_url | escape }}">{{ 'Home' | t }}</a>
+      {%- endif -%}
+    </nav>
+    {%- if is_focused_layout -%}
+      <span class="pulse-footer-minimal__note">{{ 'Secure' | t }}</span>
+    {%- endif -%}
+  </div>
+</footer>

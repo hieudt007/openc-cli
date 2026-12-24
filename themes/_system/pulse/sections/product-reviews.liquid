@@ -1,0 +1,206 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: product-reviews.liquid (Product reviews)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (5): product.avgRating, product.id, product.reviews, product_reviews.require_login, section.id
+  Local assigns in source (3): is_video, media_lower, star_id
+  Content settings (3): heading[text], enable_upload[checkbox], always_show[checkbox]
+  data-* hooks (29): data-button-hover-override, data-card-hover-override, data-close-overlay, data-modal-open, data-overlay, data-overlay-panel, data-product-card, data-product-id, data-require-login, data-reveal, data-reveal-group, data-reveal-override, data-review-back, data-review-card, data-review-comment, data-review-files, data-review-form, data-review-form-wrap, data-review-media-trigger, data-review-name, data-review-next, data-review-status, data-review-step, data-review-submit, data-review-toggle, data-stagger, data-upload-cta, data-upload-hint, data-zoom-src
+  Custom elements (1): product-reviews
+  IDs to emit (1): ProductReviews
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/product-reviews.css' | asset_url | stylesheet_tag }}
+{%- if product.reviews.size > 0 or section.settings.always_show or true -%}
+  <div id="ProductReviews" class="pulse-section" data-reveal data-reveal-override data-card-hover-override data-button-hover-override>
+    <div class="pulse-container">
+      <product-reviews data-product-id="{{ product.id | escape }}"{% if product_reviews.require_login %} data-require-login{% endif %}>
+        <div class="pulse-reviews__header">
+          <div class="pulse-reviews__summary">
+            <h2 class="pulse-h2">{{ section.settings.heading | default: 'Customer reviews' | t | escape }}</h2>
+            <div class="pulse-reviews__avg">
+              {% icon 'star' %}
+              <span>{{ product.avgRating | default: 5.0 | round: 1 }} ({{ product.reviews.size }})</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="button"
+            data-review-toggle
+            data-modal-open="ReviewModal-{{ section.id }}"
+            data-button-hover-override
+          >
+            {{ 'Write a review' | t }}
+          </button>
+        </div>
+
+        {%- if product.reviews.size > 0 -%}
+          <div class="pulse-grid-3" data-reveal-group data-stagger>
+            {%- for rev in product.reviews -%}
+              <article class="pulse-card pulse-reviews__card" data-review-card data-product-card>
+                <div class="pulse-reviews__card-head">
+                  <span class="pulse-reviews__author">{{ rev.customerName | default: 'Customer' | escape }}</span>
+                  <span class="pulse-reviews__stars">
+                    {% icon 'star' %}
+                    <span>{{ rev.rating | default: 5 }}</span>
+                  </span>
+                </div>
+                {%- if rev.comment != blank -%}
+                  <p class="pulse-reviews__comment">{{ rev.comment | escape }}</p>
+                {%- endif -%}
+                {%- if rev.attachmentUrls.size > 0 -%}
+                  <div class="pulse-reviews__media-row">
+                    {%- for m_url in rev.attachmentUrls -%}
+                      {%- assign media_lower = m_url | downcase -%}
+                      {%- assign is_video = false -%}
+                      {%- if media_lower contains '.mp4' or media_lower contains '.webm' -%}
+                        {%- assign is_video = true -%}
+                      {%- endif -%}
+                      <button type="button" class="pulse-reviews__media-btn" data-review-media-trigger data-zoom-src="{{ m_url | escape }}">
+                        {%- if is_video -%}
+                          <video src="{{ m_url | escape }}" muted playsinline></video>
+                        {%- else -%}
+                          <img src="{{ m_url | escape }}" alt="{{ rev.customerName | escape }}" loading="lazy">
+                        {%- endif -%}
+                      </button>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </article>
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <div class="pulse-reviews__empty">
+            <p class="pulse-lead">{{ 'Be the first to share your thoughts on this item.' | t }}</p>
+          </div>
+        {%- endif -%}
+
+        <div id="ReviewModal-{{ section.id }}" class="pulse-overlay pulse-overlay--center pulse-reviews__modal-overlay" data-overlay data-open="false" hidden>
+          <div class="pulse-modal-panel pulse-reviews__modal-panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Write a review' | t }}">
+            <div class="pulse-reviews__modal-head">
+              <h3 class="pulse-h3">{{ 'Write a review' | t }}</h3>
+              <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">{% icon 'close' %}</button>
+            </div>
+
+            <div class="pulse-reviews__progress" aria-hidden="true">
+              <div class="pulse-reviews__progress-fill" data-review-progress="1"></div>
+            </div>
+
+            <div data-review-form-wrap hidden>
+              <form data-review-form data-current-step="1">
+                <div class="pulse-reviews__step" data-review-step="1">
+                  <p class="pulse-pdp__option-legend">
+                    {{ 'Your rating' | t }} <span class="pulse-reviews__req">*</span>
+                  </p>
+                  <div class="pulse-reviews__star-picker">
+                    {%- for i in (1..5) -%}
+                      {%- assign star_id = 'Star-' | append: section.id | append: '-' | append: i -%}
+                      <div class="pulse-reviews__star-opt">
+                        <input id="{{ star_id }}" type="radio" name="rating" value="{{ i }}">
+                        <label for="{{ star_id }}" aria-label="{{ i }}">{% icon 'star' %}</label>
+                      </div>
+                    {%- endfor -%}
+                  </div>
+                  <div class="pulse-reviews__actions">
+                    <span></span>
+                    <button type="button" class="button button--primary button--sm" data-review-next>{{ 'Next' | t }}</button>
+                  </div>
+                </div>
+
+                <div class="pulse-reviews__step" data-review-step="2" hidden>
+                  <div>
+                    <label for="RevComment-{{ section.id }}" class="pulse-pdp__option-legend">
+                      {{ 'Review' | t }} <span class="pulse-reviews__req">*</span>
+                    </label>
+                    <textarea id="RevComment-{{ section.id }}" rows="4" class="field__input" data-review-comment></textarea>
+                  </div>
+                  <div class="pulse-reviews__actions">
+                    <button type="button" class="button button--secondary button--sm" data-review-back>{{ 'Previous' | t }}</button>
+                    <button type="button" class="button button--primary button--sm" data-review-next>{{ 'Next' | t }}</button>
+                  </div>
+                </div>
+
+                <div class="pulse-reviews__step" data-review-step="3" hidden>
+                  {%- if section.settings.enable_upload -%}
+                    <div>
+                      <span class="pulse-pdp__option-legend" data-upload-cta>{{ 'Photos or video (up to 5 files)' | t }}</span>
+                      <input type="file" multiple accept="image/*,video/*" data-review-files>
+                      <span class="pulse-reviews__status" data-upload-hint></span>
+                    </div>
+                  {%- endif -%}
+                  <div class="pulse-reviews__actions">
+                    <button type="button" class="button button--secondary button--sm" data-review-back>{{ 'Previous' | t }}</button>
+                    <button type="button" class="button button--primary button--sm" data-review-next>{{ 'Next' | t }}</button>
+                  </div>
+                </div>
+
+                <div class="pulse-reviews__step" data-review-step="4" hidden>
+                  <div>
+                    <label for="RevName-{{ section.id }}" class="pulse-pdp__option-legend">
+                      {{ 'Your name' | t }} <span class="pulse-reviews__req">*</span>
+                    </label>
+                    <input id="RevName-{{ section.id }}" type="text" class="field__input" data-review-name>
+                  </div>
+                  <div class="pulse-reviews__actions">
+                    <button type="button" class="button button--secondary button--sm" data-review-back>{{ 'Previous' | t }}</button>
+                    <button type="submit" class="button button--primary button--sm" data-review-submit>{{ 'Submit review' | t }}</button>
+                  </div>
+                </div>
+
+                <div class="pulse-reviews__step" data-review-step="done" hidden>
+                  <p class="pulse-lead">{{ 'Customer reviews' | t }}</p>
+                  <button type="button" class="button button--sm" data-close-overlay>{{ 'Close' | t }}</button>
+                </div>
+
+                <p class="pulse-reviews__status" data-review-status role="status" hidden></p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </product-reviews>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product reviews",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Customer reviews"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_upload",
+      "label": "Allow media attachments",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_show",
+      "label": "Show even when review addon is inactive",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product reviews",
+      "settings": {
+        "heading": "Customer reviews",
+        "enable_upload": true,
+        "always_show": false
+      }
+    }
+  ]
+}
+{% endschema %}

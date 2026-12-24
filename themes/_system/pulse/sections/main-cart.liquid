@@ -1,0 +1,190 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-cart.liquid (Cart page)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (13): cart.coupon_code, cart.cross_sells, cart.cross_sells.size, cart.item_count, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.checkout_url, shop.currency
+  Local assigns in source (2): fs_pct, fs_remaining
+  Content settings (2): free_shipping_threshold[number], cart_legal_note[text]
+  data-* hooks (14): data-button-hover-override, data-card-hover-override, data-cart-clear, data-cart-coupon-clear, data-cart-coupon-status, data-cart-line, data-cart-page-root, data-cart-qty, data-cart-remove, data-cart-shipping-bar, data-pct, data-reveal, data-reveal-override, data-threshold
+  Optional hooks (core skips what is absent): data-cart-coupon-form, data-cart-coupon-input, data-cart-note-input, data-shipping-fill, data-shipping-msg
+  Custom elements (0): -
+  IDs to emit (2): CartCoupon, CartNote
+  API endpoints (1): /checkout
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
+{{ 'sections/main-cart.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign fs_threshold = section.settings.free_shipping_threshold | default: 0 | plus: 0
+  if fs_threshold == 0 and shop.currency == 'USD'
+    assign fs_threshold = 120
+  elsif fs_threshold == 0 and shop.currency == 'VND'
+    assign fs_threshold = 500000
+  endif
+  assign fs_remaining = fs_threshold | minus: cart.total_price
+  assign fs_pct = 100
+  if fs_threshold > 0 and cart.total_price < fs_threshold
+    assign fs_pct = cart.total_price | times: 100 | divided_by: fs_threshold
+  endif
+-%}
+<div class="pulse-section--compact" data-cart-page-root data-reveal data-reveal-override data-button-hover-override data-card-hover-override>
+  <div class="pulse-container">
+    <div class="pulse-cart__head">
+      <h1 class="pulse-display">{{ 'Your cart' | t }}</h1>
+      {%- if cart.item_count > 0 -%}
+        <button type="button" class="button button--outline button--sm" data-cart-clear>{{ 'Clear cart' | t }}</button>
+      {%- endif -%}
+    </div>
+
+    {%- if cart.item_count > 0 -%}
+      {%- if fs_threshold > 0 -%}
+        <div
+          class="pulse-cart__shipping-bar"
+          data-cart-shipping-bar
+          data-threshold="{{ fs_threshold }}"
+          data-pct="{{ fs_pct }}"
+        >
+          <p class="pulse-cart__shipping-msg" data-shipping-msg>
+            {%- if fs_remaining <= 0 -%}
+              {{ 'You unlocked free shipping!' | t }}
+            {%- else -%}
+              {{ 'Shipping' | t }}: {{ fs_remaining | money }}
+            {%- endif -%}
+          </p>
+          <div class="pulse-cart__track">
+            <div class="pulse-cart__fill" data-shipping-fill></div>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="pulse-cart__layout">
+        <div class="pulse-cart__lines">
+          {%- for item in cart.items -%}
+            <div class="pulse-cart__line" data-cart-line="{{ forloop.index }}">
+              {%- if item.image != blank -%}
+                <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.product.title | default: item.title | escape }}" class="pulse-cart__thumb">
+              {%- else -%}
+                <div class="pulse-cart__thumb">{% icon 'image' %}</div>
+              {%- endif -%}
+
+              <div class="pulse-cart__line-info">
+                <a href="{{ item.url | escape }}" class="pulse-cart__line-title">{{ item.product.title | default: item.title | escape }}</a>
+                {%- if item.variant_title != blank and item.variant_title != 'Default Title' -%}
+                  <span class="pulse-cart__line-meta">{{ item.variant_title | escape }}</span>
+                {%- endif -%}
+                <span class="pulse-cart__line-meta tabular-nums">{{ item.final_price | money }}</span>
+                <button type="button" class="cart-remove" data-cart-remove="{{ forloop.index }}">{{ 'Remove' | t }}</button>
+              </div>
+
+              <div class="pulse-cart__line-actions">
+                <div class="qty-control">
+                  <button type="button" class="qty-control__btn" data-cart-qty="{{ forloop.index }}:{{ item.quantity | minus: 1 }}" aria-label="{{ 'Decrease quantity' | t }}">{% icon 'minus' %}</button>
+                  <span class="qty-control__val">{{ item.quantity }}</span>
+                  <button type="button" class="qty-control__btn" data-cart-qty="{{ forloop.index }}:{{ item.quantity | plus: 1 }}" aria-label="{{ 'Increase quantity' | t }}">{% icon 'plus' %}</button>
+                </div>
+                <strong class="tabular-nums">{{ item.final_line_price | money }}</strong>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <aside class="pulse-cart__summary">
+          <h2 class="pulse-h3">{{ 'Order summary' | t }}</h2>
+
+          <form class="pulse-cart__coupon-form" data-cart-coupon-form>
+            <label for="CartCoupon" class="visually-hidden">{{ 'Discount code' | t }}</label>
+            <input id="CartCoupon" type="text" value="{{ cart.coupon_code | escape }}" placeholder="{{ 'Discount code' | t | escape }}" class="field__input" data-cart-coupon-input>
+            <button type="submit" class="button button--sm">{{ 'Apply' | t }}</button>
+            {%- if cart.coupon_code != blank -%}
+              <button type="button" class="icon-button" data-cart-coupon-clear aria-label="{{ 'Remove' | t }}">{% icon 'close' %}</button>
+            {%- endif -%}
+          </form>
+          <p class="pulse-cart__note" data-cart-coupon-status role="status"></p>
+
+          <div>
+            <label for="CartNote" class="pulse-cart__line-meta">{{ 'Order note' | t }}</label>
+            <textarea id="CartNote" rows="2" class="field__input" data-cart-note-input>{{ cart.note | escape }}</textarea>
+          </div>
+
+          <div class="pulse-cart__row">
+            <span>{{ 'Subtotal' | t }}</span>
+            <span class="tabular-nums">{{ cart.items_subtotal_price | default: cart.total_price | money }}</span>
+          </div>
+          {%- if cart.total_discount > 0 -%}
+            <div class="pulse-cart__row">
+              <span>{{ 'Discount code' | t }}</span>
+              <span class="tabular-nums">-{{ cart.total_discount | money }}</span>
+            </div>
+          {%- endif -%}
+          <div class="pulse-cart__row pulse-cart__row--total">
+            <span>{{ 'Total' | t }}</span>
+            <span class="tabular-nums">{{ cart.total_price | money }}</span>
+          </div>
+
+          {%- if section.settings.cart_legal_note != blank -%}
+            <p class="pulse-cart__note">{{ section.settings.cart_legal_note | t | escape }}</p>
+          {%- endif -%}
+
+          <a href="{{ routes.checkout_url | default: '/checkout' | escape }}" class="button button--primary button--full">
+            <span>{{ 'Checkout' | t }}</span>
+            {% icon 'arrow-right' %}
+          </a>
+          <a href="{{ routes.all_products_collection_url | escape }}" class="button button--outline button--full button--sm">
+            {{ 'Continue shopping' | t }}
+          </a>
+        </aside>
+      </div>
+    {%- else -%}
+      <div class="pulse-cart__empty">
+        <h2 class="pulse-h3">{{ 'Your cart is empty' | t }}</h2>
+        <p class="pulse-lead">{{ 'Explore our collection and add essentials to get started.' | t }}</p>
+        <a href="{{ routes.all_products_collection_url | escape }}" class="button button--primary">{{ 'Continue shopping' | t }}</a>
+      </div>
+    {%- endif -%}
+
+    {%- if cart.cross_sells.size > 0 -%}
+      <div class="pulse-cart__cross-sells">
+        <div class="pulse-section-header">
+          <h2 class="pulse-h2">{{ 'Pairs well with' | t }}</h2>
+        </div>
+        <div class="pulse-grid-4">
+          {%- for prod in cart.cross_sells limit: 4 -%}
+            {% render 'product-card', product: prod, show_quick_add: true, show_quick_view: false %}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free shipping threshold",
+      "info": "Set 0 to hide, or leave empty for automatic currency default."
+    },
+    {
+      "type": "text",
+      "id": "cart_legal_note",
+      "label": "Checkout summary note",
+      "default": "Taxes and shipping calculated at checkout."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart page",
+      "settings": {
+        "cart_legal_note": "Taxes and shipping calculated at checkout."
+      }
+    }
+  ]
+}
+{% endschema %}

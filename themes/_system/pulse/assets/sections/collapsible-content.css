@@ -1,0 +1,50 @@
+/* Collapsible Content — Hairline-separated FAQ rows (never 4-sided boxed cards) */
+.pulse-faq__list {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--border-hairline) solid var(--color-border-subtle);
+}
+
+.pulse-faq__item {
+  border-bottom: var(--border-hairline) solid var(--color-border-subtle);
+}
+
+.pulse-faq__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-5);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--tracking-tighter);
+  cursor: pointer;
+  list-style: none;
+}
+
+.pulse-faq__summary::-webkit-details-marker {
+  display: none;
+}
+
+.pulse-faq__summary .icon,
+.pulse-faq__summary svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex-shrink: 0;
+  color: var(--color-secondary);
+  transition: transform var(--duration-fast) var(--ease-default);
+}
+
+.pulse-faq__item[open] > summary > .icon,
+.pulse-faq__item[open] > summary > svg {
+  transform: rotate(180deg);
+  color: var(--color-orange);
+}
+
+.pulse-faq__body {
+  padding-bottom: var(--space-5);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-secondary);
+}

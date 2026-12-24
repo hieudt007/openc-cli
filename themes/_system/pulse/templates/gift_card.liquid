@@ -1,0 +1,28 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+  <head>
+    {% render 'meta-tags' %}
+    {% render 'theme-variables' %}
+    {{ 'tokens.css' | asset_url | stylesheet_tag }}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body>
+    <main class="pulse-section">
+      <div class="pulse-narrow">
+        <span class="pulse-eyebrow">{{ shop.name | escape }}</span>
+        <h1 class="pulse-display">{{ 'Gift' | t }}</h1>
+        <div class="pulse-panel">
+          <div class="pulse-h2 tabular-nums">{{ gift_card.balance | money | escape }}</div>
+          {%- if gift_card.code != blank -%}
+            <div class="pulse-lead">{{ gift_card.code | escape }}</div>
+          {%- endif -%}
+        </div>
+        <a href="{{ routes.all_products_collection_url | default: '/collections/all' | escape }}" class="button button--primary">
+          {{ 'Continue shopping' | t }}
+        </a>
+      </div>
+    </main>
+  </body>
+</html>

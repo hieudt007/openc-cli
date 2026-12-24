@@ -1,0 +1,30 @@
+<div class="pulse-section" data-reveal data-reveal-override>
+  <div class="pulse-narrow">
+    <article-unlock class="pulse-panel" data-slug="{{ slug | escape }}">
+      <span class="badge">
+        {% icon 'lock' %}
+        <span>{{ 'Protected article' | t }}</span>
+      </span>
+      <h1 class="pulse-h2">{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+      <p class="pulse-lead">{{ 'Password' | t }}</p>
+
+      <form data-unlock-form>
+        <div>
+          <label for="UnlockPassword">{{ 'Password' | t }}</label>
+          <input
+            id="UnlockPassword"
+            type="password"
+            name="password"
+            required
+            autocomplete="current-password"
+            placeholder="{{ 'Password' | t | escape }}"
+            class="field__input"
+            data-unlock-input
+          >
+        </div>
+        <p data-unlock-error role="alert" hidden></p>
+        <button type="submit" class="button button--primary button--full" data-unlock-submit>{{ 'Unlock' | t }}</button>
+      </form>
+    </article-unlock>
+  </div>
+</div>

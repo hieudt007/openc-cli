@@ -1,0 +1,128 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: related-posts.liquid (Related articles)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (4): article.id, blog.articles, blog.url, routes.blogs_url
+  Local assigns in source (1): rendered_count
+  Content settings (7): heading[text], blog[blog], show_image[checkbox], show_date[checkbox], show_author[checkbox], show_excerpt[checkbox], show_view_all[checkbox]
+  data-* hooks (9): data-button-hover-override, data-card-hover-override, data-card-media, data-hover, data-product-card, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/related-posts.css' | asset_url | stylesheet_tag }}
+{%- assign rel_blog = blog | default: blogs[section.settings.blog] | default: blogs.stories -%}
+<div class="pulse-section" data-reveal data-reveal-override data-card-hover-override data-button-hover-override>
+  <div class="pulse-container">
+    <div class="pulse-rel-posts__head">
+      <h2 class="pulse-h2">{{ section.settings.heading | default: 'Related articles' | t | escape }}</h2>
+      {%- if section.settings.show_view_all -%}
+        <a href="{{ rel_blog.url | default: routes.blogs_url | escape }}" class="button button--secondary button--sm">{{ 'Read more' | t }}</a>
+      {%- endif -%}
+    </div>
+
+    {%- assign rel_count = 0 -%}
+    {%- for post in rel_blog.articles -%}
+      {%- if post.id != article.id and rel_count < 3 -%}{%- assign rel_count = rel_count | plus: 1 -%}{%- endif -%}
+    {%- endfor -%}
+    <div class="{% if rel_count <= 2 %}pulse-grid-2{% else %}pulse-grid-3{% endif %}" data-reveal-group data-stagger>
+      {%- assign rendered_count = 0 -%}
+      {%- for post in rel_blog.articles -%}
+        {%- if post.id != article.id and rendered_count < 3 -%}
+          <a href="{{ post.url | escape }}" class="pulse-rel-posts__card" data-product-card data-hover="lift">
+            {%- if section.settings.show_image -%}
+              <div class="pulse-rel-posts__media" data-card-media>
+                {%- if post.image != blank -%}
+                  <img src="{{ post.image | image_url: width: 800 }}" alt="{{ post.title | escape }}" loading="lazy">
+                {%- else -%}
+                  {% icon 'image' %}
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+            <div class="pulse-rel-posts__body">
+              {%- if section.settings.show_date or section.settings.show_author -%}
+                <span class="pulse-rel-posts__meta">
+                  {%- if section.settings.show_date and post.published_at != blank -%}{{ post.published_at | date: '%b %d, %Y' }}{%- endif -%}
+                  {%- if section.settings.show_author and post.author != blank -%} &middot; {{ post.author | escape }}{%- endif -%}
+                </span>
+              {%- endif -%}
+              <h3 class="pulse-h3">{{ post.title | escape }}</h3>
+              {%- if section.settings.show_excerpt and post.excerpt != blank -%}
+                <p class="pulse-main-blog__excerpt">{{ post.excerpt | strip_html | truncatewords: 16 | escape }}</p>
+              {%- endif -%}
+            </div>
+          </a>
+          {%- assign rendered_count = rendered_count | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Related articles",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Related articles"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Fallback blog category"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show featured image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show read all button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Related articles",
+      "settings": {
+        "heading": "Related articles",
+        "show_image": true,
+        "show_date": true,
+        "show_author": false,
+        "show_excerpt": true,
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

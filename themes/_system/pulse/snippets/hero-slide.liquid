@@ -1,0 +1,87 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: hero-slide.liquid (hero-slide)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (3): collections.first.title, routes.all_products_collection_url, routes.collections_url
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (3): data-banner, data-banner-media, data-hover
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- assign slide_primary_url = block.settings.primary_link | default: routes.all_products_collection_url -%}
+{%- assign slide_secondary_url = block.settings.secondary_link | default: routes.collections_url -%}
+{%- assign slide_fallback_eyebrow = collections.first.title | default: 'Wearables' -%}
+<div class="pulse-hero__slide" data-banner data-hover {{ block.shopify_attributes }}>
+  <div class="pulse-hero__bg" data-banner-media>
+    {%- if block.settings.image != blank -%}
+      <picture>
+        {%- if block.settings.mobile_image != blank -%}
+          <source media="(max-width: 768px)" srcset="{{ block.settings.mobile_image | image_url: width: 900 }}">
+        {%- endif -%}
+        <img
+          src="{{ block.settings.image | image_url: width: 1800 }}"
+          alt="{{ block.settings.heading | default: shop.name | escape }}"
+          class="pulse-hero__bg-img"
+        >
+      </picture>
+    {%- endif -%}
+    <div class="pulse-hero__scrim pulse-hero__scrim--{{ overlay_strength | default: 'medium' }}" aria-hidden="true"></div>
+  </div>
+
+  <div class="pulse-container pulse-hero__inner">
+    <div class="pulse-hero__copy">
+      <span class="badge badge--accent">{{ block.settings.eyebrow | default: slide_fallback_eyebrow | t | escape }}</span>
+      <h2 class="pulse-display pulse-hero__title">
+        {{ block.settings.heading | t | escape }}
+      </h2>
+      {%- if block.settings.subheading != blank -%}
+        <p class="pulse-hero__support">
+          {{ block.settings.subheading | t | escape }}
+        </p>
+      {%- endif -%}
+      <div class="pulse-hero__actions">
+        {%- if block.settings.primary_label != blank -%}
+          <a href="{{ slide_primary_url | escape }}" class="button button--light" data-button-hover-override>
+            <span>{{ block.settings.primary_label | t | escape }}</span>
+            {% icon 'arrow-right' %}
+          </a>
+        {%- endif -%}
+        {%- if block.settings.secondary_label != blank -%}
+          <a href="{{ slide_secondary_url | escape }}" class="button button--outline-light" data-button-hover-override>
+            <span>{{ block.settings.secondary_label | t | escape }}</span>
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="pulse-hero__showcase">
+      <div class="pulse-hero__device">
+        {%- assign showcase_product = collections.all.products[slide_idx] | default: collections.all.products.first -%}
+        {%- if showcase_product != blank and showcase_product.featured_image != blank -%}
+          <img
+            src="{{ showcase_product.featured_image | image_url: width: 900 }}"
+            alt="{{ showcase_product.title | escape }}"
+            class="pulse-hero__device-img"
+          >
+        {%- elsif block.settings.image != blank -%}
+          <img
+            src="{{ block.settings.image | image_url: width: 900 }}"
+            alt="{{ block.settings.heading | escape }}"
+            class="pulse-hero__device-img"
+          >
+        {%- else -%}
+          <div class="pulse-hero__device-placeholder">
+            {% icon 'sparkles' %}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>

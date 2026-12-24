@@ -1,0 +1,211 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: header.liquid (Header)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (12): cart.item_count, header_variant, is_focused_layout, layout_mode, linklists.main_menu, request.page_type, routes.account_url, routes.cart_url, routes.root_url, routes.search_url, shop.description, shop.name
+  Local assigns in source (5): desktop_search_on_left, header_actions, header_logo, left_controls, show_left_search_desktop
+  Content settings (11): logo[image_picker], menu[link_list], show_line_separator[checkbox], enable_sticky[checkbox], enable_search[checkbox], enable_predictive_search[checkbox], enable_account[checkbox], enable_cart[checkbox], show_cart_count[checkbox], enable_homepage_h1[checkbox], heading_seo_text[text]
+  data-* hooks (10): data-button-hover-override, data-cart-count, data-drawer-open, data-header-logo, data-logo-position, data-menu-type, data-modal-open, data-reveal, data-reveal-override, data-sticky-header
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (3): header-drawer, header-minimal, header-nav
+{% endcomment %}
+{{ 'sections/header.css' | asset_url | stylesheet_tag }}
+{%- if header_variant == 'minimal' -%}
+  {% render 'header-minimal' %}
+{%- else -%}
+  {%- liquid
+    assign menu_handle = section.settings.menu | default: 'main-menu'
+    assign header_logo = section.settings.logo | default: settings.logo
+    assign sticky_mode = 'none'
+    if section.settings.enable_sticky
+      assign sticky_mode = 'always'
+    endif
+    assign desktop_search_on_left = false
+    assign show_left_search_desktop = false
+    assign left_controls = false
+    assign header_actions = true
+    assign _sep = section.settings.show_line_separator
+    assign _desc = shop.description
+    assign _menu_fallback = linklists.main_menu
+    assign _layout_mode = layout_mode
+    assign _focused = is_focused_layout
+  -%}
+  <div
+    class="pulse-header-wrap"
+    data-header-root
+    data-sticky-header="{{ sticky_mode }}"
+    data-logo-position="left"
+    data-menu-type="dropdown"
+    data-reveal
+    data-reveal-override
+  >
+    <div class="pulse-header-bar">
+      <div class="pulse-header__left">
+        <button
+          type="button"
+          class="icon-button pulse-header__menu-btn"
+          data-drawer-open="MobileNavDrawer"
+          aria-label="{{ 'Menu' | t }}"
+        >
+          {% icon 'menu' %}
+        </button>
+
+        <a href="{{ routes.root_url | escape }}" class="pulse-header__brand" data-header-logo>
+          {%- if header_logo != blank -%}
+            <img src="{{ header_logo | image_url: width: 240 }}" alt="{{ shop.name | escape }}" class="pulse-header__logo">
+          {%- else -%}
+            <span class="pulse-header__dot" aria-hidden="true"></span>
+            {%- if request.page_type == 'index' and section.settings.enable_homepage_h1 -%}
+              <h1 class="pulse-header__brand-h1">
+                {{ section.settings.heading_seo_text | default: shop.name | escape }}
+              </h1>
+            {%- else -%}
+              <span>{{ section.settings.heading_seo_text | default: shop.name | escape }}</span>
+            {%- endif -%}
+          {%- endif -%}
+        </a>
+      </div>
+
+      {% render 'header-nav', menu_handle: menu_handle %}
+
+      {%- if header_actions -%}
+        <div class="pulse-header__actions">
+          {%- if section.settings.enable_search -%}
+            {%- if section.settings.enable_predictive_search -%}
+              <button
+                type="button"
+                class="icon-button"
+                data-drawer-open="SearchModal"
+                data-modal-open="SearchModal"
+                aria-label="{{ 'Search' | t }}"
+              >
+                {% icon 'search' %}
+              </button>
+            {%- else -%}
+              <a href="{{ routes.search_url | escape }}" class="icon-button" aria-label="{{ 'Search' | t }}">
+                {% icon 'search' %}
+              </a>
+            {%- endif -%}
+          {%- endif -%}
+
+          {%- if section.settings.enable_account -%}
+            <a href="{{ routes.account_url | escape }}" class="icon-button" aria-label="{{ 'Account' | t }}">
+              {% icon 'user' %}
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.enable_cart -%}
+            <a
+              href="{{ routes.cart_url | escape }}"
+              class="icon-button pulse-header__cart-btn"
+              data-drawer-open="CartDrawer"
+              data-button-hover-override
+              aria-label="{{ 'Cart' | t }}"
+            >
+              {% icon 'shopping-cart' %}
+              {%- if section.settings.show_cart_count -%}
+                <span class="pulse-header__badge" data-cart-count>{{ cart.item_count }}</span>
+              {%- endif -%}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+  {% render 'header-drawer', menu_handle: menu_handle %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_line_separator",
+      "label": "Show bottom border",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Sticky header on scroll",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_predictive_search",
+      "label": "Enable spotlight search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_account",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_cart",
+      "label": "Show cart icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart_count",
+      "label": "Show cart item count badge",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_homepage_h1",
+      "label": "Wrap homepage logo in H1",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading_seo_text",
+      "label": "Custom SEO logo text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header",
+      "settings": {
+        "menu": "main-menu",
+        "show_line_separator": true,
+        "enable_sticky": true,
+        "enable_search": true,
+        "enable_predictive_search": true,
+        "enable_account": true,
+        "enable_cart": true,
+        "show_cart_count": true,
+        "enable_homepage_h1": true
+      }
+    }
+  ]
+}
+{% endschema %}

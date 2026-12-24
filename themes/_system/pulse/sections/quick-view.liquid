@@ -1,0 +1,174 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: quick-view.liquid (Quick view product)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (23): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.flashSaleEndTime, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
+  Local assigns in source (1): opt_id
+  Content settings (4): show_vendor[checkbox], show_sku[checkbox], show_short_description[checkbox], show_wishlist[checkbox]
+  data-* hooks (23): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-countdown, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
+  Optional hooks (core skips what is absent): data-gallery-main, data-gallery-thumb, data-pdp-sku
+  Custom elements (4): product-form, product-gallery, quantity-input, variant-picker
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/quick-view.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign main_media = current_variant.featured_image | default: product.featured_image | default: product.images.first
+  assign product_form_id = 'QuickViewForm-' | append: section.id
+  assign _imgs_sz = product.images.size
+-%}
+<div class="pulse-qv__grid" data-pdp-section data-product-root data-product-id="{{ product.id | escape }}" data-reveal data-reveal-override>
+  <product-gallery data-banner data-hover>
+    <div class="pulse-qv__media" data-gallery-main data-banner-media>
+      {%- if main_media != blank -%}
+        <img src="{{ main_media | image_url: width: 900 }}" alt="{{ product.title | escape }}">
+      {%- else -%}
+        {% icon 'image' %}
+      {%- endif -%}
+    </div>
+    {%- if product.images.size > 1 -%}
+      <div class="pulse-pdp__thumbs">
+        {%- for img in product.images limit: 4 -%}
+          <button type="button" class="pulse-pdp__thumb" data-gallery-thumb data-src="{{ img | image_url: width: 900 }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}">
+            <img src="{{ img | image_url: width: 160 }}" alt="{{ product.title | escape }}" loading="lazy">
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </product-gallery>
+
+  <div class="pulse-qv__info">
+    {%- if section.settings.show_vendor and product.vendor != blank -%}
+      <span class="pulse-eyebrow">{{ product.vendor | escape }}</span>
+    {%- endif -%}
+    <h3 class="pulse-h3">{{ product.title | escape }}</h3>
+
+    <div class="pulse-pdp__price-row">
+      <span class="pulse-pdp__price" data-pdp-price>{{ current_variant.price | default: product.price | money }}</span>
+      {%- assign cmp = current_variant.compare_at_price | default: product.compare_at_price -%}
+      <span class="pulse-pdp__compare" data-pdp-compare {% unless cmp > current_variant.price %}hidden{% endunless %}>{{ cmp | money }}</span>
+      {%- if product.isFlashSale -%}
+        <span class="badge badge--accent" data-flash-countdown="{{ product.flashSaleEndTime | escape }}">{{ 'Flash sale' | t }}</span>
+      {%- endif -%}
+    </div>
+
+    <div
+      class="pulse-pdp__stock"
+      data-pdp-stock
+      data-stock-state="{% if product.available %}in{% else %}out{% endif %}"
+      data-instock-label="{{ 'In stock' | t | escape }}"
+      data-soldout-label="{{ 'Out of stock' | t | escape }}"
+    >
+      {%- if product.available -%}{{ 'In stock' | t }}{%- else -%}{{ 'Out of stock' | t }}{%- endif -%}
+    </div>
+
+    {%- if section.settings.show_sku and product.sku != blank -%}
+      <p class="pulse-pdp__sku">SKU: <span data-pdp-sku>{{ current_variant.sku | default: product.sku | escape }}</span></p>
+    {%- endif -%}
+
+    {%- if section.settings.show_short_description and product.excerpt != blank -%}
+      <p class="pulse-pdp__excerpt">{{ product.excerpt | strip_html | escape }}</p>
+    {%- endif -%}
+
+    {%- unless product.has_only_default_variant -%}
+      <variant-picker class="pulse-pdp__variants">
+        {%- for option in product.options_with_values -%}
+          {%- assign opt_id = 'QvOpt-' | append: section.id | append: '-' | append: forloop.index -%}
+          <fieldset class="pulse-pdp__option-group" data-option-group>
+            <legend class="pulse-pdp__option-legend">{{ option.name | escape }}</legend>
+            <div class="pulse-pdp__option-list">
+              {%- for value in option.values -%}
+                <div class="pulse-pdp__option-chip">
+                  <input type="radio" id="{{ opt_id }}-{{ forloop.index }}" name="{{ opt_id }}" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                  <label for="{{ opt_id }}-{{ forloop.index }}">{{ value | escape }}</label>
+                </div>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endfor -%}
+        <script type="application/json">{{ product.variants | json }}</script>
+      </variant-picker>
+    {%- endunless -%}
+
+    <div class="pulse-qv__actions">
+      <quantity-input>
+        <button type="button" class="qty-control__btn" data-qty-step="-1" aria-label="{{ 'Decrease quantity' | t }}">{% icon 'minus' %}</button>
+        <input type="number" name="quantity" form="{{ product_form_id }}" value="1" min="1" class="qty-control__input">
+        <button type="button" class="qty-control__btn" data-qty-step="1" aria-label="{{ 'Increase quantity' | t }}">{% icon 'plus' %}</button>
+      </quantity-input>
+
+      <product-form class="pulse-qv__form" data-quick-view-form>
+        <form id="{{ product_form_id }}" action="/cart/add" method="post">
+          <input type="hidden" name="id" value="{{ current_variant.id | escape }}">
+          <button
+            type="submit"
+            class="button button--primary button--full button--sm"
+            data-add-text="{{ 'Add to cart' | t | escape }}"
+            data-soldout-text="{{ 'Sold out' | t | escape }}"
+            data-button-hover-override
+            {% unless product.available %}disabled{% endunless %}
+          >
+            {%- if product.available -%}{{ 'Add to cart' | t }}{%- else -%}{{ 'Sold out' | t }}{%- endif -%}
+          </button>
+        </form>
+      </product-form>
+
+      {%- if section.settings.show_wishlist -%}
+        <button type="button" class="icon-button" data-wishlist-toggle="{{ product.id | escape }}" aria-label="{{ 'Save to wishlist' | t }}">
+          {% icon 'heart' %}
+        </button>
+      {%- endif -%}
+    </div>
+
+    <a href="{{ product.url | escape }}" class="button button--outline button--sm">{{ 'View full details' | t }}</a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Quick view product",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show SKU",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_short_description",
+      "label": "Show short description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Quick view product",
+      "settings": {
+        "show_vendor": true,
+        "show_sku": true,
+        "show_short_description": true,
+        "show_wishlist": true
+      }
+    }
+  ]
+}
+{% endschema %}

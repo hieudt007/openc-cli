@@ -1,0 +1,211 @@
+/* Product Reviews — Gentler Stories 3-column humane proof mosaic + 3-step modal */
+.pulse-reviews__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-11);
+}
+
+.pulse-reviews__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pulse-reviews__avg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.pulse-reviews__avg svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--color-orange);
+}
+
+.pulse-reviews__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pulse-reviews__card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pulse-reviews__author {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-black);
+}
+
+.pulse-reviews__stars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-orange);
+  font-size: var(--font-size-sm);
+}
+
+.pulse-reviews__stars svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.pulse-reviews__comment {
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-review-ink);
+}
+
+.pulse-reviews__media-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pulse-reviews__media-btn {
+  width: var(--thumb-sm);
+  height: var(--thumb-sm);
+  padding: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--color-panel);
+}
+
+.pulse-reviews__media-btn img,
+.pulse-reviews__media-btn video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pulse-reviews__empty {
+  padding: var(--space-10);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-panel);
+  text-align: center;
+}
+
+/* Modal Step Flow */
+.pulse-reviews__modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.pulse-reviews__progress {
+  width: 100%;
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background-color: var(--color-panel);
+  overflow: hidden;
+  margin-bottom: var(--space-6);
+}
+
+.pulse-reviews__progress-fill {
+  width: 33%;
+  height: 100%;
+  background-color: var(--color-orange);
+  transition: width var(--duration-normal) var(--ease-default);
+}
+
+.pulse-reviews__progress-fill[data-review-progress="2"] {
+  width: 50%;
+}
+
+.pulse-reviews__progress-fill[data-review-progress="3"] {
+  width: 75%;
+}
+
+.pulse-reviews__progress-fill[data-review-progress="4"],
+.pulse-reviews__progress-fill[data-review-progress="done"] {
+  width: 100%;
+}
+
+.pulse-reviews__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pulse-reviews__step[hidden] {
+  display: none;
+}
+
+.pulse-reviews__star-picker {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+}
+
+.pulse-reviews__star-opt {
+  position: relative;
+}
+
+.pulse-reviews__star-opt input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.pulse-reviews__star-opt label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-touch-md);
+  height: var(--target-touch-md);
+  border-radius: var(--radius-full);
+  background-color: var(--color-panel);
+  color: var(--color-secondary);
+  cursor: pointer;
+}
+
+.pulse-reviews__star-opt input:checked + label,
+.pulse-reviews__star-opt label:hover {
+  background-color: var(--color-orange);
+  color: var(--color-white);
+}
+
+.pulse-reviews__star-opt svg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.pulse-reviews__req {
+  color: var(--color-orange);
+}
+
+.pulse-reviews__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.pulse-reviews__status {
+  font-size: var(--font-size-sm);
+  color: var(--color-orange);
+}
+
+@media (max-width: 768px) {
+  .pulse-reviews__modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .pulse-reviews__modal-panel {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}

@@ -1,0 +1,123 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: image-with-text.liquid (Image with text)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (7): block.shopify_attributes, block.type, product.featured_image, product.images, routes.all_products_collection_url, section.blocks, section.id
+  Local assigns in source (0): -
+  Content settings (6): image[image_picker], eyebrow[text], heading[text], text[richtext], button_label[text], button_link[url]
+  Block custom_liquid (1): custom_liquid[liquid]
+  data-* hooks (5): data-banner, data-banner-media, data-hover, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/image-with-text.css' | asset_url | stylesheet_tag }}
+{%- assign media_img = section.settings.image | default: product.featured_image | default: product.images.first | default: collections.all.products.first.featured_image -%}
+<div id="ImageWithText-{{ section.id }}" class="pulse-section" data-reveal data-reveal-override>
+  <div class="pulse-container">
+    <div class="pulse-reassurance__panel" data-banner data-hover="lift">
+      <div class="pulse-reassurance__copy">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="pulse-eyebrow">{{ section.settings.eyebrow | t | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="pulse-h2">{{ section.settings.heading | t | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.text != blank -%}
+          <div class="pulse-lead">{{ section.settings.text }}</div>
+        {%- endif -%}
+        {%- if section.settings.button_label != blank -%}
+          <a href="{{ section.settings.button_link | default: routes.all_products_collection_url | escape }}" class="button">
+            <span>{{ section.settings.button_label | t | escape }}</span>
+            {% icon 'arrow-right' %}
+          </a>
+        {%- endif -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'custom_liquid' and block.settings.custom_liquid != blank -%}
+            <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="pulse-reassurance__media" data-banner-media>
+        {%- if media_img != blank -%}
+          <img src="{{ media_img | image_url: width: 1000 }}" alt="{{ section.settings.heading | default: shop.name | escape }}" loading="lazy">
+        {%- else -%}
+          <div class="pulse-reassurance__placeholder">{% icon 'shield-check' %}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Image with text",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Badge",
+      "default": "Private by design"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Built around clarity and utility"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Content",
+      "default": "<p>Your personal metrics stay encrypted on device, backed by two-year hardware coverage.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Explore catalog"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with text",
+      "settings": {
+        "eyebrow": "Private by design",
+        "heading": "Built around clarity and utility",
+        "text": "<p>Your personal metrics stay encrypted on device, backed by two-year hardware coverage.</p>",
+        "button_label": "Explore catalog"
+      }
+    }
+  ]
+}
+{% endschema %}

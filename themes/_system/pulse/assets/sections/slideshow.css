@@ -1,0 +1,92 @@
+/* Slideshow — Recognition & Showcase Carousel (Gentler Stories 69c67a51-1d7d-4751-b8d6-80ff8882fbbd) */
+.pulse-slideshow__frame {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background-color: var(--color-night);
+  color: var(--color-white);
+}
+
+.pulse-slideshow__slide {
+  position: relative;
+  min-height: var(--slide-height);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-16) var(--space-10);
+}
+
+.pulse-slideshow__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.pulse-slideshow__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--opacity-disabled);
+}
+
+.pulse-slideshow__content {
+  position: relative;
+  z-index: var(--z-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: var(--container-narrow);
+}
+
+.pulse-slideshow__title {
+  font-family: var(--font-serif-family);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+  letter-spacing: normal;
+  color: var(--color-white);
+}
+
+.pulse-slideshow__subtitle {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-normal);
+  color: var(--color-white);
+  opacity: var(--opacity-strong);
+  max-width: var(--container-prose);
+}
+
+.pulse-slideshow__controls {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: var(--z-10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.pulse-slideshow__dots,
+.pulse-slideshow__arrows {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pulse-slideshow__dots {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-glass-pill);
+}
+
+@media (max-width: 768px) {
+  .pulse-slideshow__slide {
+    min-height: var(--slide-height-mobile);
+    padding: var(--space-10) var(--space-6) var(--space-16);
+  }
+}

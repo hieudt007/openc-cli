@@ -1,0 +1,56 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: pagination.liquid (pagination)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (7): paginate.current_page, paginate.next, paginate.next.url, paginate.pages, paginate.parts, paginate.previous, paginate.previous.url
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (11): data-current-page, data-lazy-steps, data-load-label, data-loading-label, data-next-url, data-pagination-label, data-pagination-loader, data-pagination-mode, data-pagination-progress, data-pagination-trigger, data-total-pages
+  Custom elements (1): pagination-loader
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- if paginate.pages > 1 -%}
+  <pagination-loader
+    class="pagination pulse-pagination"
+    data-pagination-loader
+    data-pagination-mode="pages"
+    data-current-page="{{ paginate.current_page }}"
+    data-total-pages="{{ paginate.pages }}"
+    data-next-url="{{ paginate.next.url | escape }}"
+    data-lazy-steps="0"
+    data-load-label="{{ 'View all' | t }}"
+    data-loading-label="{{ 'Loading' | t }}"
+  >
+    <nav class="pulse-pagination__nav" aria-label="{{ 'Catalog' | t }}" data-pagination-progress>
+      {%- if paginate.previous -%}
+        <a href="{{ paginate.previous.url | escape }}" class="button button--outline button--sm" aria-label="{{ 'Previous' | t }}">
+          {% icon 'chevron-left' %}
+          <span>{{ 'Previous' | t }}</span>
+        </a>
+      {%- endif -%}
+
+      <div class="pulse-pagination__pages" data-pagination-label>
+        {%- for part in paginate.parts -%}
+          {%- if part.is_link -%}
+            <a href="{{ part.url | escape }}" class="pulse-pagination__page">{{ part.title | escape }}</a>
+          {%- else -%}
+            <span class="pulse-pagination__page pulse-pagination__page--current" aria-current="page">{{ part.title | escape }}</span>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if paginate.next -%}
+        <a href="{{ paginate.next.url | escape }}" class="button button--outline button--sm" data-pagination-trigger aria-label="{{ 'Next' | t }}">
+          <span>{{ 'Next' | t }}</span>
+          {% icon 'chevron-right' %}
+        </a>
+      {%- endif -%}
+    </nav>
+  </pagination-loader>
+{%- endif -%}

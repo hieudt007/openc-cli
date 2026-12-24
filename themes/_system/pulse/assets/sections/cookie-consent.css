@@ -1,0 +1,75 @@
+/* Cookie Consent — Centered slim floating bar */
+.pulse-cookie[hidden] {
+  display: none;
+}
+
+.pulse-cookie {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  bottom: var(--space-3);
+  transform: translateX(-50%);
+  z-index: var(--z-modal);
+  width: calc(100% - var(--space-8));
+  max-width: var(--container-narrow);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-white);
+  border: var(--border-hairline) solid var(--color-border-subtle);
+  box-shadow: var(--shadow-lg);
+}
+
+.pulse-cookie > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pulse-cookie__text {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-review-ink);
+  flex: 1 1 var(--btn-closing-width);
+}
+
+.pulse-cookie__policy {
+  color: var(--color-orange);
+  text-decoration: underline;
+}
+
+.pulse-cookie__prefs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.pulse-cookie__pref-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pulse-cookie__pref-row input[type="checkbox"] {
+  accent-color: var(--color-orange);
+}
+
+.pulse-cookie__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 768px) {
+  .pulse-cookie {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    width: auto;
+    transform: none;
+    max-width: none;
+    padding: var(--space-3) var(--space-4);
+  }
+}

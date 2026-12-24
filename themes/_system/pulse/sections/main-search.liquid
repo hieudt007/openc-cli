@@ -1,0 +1,110 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-search.liquid (Search results)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (8): pages.size, routes.all_products_collection_url, routes.search_url, search.performed, search.results, search.results_count, search.terms, section.id
+  Local assigns in source (2): has_search_price_filter, sf
+  Content settings (0): -
+  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign sf = search.filters.first
+  assign has_search_price_filter = false
+  if sf != blank
+    assign has_search_price_filter = true
+  endif
+  assign _pages_sz = pages.size
+-%}
+<div class="pulse-section--compact" data-reveal data-reveal-override data-button-hover-override data-card-hover-override>
+  <div class="pulse-container">
+    <div class="pulse-search__head">
+      <h1 class="pulse-display">{{ 'Search' | t }}</h1>
+      <form action="{{ routes.search_url | escape }}" method="get" class="pulse-search__bar">
+        <label for="MainSearchInput-{{ section.id }}" class="visually-hidden">{{ 'Search' | t }}</label>
+        <input
+          id="MainSearchInput-{{ section.id }}"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'Search products...' | t | escape }}"
+          class="field__input"
+        >
+        <button type="submit" class="button button--primary button--sm">{{ 'Search' | t }}</button>
+      </form>
+    </div>
+
+    {%- if search.performed -%}
+      <collection-facets data-section-id="{{ section.id }}">
+        <div class="pulse-search__toolbar">
+          <span>{{ 'Search results for' | t }} &ldquo;{{ search.terms | escape }}&rdquo; ({{ search.results_count }})</span>
+          <div class="pulse-search__controls">
+            <div data-filter-popover data-open="false">
+              <button type="button" class="button button--outline button--sm" data-filter-toggle aria-expanded="false">
+                {% icon 'filter' %}
+                <span>{{ 'Filter' | t }}</span>
+              </button>
+              <div class="pulse-search__popover" data-filter-panel hidden>
+                <form action="{{ routes.search_url | escape }}" method="get" class="pulse-search__price-form" data-price-filter-form>
+                  <input type="hidden" name="q" value="{{ search.terms | escape }}">
+                  <div class="pulse-search__price-row">
+                    <input type="number" name="filter.v.price.gte" value="{{ sf.min_value.value | default: '' }}" placeholder="{{ 'Min price' | t | escape }}" class="field__input" data-price-min>
+                    <input type="number" name="filter.v.price.lte" value="{{ sf.max_value.value | default: '' }}" placeholder="{{ 'Max price' | t | escape }}" class="field__input" data-price-max>
+                  </div>
+                  <button type="submit" class="button button--primary button--sm">{{ 'Apply' | t }}</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {%- paginate search.results by 12 -%}
+          {%- if search.results.size > 0 -%}
+            <div class="pulse-grid-3" data-paginated-grid>
+              {%- for item in search.results -%}
+                {% render 'product-card', product: item, show_quick_add: true, show_quick_view: true %}
+              {%- endfor -%}
+            </div>
+            {% render 'pagination', paginate: paginate %}
+          {%- else -%}
+            <div class="pulse-search__empty">
+              <h2 class="pulse-h3">{{ 'No results found' | t }}</h2>
+              <p class="pulse-lead">{{ 'Explore our collection and add essentials to get started.' | t }}</p>
+              <a href="{{ routes.all_products_collection_url | escape }}" class="button button--primary">{{ 'Browse all products' | t }}</a>
+            </div>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </collection-facets>
+    {%- else -%}
+      <div class="pulse-search__empty">
+        <h2 class="pulse-h3">{{ 'Suggestions' | t }}</h2>
+        <p class="pulse-lead">{{ 'Search products...' | t }}</p>
+        <a href="{{ routes.all_products_collection_url | escape }}" class="button button--secondary">{{ 'Browse all products' | t }}</a>
+      </div>
+    {%- endif -%}
+    {%- assign _has_spf = has_search_price_filter -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

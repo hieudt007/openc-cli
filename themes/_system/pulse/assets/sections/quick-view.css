@@ -1,0 +1,74 @@
+/* Quick View Product */
+.pulse-qv__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.pulse-qv__media {
+  border-radius: var(--radius-xl);
+  background-color: var(--color-panel);
+  aspect-ratio: var(--aspect-product);
+  overflow: hidden;
+}
+
+.pulse-qv__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pulse-qv__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pulse-qv__info .pulse-pdp__price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.pulse-qv__info .pulse-pdp__price {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-black);
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-qv__info .pulse-pdp__compare {
+  font-size: var(--font-size-base);
+  color: var(--color-secondary);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-qv__info .pulse-pdp__stock {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.pulse-qv__info .pulse-pdp__sku,
+.pulse-qv__info .pulse-pdp__excerpt {
+  font-size: var(--font-size-sm);
+  color: var(--color-secondary);
+}
+
+.pulse-qv__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pulse-qv__form {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 768px) {
+  .pulse-qv__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
