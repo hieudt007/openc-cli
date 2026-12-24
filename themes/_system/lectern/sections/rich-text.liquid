@@ -1,0 +1,114 @@
+{{ 'sections/rich-text.css' | asset_url | stylesheet_tag }}
+<div class="prose section-pad" data-reveal data-reveal-override="" data-hover>
+  <div class="container">
+    <div class="prose__inner">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+        {%- when 'eyebrow' -%}
+          <p class="eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | t | escape }}</p>
+        {%- when 'heading' -%}
+          <h2 class="h1" {{ block.shopify_attributes }}>{{ block.settings.heading | t | escape }}</h2>
+        {%- when 'text' -%}
+          <div class="lead rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+        {%- when 'button' -%}
+          <div class="prose__actions" {{ block.shopify_attributes }}>
+            {%- if block.settings.button_label != blank -%}<a class="button" href="{{ block.settings.button_link | default: routes.all_products_collection_url | escape }}">{{ block.settings.button_label | t | escape }}</a>{%- endif -%}
+            {%- if block.settings.secondary_label != blank -%}<a class="button button--outline" href="{{ block.settings.secondary_link | default: routes.collections_url | escape }}">{{ block.settings.secondary_label | t | escape }}</a>{%- endif -%}
+          </div>
+        {%- when 'custom_liquid' -%}
+          <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Rich text",
+  "tag": "section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "name": "Badge",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Badge text",
+          "default": "Our approach"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Practice a little, often"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Content",
+          "default": "<p>Each lesson is short enough to finish in one sitting, so your hands keep what they learn.</p>"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Buttons",
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Primary label",
+          "default": "Browse courses"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Primary link"
+        },
+        {
+          "type": "text",
+          "id": "secondary_label",
+          "label": "Secondary label"
+        },
+        {
+          "type": "url",
+          "id": "secondary_link",
+          "label": "Secondary link"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rich text",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

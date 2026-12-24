@@ -1,0 +1,47 @@
+{{ 'sections/snippet-header-drawer.css' | asset_url | stylesheet_tag }}
+<div class="drawer" id="MobileNavDrawer" data-overlay="drawer" aria-hidden="true">
+  <div class="drawer__scrim" data-close-overlay></div>
+  <div class="drawer__panel drawer__panel--left" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Menu' | t }}">
+    <div class="drawer__head">
+      <p class="mnav__title">{{ shop.name | escape }}</p>
+      <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">{% icon 'close' %}</button>
+    </div>
+    <div class="drawer__body">
+      <nav aria-label="{{ 'Menu' | t }}">
+        {%- for link in menu.links -%}
+          {%- if link.links != blank -%}
+            <details class="accordion">
+              <summary class="accordion__summary">{{ link.title | t | escape }}{% icon 'chevron-down' %}</summary>
+              <div class="mnav__sub">
+                <a class="mnav__link" href="{{ link.url | escape }}">{{ 'View all' | t }}</a>
+                {%- for child in link.links -%}
+                  <a class="mnav__link" href="{{ child.url | escape }}">{{ child.title | escape }}</a>
+                  {%- for grandchild in child.links -%}<a class="mnav__link mnav__link--deep" href="{{ grandchild.url | escape }}">{{ grandchild.title | t | escape }}</a>{%- endfor -%}
+                {%- endfor -%}
+              </div>
+            </details>
+          {%- else -%}
+            <a class="mnav__top accordion" href="{{ link.url | escape }}">{{ link.title | t | escape }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+        <a class="mnav__top accordion" href="{{ routes.account_url | escape }}#courses">{{ 'My courses' | t }}</a>
+        {%- if enable_account != false -%}
+          <a class="mnav__top accordion" href="{{ routes.account_url | escape }}">{{ 'Account' | t }}</a>
+        {%- endif -%}
+      </nav>
+      {%- if localization.available_languages.size > 1 -%}
+        <div class="mnav__locale">
+          {%- form 'localization' -%}
+            <input type="hidden" name="return_to" value="{{ request.path | escape }}">
+            <label class="field__label" for="MobileDrawerLocale">{{ 'Language' | t }}</label>
+            <select class="field__input" id="MobileDrawerLocale" name="locale_code" data-locale-select data-native-select>
+              {%- for language in localization.available_languages -%}
+                <option value="{{ language.iso_code | escape }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.name | escape }}</option>
+              {%- endfor -%}
+            </select>
+          {%- endform -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

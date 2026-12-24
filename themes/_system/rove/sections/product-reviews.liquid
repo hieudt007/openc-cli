@@ -1,0 +1,88 @@
+{{ 'sections/product-reviews.css' | asset_url | stylesheet_tag }}
+{%- assign list = product.reviews | default: reviews -%}
+{%- if list.size > 0 or section.settings.always_show -%}
+<section class="container section-space reviews" id="ProductReviews" data-reveal="" data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
+  <product-reviews data-product-id="{{ product.id }}"{% if product_reviews.require_login %} data-require-login{% endif %}>
+    <div class="reviews__head">
+      <h2 class="section-head__title">{{ section.settings.heading | t }} ({{ list.size }})</h2>
+      <button type="button" class="button button--outline" data-review-toggle="" data-modal-open="ReviewModal-{{ section.id }}">{{ 'Write a review' | t }}</button>
+    </div>
+    {%- if list.size == 0 -%}<p>{{ 'No reviews yet.' | t }}</p>{%- endif -%}
+    <ul class="reviews__list" data-reveal-group="" data-stagger="">
+      {%- for review in list -%}
+        {%- assign r = review.rating | plus: 0 -%}
+        <li data-review-card="" data-product-card="">
+          <strong>{{ review.customerName | default: review.author }}</strong>
+          <span class="reviews__stars" aria-label="{{ r }}/5">{%- for i in (1..5) -%}{%- if i <= r -%}★{%- else -%}☆{%- endif -%}{%- endfor -%}</span>
+          <p>{{ review.comment }}</p>
+          {%- for url in review.attachmentUrls -%}<button type="button" class="reviews__media" aria-label="{{ 'Zoom image' | t }}" data-review-media-trigger="" data-zoom-src="{{ url }}"><img src="{{ url }}" alt="" loading="lazy"></button>{%- endfor -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+    <div id="ReviewModal-{{ section.id }}" class="review-modal" data-overlay="" aria-hidden="true">
+      <div class="review-modal__panel" data-overlay-panel="" role="dialog" aria-modal="true" aria-label="{{ 'Write a review' | t }}">
+        <button type="button" class="icon-button review-modal__close" data-close-overlay="" aria-label="{{ 'Close' | t }}">{% icon 'x' %}</button>
+        <div data-review-form-wrap="" hidden>
+          <form data-review-form="" novalidate>
+            <progress class="review-modal__progress" max="3" value="1"></progress>
+            <fieldset data-review-step="1">
+              <legend>{{ 'Your rating' | t }} <span class="required">*</span></legend>
+              <div class="review-modal__rating">{%- for i in (1..5) -%}<label><input type="radio" name="rating" value="{{ i }}"><span>{{ i }} ★</span></label>{%- endfor -%}</div>
+            </fieldset>
+            <fieldset data-review-step="2" hidden>
+              <label class="field">{{ 'Comment' | t }} <span class="required">*</span><textarea class="field__input" rows="4" data-review-comment=""></textarea></label>
+              {%- if section.settings.enable_upload -%}<label class="field" data-upload-cta="">{{ 'Add photos' | t }}<input type="file" accept="image/*,video/*" multiple data-review-files=""><small data-upload-hint="">{{ 'Up to 5 files' | t }}</small></label>{%- endif -%}
+            </fieldset>
+            <fieldset data-review-step="3" hidden>
+              <label class="field">{{ 'Name' | t }} <span class="required">*</span><input class="field__input" type="text" data-review-name=""></label>
+            </fieldset>
+            <div data-review-step="done" hidden><p>{{ 'Thank you! Your review is waiting for approval.' | t }}</p></div>
+            <p data-review-status="" data-required="{{ 'Please fill in the required field.' | t }}" aria-live="polite" hidden></p>
+            <div class="review-modal__actions">
+              <button type="button" class="button button--outline" data-review-back="" hidden>{{ 'Back' | t }}</button>
+              <button type="button" class="button button--primary" data-review-next="">{{ 'Next' | t }}</button>
+              <button type="submit" class="button button--primary" data-review-submit="" hidden>{{ 'Send review' | t }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </product-reviews>
+</section>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Product reviews",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Customer reviews"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_upload",
+      "label": "Allow media attachments",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_show",
+      "label": "Show even when review addon is inactive",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product reviews",
+      "settings": {
+        "heading": "Customer reviews",
+        "enable_upload": true,
+        "always_show": false
+      }
+    }
+  ]
+}
+{% endschema %}

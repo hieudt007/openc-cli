@@ -1,0 +1,16 @@
+.account__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--gap-component); margin-bottom: var(--space-10); }
+.account__block { display: flex; flex-direction: column; gap: var(--gap-block); padding-block: var(--space-8); border-top: var(--border-hairline); scroll-margin-top: var(--header-height); }
+.account__courses { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-block); }
+.account__courses:empty { display: none; }
+.account__course { display: flex; flex-direction: column; gap: var(--gap-component); }
+.account__course-media { aspect-ratio: var(--aspect-card); }
+.account__course-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-micro); }
+.account__course-body .progress { width: 100%; }
+.account__orders { border-top: var(--border-hairline); }
+.account__order { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-micro) var(--gap-component); padding-block: var(--space-4); border-bottom: var(--border-hairline); }
+.account__order-name { font-weight: var(--font-weight-medium); }
+@media (min-width: 640px) { .account__courses { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .account__courses { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* empty blocks read as part of the column under their heading */
+.account__block .empty-state { align-items: flex-start; padding: 0; text-align: left; }
+[data-account-wishlist-items]:empty { display: none; }

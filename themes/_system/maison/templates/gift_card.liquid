@@ -1,0 +1,26 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ shop.name | escape }} — Gift card</title>
+  {{ 'tokens.css' | asset_url | stylesheet_tag }}
+  {% render 'theme-variables' %}
+  {{ 'base.css' | asset_url | stylesheet_tag }}
+  {{ content_for_header }}
+  <style>.gift{max-width:560px;margin:0 auto;padding:90px 24px;text-align:center;display:grid;gap:22px;justify-items:center}.gift__logo{font-weight:600;letter-spacing:.3em}.gift h1{font-size:48px}.gift__card{background:var(--token-surface);border:1px solid var(--token-border);padding:44px 32px;width:100%;display:grid;gap:14px}.gift__balance{font-family:var(--token-font-heading);font-size:44px}.gift__code{font-family:ui-monospace,monospace;letter-spacing:.18em;background:#fff;border:1px dashed #c9beb0;padding:14px}</style>
+</head>
+<body>
+  <main class="gift">
+    <p class="gift__logo">{{ shop.name | upcase }}</p>
+    <h1>Gift card</h1>
+    <div class="gift__card">
+      <p class="gift__balance">{{ gift_card.balance | money }}</p>
+      {%- if gift_card.code != blank -%}<p class="gift__code">{{ gift_card.code }}</p>{%- endif -%}
+      <p class="form-note">Use this code at checkout to redeem your balance.</p>
+    </div>
+    <a class="btn btn--solid" href="{{ routes.all_products_collection_url | default: '/collections/all' }}">Continue shopping</a>
+  </main>
+</body>
+</html>

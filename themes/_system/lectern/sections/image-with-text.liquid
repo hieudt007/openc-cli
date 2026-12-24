@@ -1,0 +1,87 @@
+{{ 'sections/image-with-text.css' | asset_url | stylesheet_tag }}
+{%- assign media = section.settings.image | default: product.featured_image | default: product.images.first -%}
+<div class="band section-pad" data-reveal data-reveal-override="" data-banner data-hover>
+  <div class="container">
+    <div class="band__inner{% if media == blank %} band__inner--text{% endif %}">
+      {%- if media != blank -%}
+        <div class="band__media media-frame" data-banner-media><img src="{{ media | image_url: width: 1200 }}" alt="{{ section.settings.heading | t | escape }}" loading="lazy" width="1200" height="900"></div>
+      {%- endif -%}
+      <div class="band__copy">
+        {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | t | escape }}</p>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2 class="h1">{{ section.settings.heading | t | escape }}</h2>{%- endif -%}
+        <div class="rte">{{ section.settings.text | t }}</div>
+        {%- if section.settings.button_label != blank -%}<a class="button button--lg" href="{{ section.settings.button_link | default: routes.all_products_collection_url | escape }}">{{ section.settings.button_label | t | escape }}</a>{%- endif -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'custom_liquid' -%}<div id="Block-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>{%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Image with text",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Badge",
+      "default": "How we teach"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Filmed at the bench, close up"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Content",
+      "default": "<p>Watch every step from the teacher's point of view, pause when you need to and try it again.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "See courses"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with text",
+      "settings": {
+        "eyebrow": "How we teach",
+        "heading": "Filmed at the bench, close up",
+        "text": "<p>Watch every step from the teacher's point of view, pause when you need to and try it again.</p>",
+        "button_label": "See courses"
+      }
+    }
+  ]
+}
+{% endschema %}

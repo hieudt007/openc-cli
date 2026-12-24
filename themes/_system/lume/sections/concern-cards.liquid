@@ -1,0 +1,24 @@
+{{ 'sections/concern-cards.css' | asset_url | stylesheet_tag }}
+
+<section class="section-pad lume-concern"><div class="container"><p class="eyebrow">Start here</p><h2>{{ section.settings.heading }}</h2><div class="lume-concern__grid">
+{% assign concerns = 'Dark spots|essence-mascara-lash-princess,Dryness|olay-ultra-moisture-shea-butter-body-wash,Breakouts|attitude-super-leaves-hand-soap,Dullness|red-lipstick' | split: ',' %}{% for item in concerns %}{% assign parts = item | split: '|' %}{% assign concern_product = all_products[parts[1]] %}<a class="lume-concern__card" href="/collections/face">{% if concern_product.featured_image %}<img src="{{ concern_product.featured_image }}" alt="" loading="lazy">{% endif %}<span>{{ parts[0] }}</span><b>+</b></a>{% endfor %}
+</div></div></section>
+
+{% schema %}
+{
+  "name": "Shop by concern",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by concern"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop by concern"
+    }
+  ]
+}
+{% endschema %}

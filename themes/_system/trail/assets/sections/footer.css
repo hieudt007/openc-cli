@@ -1,0 +1,21 @@
+.foot { margin-top: var(--gap-section); background: var(--color-deep); color: var(--color-on-deep); font-size: var(--font-size-sm); --color-border: color-mix(in srgb, var(--color-on-deep) 18%, transparent); }
+.foot__grid { display: grid; gap: var(--space-2); padding-block: var(--space-10) var(--space-6); }
+@media (min-width: 750px) { .foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); } }
+@media (min-width: 1000px) { .foot__grid { grid-template-columns: 1.4fr 1fr 1fr 1fr 1.3fr; padding-block: var(--space-16) var(--space-10); } }
+.foot__col { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.foot__brand { padding-bottom: var(--space-4); }
+.foot__name { font-family: var(--token-font-heading); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
+.foot__muted { color: var(--color-on-deep-muted); }
+.foot__phone { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
+.foot__heading { display: flex; align-items: center; justify-content: space-between; min-height: var(--control-height); font-weight: var(--font-weight-bold); }
+.foot__menu { gap: 0; }
+.foot__link { display: inline-flex; align-items: center; min-height: var(--control-height-sm); color: var(--color-on-deep-muted); }
+.foot__link:hover { color: var(--color-on-deep); text-decoration: underline; }
+@media (min-width: 750px) { .foot__menu > summary { pointer-events: none; } .foot__menu > summary .icon { display: none; } }
+.foot__form { display: flex; flex-direction: column; gap: var(--space-2); }
+.foot__form input { color: var(--color-text); }
+.foot__form p:empty { display: none; }
+.foot__social { display: flex; flex-wrap: wrap; gap: var(--space-2); grid-column: 1 / -1; }
+.foot__base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-5); border-top: var(--border-hairline); color: var(--color-on-deep-muted); font-size: var(--font-size-xs); }
+.foot__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.foot__tools select, .foot__tools .ui-select__trigger { color: var(--color-text); }

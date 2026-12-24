@@ -1,0 +1,18 @@
+.sbar { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); background: var(--color-background); box-shadow: 0 -8px 24px color-mix(in srgb, var(--color-text) 10%, transparent); transform: translateY(110%); visibility: hidden; transition: transform var(--duration-medium) var(--ease-out-expo), visibility var(--duration-medium); }
+.sbar[data-visible="true"] { transform: none; visibility: visible; }
+.sbar__row { display: flex; align-items: center; gap: var(--space-4); padding-block: var(--space-3) max(var(--space-3), env(safe-area-inset-bottom)); }
+.sbar__info { display: none; align-items: center; gap: var(--space-3); min-width: 0; margin-right: auto; }
+.sbar__img { width: 3.5rem; height: 2.75rem; object-fit: cover; border-radius: var(--radius-sm); }
+.sbar__text { min-width: 0; }
+.sbar__title { font-weight: var(--font-weight-semibold); font-size: var(--font-size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26.25rem; }
+.sbar__rating { display: flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); }
+.sbar__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin-right: auto; line-height: var(--line-height-snug); }
+.sbar__price .muted { flex-basis: 100%; font-size: var(--font-size-xs); }
+.sbar__qty { display: none; }
+.sbar__sheet-title { margin-bottom: var(--space-4); padding-right: var(--space-10); }
+.sbar__dates { display: flex; flex-direction: column; gap: var(--space-2); }
+.sbar__date { justify-content: space-between; }
+@media (min-width: 750px) { .sbar__info { display: flex; } .sbar__price { margin-right: 0; } .sbar__info + .sbar__price { margin-left: auto; } .sbar__qty { display: inline-flex; } .sbar--no-desktop { display: none; } }
+@media (max-width: 749px) { .sbar--no-mobile { display: none; } .sbar__cta { min-width: 10rem; } }
+body[data-sticky-cart-visible="true"] { padding-bottom: calc(var(--space-1) * 19); }
+body[data-sticky-cart-visible="true"] floating-contact { bottom: calc(var(--space-1) * 22); }

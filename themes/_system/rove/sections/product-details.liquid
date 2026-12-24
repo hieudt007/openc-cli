@@ -1,0 +1,153 @@
+{{ 'sections/product-details.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: product-details.liquid (Product content & specs)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (12): block.shopify_attributes, block.type, product.description, product.metafields.custom.faq, product.metafields.custom.faq.value, product.metafields.custom.specs, product.metafields.custom.specs.value, product.tags, product.tags.size, routes.search_url, section.blocks, section.id
+  Local assigns in source (2): first_panel, first_tab
+  Content settings (0): -
+  Block description (1): heading[text]
+  Block specs (1): heading[text]
+  Block faq (1): heading[text]
+  Block collapsible_tab (3): heading[text], content[richtext], open_by_default[checkbox]
+  Block tags (1): heading[text]
+  Block custom_liquid (2): heading[text], custom_liquid[liquid]
+  data-* hooks (6): data-button-hover-override, data-reveal, data-reveal-override, data-tab-panel, data-tab-trigger, data-tabs-root
+  Custom elements (1): product-tabs
+  IDs to emit (0): -
+  API endpoints (1): /search
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Blocks (code EVERY type, even ones the reference page does not show): description, specs, faq, collapsible_tab, tags, custom_liquid
+{% endcomment %}
+<div class="container section-space details" data-reveal="" data-reveal-override="" data-button-hover-override="">
+  <product-tabs data-tabs-root="">
+  {%- for block in section.blocks -%}
+<div {{ block.shopify_attributes }}>
+{%- case block.type -%}
+{%- when 'description' -%}
+  <details open data-tab-panel=""><summary data-tab-trigger="">{{ block.settings.heading | t }}</summary>{{ product.description }}</details>
+{%- when 'specs' -%}
+  {%- assign specs = product.metafields.custom.specs.value | default: product.metafields.custom.specs -%}
+  {%- if specs != blank -%}<details data-tab-panel=""><summary data-tab-trigger="">{{ block.settings.heading | t }}</summary><dl class="info-list">{%- for spec in specs -%}<div><dt>{{ spec.label | default: spec[0] }}</dt><dd>{{ spec.value | default: spec[1] }}</dd></div>{%- endfor -%}</dl></details>{%- endif -%}
+{%- when 'faq' -%}
+  {%- assign faq = product.metafields.custom.faq.value | default: product.metafields.custom.faq -%}
+  {%- if faq != blank -%}<details data-tab-panel=""><summary data-tab-trigger="">{{ block.settings.heading | t }}</summary>{%- for row in faq -%}<h3>{{ row.question }}</h3><p>{{ row.answer }}</p>{%- endfor -%}</details>{%- endif -%}
+{%- when 'collapsible_tab' -%}
+  <details data-tab-panel=""{% if block.settings.open_by_default %} open{% endif %}><summary data-tab-trigger="">{{ block.settings.heading | t }}</summary>{{ block.settings.content }}</details>
+{%- when 'tags' -%}
+  {%- if product.tags.size > 0 -%}<h2>{{ block.settings.heading | t }}</h2><p>{% for tag in product.tags %}<a class="chip" href="{{ routes.search_url }}?q={{ tag | url_encode }}">{{ tag }}</a> {% endfor %}</p>{%- endif -%}
+{%- when 'custom_liquid' -%}
+  <h2>{{ block.settings.heading | t }}</h2>{{ block.settings.custom_liquid }}
+{%- endcase -%}
+</div>
+{%- endfor -%}
+  </product-tabs>
+  <span hidden data-section="{{ section.id }}"></span>
+</div>
+{% schema %}
+{
+  "name": "Product content & specs",
+  "tag": "section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "description",
+      "name": "Description & Content Blocks",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Product details"
+        }
+      ]
+    },
+    {
+      "type": "specs",
+      "name": "Specifications table",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Specifications"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Product FAQ metafields",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Frequently asked questions"
+        }
+      ]
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "Additional row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Care instructions"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "tags",
+      "name": "Product tags",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Tab label",
+          "default": "Tags"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Tab label",
+          "default": "Custom block"
+        },
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product content & specs",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

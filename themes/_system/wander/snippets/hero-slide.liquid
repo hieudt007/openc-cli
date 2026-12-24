@@ -1,0 +1,24 @@
+{{ 'sections/snippet-hero-slide.css' | asset_url | stylesheet_tag }}
+{%- comment -%} One hero photo slide. Params: block, eager, fallback_image. {%- endcomment -%}
+{%- liquid
+  assign slide_image = block.settings.image | default: fallback_image
+-%}
+<div class="hero-slide" data-banner data-hover="" {{ block.shopify_attributes }}>
+  <picture class="hero-slide__media" data-banner-media>
+    {%- if block.settings.mobile_image != blank -%}<source media="(max-width: 639px)" srcset="{{ block.settings.mobile_image | image_url: width: 900 | escape }}">{%- endif -%}
+    {%- if slide_image != blank -%}
+      <img class="hero-slide__image" src="{{ slide_image | image_url: width: 2000 | escape }}" alt="" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+    {%- else -%}
+      {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+  </picture>
+  <div class="hero-slide__content" data-banner-content>
+    {%- if block.settings.eyebrow != blank -%}<p class="badge">{{ block.settings.eyebrow | t | escape }}</p>{%- endif -%}
+    {%- if block.settings.heading != blank -%}<h2 class="hero-slide__heading">{{ block.settings.heading | t | escape }}</h2>{%- endif -%}
+    {%- if block.settings.subheading != blank -%}<p class="hero-slide__text">{{ block.settings.subheading | t | escape }}</p>{%- endif -%}
+    <div class="cluster">
+      {%- if block.settings.primary_label != blank -%}<a class="button button--overlay" href="{{ block.settings.primary_link | default: routes.all_products_collection_url | escape }}">{{ block.settings.primary_label | t | escape }}</a>{%- endif -%}
+      {%- if block.settings.secondary_label != blank -%}<a class="button button--overlay-ghost" href="{{ block.settings.secondary_link | default: routes.collections_url | escape }}">{{ block.settings.secondary_label | t | escape }}</a>{%- endif -%}
+    </div>
+  </div>
+</div>

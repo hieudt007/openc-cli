@@ -1,0 +1,90 @@
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign sf = search.filters.first
+  assign has_search_price_filter = false
+  if sf and search.performed
+    assign has_search_price_filter = true
+  endif
+-%}
+<div class="listing search-page section-pad" data-reveal data-reveal-override="" data-card-hover-override="" data-button-hover-override="">
+  <div class="container">
+    <header class="listing__head">
+      <h1 class="display">{{ 'Search courses' | t }}</h1>
+      <form class="search-page__form" action="{{ routes.search_url }}" method="get" role="search">
+        <label class="sr-only" for="SearchInput-{{ section.id }}">{{ 'Search courses' | t }}</label>
+        <input class="field__input field__input--lg" id="SearchInput-{{ section.id }}" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'What do you want to learn?' | t }}">
+        <button type="submit" class="button button--lg">{% icon 'search' %}<span class="search-page__submit-label">{{ 'Search' | t }}</span></button>
+      </form>
+    </header>
+    {%- if search.performed -%}
+      <collection-facets class="listing__toolbar">
+        <div class="listing__filters cluster">
+          {%- if has_search_price_filter -%}
+            <div class="filter-popover" data-filter-popover>
+              <button type="button" class="button button--sm button--muted" data-filter-toggle aria-expanded="false" aria-controls="SearchPrice-{{ section.id }}">{% icon 'filter' %}{{ 'Price' | t }}{% if sf.min_value.value != blank or sf.max_value.value != blank %}<span class="badge badge--success">1</span>{% endif %}</button>
+              <div class="listing__panel" id="SearchPrice-{{ section.id }}" data-filter-panel hidden>
+                <form class="stack--component" data-price-filter-form>
+                  <div class="listing__range">
+                    <label class="field"><span class="field__label">{{ 'From' | t }} (₫)</span><input class="field__input" type="number" inputmode="numeric" min="0" step="1000" value="{{ sf.min_value.value | escape }}" data-price-min></label>
+                    <label class="field"><span class="field__label">{{ 'To' | t }} (₫)</span><input class="field__input" type="number" inputmode="numeric" min="0" step="1000" value="{{ sf.max_value.value | escape }}" data-price-max></label>
+                  </div>
+                  <button type="submit" class="button button--sm">{{ 'Show courses' | t }}</button>
+                </form>
+              </div>
+            </div>
+            {%- if sf.min_value.value != blank or sf.max_value.value != blank -%}
+              <a class="link" href="{{ sf.url_to_remove | default: routes.search_url | escape }}">{{ 'Clear price' | t }}</a>
+            {%- endif -%}
+          {%- endif -%}
+          <p class="listing__count tabular-nums" role="status">{{ search.results_count | default: 0 }} {{ 'results for' | t }} “{{ search.terms | escape }}”</p>
+        </div>
+      </collection-facets>
+    {%- endif -%}
+    {%- if search.performed and search.results_count > 0 -%}
+      {%- paginate search.results by 12 -%}
+        <div class="listing__grid" data-paginated-grid>
+          {%- for item in search.results -%}
+            {%- if item.object_type == 'article' or item.object_type == 'page' -%}
+              <a class="search-page__row link" href="{{ item.url | escape }}">{{ item.title | escape }}</a>
+            {%- else -%}
+              <div>{% render 'product-card', product: item %}</div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        {% render 'pagination', paginate: paginate %}
+      {%- endpaginate -%}
+    {%- else -%}
+      <div class="empty-state">
+        {%- if search.performed -%}
+          <h2 class="h3">{{ 'Nothing found' | t }}</h2>
+          <p class="muted">{{ 'Check the spelling or try a shorter keyword, such as a skill or a teacher.' | t }}</p>
+        {%- else -%}
+          <p class="muted">{{ 'Type a skill, a topic or a teacher name to find a course.' | t }}</p>
+        {%- endif -%}
+        <a class="button" href="{{ routes.all_products_collection_url }}">{{ 'See all courses' | t }}</a>
+        {%- if pages.size > 0 -%}
+          <ul class="search-page__help cluster">
+            {%- for help_page in pages limit: 3 -%}
+              <li><a class="link" href="{{ help_page.url | escape }}">{{ help_page.title | escape }}</a></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

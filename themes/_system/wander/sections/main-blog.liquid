@@ -1,0 +1,48 @@
+{{ 'sections/main-blog.css' | asset_url | stylesheet_tag }}
+{{ 'sections/listing-shared.css' | asset_url | stylesheet_tag }}
+<div class="container section-pad listing main-blog" data-section-type="main-blog" data-reveal-override="inherit" data-button-hover-override="inherit" data-card-hover-override="inherit">
+  <header class="listing__head" data-reveal>
+    <h1 class="h1">{{ section.settings.heading | default: blog.title | t | escape }}</h1>
+    <p class="listing__lead">{{ 'Tips and stories from our guides.' | t }}</p>
+  </header>
+  {%- if blog.articles.size > 0 -%}
+    {%- paginate blog.articles by 9 -%}
+      <div class="grid-3 listing__grid main-blog__grid" data-paginated-grid>
+        {%- for article in blog.articles -%}
+          {% render 'listing-post-card', article: article, show_image: true, show_date: true, show_excerpt: true %}
+        {%- endfor -%}
+      </div>
+      {% render 'pagination', paginate: paginate %}
+    {%- endpaginate -%}
+  {%- else -%}
+    <div class="empty-state">
+      <span class="icon icon--lg">{% icon 'compass' %}</span>
+      <h2 class="h3">{{ 'No stories yet' | t }}</h2>
+      <p>{{ 'Our guides are still writing. Browse the tours in the meantime.' | t }}</p>
+      <a class="button" href="{{ routes.root_url | default: '/' | escape }}">{{ 'Back to home' | t }}</a>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Fallback heading",
+      "default": "Journal"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog posts",
+      "settings": {
+        "heading": "Journal"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,78 @@
+{{ 'sections/main-blog.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-blog.liquid (Blog posts)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (9): article.excerpt, article.image, article.published_at, article.title, article.url, blog.articles, blog.articles.size, blog.title, routes.root_url
+  Local assigns in source (0): -
+  Content settings (1): heading[text]
+  data-* hooks (7): data-button-hover-override, data-card-hover-override, data-card-media, data-paginated-grid, data-product-card, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (1): pagination
+{% endcomment %}
+<div class="pn-blog" data-reveal data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
+  <div class="container">
+    <nav class="eyebrow pn-blog__crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url | escape }}">Home</a> <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ blog.title | escape }}</span>
+    </nav>
+    <h1 class="pn-blog__title">/{{ section.settings.heading | default: blog.title | downcase | escape }}</h1>
+    <p class="pn-blog__count tabular-nums">{{ blog.articles.size }} {% if blog.articles.size == 1 %}story{% else %}stories{% endif %}</p>
+    {%- if blog.articles.size > 0 -%}
+      <div class="pn-blog__grid" data-paginated-grid>
+        {%- for article in blog.articles -%}
+
+        <article class="pn-post" data-product-card>
+          <a class="pn-post__media" href="{{ article.url | escape }}" data-card-media aria-label="{{ article.title | escape }}">
+            {%- if article.image -%}
+              <img src="{{ article.image | image_url: width: 720 }}" alt="" width="720" height="720" loading="lazy">
+            {%- else -%}
+              <span class="pn-post__placeholder" aria-hidden="true">{{ article.title | slice: 0 | downcase | escape }}</span>
+            {%- endif -%}
+          </a>
+          <p class="pn-post__date">{{ article.published_at | date: '%B %d, %Y' }}</p>
+          <h3 class="pn-post__title"><a href="{{ article.url | escape }}">{{ article.title | escape }}</a></h3>
+          <p class="pn-post__excerpt">{{ article.excerpt | strip_html | truncate: 120 | escape }}</p>
+        </article>
+
+        {%- endfor -%}
+      </div>
+      {% paginate blog.articles by 12 %}{% render 'pagination', paginate: paginate %}{% endpaginate %}
+    {%- else -%}
+      <div class="pn-empty">
+        <h2>no stories yet</h2>
+        <p>The journal is being written. Meanwhile, the shelves are full.</p>
+        <a class="button" href="/collections/all">Shop all products</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Fallback heading",
+      "default": "Journal"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog posts",
+      "settings": {
+        "heading": "Journal"
+      }
+    }
+  ]
+}
+{% endschema %}

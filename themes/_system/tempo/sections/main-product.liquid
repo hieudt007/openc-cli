@@ -260,7 +260,8 @@
                         {%- endif -%}
                       </legend>
                       <div class="tempo-pdp__values{% if is_size %} tempo-pdp__values--size{% endif %}{% if is_colour %} tempo-pdp__values--colour{% endif %}">
-                        {%- for value in option.values -%}
+                        {%- for option_value in option.values -%}
+                          {%- assign value = option_value.value | default: option_value -%}
                           {%- liquid
                             assign value_available = false
                             assign swatch_src = ''
@@ -748,7 +749,8 @@
                 <legend><span>{{ option.name }}{% if is_colour and option.selected_value != blank %} — {{ option.selected_value }}{% endif %}</span>
                   {%- if is_size -%}<button type="button" class="tempo-pdp__size-guide" data-modal-open="SizeGuideModal">Size Guide</button>{%- endif -%}</legend>
                 <div class="tempo-pdp__values{% if is_size %} tempo-pdp__values--size{% endif %}{% if is_colour %} tempo-pdp__values--colour{% endif %}">
-                  {%- for value in option.values -%}
+                  {%- for option_value in option.values -%}
+                    {%- assign value = option_value.value | default: option_value -%}
                     <label class="tempo-pdp__value">
                       <input type="radio" name="{{ opt_id }}" value="{{ value | escape }}"{% if is_size == false and option.selected_value == value %} checked{% endif %}>
                       {%- if is_colour -%}<span class="tempo-pdp__swatch tempo-pdp__swatch--text">{{ value }}</span>{%- else -%}<span>{{ value }}</span>{%- endif -%}

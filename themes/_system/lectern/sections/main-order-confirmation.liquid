@@ -1,0 +1,113 @@
+{{ 'sections/main-order-confirmation.css' | asset_url | stylesheet_tag }}
+<div class="done section-pad" data-layout-mode="focused" data-reveal="visible" data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
+  <div class="container container--narrow stack--block">
+    <header class="done__head stack--component">
+      <span class="done__check">{% icon 'check-circle' %}</span>
+      <h1 class="h1">{{ section.settings.heading | default: 'Enrolment received' | t | escape }}</h1>
+      <p class="muted">{{ section.settings.subheading | default: 'Thank you. Your course appears in My courses once your payment is confirmed.' | t | escape }}</p>
+      <p class="cluster">
+        {%- if order.name != blank or order.order_number != blank -%}<span class="badge badge--lg">{{ order.name | default: order.order_number | escape }}</span>{%- endif -%}
+        {%- if order.financial_status == 'paid' -%}<span class="badge badge--lg badge--success">{{ 'Paid' | t }}</span>
+        {%- elsif order.financial_status == 'pending' -%}<span class="badge badge--lg badge--warning">{{ 'Payment pending' | t }}</span>
+        {%- elsif order.financial_status != blank -%}<span class="badge badge--lg">{{ order.financial_status | escape }}</span>{%- endif -%}
+      </p>
+      <div class="cluster done__actions">
+        <a class="button button--lg" href="{{ routes.account_url | escape }}#courses">{{ 'Go to My courses' | t }}</a>
+        <a class="button button--lg button--ghost" href="{{ routes.all_products_collection_url | escape }}">{{ 'Browse more courses' | t }}</a>
+      </div>
+    </header>
+
+    {%- if paymentInstructionHtml != blank -%}
+      <div class="done__block rte" data-order-payment-instructions>{{ paymentInstructionHtml }}</div>
+    {%- endif -%}
+
+    {%- if downloadableItems.size > 0 -%}
+      <div class="done__block" data-order-downloads>
+        <h2 class="h4">{{ 'Your course files' | t }}</h2>
+        {%- for dl in downloadableItems -%}
+          {%- assign dl_href = dl.downloadUrl | default: dl.url -%}
+          <div class="done__row">
+            <div>
+              <p>{{ dl.title | default: dl.name | escape }}</p>
+              {%- if dl.licenseKey != blank -%}<p class="cluster"><code>{{ dl.licenseKey | escape }}</code><button type="button" class="button button--sm button--ghost" data-copy-text="{{ dl.licenseKey | escape }}">{% icon 'copy' %}{{ 'Copy' | t }}</button></p>{%- endif -%}
+            </div>
+            {%- if dl_href != blank -%}<a class="button button--sm button--outline" href="{{ dl_href | escape }}">{{ 'Download' | t }}</a>{%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if order != blank -%}
+      <div class="done__block">
+        <h2 class="h4">{{ 'Your enrolment' | t }}</h2>
+        {%- for line in order.line_items -%}
+          <div class="done__row">
+            <p>{{ line.title | escape }} <span class="muted tabular-nums">&times; {{ line.quantity }}</span></p>
+            <span class="tabular-nums">{{ line.line_price | default: line.price | money }}</span>
+          </div>
+        {%- endfor -%}
+        <dl class="done__totals">
+          {%- if order.total_discounts > 0 -%}
+            <div><dt>{{ 'Subtotal' | t }}</dt><dd>{{ order.subtotal_price | money }}</dd></div>
+            <div><dt>{{ 'Discount' | t }}</dt><dd>-{{ order.total_discounts | money }}</dd></div>
+          {%- endif -%}
+          {%- if order.total_shipping_price > 0 -%}<div><dt>{{ 'Delivery fee' | t }}</dt><dd>{{ order.total_shipping_price | money }}</dd></div>{%- endif -%}
+          <div class="done__total"><dt>{{ 'Total' | t }}</dt><dd>{{ order.total_price | money }}</dd></div>
+        </dl>
+      </div>
+      {%- if pickupStore != blank -%}
+        <div class="done__block"><h2 class="h4">{{ 'Class location' | t }}</h2><p>{{ pickupStore.name | escape }}</p><p class="muted">{{ pickupStore.address | escape }}</p></div>
+      {%- elsif order.shipping_address != blank -%}
+        <div class="done__block">
+          <h2 class="h4">{{ 'Your details' | t }}</h2>
+          <p>{{ order.shipping_address.name | escape }}</p>
+          <p class="muted">{{ order.shipping_address.phone | escape }}</p>
+          <p class="muted">{{ order.shipping_address.address1 | escape }}{% if order.shipping_address.province != blank %}, {{ order.shipping_address.province | escape }}{% endif %}</p>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+  {%- if section.settings.show_upsells and upsellProducts.size > 0 -%}
+    <div class="container done__more stack--block">
+      <h2 class="h3">{{ 'You might also like' | t }}</h2>
+      <div class="grid-3">{%- for prod in upsellProducts limit: 3 -%}{% render 'product-card', product: prod %}{%- endfor -%}</div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Order confirmation",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Enrolment received"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Message",
+      "default": "Thank you. Your course appears in My courses once your payment is confirmed."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_upsells",
+      "label": "Show recommended courses",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Order confirmation",
+      "settings": {
+        "heading": "Enrolment received",
+        "subheading": "Thank you. Your course appears in My courses once your payment is confirmed.",
+        "show_upsells": true
+      }
+    }
+  ]
+}
+{% endschema %}

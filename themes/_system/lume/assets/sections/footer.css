@@ -1,0 +1,33 @@
+
+.lume-footer{background:var(--color-beige);padding-block:var(--space-12) var(--space-8)}
+/* Round8 judge (ff208): serif Title Case heading clashed with the sans
+   sentence-case headings everywhere else. Same heading font/case now. */
+.lume-footer h2{font-family:var(--token-font-heading);font-style:normal;font-size:clamp(var(--font-size-3xl),5vw,var(--font-size-4xl));margin-bottom:var(--space-12)}
+.lume-footer__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-10)}
+.lume-footer__grid>div{display:grid;align-content:start;gap:var(--space-3)}
+.lume-footer h3{font-size:var(--font-size-sm);text-transform:uppercase;letter-spacing:var(--tracking-caps);margin-bottom:var(--space-2)}
+.lume-footer__social{display:flex;gap:var(--space-3)}
+.lume-footer__social img{width:var(--icon-md);height:var(--icon-md)}
+.lume-footer__bottom{display:flex;justify-content:space-between;gap:var(--space-6);flex-wrap:wrap;border-top:var(--border-hairline) solid var(--token-border);margin-top:var(--space-12);padding-top:var(--space-6);color:var(--token-text-secondary);font-size:var(--font-size-sm)}
+@media(max-width:749px){.lume-footer__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lume-footer h2{font-style:normal}.lume-footer__bottom a[aria-label="Back to top"]{display:grid;place-items:center;width:2.75rem;height:2.75rem;border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-full)}
+.lume-footer__bottom{align-items:center}.lume-footer__bottom button{padding:0;text-decoration:underline;text-underline-offset:.25em}
+.lume-footer__bottom button{text-decoration:none}.lume-footer__bottom a[aria-label="Back to top"]{border-color:var(--token-text);color:var(--token-text)}
+.lume-footer__news{display:flex;gap:var(--space-3);align-items:end;margin-top:var(--space-5);max-width:var(--modal-width-sm)}.lume-footer__news label{display:grid;gap:var(--space-2);flex:1;font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold)}.lume-footer__news input{padding:var(--space-3) var(--space-4);border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-full);background:rgb(var(--color-background))}
+/* Shared-chrome fix: --max-w-md token does not exist, so the form stretched
+   full width and sat on the column headings. Cap it, give the grid clear
+   space below the form, and keep Join inside the row on mobile. */
+.lume-footer h2{margin-bottom:var(--space-5)}
+.lume-footer__news{margin:0 0 var(--space-12);max-width:var(--modal-width-sm)}
+.lume-footer__news label{min-width:0}
+.lume-footer__news input{width:100%;min-width:0;min-height:var(--target-touch-md)}
+.lume-footer__news button{flex:none}
+.lume-footer__bottom a[aria-label="Back to top"]{margin-left:auto;flex:none}
+@media(max-width:749px){.lume-footer{padding-block:var(--space-12) var(--space-6)}.lume-footer__news{gap:var(--space-2)}.lume-footer__bottom{gap:var(--space-4) var(--space-5);margin-top:var(--space-10)}}
+
+
+/* Round7 judge (dab1, every page): the Join pill (button--sm, 2.25rem)
+   was shorter than the email input (2.75rem). Pin both to the same fixed
+   height so their tops and bottoms line up in the end-aligned row. */
+.lume-footer__news input{height:var(--target-touch-md);min-height:var(--target-touch-md)}
+.lume-footer__news button{height:var(--target-touch-md);min-height:var(--target-touch-md);padding-block:0}

@@ -1,0 +1,16 @@
+.shelf__slider { display: flex; flex-direction: column; gap: var(--gap-block); min-width: 0; }
+.shelf__slider [data-slider-viewport] { width: 100%; overflow: hidden; }
+.shelf__item { min-width: 0; }
+.shelf--grid .shelf__track { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-5); row-gap: var(--space-6); }
+.shelf--carousel .shelf__track { display: flex; }
+.shelf--carousel .shelf__item { flex: 0 0 85%; height: auto; }
+.shelf__controls { display: flex; align-items: center; justify-content: center; gap: var(--gap-component); }
+.shelf__dots { display: flex; justify-content: center; gap: var(--gap-micro); width: auto; }
+.shelf__dots .swiper-pagination-bullet { margin: 0; }
+.shelf__dots .swiper-pagination-bullet-active { background: var(--color-primary); }
+.shelf__more { display: flex; justify-content: center; margin-top: var(--space-10); }
+@media (min-width: 768px) {
+  .shelf--grid .shelf__track { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-12); }
+  .shelf--carousel .shelf__item { flex-basis: 48%; }
+}
+@media (min-width: 1440px) { .shelf--grid .shelf__track { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

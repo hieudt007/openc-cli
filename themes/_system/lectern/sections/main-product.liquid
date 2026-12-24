@@ -1,0 +1,605 @@
+{{ 'sections/main-product.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign custom = product.metafields.custom
+  assign current_variant = product.selected_or_first_available_variant
+  assign main_media = product.featured_image
+  assign zoom_mode = section.settings.image_zoom | default: 'lightbox'
+  assign product_form_id = 'product-form-' | append: section.id
+  assign can_buy = true
+  if product.available == false or current_variant.available == false
+    assign can_buy = false
+  endif
+  if current_variant == nil and product.stock == 0
+    assign can_buy = false
+  endif
+  assign multi = true
+  if product.has_only_default_variant or product.variants.size < 2
+    assign multi = false
+  endif
+  assign intro = custom.intro_video
+-%}
+<div class="course section-pad" data-pdp-section data-product-root data-product-id="{{ product.id }}" data-reveal data-reveal-override="" data-banner data-banner-hover-override="" data-button-hover-override="">
+  <div class="container">
+    <a class="course__back" href="{{ routes.root_url }}collections/all">{% icon 'arrow-left' %}{{ 'All courses' | t }}</a>
+    <div class="course__grid">
+      <div class="course__media">
+        <product-gallery data-zoom-mode="{{ zoom_mode }}">
+          <script type="application/json" data-gallery-images>[{%- for image in product.images -%}{"src":{{ image | image_url: width: 1600 | json }},"thumb":{{ image | image_url: width: 200 | json }},"alt":{{ product.title | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]</script>
+          <div class="course__player media-frame" data-gallery-main data-banner-media>
+            {%- if main_media -%}
+              <img src="{{ main_media | image_url: width: 1280 }}" data-src="{{ main_media }}" data-zoom-src="{{ main_media | image_url: width: 1600 }}" alt="{{ product.title | escape }}" width="1280" height="800">
+            {%- endif -%}
+            <button type="button" class="icon-button icon-button--overlay course__zoom" data-gallery-zoom-btn aria-label="{{ 'View larger' | t }}">{% icon 'zoom-in' %}</button>
+            {%- if intro -%}
+              <button type="button" class="course__play" data-modal-open="IntroVideoModal">
+                <span class="course__play-disc">{% icon 'play' %}</span>
+                <span class="course__play-label">{{ 'Watch the introduction' | t }}</span>
+              </button>
+            {%- endif -%}
+          </div>
+            {%- if zoom_mode == 'lightbox' -%}{% render 'product-zoom-modal' %}{%- endif -%}
+          {%- if product.images.size > 1 -%}
+            <div class="course__thumbs">
+              {%- for image in product.images -%}
+                <button type="button" class="course__thumb media-frame" data-gallery-thumb data-src="{{ image | image_url: width: 1280 }}" data-zoom-src="{{ image | image_url: width: 1600 }}" aria-label="{{ 'View image' | t }} {{ forloop.index }}"><img src="{{ image | image_url: width: 200 }}" alt=""></button>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </product-gallery>
+        <ul class="course__facts">
+          {%- if custom.lesson_count -%}<li>{% icon 'image' %}<span><span class="tabular-nums">{{ custom.lesson_count }}</span> {{ 'lessons' | t }}</span></li>{%- endif -%}
+          {%- if custom.duration -%}<li>{% icon 'clock' %}<span>{{ custom.duration | escape }}</span></li>{%- endif -%}
+          {%- if custom.language -%}<li>{% icon 'globe' %}<span>{{ custom.language | escape }}</span></li>{%- endif -%}
+        </ul>
+      </div>
+
+      <div class="course__info{% if section.settings.enable_sticky_info %} course__info--sticky{% endif %}">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+          {%- when 'vendor' -%}
+            {%- if product.vendor or product.brand -%}
+              <p class="course__row muted" {{ block.shopify_attributes }}>
+                {%- if block.settings.show_label -%}{{ 'Taught at' | t }} {% endif -%}
+                {%- if product.brand -%}<a class="link" href="{{ product.brand.url }}">{{ product.brand.title | escape }}</a>{%- else -%}<a class="link" href="{{ routes.search_url }}?q={{ product.vendor | url_encode }}">{{ product.vendor | escape }}</a>{%- endif -%}
+              </p>
+            {%- endif -%}
+          {%- when 'category' -%}
+            {%- if product.collections.size > 0 -%}
+              <p class="course__row cluster" {{ block.shopify_attributes }}>
+                <a class="badge badge--success" href="{{ product.collections.first.url }}">{{ product.collections.first.title | escape }}</a>
+              </p>
+            {%- endif -%}
+          {%- when 'title' -%}
+            <div class="course__row" {{ block.shopify_attributes }}>
+              <h1 class="course__title">{{ product.title | escape }}</h1>
+              {%- if block.settings.show_vendor and product.vendor -%}<p class="muted">{{ product.vendor | escape }}</p>{%- endif -%}
+              {%- if custom.instructor -%}
+                <p class="course__teacher">{{ 'Taught by' | t }} <a class="course__teacher-name" href="#instructor">{{ custom.instructor | escape }}</a><span class="muted">{{ custom.instructor_title | escape }}</span></p>
+              {%- endif -%}
+            </div>
+          {%- when 'rating' -%}
+            {%- liquid
+              assign rating_value = product.metafields.reviews.rating.value | default: product.avgRating
+              assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size
+            -%}
+            {%- if rating_count > 0 or block.settings.show_zero_rating -%}
+              <a class="course__row course__rating tabular-nums" href="#reviews" {{ block.shopify_attributes }}>{% icon 'star' %}<strong>{{ rating_value }}</strong><span class="muted">{{ rating_count }} {{ 'reviews' | t }}</span></a>
+            {%- endif -%}
+          {%- when 'price' -%}
+            <div class="course__row course__price" {{ block.shopify_attributes }}>
+              <span class="price course__price-now" data-pdp-price>{{ current_variant.price | default: product.price | money }}</span>
+              <s class="price-compare" data-pdp-compare {% unless product.compare_at_price > product.price %}hidden{% endunless %}>{{ product.compare_at_price | money }}</s>
+              {%- if product.compare_at_price > product.price -%}
+                {%- assign off = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price | round -%}
+                <span class="badge badge--success">{{ 'Save' | t }} {{ off }}%</span>
+              {%- endif -%}
+              {%- if product.isFlashSale and product.flashSaleEndTime -%}
+                <span class="course__flash tabular-nums">{{ 'Offer ends in' | t }} <span data-flash-countdown="{{ product.flashSaleEndTime }}"></span></span>
+              {%- endif -%}
+              {%- if product.flashSaleItem.quantityLimit -%}
+                <span class="muted">{{ product.flashSaleItem.soldQuantity }}/{{ product.flashSaleItem.quantityLimit }} {{ 'enrolled' | t }}</span>
+              {%- endif -%}
+              {%- if block.settings.show_tax_note -%}<span class="course__note muted">{{ 'Taxes included.' | t }}</span>{%- endif -%}
+            </div>
+          {%- when 'sku' -%}
+            {%- if current_variant.sku or product.sku or block.settings.show_when_empty -%}
+              <p class="course__row muted" {{ block.shopify_attributes }}>{{ 'Course code' | t }}: <span data-pdp-sku>{{ current_variant.sku | default: product.sku | default: '—' | escape }}</span></p>
+            {%- endif -%}
+          {%- when 'inventory' -%}
+            <p class="course__row course__stock" {{ block.shopify_attributes }} data-pdp-stock data-stock-state="{% if can_buy %}in{% else %}out{% endif %}" data-instock-label="{{ 'Seats available' | t }}" data-soldout-label="{{ 'Class full' | t }}" data-low-label="{{ 'Seats left:' | t }}" data-low-threshold="5">
+              {%- if can_buy -%}{{ 'Seats available' | t }}{%- else -%}{{ 'Class full' | t }}{%- endif -%}
+            </p>
+          {%- when 'short_description' -%}
+            {%- if product.excerpt -%}<p class="course__row muted" {{ block.shopify_attributes }}>{{ product.excerpt | escape }}</p>{%- endif -%}
+          {%- when 'variant_picker' -%}
+            {%- if multi -%}
+              <variant-picker class="course__row course__cohorts" {{ block.shopify_attributes }} data-cohort-picker>
+                <script type="application/json">{{ product.variants | json }}</script>
+                {%- for option in product.options_with_values -%}
+                  {%- assign opt_id = section.id | append: '-' | append: forloop.index -%}
+                  {%- assign opt_index = forloop.index0 -%}
+                  <fieldset class="course__cohort" data-option-group>
+                    <legend class="field__label">{% if option.name == 'Lớp' or option.name == 'Class' %}{{ 'Choose your class' | t }}{% else %}{{ option.name | escape }}{% endif %}</legend>
+                    {%- for value in option.values -%}
+                      {%- assign label = value.value | default: value -%}
+                      {%- assign open_seats = false -%}
+                      {%- for variant in product.variants -%}
+                        {%- if variant.options[opt_index] == label and variant.available -%}{%- assign open_seats = true -%}{%- endif -%}
+                      {%- endfor -%}
+                      <input class="sr-only" type="radio" id="{{ opt_id }}-{{ forloop.index }}" name="option-{{ opt_id }}" value="{{ label | escape }}" {% unless open_seats %}disabled{% endunless %}>
+                      <label class="chip" for="{{ opt_id }}-{{ forloop.index }}">{{ label | escape }}{% unless open_seats %}<span class="sr-only"> {{ 'Class full' | t }}</span>{% endunless %}</label>
+                    {%- endfor -%}
+                  </fieldset>
+                {%- endfor -%}
+                <p class="course__choose" data-choose-message role="alert" hidden>{{ 'Please choose a class first.' | t }}</p>
+              </variant-picker>
+            {%- endif -%}
+          {%- when 'quantity_selector' -%}
+            <div class="course__row field" {{ block.shopify_attributes }}>
+              <span class="field__label">{{ 'Seats' | t }}</span>
+              <quantity-input>
+                <button type="button" data-qty-step="-1" aria-label="{{ 'Decrease quantity' | t }}">{% icon 'minus' %}</button>
+                <input type="number" name="quantity" value="1" min="1" form="{{ product_form_id }}" aria-label="{{ 'Seats' | t }}">
+                <button type="button" data-qty-step="1" aria-label="{{ 'Increase quantity' | t }}">{% icon 'plus' %}</button>
+              </quantity-input>
+            </div>
+          {%- when 'buy_buttons' -%}
+            <div class="course__row course__buy" {{ block.shopify_attributes }} data-buy-area>
+              <product-form data-buy-now>
+                <form id="{{ product_form_id }}" action="/cart/add" method="post">
+                  <input type="hidden" name="id" value="{{ current_variant.id | default: product.id }}">
+                  <button type="submit" class="button button--lg button--full" data-add-text="{{ 'Enrol now' | t }}" data-soldout-text="{{ 'Class full' | t }}" {% unless can_buy %}disabled{% endunless %}>
+                    {%- if can_buy -%}{{ 'Enrol now' | t }}{%- else -%}{{ 'Class full' | t }}{%- endif -%}
+                  </button>
+                </form>
+              </product-form>
+              {%- if block.settings.show_wishlist -%}
+                <button type="button" class="button button--ghost button--full" data-wishlist-toggle="{{ product.id }}" aria-pressed="false">{% icon 'heart' %}{{ 'Save for later' | t }}</button>
+              {%- endif -%}
+              <p class="course__note muted">{{ 'Pay once. Lessons open in your account after payment.' | t }}</p>
+              {%- if block.settings.show_stock_notify -%}
+                <stock-notify data-variant-id="{{ current_variant.id }}" data-product-id="{{ product.id }}" {% if can_buy %}hidden{% endif %}>
+                  <form class="course__notify" data-stock-notify-form>
+                    <label class="field__label" for="notify-{{ section.id }}">{{ 'Tell me when a seat opens' | t }}</label>
+                    <div class="course__notify-row">
+                      <input class="field__input" id="notify-{{ section.id }}" type="email" placeholder="{{ 'Your email' | t }}" required data-stock-email>
+                      <button type="submit" class="button button--outline" data-stock-submit>{{ 'Notify me' | t }}</button>
+                    </div>
+                    <p class="form-status" data-stock-status></p>
+                  </form>
+                </stock-notify>
+              {%- endif -%}
+            </div>
+            <div class="course__row course__owned" data-owned-area hidden>
+              <p><strong>{{ 'You are enrolled in this course.' | t }}</strong></p>
+              <div class="progress"><span class="progress__bar" data-progress-bar></span></div>
+              <p class="muted tabular-nums" data-progress-text></p>
+              <a class="button button--lg button--full" href="#player">{% icon 'play' %}{{ 'Continue learning' | t }}</a>
+            </div>
+          {%- when 'description' -%}
+            <details class="accordion course__row" {{ block.shopify_attributes }} {% unless block.settings.collapsible %}open{% endunless %}>
+              <summary class="accordion__summary">{{ block.settings.heading | default: 'Description' | t | escape }}{% icon 'chevron-down' %}</summary>
+              <div class="accordion__content rte">{{ product.description }}</div>
+            </details>
+          {%- when 'specs' -%}
+            {%- if product.metafields.custom.specs -%}
+              <div class="course__row" {{ block.shopify_attributes }}>
+                <h2 class="h4">{{ block.settings.heading | t | escape }}</h2>
+                <dl class="course__specs">
+                  {%- for spec in product.metafields.custom.specs.value -%}
+                    {%- assign spec_label = spec.label | default: spec.name -%}
+                    {%- assign spec_value = spec.value -%}
+                    <div><dt>{{ spec_label | escape }}</dt><dd>{{ spec_value | escape }}</dd></div>
+                  {%- endfor -%}
+                </dl>
+              </div>
+            {%- endif -%}
+          {%- when 'faq' -%}
+            {%- if product.metafields.custom.faq -%}
+              <div class="course__row" {{ block.shopify_attributes }}>
+                {%- for item in product.metafields.custom.faq.value -%}
+                  <details class="accordion"><summary class="accordion__summary">{{ item.question | escape }}{% icon 'chevron-down' %}</summary><div class="accordion__content">{{ item.answer | escape }}</div></details>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          {%- when 'collapsible_tab' -%}
+            <details class="accordion course__row" {{ block.shopify_attributes }} {% if block.settings.open_by_default %}open{% endif %}>
+              <summary class="accordion__summary"><span class="cluster">{% if block.settings.icon and block.settings.icon != 'none' %}{% icon block.settings.icon %}{% endif %}{{ block.settings.heading | t | escape }}</span>{% icon 'chevron-down' %}</summary>
+              <div class="accordion__content rte">{{ block.settings.content }}</div>
+            </details>
+          {%- when 'popup' -%}
+            {%- liquid
+              assign modal_id = 'CoursePopup-' | append: block.id
+              assign popup_label = block.settings.text | default: 'Learn more'
+              assign popup_heading = block.settings.heading | default: popup_label
+            -%}
+            <div class="course__row" {{ block.shopify_attributes }}>
+              <button type="button" class="link" data-modal-open="{{ modal_id }}">{{ popup_label | escape }}</button>
+              <ui-modal>
+                <div class="modal" id="{{ modal_id }}" data-overlay aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ popup_heading | escape }}">
+                  <div class="modal__scrim" data-close-overlay></div>
+                  <div class="modal__panel" data-overlay-panel>
+                    <div class="modal__head"><h2 class="h4">{{ popup_heading | escape }}</h2><button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">{% icon 'close' %}</button></div>
+                    <div class="modal__body rte">{{ block.settings.content }}</div>
+                  </div>
+                </div>
+              </ui-modal>
+            </div>
+          {%- when 'text' -%}
+            <p class="course__row cluster" {{ block.shopify_attributes }}>{% if block.settings.icon and block.settings.icon != 'none' %}{% icon block.settings.icon %}{% endif %}{{ block.settings.text | t | escape }}</p>
+          {%- when 'tags' -%}
+            {%- if product.tags.size > 0 -%}
+              <p class="course__row cluster" {{ block.shopify_attributes }}>
+                {%- for tag in product.tags -%}<a class="badge" href="{{ routes.search_url }}?q={{ tag | url_encode }}">{{ tag | escape }}</a>{%- endfor -%}
+              </p>
+            {%- endif -%}
+          {%- when 'complementary' -%}
+            {%- assign gift_handle = product.metafields.custom.giftproduct.value | default: product.metafields.custom.giftproduct -%}
+            {%- assign gift_label = block.settings.heading | default: 'Pairs well with' -%}
+            {%- if product.metafields.custom.cross_sell or gift_handle -%}
+              <div class="course__row" {{ block.shopify_attributes }}>
+                <h2 class="h4">{{ gift_label | escape }}</h2>
+                {%- if gift_handle -%}<a class="link" href="/products/{{ gift_handle | escape }}">{{ 'View course' | t }}</a>{%- endif -%}
+                {%- for item in product.metafields.custom.cross_sell.value -%}<a class="link" href="/products/{{ item | escape }}">{{ 'View course' | t }}</a>{%- endfor -%}
+              </div>
+            {%- endif -%}
+          {%- when 'share' -%}
+            <div class="course__row" {{ block.shopify_attributes }}>
+              <button type="button" class="button button--ghost button--sm" data-share-trigger data-share-title="{{ product.title | escape }}" data-share-url="{{ request.path }}">{% icon 'share' %}{{ block.settings.share_label | default: 'Share' | t | escape }}</button>
+            </div>
+          {%- when 'custom_liquid' -%}
+            <div class="course__row" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+
+  {%- if intro -%}
+    <ui-modal>
+      <div class="modal" id="IntroVideoModal" data-overlay aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ 'Course introduction' | t }}" data-video-modal>
+        <div class="modal__scrim" data-close-overlay></div>
+        <div class="modal__panel modal__panel--wide" data-overlay-panel>
+          <div class="modal__head"><h2 class="h4">{{ 'Course introduction' | t }}</h2><button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">{% icon 'close' %}</button></div>
+          <video class="course__video" controls playsinline preload="none" src="{{ intro | escape }}" poster="{{ main_media | image_url: width: 1280 }}"></video>
+        </div>
+      </div>
+    </ui-modal>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Product details",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_info",
+      "label": "Sticky product summary",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_zoom",
+      "label": "Image zoom",
+      "options": [
+        {
+          "value": "lightbox",
+          "label": "Open lightbox on click"
+        },
+        {
+          "value": "hover",
+          "label": "Click / Hover inline magnifier"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "lightbox"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "vendor",
+      "name": "Brand / Vendor",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_label",
+          "label": "Show label",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Categories & collections",
+      "settings": []
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_vendor",
+          "label": "Show inline vendor",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Product rating",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_zero_rating",
+          "label": "Show when 0 reviews",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_tax_note",
+          "label": "Show tax & shipping note",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "sku",
+      "name": "SKU & Barcode",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_when_empty",
+          "label": "Show placeholder when empty",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "inventory",
+      "name": "Inventory status",
+      "settings": []
+    },
+    {
+      "type": "short_description",
+      "name": "Short description",
+      "settings": []
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "settings": []
+    },
+    {
+      "type": "quantity_selector",
+      "name": "Quantity selector",
+      "settings": []
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons & wishlist",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_wishlist",
+          "label": "Show wishlist button",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_stock_notify",
+          "label": "Show back-in-stock form when sold out",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Product details"
+        },
+        {
+          "type": "checkbox",
+          "id": "collapsible",
+          "label": "Collapsible accordion",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "specs",
+      "name": "Specifications table",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Specifications"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Product FAQ metafields",
+      "settings": []
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "Collapsible row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Shipping and delivery"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Shipping truck"
+            },
+            {
+              "value": "shield-check",
+              "label": "Warranty"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check"
+            }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Ships within 24 hours with 30-day return coverage.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "popup",
+      "name": "Pop-up modal",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Link label",
+          "default": "Size guide"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Size guide"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Add sizing chart or measurement instructions here.</p>"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text row",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "shield-check",
+              "label": "Shield"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check"
+            }
+          ],
+          "default": "check-circle"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Dispatched within 24 business hours."
+        }
+      ]
+    },
+    {
+      "type": "tags",
+      "name": "Product tags",
+      "settings": []
+    },
+    {
+      "type": "complementary",
+      "name": "Complementary products",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Pairs well with"
+        }
+      ]
+    },
+    {
+      "type": "share",
+      "name": "Share",
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "Label",
+          "default": "Share link"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product details",
+      "settings": {
+        "enable_sticky_info": true,
+        "image_zoom": "lightbox"
+      }
+    }
+  ]
+}
+{% endschema %}

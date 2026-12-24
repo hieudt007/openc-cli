@@ -37,9 +37,6 @@
                     {%- for cat in article.categories limit: 2 -%}
                       <a href="{{ cat.url | escape }}" class="badge badge--dot"><span class="badge__dot"></span>{{ cat.title | escape }}</a>
                     {%- endfor -%}
-                    {%- if article.topic != blank -%}
-                      <a href="{{ article.topic.url | escape }}" class="badge badge--dot"><span class="badge__dot"></span>{{ article.topic.title | escape }}</a>
-                    {%- endif -%}
                   </div>
                   <a href="{{ article.url | escape }}" class="main-blog__title">
                     {{ article.title | escape }}

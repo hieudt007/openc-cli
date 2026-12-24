@@ -28,11 +28,6 @@
             <p class="t-sub__sub" {{ block.shopify_attributes }}>{{ block.settings.label }} {{ article.categories.first.title }}</p>
           {%- endif -%}
 
-        {%- when 'topic' -%}
-          {%- if article.topic.title != blank -%}
-            <p class="t-sub__sub" {{ block.shopify_attributes }}>{{ block.settings.label }} <a href="{{ article.topic.url }}">{{ article.topic.title }}</a></p>
-          {%- endif -%}
-
         {%- when 'author' -%}
           {%- assign author_initial = article.author | slice: 0, 1 | upcase -%}
           <p class="t-sub__sub" {{ block.shopify_attributes }}>
@@ -109,7 +104,6 @@
   "blocks": [
     { "type": "title", "name": "Title", "settings": [{ "type": "checkbox", "id": "show_categories", "label": "Show categories", "default": true }, { "type": "checkbox", "id": "show_date", "label": "Show date", "default": true }, { "type": "checkbox", "id": "show_author", "label": "Show author", "default": true }] },
     { "type": "category", "name": "Category", "settings": [{ "type": "text", "id": "label", "label": "Label" }] },
-    { "type": "topic", "name": "Topic", "settings": [{ "type": "text", "id": "label", "label": "Label" }] },
     { "type": "author", "name": "Author", "settings": [{ "type": "text", "id": "label", "label": "Label" }, { "type": "checkbox", "id": "show_date", "label": "Show date", "default": true }] },
     { "type": "featured_image", "name": "Featured image", "settings": [] },
     { "type": "excerpt", "name": "Excerpt", "settings": [] },

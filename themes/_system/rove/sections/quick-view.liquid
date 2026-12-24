@@ -1,0 +1,94 @@
+{{ 'sections/quick-view.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: quick-view.liquid (Quick view product)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (23): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.flashSaleEndTime, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
+  Local assigns in source (1): opt_id
+  Content settings (4): show_vendor[checkbox], show_sku[checkbox], show_short_description[checkbox], show_wishlist[checkbox]
+  data-* hooks (23): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-countdown, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
+  Optional hooks (core skips what is absent): data-gallery-main, data-gallery-thumb, data-pdp-sku
+  Custom elements (4): product-form, product-gallery, quantity-input, variant-picker
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Gallery: follow the reference quick view; data-gallery-main / data-gallery-thumb only when it swaps
+  one large image from thumbnails.
+{% endcomment %}
+{%- assign current_variant = product.selected_or_first_available_variant | default: product.variants.first -%}
+{%- assign main_media = product.featured_image -%}
+{%- assign product_form_id = 'quick-' | append: section.id -%}
+<div class="peek" data-quick-view-form="" data-pdp-section="" data-product-root="" data-product-id="{{ product.id }}" data-hover="" data-banner="" data-banner-media="" data-reveal="" data-reveal-override="" data-button-hover-override="">
+  <product-gallery>
+    <script type="application/json" data-gallery-images>[{% for image in product.images %}{"src":{{ image | image_url: width: 1200 | json }},"alt":{{ product.title | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+    <div data-gallery-main="">{%- if main_media != blank -%}<img src="{{ main_media | image_url: width: 800 }}" alt="{{ product.title | escape }}">{%- endif -%}</div>
+    {%- if product.images.size > 1 -%}<div class="tour__thumbs">{%- for image in product.images -%}<button type="button" data-gallery-thumb="" data-src="{{ image | image_url: width: 800 }}"><img src="{{ image | image_url: width: 200 }}" alt="{{ product.title | escape }} {{ forloop.index }}"></button>{%- endfor -%}</div>{%- endif -%}
+  </product-gallery>
+  <div class="peek__info">
+    <h2><a href="{{ product.url }}">{{ product.title }}</a></h2>
+    {%- if section.settings.show_vendor -%}<p>{{ product.vendor }}</p>{%- endif -%}
+    {%- if section.settings.show_sku -%}<p>{{ 'Tour code' | t }}: <span data-pdp-sku="">{{ product.sku | default: current_variant.sku }}</span></p>{%- endif -%}
+    <p><s data-pdp-compare=""{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s> <strong data-pdp-price="">{{ product.price | money }}</strong></p>
+    {%- if product.isFlashSale and product.flashSaleEndTime != blank -%}<p data-flash-countdown="{{ product.flashSaleEndTime }}"></p>{%- endif -%}
+    {%- if section.settings.show_short_description -%}<p>{{ product.excerpt }}</p>{%- endif -%}
+    <p data-pdp-stock="" data-stock-state="{% if product.available %}in{% else %}out{% endif %}" data-instock-label="{{ 'Seats available' | t }}" data-soldout-label="{{ 'Fully booked' | t }}">{% if product.available %}{{ 'Seats available' | t }}{% else %}{{ 'Fully booked' | t }}{% endif %}</p>
+    {%- unless product.has_only_default_variant -%}
+      <variant-picker>
+        {%- for option in product.options_with_values -%}
+          <fieldset class="tour__dates" data-option-group=""><legend>{{ 'Departure date' | t }}</legend>{%- for value in option.values -%}{%- assign label = value.name | default: value -%}<label><input type="radio" name="quick-option-{{ forloop.parentloop.index }}" value="{{ label | escape }}"><span>{{ label }}</span></label>{%- endfor -%}</fieldset>
+        {%- endfor -%}
+        <script type="application/json">{{ product.variants | json }}</script>
+      </variant-picker>
+    {%- endunless -%}
+    <quantity-input class="tour__qty"><button type="button" class="icon-button" data-qty-step="-1" aria-label="{{ 'Decrease' | t }}">−</button><input type="number" name="quantity" form="{{ product_form_id }}" value="1" min="1" aria-label="{{ 'Adults' | t }}"><button type="button" class="icon-button" data-qty-step="1" aria-label="{{ 'Increase' | t }}">+</button></quantity-input>
+    <product-form><form id="{{ product_form_id }}" action="/cart/add" method="post"><input type="hidden" name="id" value="{{ current_variant.id }}"><button type="submit" class="button" data-add-text="{{ 'Book this tour' | t }}" data-soldout-text="{{ 'Fully booked' | t }}"{% unless product.available %} disabled{% endunless %}>{{ 'Book this tour' | t }}</button></form></product-form>
+    {%- if section.settings.show_wishlist -%}<button type="button" class="button button--outline" data-wishlist-toggle="" data-product-id="{{ product.id }}">{{ 'Save tour' | t }}</button>{%- endif -%}
+    <span hidden data-src="{{ main_media }}"></span>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Quick view product",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show SKU",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_short_description",
+      "label": "Show short description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Quick view product",
+      "settings": {
+        "show_vendor": true,
+        "show_sku": true,
+        "show_short_description": true,
+        "show_wishlist": true
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,24 @@
+{{ 'sections/custom-liquid.css' | asset_url | stylesheet_tag }}
+<div class="custom section-pad" data-reveal data-reveal-override="">
+  <div class="container">{{ section.settings.custom_liquid }}</div>
+</div>
+
+{% schema %}
+{
+  "name": "Custom Liquid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "custom_liquid",
+      "label": "Liquid code"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Liquid",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

@@ -378,7 +378,7 @@ function registerDevFilters(engine: Liquid, state: DevEngineState): void {
     const env = this?.context?.environments ?? {};
     const globals = this?.context?.globals ?? {};
     const locale =
-      (env.request as { locale?: { iso_code?: string } } | undefined)?.locale?.iso_code ||
+      ((env.request ?? globals.request) as { locale?: { iso_code?: string } } | undefined)?.locale?.iso_code ||
       (env.active_locale as string) ||
       (globals.active_locale as string) ||
       "en";

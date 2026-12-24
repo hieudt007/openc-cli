@@ -1,0 +1,134 @@
+{{ 'sections/sticky-cart.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign v_img = product.featured_image
+  assign can_buy = true
+  if product.available == false or current_variant.available == false
+    assign can_buy = false
+  endif
+  if current_variant == nil and product.stock == 0
+    assign can_buy = false
+  endif
+  assign multi = true
+  if product.has_only_default_variant or product.variants.size < 2
+    assign multi = false
+  endif
+-%}
+<div class="buybar{% unless section.settings.show_on_desktop %} buybar--no-desktop{% endunless %}{% unless section.settings.show_on_mobile %} buybar--no-mobile{% endunless %}" data-sticky-cart data-product-id="{{ product.id }}" data-always-visible="{{ section.settings.always_visible }}" data-checkout-url="/checkout" data-reveal data-reveal-override="" data-button-hover-override="" aria-hidden="true">
+  <div class="container buybar__inner">
+    {%- if section.settings.show_product_info -%}
+      <div class="buybar__product">
+        {%- if v_img -%}<img class="buybar__image" src="{{ v_img | image_url: width: 160 }}" alt="" data-sticky-img>{%- endif -%}
+        <p class="buybar__title">{{ product.title | escape }}</p>
+        {%- if section.settings.show_rating and product.reviews.size > 0 -%}<span class="buybar__rating tabular-nums">{% icon 'star' %}{{ product.avgRating }}</span>{%- endif -%}
+      </div>
+    {%- endif -%}
+    <p class="buybar__price">
+      <span class="price" data-sticky-price>{{ current_variant.price | default: product.price | money }}</span>
+      <s class="price-compare" data-sticky-compare {% unless product.compare_at_price > product.price %}hidden{% endunless %}>{{ product.compare_at_price | money }}</s>
+    </p>
+    {%- if section.settings.show_variant_picker and multi -%}<a class="link" href="#MainContent">{{ 'Choose your class' | t }}</a>{%- endif -%}
+    {%- if section.settings.show_quantity -%}
+      <quantity-input>
+        <button type="button" data-qty-step="-1" aria-label="{{ 'Decrease quantity' | t }}">{% icon 'minus' %}</button>
+        <input type="number" value="1" min="1" data-sticky-qty aria-label="{{ 'Seats' | t }}">
+        <button type="button" data-qty-step="1" aria-label="{{ 'Increase quantity' | t }}">{% icon 'plus' %}</button>
+      </quantity-input>
+    {%- endif -%}
+    {%- if section.settings.show_add_to_cart -%}
+      <button type="button" class="button buybar__button" data-sticky-buy-now data-variant-id="{{ current_variant.id }}" data-available="{{ can_buy }}" data-buy-text="{{ 'Enrol now' | t }}" data-add-text="{{ 'Enrol now' | t }}" data-soldout-text="{{ 'Class full' | t }}" {% unless can_buy %}disabled{% endunless %}>
+        <span data-sticky-buy-label>{% if can_buy %}{{ 'Enrol now' | t }}{% else %}{{ 'Class full' | t }}{% endif %}</span>
+      </button>
+    {%- endif -%}
+    {%- comment -%} Courses go straight to checkout; the core add-to-cart hooks stay inert. {%- endcomment -%}
+    <span hidden data-sticky-add data-sticky-add-label></span>
+  </div>
+</div>
+{%- if multi -%}
+  <div class="drawer" id="CohortSheet" data-overlay data-sticky-sheet-open aria-hidden="true">
+    <div class="drawer__scrim" data-close-overlay></div>
+    <div class="drawer__panel drawer__panel--bottom" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Choose your class' | t }}">
+      <div class="drawer__head"><h2 class="h4">{{ 'Choose your class' | t }}</h2><button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">{% icon 'close' %}</button></div>
+      <div class="drawer__body stack">
+        {%- for variant in product.variants -%}
+          <button type="button" class="choice-card buybar__choice" data-cohort-choice="{{ variant.options.first | escape }}" {% unless variant.available %}disabled{% endunless %}>
+            <span>{{ variant.title | escape }}</span>
+            <span class="price">{% if variant.available %}{{ variant.price | money }}{% else %}{{ 'Class full' | t }}{% endif %}</span>
+          </button>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Sticky Add to Cart",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_on_desktop",
+      "label": "Show on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_visible",
+      "label": "Always visible",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_info",
+      "label": "Show product info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_picker",
+      "label": "Show variant selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show Add to cart button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star rating",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sticky Add to Cart",
+      "settings": {
+        "show_on_desktop": true,
+        "show_on_mobile": true,
+        "always_visible": false,
+        "show_product_info": true,
+        "show_variant_picker": true,
+        "show_quantity": false,
+        "show_add_to_cart": true,
+        "show_rating": false
+      }
+    }
+  ]
+}
+{% endschema %}

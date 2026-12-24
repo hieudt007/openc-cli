@@ -1,0 +1,17 @@
+{{ 'sections/snippet-product-zoom-modal.css' | asset_url | stylesheet_tag }}
+{{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+<div class="modal zoom" id="ProductZoomModal" data-overlay="modal" aria-hidden="true">
+  <div class="modal__scrim" data-close-overlay></div>
+  <div class="modal__panel zoom__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Course images' | t }}">
+    <div class="zoom__head">
+      <p class="tabular-nums" data-zoom-counter></p>
+      <button type="button" class="icon-button zoom__toggle" data-zoom-toggle aria-label="{{ 'View larger' | t }}"><span data-zoom-in-icon>{% icon 'zoom-in' %}</span><span class="hidden" data-zoom-out-icon>{% icon 'zoom-out' %}</span></button>
+      <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">{% icon 'close' %}</button>
+    </div>
+    <div class="swiper zoom__stage" data-zoom-swiper><div class="swiper-wrapper" data-zoom-wrapper></div></div>
+    <div class="zoom__nav">
+      <button type="button" class="icon-button icon-button--outline" data-zoom-prev aria-label="{{ 'Previous image' | t }}">{% icon 'chevron-left' %}</button>
+      <button type="button" class="icon-button icon-button--outline" data-zoom-next aria-label="{{ 'Next image' | t }}">{% icon 'chevron-right' %}</button>
+    </div>
+  </div>
+</div>

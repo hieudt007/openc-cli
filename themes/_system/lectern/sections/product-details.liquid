@@ -1,0 +1,180 @@
+{{ 'sections/product-details.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign custom = product.metafields.custom
+  assign first_tab = section.blocks.first
+  assign first_panel = first_tab.id
+-%}
+<div class="details section-pad" data-reveal data-reveal-override="" data-button-hover-override="">
+  <div class="container stack--section">
+    {%- if product.excerpt -%}<p class="details__lead lead">{{ product.excerpt | escape }}</p>{%- endif -%}
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+      {%- when 'specs' -%}
+        <section class="details__specs" {{ block.shopify_attributes }} aria-label="{{ block.settings.heading | t | escape }}">
+          <dl class="details__table">
+            {%- if product.metafields.custom.specs -%}
+              {%- for spec in product.metafields.custom.specs.value -%}
+                <div><dt>{{ spec.label | default: spec.name | escape }}</dt><dd>{{ spec.value | escape }}</dd></div>
+              {%- endfor -%}
+            {%- else -%}
+              {%- if custom.topic -%}<div><dt>{{ 'Topic' | t }}</dt><dd>{{ custom.topic | escape }}</dd></div>{%- endif -%}
+              {%- if custom.format -%}<div><dt>{{ 'Format' | t }}</dt><dd>{{ custom.format | escape }}</dd></div>{%- endif -%}
+              {%- if custom.language -%}<div><dt>{{ 'Language' | t }}</dt><dd>{{ custom.language | escape }}</dd></div>{%- endif -%}
+              {%- if custom.duration -%}<div><dt>{{ 'Duration' | t }}</dt><dd>{{ custom.duration | escape }}</dd></div>{%- endif -%}
+              {%- if custom.level -%}<div><dt>{{ 'Level' | t }}</dt><dd>{{ custom.level | escape }}</dd></div>{%- endif -%}
+            {%- endif -%}
+          </dl>
+        </section>
+      {%- when 'description' -%}
+        <section class="details__about" {{ block.shopify_attributes }}>
+          <div class="details__column">
+            <h2 class="h4">{{ 'Requirements' | t }}</h2>
+            <p>{{ custom.requirements | default: 'No prior experience is required.' | escape }}</p>
+            {%- if custom.includes.size > 0 -%}
+              <h2 class="h4 details__subhead">{{ 'The course includes' | t }}</h2>
+              <ul class="details__includes">
+                {%- for item in custom.includes -%}<li>{% icon 'check' %}<span>{{ item | escape }}</span></li>{%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </div>
+          <div class="details__column">
+            <h2 class="h4">{{ block.settings.heading | t | escape }}</h2>
+            {%- assign lead_paragraph = '<p>' | append: product.excerpt | append: '</p>' -%}
+            <div class="rte">{{ product.description | remove_first: lead_paragraph }}</div>
+          </div>
+        </section>
+      {%- when 'faq' -%}
+        {%- if product.metafields.custom.faq -%}
+          <section {{ block.shopify_attributes }}>
+            <h2 class="h3">{{ block.settings.heading | t | escape }}</h2>
+            {%- for item in product.metafields.custom.faq.value -%}
+              <details class="accordion"><summary class="accordion__summary">{{ item.question | escape }}{% icon 'chevron-down' %}</summary><div class="accordion__content">{{ item.answer | escape }}</div></details>
+            {%- endfor -%}
+          </section>
+        {%- endif -%}
+      {%- when 'collapsible_tab' -%}
+        <details class="accordion" {{ block.shopify_attributes }} {% if block.settings.open_by_default %}open{% endif %}>
+          <summary class="accordion__summary">{{ block.settings.heading | t | escape }}{% icon 'chevron-down' %}</summary>
+          <div class="accordion__content rte">{{ block.settings.content }}</div>
+        </details>
+      {%- when 'tags' -%}
+        {%- if product.tags.size > 0 -%}
+          <section {{ block.shopify_attributes }} class="cluster" aria-label="{{ block.settings.heading | t | escape }}">
+            {%- for tag in product.tags -%}<a class="badge badge--lg" href="{{ routes.search_url }}?q={{ tag | url_encode }}">{{ tag | escape }}</a>{%- endfor -%}
+          </section>
+        {%- endif -%}
+      {%- when 'custom_liquid' -%}
+        <section {{ block.shopify_attributes }}>
+          {%- if block.settings.heading != blank -%}<h2 class="h3">{{ block.settings.heading | t | escape }}</h2>{%- endif -%}
+          {{ block.settings.custom_liquid }}
+        </section>
+      {%- endcase -%}
+    {%- endfor -%}
+    {%- comment -%} Tab contract: the reference lays content out openly, so no tab strip is drawn. {%- endcomment -%}
+    <product-tabs data-tabs-root hidden><span data-tab-trigger></span><span data-tab-panel></span></product-tabs>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product content & specs",
+  "tag": "section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "description",
+      "name": "Description & Content Blocks",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Product details"
+        }
+      ]
+    },
+    {
+      "type": "specs",
+      "name": "Specifications table",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Specifications"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Product FAQ metafields",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Frequently asked questions"
+        }
+      ]
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "Additional row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Care instructions"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "tags",
+      "name": "Product tags",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Tab label",
+          "default": "Tags"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Tab label",
+          "default": "Custom block"
+        },
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product content & specs",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

@@ -61,4 +61,8 @@ Các lệnh `theme:demo` đã port sang openc-cli `scripts/theme-demo.ts` (chạ
 
 ## Booking themes
 
-Seed what the theme displays in `demo/content/records/<object>.json` as `[{ "entityId", "data" }]`: `hotel_room_types`, `course_classes`, `course_lessons`, `restaurant_slots` (`image` takes `@media/<file>`). Vietnamese text goes in `i18n/vi.json` under `record:<object>:<entityId>` (`data.name`, `data.description`). Never package bookings or enrollments: they hold customer data. Liquid reads `metaobjects.<object>.values`; the form posts to `/api/public/bookings/{course|hotel|restaurant}`.
+Seed what the theme displays in `demo/content/records/<object>.json` as `[{ "entityId", "data" }]`: `hotel_room_types`, `course_classes`, `course_lessons` (`name`, `productSlug`, `position`, `chapter`, `duration`, `kind`: video|document), `restaurant_slots` (`image` takes `@media/<file>`). Vietnamese text goes in `i18n/vi.json` under `record:<object>:<entityId>` (`data.name`, `data.description`). Never package bookings or enrollments: they hold customer data. Liquid reads `metaobjects.<object>.values`; the form posts to `/api/public/bookings/{course|hotel|restaurant}`.
+
+## Taxonomy riêng
+
+`content/taxonomies.json`: `[{ "slug", "name", "objectType": "product"|"post", "relation": "one"|"many" }]`. Mục của taxonomy là dòng trong `categories.json` với `type` bằng slug taxonomy (khoá dịch `category:<slug taxonomy>:<slug mục>`). Sản phẩm và bài viết trỏ tới mục bằng `"taxonomies": { "<slug>": ["<mục>"] }`. `type: product` và `type: post` vẫn là collection và category.

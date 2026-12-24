@@ -1,0 +1,38 @@
+{{ 'sections/announcement-bar.css' | asset_url | stylesheet_tag }}
+{%- if section.settings.text != blank -%}
+<div class="announce" data-contract-section="announcement-bar" data-reveal="" data-reveal-override="none">
+  {%- if section.settings.link != blank -%}
+    <a class="announce__text announce__link" href="{{ section.settings.link | escape }}">{{ section.settings.text | t | escape }}<span class="icon icon--sm">{% icon 'arrow-right' %}</span></a>
+  {%- else -%}
+    <p class="announce__text">{{ section.settings.text | t | escape }}</p>
+  {%- endif -%}
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Announcement text",
+      "default": "Free departure date change with 10 days notice"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar",
+      "settings": {
+        "text": "Free departure date change with 10 days notice"
+      }
+    }
+  ]
+}
+{% endschema %}

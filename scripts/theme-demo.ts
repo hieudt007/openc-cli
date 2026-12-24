@@ -113,6 +113,28 @@ function validateTheme(theme: string, writeTodo: boolean): Problem[] {
   }
   if (joiner.test(String(m.shop?.name ?? ""))) problems.push({ msg: `${theme}: shop/theme name "${m.shop.name}" must not contain "&", "and" or "và"` });
 
+  // Shop taxonomies: declared, terms exist, a "one" taxonomy holds a single term.
+  const taxonomies = new Map((pkg.content.taxonomies ?? []).map((t) => [t.slug, t]));
+  const reserved = new Set(["collections", "category", "products", "product", "blog", "blogs", "pages", "p", "cart", "checkout", "account", "search", "brands"]);
+  for (const t of taxonomies.values()) {
+    if (reserved.has(t.slug) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(t.slug)) problems.push({ msg: `${theme}: taxonomy slug "${t.slug}" is reserved or not kebab-case` });
+    if (!t.name || !["product", "post"].includes(t.objectType) || !["one", "many"].includes(t.relation)) problems.push({ msg: `${theme}: taxonomy "${t.slug}" needs name, objectType product|post and relation one|many` });
+  }
+  const termKeys = new Set(pkg.content.categories.map((c) => `${c.type}:${c.slug}`));
+  for (const c of pkg.content.categories) {
+    if (c.type !== "product" && c.type !== "post" && !taxonomies.has(c.type)) problems.push({ msg: `${theme}: category ${c.slug} has undeclared taxonomy "${c.type}" (content/taxonomies.json)` });
+  }
+  for (const [objectType, records] of [["product", pkg.content.products], ["post", pkg.content.posts]] as const) {
+    for (const r of records) {
+      for (const [slug, terms] of Object.entries(r.taxonomies ?? {})) {
+        const tax = taxonomies.get(slug);
+        if (!tax || tax.objectType !== objectType) problems.push({ msg: `${theme}: ${objectType} ${r.slug} uses unknown ${objectType} taxonomy "${slug}"` });
+        else if (tax.relation === "one" && terms.length > 1) problems.push({ msg: `${theme}: ${objectType} ${r.slug} has ${terms.length} terms in one-term taxonomy "${slug}"` });
+        for (const term of terms) if (!termKeys.has(`${slug}:${term}`)) problems.push({ msg: `${theme}: ${objectType} ${r.slug} points to missing term ${slug}/${term}` });
+      }
+    }
+  }
+
   // Vietnamese overlay completeness.
   const todo: DemoOverlay = {};
   for (const { key, kind, entity } of listEntities(pkg.content)) {

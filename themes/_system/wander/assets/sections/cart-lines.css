@@ -1,0 +1,27 @@
+/* Booking lines shared by the drawer and the bookings page (server and plugin-cart markup). */
+.bk-lines { display: flex; flex-direction: column; gap: var(--gap-block); }
+.cart-line { display: grid; grid-template-columns: var(--space-20) minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.cart-line__media { display: block; }
+.cart-line__img { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-field); background: var(--color-surface); color: var(--color-text-secondary); }
+.cart-line__body { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.cart-line__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.cart-line__top > :first-child { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; flex: 1; }
+.cart-line__top .cart-remove { margin-block-start: calc(var(--space-2) * -1); }
+.cart-line__title { font-weight: var(--font-weight-medium); line-height: var(--line-height-snug); }
+.cart-line__variant { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.cart-line__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.cart-line__bottom > :last-child { margin-inline-start: auto; }
+.cart-line__bottom .price { font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cart-line__prices, .cart-line__bottom > .text-right { display: flex; flex-direction: column; align-items: flex-end; }
+.cart-line__bottom .price__compare { font-size: var(--font-size-xs); color: var(--color-text-secondary); text-decoration: line-through; }
+
+.bk-offer { display: flex; flex-direction: column; gap: var(--space-2); }
+.bk-offer__msg { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
+.bk-offer__track { height: var(--space-1-5); border-radius: var(--radius-pill); background: var(--color-surface); overflow: hidden; }
+.bk-offer__fill { width: 0; height: 100%; background: var(--color-primary); transition: width var(--duration-slow) var(--ease-default); }
+
+.bk-sum, .bk-sum dd { margin: 0; }
+.bk-sum { display: flex; flex-direction: column; gap: var(--space-2); }
+.bk-sum__row { display: flex; justify-content: space-between; gap: var(--space-4); }
+.bk-sum__row--total { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
+.bk-sum__note { font-size: var(--font-size-sm); color: var(--color-text-secondary); }

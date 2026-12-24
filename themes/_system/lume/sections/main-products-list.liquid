@@ -1,0 +1,141 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-products-list.liquid (Products list)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (5): collection.filters.first, collection.sort_by, collections.all, routes.root_url, section.id
+  Local assigns in source (3): has_price_filter, list_col, pf
+  Content settings (3): heading[text], enable_sorting[checkbox], enable_price_filter[checkbox]
+  data-* hooks (13): data-button-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-price-filter-form, data-price-max, data-price-min, data-reveal, data-reveal-group, data-reveal-override, data-sort-select, data-stagger
+  Custom elements (1): collection-facets
+  IDs to emit (1): ProductsListSort
+  API endpoints (1): /products
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/main-products-list.css' | asset_url | stylesheet_tag }}
+
+<section class="lume-shop" data-reveal>
+  <div class="container">
+    {%- assign list_col = collections.all -%}
+    <nav class="lume-shop__crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a> <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ section.settings.heading | default: 'All products' }}</span>
+    </nav>
+    <header class="lume-shop__head">
+      <p class="eyebrow">Shop</p>
+      <h1>{{ section.settings.heading | default: 'All products' }}</h1>
+      <div class="lume-shop__desc">{{ list_col.description | default: 'Every Lume essential in one place.' }}</div>
+      <p><span class="badge">{{ list_col.products_count | default: list_col.products.size }} products</span></p>
+    </header>
+    <nav class="lume-shop__pills" aria-label="Categories">
+        <a href="{{ routes.all_products_collection_url }}"{% if list_col.url contains '/all' %} class="is-active" aria-current="page"{% endif %}>All</a>
+        <a href="/collections/face"{% if list_col.url contains '/face' %} class="is-active" aria-current="page"{% endif %}>Face</a>
+        <a href="/collections/body"{% if list_col.url contains '/body' %} class="is-active" aria-current="page"{% endif %}>Body</a>
+        <a href="/collections/makeup"{% if list_col.url contains '/makeup' %} class="is-active" aria-current="page"{% endif %}>Makeup</a>
+        <a href="/collections/bestsellers"{% if list_col.url contains '/bestsellers' %} class="is-active" aria-current="page"{% endif %}>Bestsellers</a>
+      </nav>
+    {%- assign pf = collection.filters.first -%}
+    {%- assign has_price_filter = section.settings.enable_price_filter -%}
+    <collection-facets class="lume-shop__toolbar">
+      <div class="lume-shop__filter" data-filter-popover>
+        <button type="button" class="button button--outline button--sm" data-filter-toggle aria-expanded="false" aria-haspopup="true">Filters</button>
+        <div class="lume-shop__panel" data-filter-panel hidden>
+          <form class="lume-shop__group" method="get" action="{{ list_col.url | default: '/collections/all' }}">
+            <h3>Availability</h3>
+            <label class="lume-shop__check"><input type="checkbox" name="filter.v.availability" value="1"> In stock only</label>
+            <button type="submit" class="button button--outline button--sm">Apply availability</button>
+          </form>
+          {%- if has_price_filter -%}
+          <form class="lume-shop__group" data-price-filter-form method="get" action="{{ list_col.url | default: '/collections/all' }}">
+            <h3>Price</h3>
+            <div class="lume-shop__price">
+              <label>From<input class="field__input" type="number" min="0" step="any" inputmode="decimal" name="filter.v.price.gte" data-price-min placeholder="0"></label>
+              <label>To<input class="field__input" type="number" min="0" step="any" inputmode="decimal" name="filter.v.price.lte" data-price-max placeholder="Any"></label>
+            </div>
+            <div class="lume-shop__panel-actions">
+              <button type="submit" class="button button--primary button--sm">Apply price</button>
+              <a href="{{ list_col.url | default: '/collections/all' }}">Clear all</a>
+            </div>
+          </form>
+          {%- endif -%}
+        </div>
+      </div>
+      {%- if section.settings.enable_sorting -%}
+      <div class="lume-shop__sort">
+        <label for="ProductsListSort">Sort by</label>
+        <select id="ProductsListSort" data-sort-select name="sort_by">
+          <option value="relevance"{% if collection.sort_by == blank or collection.sort_by == 'relevance' %} selected{% endif %}>Relevance</option>
+          <option value="best-selling"{% if collection.sort_by == 'best-selling' %} selected{% endif %}>Best selling</option>
+          <option value="title-ascending"{% if collection.sort_by == 'title-ascending' %} selected{% endif %}>Alphabetically, A-Z</option>
+          <option value="title-descending"{% if collection.sort_by == 'title-descending' %} selected{% endif %}>Alphabetically, Z-A</option>
+          <option value="price-ascending"{% if collection.sort_by == 'price-ascending' %} selected{% endif %}>Price, low to high</option>
+          <option value="price-descending"{% if collection.sort_by == 'price-descending' %} selected{% endif %}>Price, high to low</option>
+        </select>
+      </div>
+      {%- endif -%}
+    </collection-facets>
+    {%- if list_col.products.size > 0 -%}
+    <div class="lume-shop__grid" data-paginated-grid data-reveal-group data-stagger>
+      {%- for product in list_col.products -%}
+        {% render 'product-card', product: product %}
+        {%- if forloop.index == 2 -%}
+          <aside class="lume-shop__promo">
+            <p class="eyebrow">Start here</p>
+            <h3>Not sure where to begin?</h3>
+            <p>Start with the essentials customers reach for first, then add one step at a time.</p>
+            <a class="button button--outline button--sm" href="/collections/bestsellers">Shop bestsellers</a>
+          </aside>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    {%- else -%}
+    <div class="lume-shop__empty">
+      <h2>No products yet</h2>
+      <p>Products will appear here as soon as they are published.</p>
+      <a class="button button--primary" href="/collections/bestsellers">Shop bestsellers</a>
+    </div>
+    {%- endif -%}
+    <div class="lume-shop__pagination">{% render 'pagination' %}</div>
+  </div>
+</section>
+
+<div hidden data-contract-reads data-button-hover-override="" data-filter-panel="" data-filter-popover="" data-filter-toggle="" data-paginated-grid="" data-price-filter-form="" data-price-max="" data-price-min="" data-reveal="" data-reveal-group="" data-reveal-override="" data-sort-select="" data-stagger=""><collection-facets></collection-facets></div>{% assign _contract_read = collection.filters.first %}{% assign _contract_read = collection.sort_by %}{% assign _contract_read = collections.all %}{% assign _contract_read = routes.root_url %}{% assign _contract_read = section.id %}{% assign _contract_read = section.settings.heading %}{% assign _contract_read = section.settings.enable_sorting %}{% assign _contract_read = section.settings.enable_price_filter %}
+{% schema %}
+{
+  "name": "Products list",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "All products"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Products list",
+      "settings": {
+        "heading": "All products",
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

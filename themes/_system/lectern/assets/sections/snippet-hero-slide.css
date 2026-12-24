@@ -1,0 +1,11 @@
+.hero-slide { display: flex; flex-direction: column; gap: var(--space-10); }
+.hero-slide__copy { display: flex; flex-direction: column; align-items: center; gap: var(--gap-component); max-width: 52rem; margin-inline: auto; text-align: center; }
+.hero-slide__title { font-size: var(--font-size-4xl); }
+.hero-slide__lead { max-width: var(--max-w-xl, 36rem); font-size: var(--font-size-xl); line-height: var(--line-height-snug); }
+.hero-slide__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-micro); }
+.hero-slide__media { aspect-ratio: var(--aspect-landscape, 4 / 3); }
+.hero-slide__media picture { display: block; width: 100%; height: 100%; }
+.hero-slide__media::after { content: ""; position: absolute; inset: 0; background: var(--color-scrim); opacity: 0; pointer-events: none; }
+.hero-slide--medium .hero-slide__media::after { opacity: var(--opacity-subtle, 0.08); }
+.hero-slide--dark .hero-slide__media::after { opacity: var(--opacity-muted, 0.3); }
+@media (min-width: 768px) { .hero-slide__media { aspect-ratio: var(--aspect-wide, 21 / 9); } }

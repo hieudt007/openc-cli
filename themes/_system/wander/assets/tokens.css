@@ -1,0 +1,78 @@
+/* Design tokens. Colours and fonts come from settings through theme-variables. */
+:root {
+  --color-background: var(--token-bg);
+  --color-surface: var(--token-surface);
+  --color-text: var(--token-text);
+  --color-text-secondary: var(--token-text-secondary);
+  --color-primary: var(--token-accent);
+  --color-primary-fg: var(--token-accent-fg);
+  --color-primary-hover: color-mix(in srgb, var(--token-accent) 82%, black);
+  --color-primary-tint: color-mix(in srgb, var(--token-accent) 8%, var(--token-bg));
+  --color-highlight: #f0a830;
+  --color-danger: #b3361f;
+  --color-success: #1d7a4c;
+  --color-border: var(--token-border);
+  --color-overlay: color-mix(in srgb, var(--token-text) 48%, transparent);
+  --color-on-media: #ffffff;
+  --color-media-scrim: color-mix(in srgb, #08201f 55%, transparent);
+  --border-width: 1px;
+  --overlay-backdrop-bg: var(--color-overlay);
+  --z-toast: 90;
+  --z-modal: 85;
+  --z-drawer: 80;
+  --z-popover: 70;
+  --z-floating: 60;
+  --z-raised: 5;
+  --border-hairline: 1px solid var(--color-border);
+
+  --font-heading-family: var(--token-font-heading);
+  --font-body-family: var(--token-font-body);
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --font-size-3xl: 2.125rem;
+  --font-size-4xl: 3rem;
+  --line-height-tight: 1.2;
+  --line-height-snug: 1.35;
+  --line-height-body: 1.6;
+  --tracking-tight: -0.02em;
+
+  --space-0-5: 2px; --space-1: 4px; --space-1-5: 6px; --space-2: 8px; --space-2-5: 10px; --space-3: 12px; --space-3-5: 14px;
+  --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-11: 44px; --space-12: 48px;
+  --space-14: 56px; --space-16: 64px; --space-20: 80px; --space-24: 96px; --space-32: 128px;
+  --gap-micro: var(--space-2);
+  --gap-component: var(--space-3-5);
+  --gap-block: var(--space-6);
+  --gap-section: var(--space-12);
+  --page-gutter: var(--space-5);
+
+  --radius-sm: 8px;
+  --radius-field: 12px;
+  --radius-card: var(--token-radius);
+  --radius-panel: calc(var(--token-radius) * 1.5);
+  --radius-pill: 999px;
+  --control-height-sm: 36px;
+  --control-height-md: 48px;
+  --control-height-lg: 56px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 32px;
+  --container-max-width: 1280px;
+  --container-narrow: 760px;
+  --header-height: 72px;
+  --shadow-float: 0 6px 24px color-mix(in srgb, var(--token-text) 12%, transparent);
+  --shadow-hair: 0 1px 2px color-mix(in srgb, var(--token-text) 8%, transparent), 0 4px 14px color-mix(in srgb, var(--token-text) 6%, transparent);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --duration-slow: 500ms;
+  --ease-default: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (min-width: 900px) {
+  :root { --gap-section: var(--space-16); --page-gutter: var(--space-10); }
+}

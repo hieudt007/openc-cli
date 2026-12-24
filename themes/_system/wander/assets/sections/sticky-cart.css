@@ -1,0 +1,27 @@
+.sticky-book { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-dropdown); background: var(--color-background); box-shadow: var(--shadow-float); transform: translateY(110%); visibility: hidden; transition: transform var(--duration-normal) var(--ease-default), visibility var(--duration-fast) var(--ease-default) var(--duration-normal); }
+.sticky-book[data-visible="true"] { transform: none; visibility: visible; transition: transform var(--duration-normal) var(--ease-default); }
+.sticky-book__row { display: flex; align-items: center; gap: var(--space-4); padding-block: var(--space-3); }
+.sticky-book__info { display: none; }
+.sticky-book__meta { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: var(--line-height-snug); }
+.sticky-book__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1-5); }
+.sticky-book__sub { display: flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-sm); }
+.sticky-book__date { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--control-height-sm); }
+.sticky-book__qty { display: none; }
+@media (min-width: 900px) {
+  .sticky-book__info { display: flex; flex: 2; align-items: center; gap: var(--space-3); min-width: 0; }
+  .sticky-book__image { width: var(--space-12); height: var(--space-12); border-radius: var(--radius-field); object-fit: cover; }
+  .sticky-book__title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .sticky-book__meta { align-items: flex-end; }
+  .sticky-book__qty { display: inline-flex; }
+  .sticky-book--no-desktop { display: none; }
+}
+@media (max-width: 899px) {
+  .sticky-book--no-phone { display: none; }
+  .sticky-book--phone:not([data-booking-inview]) { transform: none; visibility: visible; }
+  body:has(.sticky-book--phone) .footer { padding-bottom: calc(var(--control-height-lg) + var(--space-6)); }
+}
+.sticky-sheet { align-items: flex-end; padding: 0; }
+.sticky-sheet__panel.modal__panel { width: 100%; max-height: 80%; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+.sticky-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-3); }
+.sticky-sheet__option { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--control-height-md); text-align: start; }
+.sticky-sheet__option:disabled { opacity: var(--opacity-muted); cursor: not-allowed; }

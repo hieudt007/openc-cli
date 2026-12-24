@@ -8,7 +8,7 @@ import { BOOKING_RESOURCE_OBJECTS, type DemoRecord } from "../vendor/demo/demoPa
 
 /** Fields web-base marks public, per object. Anything else never reaches Liquid. */
 const PUBLIC_FIELDS: Record<(typeof BOOKING_RESOURCE_OBJECTS)[number], { name: string; fields: string[] }> = {
-  course_lessons: { name: "Bài học", fields: ["name", "productId", "position"] },
+  course_lessons: { name: "Bài học", fields: ["name", "productId", "position", "chapter", "duration", "kind"] },
   hotel_room_types: { name: "Loại phòng", fields: ["name", "image", "description", "price", "capacity", "maxGuests"] },
   restaurant_slots: { name: "Khung giờ", fields: ["name", "capacity"] },
 };

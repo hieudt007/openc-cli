@@ -1,0 +1,104 @@
+{{ 'sections/featured-collection.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign rail = section.settings.collection
+  if rail.products == blank
+    assign rail = collections[section.settings.collection]
+  endif
+  if rail.products == blank
+    assign rail = collections.all
+  endif
+  assign url = rail.url | default: routes.all_products_collection_url
+  assign engine = section.settings.slider_engine | default: 'native'
+-%}
+<div class="tours section-pad" data-contract-section="featured-collection" data-reveal="" data-reveal-override="none" data-reveal-group data-stagger="50">
+  <ui-slider class="tours__slider container" data-slider-engine="{{ engine | escape }}" data-slider-per-view="5" data-slider-gap="16">
+    <div class="section-head">
+      <div class="section-head__text">
+        {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | t | escape }}</p>{%- endif -%}
+        <h2 class="h2">{{ section.settings.heading | t | escape }}</h2>
+        {%- if section.settings.subheading != blank -%}<p class="muted">{{ section.settings.subheading | t | escape }}</p>{%- endif -%}
+      </div>
+      <div class="section-head__actions">
+        {%- if section.settings.show_view_all -%}<a class="link" href="{{ url | escape }}">{{ 'View all' | t }}</a>{%- endif -%}
+        <button type="button" class="icon-button icon-button--sm icon-button--outline section-head__arrow" data-slider-prev aria-label="{{ 'Previous' | t }}"><span class="icon icon--sm">{% icon 'chevron-left' %}</span></button>
+        <button type="button" class="icon-button icon-button--sm icon-button--outline section-head__arrow" data-slider-next aria-label="{{ 'Next' | t }}"><span class="icon icon--sm">{% icon 'chevron-right' %}</span></button>
+      </div>
+    </div>
+    {%- if rail.products.size > 0 -%}
+      {%- if engine == 'swiper' -%}{{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}{%- endif -%}
+      <div class="slider-viewport" data-slider-viewport>
+      <div class="tours__track{% if engine != 'swiper' %} rail{% endif %}" data-slider-track>
+        {%- for p in rail.products limit: 10 -%}
+          <div class="tours__item" data-reveal="">{% render 'product-card', product: p %}</div>
+        {%- endfor -%}
+      </div>
+      </div>
+    {%- else -%}
+      <div class="empty-state"><span class="icon icon--lg">{% icon 'compass' %}</span><p>{{ 'New departures are being scheduled.' | t }}</p><a class="button button--outline" href="{{ routes.all_products_collection_url | escape }}">{{ 'See all tours' | t }}</a></div>
+    {%- endif -%}
+  </ui-slider>
+</div>
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Badge",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Upcoming departures"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "slider_engine",
+      "label": "Carousel slider engine",
+      "options": [
+        {
+          "value": "swiper",
+          "label": "Swiper carousel (touch & drag)"
+        },
+        {
+          "value": "native",
+          "label": "Native CSS scroll snap"
+        }
+      ],
+      "default": "native"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show view all button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Upcoming departures",
+        "slider_engine": "native",
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

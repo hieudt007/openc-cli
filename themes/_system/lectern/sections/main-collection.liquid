@@ -1,0 +1,98 @@
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign pf = collection.filters.first
+  assign has_price_filter = section.settings.enable_price_filter
+  assign heading = collection.title
+  if collection.url == routes.all_products_collection_url or collection.title == blank
+    assign heading = 'All courses' | t
+  endif
+-%}
+<div class="listing section-pad" data-reveal data-reveal-override="" data-card-hover-override="" data-button-hover-override="">
+  <div class="container">
+    <header class="listing__head">
+      <nav class="listing__crumbs eyebrow" aria-label="{{ 'Breadcrumb' | t }}"><a href="{{ routes.root_url }}">{{ 'Home' | t }}</a><span aria-hidden="true">/</span><a href="{{ routes.all_products_collection_url }}">{{ 'Courses' | t }}</a></nav>
+      <h1 class="display">{{ heading | escape }}</h1>
+      {%- if collection.description != blank -%}<div class="listing__lead rte">{{ collection.description }}</div>{%- endif -%}
+    </header>
+    <collection-facets class="listing__toolbar">
+      <div class="listing__filters cluster">
+          {%- if has_price_filter -%}
+            <div class="filter-popover" data-filter-popover>
+              <button type="button" class="button button--sm button--muted" data-filter-toggle aria-expanded="false" aria-controls="PriceFilter-{{ section.id }}">{% icon 'filter' %}{{ 'Price' | t }}{% if pf.min_value.value != blank or pf.max_value.value != blank %}<span class="badge badge--success">1</span>{% endif %}</button>
+              <div class="listing__panel" id="PriceFilter-{{ section.id }}" data-filter-panel hidden>
+                <form class="stack--component" data-price-filter-form>
+                  <div class="listing__range">
+                    <label class="field"><span class="field__label">{{ 'From' | t }} (₫)</span><input class="field__input" type="number" inputmode="numeric" min="0" step="1000" value="{{ pf.min_value.value | escape }}" data-price-min></label>
+                    <label class="field"><span class="field__label">{{ 'To' | t }} (₫)</span><input class="field__input" type="number" inputmode="numeric" min="0" step="1000" value="{{ pf.max_value.value | escape }}" data-price-max></label>
+                  </div>
+                  <button type="submit" class="button button--sm">{{ 'Show courses' | t }}</button>
+                </form>
+              </div>
+            </div>
+            {%- if pf.min_value.value != blank or pf.max_value.value != blank -%}
+              <a class="link" href="{{ pf.url_to_remove | default: collection.url | escape }}">{{ 'Clear price' | t }}</a>
+            {%- endif -%}
+          {%- endif -%}
+        <p class="listing__count muted tabular-nums">{{ collection.products_count | default: 0 }} {{ 'courses' | t }}</p>
+      </div>
+          {%- if section.settings.enable_sorting -%}
+            <div class="listing__sort">
+              <label class="listing__sort-label" for="CollectionSort">{{ 'Sort by' | t }}</label>
+              <select class="field__input field__input--sm" id="CollectionSort" data-sort-select>
+                <option value="manual"{% if collection.sort_by == 'manual' or collection.sort_by == blank %} selected{% endif %}>{{ 'Featured' | t }}</option>
+                <option value="created-descending"{% if collection.sort_by == 'created-descending' %} selected{% endif %}>{{ 'Newest' | t }}</option>
+                <option value="price-ascending"{% if collection.sort_by == 'price-ascending' %} selected{% endif %}>{{ 'Price: low to high' | t }}</option>
+                <option value="price-descending"{% if collection.sort_by == 'price-descending' %} selected{% endif %}>{{ 'Price: high to low' | t }}</option>
+                <option value="title-ascending"{% if collection.sort_by == 'title-ascending' %} selected{% endif %}>{{ 'Name: A to Z' | t }}</option>
+              </select>
+            </div>
+          {%- endif -%}
+    </collection-facets>
+    {%- paginate collection.products by 12 -%}
+      {%- if collection.products.size > 0 -%}
+        <div class="listing__grid" data-paginated-grid data-reveal-group data-stagger="60">
+          {%- for product in collection.products -%}
+            <div data-reveal>{% render 'product-card', product: product %}</div>
+          {%- endfor -%}
+        </div>
+        {% render 'pagination', paginate: paginate %}
+      {%- else -%}
+        <div class="empty-state">
+          <h2 class="h3">{{ 'No courses match yet' | t }}</h2>
+          <p class="muted">{{ 'Try a wider price range, or browse the full course list.' | t }}</p>
+          <a class="button" href="{{ routes.all_products_collection_url }}">{{ 'See all courses' | t }}</a>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

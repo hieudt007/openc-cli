@@ -417,7 +417,8 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
   const { store } = env;
   const [products, collections, posts, pages, shopData] = await Promise.all([
     safe(() => store.listProducts(), []),
-    safe(() => store.listCollections(), []),
+    // Each collection carries its products, so collections[handle].products works on any page.
+    safe(() => store.listCollections().map((c) => store.getCollectionBySlug(String((c as { slug?: unknown }).slug)) ?? c), []),
     safe(() => store.listPosts(), []),
     safe(() => store.listPages(), []),
     safe(() => store.getShop(), null),
@@ -459,12 +460,19 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
     }
   }
 
-  // Blogs: group posts by their blog handle.
+  // Blogs: group posts by their blog handle (first post category in demo
+  // data). Blog title/url come from the matching post category when present.
   const blogs: Record<string, Record<string, unknown>> = {};
   for (const post of postList) {
     const handle = String(post["blog_handle"] ?? post["blog"] ?? "news");
-    const blog = (blogs[handle] ??= { handle, title: handle, articles: [] });
+    const category = collectionList.find((c) => String(c["slug"] ?? "") === handle);
+    const blog = (blogs[handle] ??= {
+      handle, slug: handle, id: handle,
+      title: String(category?.["title"] ?? category?.["name"] ?? handle),
+      url: `/blogs/${handle}`, comments_enabled: true, articles: [],
+    });
     (blog["articles"] as Array<Record<string, unknown>>).push(post);
+    blog["articles_count"] = (blog["articles"] as unknown[]).length;
   }
 
   // `all_products`: handle-keyed product map (the `products` array above is
@@ -667,7 +675,12 @@ async function contextForTemplate(
       const ownCollections = (asObject(product)["collections"] as unknown[]) ?? [];
       let recs: Array<Record<string, unknown>> = [];
       for (const c of ownCollections) {
-        const collSlug = String(c ?? "");
+        // product.collections entries are collection objects ({slug, handle,
+        // title, url}), not slugs: String(c) gave "[object Object]", no
+        // collection ever matched, and recommendations fell back to the
+        // first products in the catalogue (mascara/lipstick under a men's
+        // lotion). Read the slug/handle off the object, like api.ts does.
+        const collSlug = typeof c === "string" ? c : String(asObject(c)["slug"] ?? asObject(c)["handle"] ?? "");
         if (!collSlug) continue;
         const found = asArray(await safe(() => store.listProducts({ collection: collSlug }), []));
         recs = found.filter((p) => String(p["handle"] ?? p["slug"] ?? "") !== handle);
@@ -683,7 +696,9 @@ async function contextForTemplate(
   } else if (templateName === "collection") {
     const slug = String(extra["collectionSlug"] ?? "");
     let collection: unknown = null;
-    if (slug === "all") {
+    if (extra["term"]) {
+      collection = extra["term"];
+    } else if (slug === "all") {
       collection = { handle: "all", title: "All products", products: base["products"], products_count: asArray(base["products"]).length, url: "/collections/all" };
     } else if (slug) {
       collection = await safe(() => store.getCollectionBySlug(slug), null);
@@ -717,6 +732,9 @@ async function contextForTemplate(
       const handle = String(asObject(article)["blog_handle"] ?? asObject(article)["blog"] ?? "news");
       ctx["blog"] = (asObject(base["blogs"]) as Record<string, unknown>)[handle] ?? null;
     }
+  } else if (templateName === "blog" && extra["term"]) {
+    ctx["blog"] = extra["term"];
+    ctx["articles"] = asObject(extra["term"])["articles"] ?? [];
   } else if (templateName === "blog") {
     const handle = String(extra["blogHandle"] ?? "");
     const blogs = asObject(base["blogs"]) as Record<string, unknown>;
@@ -1144,6 +1162,25 @@ async function handlePageRoute(
     templateName = "cart";
   }
 
+  // /<taxonomy>/<term>: `templates/<taxonomy>.json` wins; a product taxonomy falls back to
+  // collection, a post taxonomy to category then blog (same order as web-base).
+  let termTemplate: string | undefined;
+  if (templateName === undefined && segments.length === 3 && segments[0] === "blog" && env.store.getTaxonomy(segments[1])?.objectType === "post") {
+    res.writeHead(301, { Location: `/${segments[1]}/${segments[2]}` });
+    res.end();
+    return;
+  }
+  const taxonomy = segments.length === 2 ? env.store.getTaxonomy(segments[0]) : null;
+  if (templateName === undefined && taxonomy) {
+    const term = await safe(() => env.store.getTerm(taxonomy.slug, segments[1]), null);
+    if (term) {
+      templateName = taxonomy.objectType === "product" ? "collection" : "blog";
+      extra = { term, collectionSlug: segments[1] };
+      const names = taxonomy.objectType === "product" ? [taxonomy.slug, "collection"] : [taxonomy.slug, "category", "blog"];
+      termTemplate = names.find((name) => templateExists(env.themeDir, name));
+    }
+  }
+
   // /pages/:handle: a per-page template (page.<handle>.json) wins, otherwise
   // the generic page.json renders with the `page` drop (production behaviour).
   if (templateName !== undefined && templateName.startsWith("page.") && !templateExists(env.themeDir, templateName) && templateExists(env.themeDir, "page")) {
@@ -1174,7 +1211,7 @@ async function handlePageRoute(
       return;
     }
   }
-  if (templateName === "collection" && extra["collectionSlug"] && extra["collectionSlug"] !== "all") {
+  if (templateName === "collection" && !extra["term"] && extra["collectionSlug"] && extra["collectionSlug"] !== "all") {
     const collection = await safe(() => env.store.getCollectionBySlug(String(extra["collectionSlug"])), null);
     if (!collection) {
       await render404(env, req, res, pagePath);
@@ -1213,7 +1250,7 @@ async function handlePageRoute(
     return;
   }
 
-  const html = await renderThemePage(env.getEngine(), env.themeDir, templateName, ctx);
+  const html = await renderThemePage(env.getEngine(), env.themeDir, termTemplate ?? templateName, ctx);
   sendHtml(res, 200, String(html));
 }
 

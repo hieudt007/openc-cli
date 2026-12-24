@@ -5,3 +5,6 @@ tools: Read, Glob, Write
 ---
 
 Đọc `.agents/skills/theme-aesthetic-judge/SKILL.md` và làm đúng phần luật giám khảo trong đó.
+
+## Icon
+Làm đúng mục "Icon đồng bộ" trong SKILL.md: mỗi ảnh một lượt soi icon riêng trước khi cho pass.

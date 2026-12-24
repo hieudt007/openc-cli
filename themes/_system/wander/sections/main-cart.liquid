@@ -1,0 +1,165 @@
+{{ 'sections/main-cart.css' | asset_url | stylesheet_tag }}
+{{ 'sections/cart-lines.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'theme-cart.js' | asset_url }}" defer></script>
+{%- liquid
+  assign threshold = section.settings.free_shipping_threshold
+  if threshold == blank
+    if shop.currency == 'VND'
+      assign threshold = 5000000
+    else
+      assign threshold = 200
+    endif
+  endif
+  assign fs_pct = 0
+  assign fs_remaining = threshold | minus: cart.total_price
+  if threshold > 0
+    assign fs_pct = cart.total_price | times: 100 | divided_by: threshold
+    if fs_pct > 100
+      assign fs_pct = 100
+    endif
+  endif
+-%}
+<div class="container section-pad bk-cart" data-cart-page-root data-reveal data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
+  {%- if cart.item_count == 0 -%}
+    <div class="empty-state">
+      <span class="icon icon--lg">{% icon 'ticket' %}</span>
+      <h1 class="h2">{{ 'No bookings yet' | t }}</h1>
+      <p>{{ 'Pick a tour and a departure date, and it will show up here.' | t }}</p>
+      <a class="button" href="{{ routes.all_products_collection_url | default: '/collections/all' }}">{{ 'Browse all tours' | t }}</a>
+    </div>
+  {%- else -%}
+    <header class="bk-cart__head">
+      <h1 class="h1">{{ 'Your bookings' | t }}</h1>
+      <button type="button" class="cart-remove" data-cart-clear>{{ 'Remove all' | t }}</button>
+    </header>
+    <div class="bk-cart__grid">
+      <div class="bk-cart__main">
+        {%- if threshold > 0 -%}
+          <div class="bk-offer" data-cart-shipping-bar data-threshold="{{ threshold }}" data-booking-offer data-text-more="{{ 'Add [amount] more to unlock the group offer' | t | escape }}" data-text-done="{{ 'Your group offer is unlocked' | t | escape }}">
+            <p class="bk-offer__msg" data-booking-offer-msg>
+              {%- if fs_remaining > 0 -%}
+                {%- assign fs_money = fs_remaining | money -%}
+                {{ 'Add [amount] more to unlock the group offer' | t | replace: '[amount]', fs_money | escape }}
+              {%- else -%}
+                {{ 'Your group offer is unlocked' | t }}
+              {%- endif -%}
+            </p>
+            <span data-shipping-msg hidden></span>
+            <div class="bk-offer__track"><div class="bk-offer__fill" data-shipping-fill data-pct="{{ fs_pct }}"></div></div>
+          </div>
+        {%- endif -%}
+        <div class="bk-lines bk-lines--page">
+          {%- for item in cart.items -%}
+            {%- liquid
+              assign line = forloop.index
+              assign img = item.image.src | default: item.image.url
+              if img == blank and item.image contains '/'
+                assign img = item.image
+              endif
+              assign variant = item.variant_title
+            -%}
+            <div class="cart-line" data-cart-line="{{ line }}">
+              <a href="{{ item.url | escape }}" class="cart-line__media">
+                {%- if img != blank -%}<img src="{{ img | escape }}" alt="{{ item.product_title | escape }}" class="cart-line__img" loading="lazy">{%- else -%}<div class="cart-line__img"><span class="icon">{% icon 'image' %}</span></div>{%- endif -%}
+              </a>
+              <div class="cart-line__body">
+                <div class="cart-line__top">
+                  <div class="cart-line__info">
+                    <a href="{{ item.url | escape }}" class="cart-line__title">{{ item.product_title | escape }}</a>
+                    {%- if item.is_gift -%}<span class="badge badge--primary">{{ 'Gift' | t }}</span>
+                    {%- elsif variant != blank and variant != 'Default Title' -%}<div class="cart-line__variant">{{ variant | escape }}</div>{%- endif -%}
+                  </div>
+                  {%- unless item.is_gift -%}<button type="button" class="cart-remove" data-cart-remove="{{ line }}">{{ 'Remove' | t }}</button>{%- endunless -%}
+                </div>
+                <div class="cart-line__bottom">
+                  {%- if item.is_gift -%}
+                    <span class="cart-line__variant tabular-nums">{{ 'Seats' | t }}: {{ item.quantity }}</span>
+                  {%- else -%}
+                    <div class="cart-qty">
+                      <button type="button" class="icon-button" aria-label="{{ 'Fewer seats' | t }}" data-cart-qty="{{ line }}:{{ item.quantity | minus: 1 | at_least: 0 }}"><span class="icon icon--sm">{% icon 'minus' %}</span></button>
+                      <span class="cart-qty__val">{{ item.quantity }}</span>
+                      <button type="button" class="icon-button" aria-label="{{ 'More seats' | t }}" data-cart-qty="{{ line }}:{{ item.quantity | plus: 1 }}"><span class="icon icon--sm">{% icon 'plus' %}</span></button>
+                    </div>
+                  {%- endif -%}
+                  {%- if item.original_line_price > item.line_price -%}
+                    <div class="cart-line__prices"><span class="price__compare">{{ item.original_line_price | money }}</span><span class="price">{{ item.line_price | money }}</span></div>
+                  {%- else -%}
+                    <span class="price">{{ item.line_price | money }}</span>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+        <div class="field bk-cart__note">
+          <label class="field__label" for="CartNote">{{ 'Requests for the guide (optional)' | t }}</label>
+          <textarea class="field__input" id="CartNote" data-cart-note-input rows="3" placeholder="{{ 'Pickup point, dietary needs, ages of children' | t }}">{{ cart.note | escape }}</textarea>
+        </div>
+      </div>
+      <aside class="bk-cart__summary">
+        <h2 class="h4">{{ 'Booking summary' | t }}</h2>
+        <form class="bk-coupon" data-cart-coupon-form>
+          <label class="sr-only" for="CartCoupon">{{ 'Discount code' | t }}</label>
+          <input class="field__input" id="CartCoupon" type="text" data-cart-coupon-input value="{{ cart.coupon_code | escape }}" placeholder="{{ 'Discount code' | t }}" autocomplete="off">
+          <button type="submit" class="button button--outline">{{ 'Apply' | t }}</button>
+          <p class="bk-coupon__status" data-cart-coupon-status role="status" aria-live="polite"></p>
+        </form>
+        {%- if cart.coupon_code != blank -%}
+          <button type="button" class="cart-remove" data-cart-coupon-clear>{{ 'Remove code' | t }} {{ cart.coupon_code | escape }}</button>
+        {%- endif -%}
+        <dl class="bk-sum">
+          <div class="bk-sum__row"><dt>{{ 'Subtotal' | t }}</dt><dd class="tabular-nums">{{ cart.items_subtotal_price | money }}</dd></div>
+          {%- if cart.total_discount > 0 -%}
+            <div class="bk-sum__row"><dt>{{ 'Discount' | t }}</dt><dd class="tabular-nums">-{{ cart.total_discount | money }}</dd></div>
+          {%- endif -%}
+          <div class="bk-sum__row bk-sum__row--total"><dt>{{ 'Total' | t }}</dt><dd class="tabular-nums">{{ cart.total_price | money }}</dd></div>
+        </dl>
+        <a class="button button--lg button--full" href="{{ routes.checkout_url | default: '/checkout' }}" data-booking-cta>{{ 'Continue booking' | t }}</a>
+        {%- if section.settings.cart_legal_note != blank -%}
+          <p class="bk-sum__note">{{ section.settings.cart_legal_note | t | escape }}</p>
+        {%- endif -%}
+      </aside>
+    </div>
+    {%- if cart.cross_sells.size > 0 -%}
+      <section class="bk-cart__cross">
+        <h2 class="h3">{{ 'You might also like these tours' | t }}</h2>
+        <div class="grid-4">
+          {%- for product in cart.cross_sells limit: 4 -%}
+            {% render 'product-card', product: product, show_quick_add: true %}
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endif -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Offer threshold amount",
+      "info": "Set 0 to hide, or leave empty for automatic currency default.",
+      "default": 0
+    },
+    {
+      "type": "text",
+      "id": "cart_legal_note",
+      "label": "Checkout summary note",
+      "default": "We confirm your seats before you pay."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart page",
+      "settings": {
+        "cart_legal_note": "We confirm your seats before you pay.",
+        "free_shipping_threshold": 0
+      }
+    }
+  ]
+}
+{% endschema %}

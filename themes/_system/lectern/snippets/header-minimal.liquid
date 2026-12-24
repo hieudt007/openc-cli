@@ -1,0 +1,15 @@
+{{ 'sections/snippet-header-minimal.css' | asset_url | stylesheet_tag }}
+<header class="mini" data-header-minimal data-header-variant="{{ header_variant | escape }}" data-layout-mode="{{ layout_mode | default: 'focused' | escape }}" data-focused="{{ is_focused_layout }}">
+  <div class="container mini__row">
+    <a class="mini__back" href="{{ routes.root_url | escape }}collections/all">{% icon 'arrow-left' %}<span>{{ 'All courses' | t }}</span></a>
+    <a class="mini__logo" href="{{ routes.root_url | escape }}">{{ shop.name | escape }}</a>
+    <div class="mini__end">
+      {%- if request.page_type == 'checkout' -%}
+        <span class="mini__secure">{% icon 'lock' %}<span>{{ 'Secure enrolment' | t }}</span></span>
+      {%- endif -%}
+      <a class="icon-button" href="{{ routes.cart_url | default: '/cart' | escape }}" aria-label="{{ 'Cart' | t }}"{% if request.page_type == 'product' %} data-drawer-open="CartDrawer"{% endif %}>
+        {% icon 'shopping-cart' %}<span class="badge badge--primary mini__count tabular-nums{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-count>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+</header>

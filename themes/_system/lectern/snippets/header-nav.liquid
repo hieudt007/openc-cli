@@ -1,0 +1,35 @@
+{{ 'sections/snippet-header-nav.css' | asset_url | stylesheet_tag }}
+{%- if menu.links.size > 0 -%}
+  <nav class="nav" aria-label="{{ 'Main' | t }}">
+    {%- for link in menu.links -%}
+      {%- if link.links != blank -%}
+        <div class="nav__item" data-header-menu data-menu-mode="dropdown">
+          <a class="nav__link{% if link.active or link.child_active %} nav__link--active{% endif %}" href="{{ link.url | escape }}" data-header-menu-trigger aria-expanded="false" aria-haspopup="true">{{ link.title | t | escape }}<span class="nav__chevron" data-header-chevron>{% icon 'chevron-down' %}</span></a>
+          <div class="nav__panel" data-header-menu-panel hidden>
+            <ul>
+              {%- for child in link.links -%}
+                <li>
+                  {%- if child.links != blank -%}
+                    <div class="nav__sub" data-header-submenu>
+                      <button type="button" class="nav__panel-link" data-header-submenu-trigger aria-expanded="false">{{ child.title | escape }}{% icon 'chevron-right' %}</button>
+                      <div class="nav__panel nav__panel--sub" data-header-submenu-panel hidden>
+                        <ul>
+                          <li><a class="nav__panel-link" href="{{ child.url | escape }}">{{ child.title | escape }}</a></li>
+                          {%- for grandchild in child.links -%}<li><a class="nav__panel-link" href="{{ grandchild.url | escape }}">{{ grandchild.title | t | escape }}</a></li>{%- endfor -%}
+                        </ul>
+                      </div>
+                    </div>
+                  {%- else -%}
+                    <a class="nav__panel-link" href="{{ child.url | escape }}">{{ child.title | escape }}</a>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        </div>
+      {%- else -%}
+        <a class="nav__link{% if link.active %} nav__link--active{% endif %}" href="{{ link.url | escape }}">{{ link.title | t | escape }}</a>
+      {%- endif -%}
+    {%- endfor -%}
+  </nav>
+{%- endif -%}

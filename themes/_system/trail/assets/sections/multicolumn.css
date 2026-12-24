@@ -1,0 +1,18 @@
+.multi__grid { display: grid; gap: var(--gap-block); }
+@media (min-width: 750px) { .multi__grid { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-8); } }
+.multi__col { display: flex; gap: var(--space-4); min-width: 0; }
+.multi__image { width: 6rem; height: 6rem; flex: none; }
+.multi__mark { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; color: var(--color-primary); font-family: var(--token-font-heading); font-weight: var(--font-weight-bold); }
+.multi__text { display: flex; flex-direction: column; gap: var(--gap-micro); min-width: 0; }
+.multi__body { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.multi__lead { color: var(--color-text-secondary); }
+.multi--route .multi__box { padding: var(--space-8) var(--space-5); border-radius: var(--radius-card); background: var(--color-deep); color: var(--color-on-deep); }
+.multi--route .multi__lead, .multi--route .multi__body { color: var(--color-on-deep-muted); }
+.multi--route .multi__mark { position: relative; z-index: var(--z-raised); border-radius: var(--radius-pill); background: var(--color-on-deep); color: var(--color-deep); }
+.multi--route .multi__col { position: relative; }
+.multi--route .multi__col:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--space-1) * 5.25); top: calc(var(--space-1) * 12); bottom: calc(-1 * var(--gap-block) + calc(var(--space-1) * 1)); border-left: var(--border-emphasis) dotted var(--color-on-deep-muted); }
+@media (min-width: 750px) {
+  .multi--route .multi__box { padding: var(--space-12); }
+  .multi--route .multi__col { flex-direction: column; }
+  .multi--route .multi__col:not(:last-child)::after { left: calc(var(--space-1) * 13); right: calc(-1 * var(--space-8) + calc(var(--space-1) * 2)); top: calc(var(--space-1) * 5.25); bottom: auto; border-left: 0; border-top: var(--border-emphasis) dotted var(--color-on-deep-muted); }
+}

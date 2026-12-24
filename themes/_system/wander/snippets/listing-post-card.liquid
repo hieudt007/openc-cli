@@ -1,0 +1,26 @@
+{{ 'sections/snippet-listing-post-card.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Story card. Params: article, show_image, show_date, show_author, show_excerpt.
+{%- endcomment -%}
+{%- liquid
+  assign image = article.image | default: article.cover_image
+  assign date = article.published_at | default: article.metafields.custom.published_at
+  assign author = article.author | default: article.metafields.custom.author
+-%}
+<article class="post-card" data-product-card data-hover="">
+  {%- if show_image and image != blank -%}
+    <a class="post-card__media" data-card-media href="{{ article.url | escape }}" tabindex="-1" aria-hidden="true" aria-label="{{ article.title | t | escape }}">
+      <img src="{{ image | image_url: width: 720 | escape }}" alt="" loading="lazy" width="720" height="480">
+    </a>
+  {%- endif -%}
+  <div class="post-card__info">
+    <h3 class="post-card__title"><a href="{{ article.url | escape }}">{{ article.title | t | escape }}</a></h3>
+    {%- if show_excerpt and article.excerpt != blank -%}<p class="post-card__excerpt">{{ article.excerpt | strip_html | t | escape }}</p>{%- endif -%}
+    {%- if show_date and date != blank or show_author and author != blank -%}
+      <p class="post-card__meta">
+        {%- if show_date and date != blank -%}<time datetime="{{ date | date: '%Y-%m-%d' | escape }}">{{ date | date: '%d/%m/%Y' | escape }}</time>{%- endif -%}
+        {%- if show_author and author != blank -%}<span>{{ author | escape }}</span>{%- endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+</article>

@@ -1,0 +1,24 @@
+
+.lume-drawer__sheet{position:absolute;inset:0 auto 0 0;width:min(88vw,var(--drawer-width));padding:var(--space-6);display:grid;align-content:start;gap:var(--space-8);transform:translateX(-100%);transition:transform var(--duration-medium) var(--ease-out-expo);overflow:auto}
+[data-overlay][data-open="true"] .lume-drawer__sheet{transform:none}
+.lume-drawer__head{display:flex;justify-content:space-between;align-items:center}
+.lume-drawer__logo{font-family:Georgia,serif;font-style:italic;font-size:var(--font-size-2xl)}
+.lume-drawer__nav{display:grid;gap:var(--space-5);font-size:var(--font-size-xl);font-weight:var(--font-weight-semibold);text-transform:uppercase;letter-spacing:var(--tracking-wide)}
+.lume-drawer__nav details div{display:grid;gap:var(--space-3);padding:var(--space-4) 0 0 var(--space-4);font-size:var(--font-size-base);text-transform:none}
+.lume-drawer__nav summary{list-style:none;display:flex;justify-content:space-between;cursor:pointer}
+.lume-drawer__locale{display:grid;gap:var(--space-2);color:var(--token-text-secondary)}
+.lume-drawer__shortcuts{display:grid;gap:var(--space-3);border-top:var(--border-hairline) solid var(--token-border);padding-top:var(--space-5)}.lume-drawer__locale select,.lume-drawer__locale ui-select{margin-left:0}
+/* Shared-chrome fix: account + language pinned to drawer bottom instead of
+   stranding them above a third of empty space; locale gets a full-width
+   44px bordered control in body text colour. */
+.lume-drawer__sheet{display:flex;flex-direction:column;gap:var(--space-6);min-height:100dvh}
+.lume-drawer__sheet>.button{margin-top:auto}
+.lume-drawer__locale{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);color:var(--token-text);font-weight:var(--font-weight-semibold)}
+.lume-drawer__locale select,.lume-drawer__locale ui-select{flex:1;max-width:11rem}
+
+/* Round3 judge: menu drawer had a large void between the secondary links
+   and the bottom-pinned Account/Language block. Account + language sit
+   directly under the shortcuts; the sheet's remaining space falls below
+   them where it reads as drawer, not as a hole in the middle. */
+.lume-drawer__sheet>.button{margin-top:var(--space-2)}
+.lume-drawer__nav{gap:var(--space-6)}

@@ -1,0 +1,53 @@
+{{ 'sections/snippet-product-card.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign custom = product.metafields.custom
+  assign first_variant = product.selected_or_first_available_variant
+  if first_variant == nil
+    assign first_variant = product.variants.first
+  endif
+-%}
+<article class="card__course" data-product-card>
+  <a class="card__media media-frame" href="{{ product.url }}" data-card-media tabindex="-1" aria-label="{{ product.title | escape }}">
+    {%- if product.featured_image -%}
+      <img src="{{ product.featured_image | image_url: width: 900 }}" alt="" loading="lazy" width="900" height="563">
+    {%- endif -%}
+    {%- if product.images.size > 1 -%}
+      <img class="card__media-second" src="{{ product.images[1] | image_url: width: 900 }}" alt="" loading="lazy" data-media-secondary data-hover>
+    {%- endif -%}
+  </a>
+  <div class="card__body">
+    <p class="card__meta">
+      {%- if custom.level -%}<span>{{ custom.level | escape }}</span>{%- endif -%}
+      {%- if custom.lesson_count -%}<span class="tabular-nums">{{ custom.lesson_count }} {{ 'lessons' | t }}</span>{%- endif -%}
+      {%- if product.isFlashSale -%}<span class="badge badge--success">{{ 'Limited offer' | t }}</span>{%- endif -%}
+      {%- if product.available == false -%}<span class="badge">{{ 'Class full' | t }}</span>{%- endif -%}
+    </p>
+    <h3 class="card__title"><a class="card__link" href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+    <div class="card__foot">
+      <p class="card__teacher">{{ custom.instructor | default: product.vendor | escape }}</p>
+      <p class="card__price">
+        {%- if product.compare_at_price > product.price -%}<s class="price-compare">{{ product.compare_at_price | money }}</s>{%- endif -%}
+        <span class="price">{{ product.price | money }}</span>
+      </p>
+    </div>
+    {%- liquid
+      assign card_rating = product.metafields.reviews.rating.value | default: product.avgRating
+      assign card_rev_count = product.metafields.reviews.rating_count | default: product.reviewCount
+    -%}
+    <p class="card__rating tabular-nums" data-card-rating>
+    {%- if card_rev_count > 0 -%}
+      {% icon 'star' %}{{ card_rating }} <span class="muted">({{ card_rev_count }})</span>
+    {%- endif -%}
+    </p>
+  </div>
+  {%- if show_quick_view or show_quick_add -%}
+    <div class="card__quick" data-card-quick>
+      {%- if show_quick_view -%}
+        <button type="button" class="button button--sm button--muted" data-quick-view-trigger data-quick-view-url="{{ product.url }}">{{ 'Quick view' | t }}</button>
+      {%- endif -%}
+      {%- if show_quick_add and product.available != false -%}
+        <button type="button" class="button button--sm" data-quick-add="{{ first_variant.id }}">{{ 'Add to cart' | t }}</button>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</article>

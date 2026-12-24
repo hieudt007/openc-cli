@@ -1,0 +1,72 @@
+{{ 'sections/search-drawer.css' | asset_url | stylesheet_tag }}
+{{ 'sections/predictive-search.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'theme-cart.js' | asset_url }}" defer></script>
+<div id="SearchModal" class="modal bk-search" data-overlay data-booking-focus data-reveal data-reveal-override="" data-button-hover-override="">
+  <div class="modal__overlay" data-close-overlay></div>
+  <div class="modal__panel bk-search__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Search tours' | t }}">
+    <predictive-search>
+      <form class="bk-search__form" action="{{ routes.search_url | escape }}" method="get" role="search">
+        <span class="icon">{% icon 'search' %}</span>
+        <label class="sr-only" for="SearchDrawerInput">{{ 'Search tours' | t }}</label>
+        <input class="bk-search__input" id="SearchDrawerInput" type="search" name="q" placeholder="{{ section.settings.placeholder | t | escape }}" autocomplete="off">
+        <button type="button" class="icon-button icon-button--sm" data-close-overlay aria-label="{{ 'Close search' | t }}"><span class="icon">{% icon 'close' %}</span></button>
+      </form>
+      <div class="bk-search__popular">
+        <p class="bk-search__label">{{ 'Popular destinations' | t }}</p>
+        <ul class="cluster">
+          {%- liquid
+            assign popular = section.settings.menu
+            if popular.links == blank
+              assign popular = linklists[section.settings.menu]
+            endif
+            if popular.links == blank
+              assign popular = linklists['main-menu']
+            endif
+          -%}
+          {%- for link in popular.links -%}
+            {%- for child in link.links limit: 4 -%}
+              <li><a class="chip" href="{{ child.url | escape }}">{{ child.title | t | escape }}</a></li>
+            {%- endfor -%}
+          {%- endfor -%}
+          <li><a class="chip" href="/collections/all">{{ 'All tours' | t }}</a></li>
+        </ul>
+      </div>
+      <div class="bk-search__results" data-predictive-results aria-live="polite"></div>
+    </predictive-search>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search drawer",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Search input placeholder",
+      "default": "Where do you want to go?"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Popular destinations menu",
+      "default": "main-menu"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Search drawer",
+      "settings": {
+        "placeholder": "Where do you want to go?",
+        "menu": "main-menu"
+      }
+    }
+  ]
+}
+{% endschema %}

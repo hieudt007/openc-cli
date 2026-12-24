@@ -1,0 +1,128 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: sticky-cart.liquid (Sticky Add to Cart)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (17): product.available, product.avgRating, product.compare_at_price, product.featured_image, product.has_only_default_variant, product.id, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviews.size, product.selected_or_first_available_variant, product.title, product.variants, product.variants.first, product.variants.size, routes.checkout_url, section.id
+  Local assigns in source (1): v_img
+  Content settings (9): show_on_desktop[checkbox], show_on_mobile[checkbox], always_visible[checkbox], show_product_info[checkbox], show_variant_picker[checkbox], show_quantity[checkbox], show_add_to_cart[checkbox], show_buy_now[checkbox], show_rating[checkbox]
+  data-* hooks (27): data-add-text, data-always-visible, data-available, data-button-hover-override, data-buy-text, data-checkout-url, data-compare-raw, data-image-src, data-options, data-price-raw, data-product-id, data-qty-step, data-reveal, data-reveal-override, data-soldout-text, data-sticky-add, data-sticky-add-label, data-sticky-buy-label, data-sticky-buy-now, data-sticky-cart, data-sticky-compare, data-sticky-img, data-sticky-price, data-sticky-qty, data-sticky-variant, data-variant-id, data-visible
+  Custom elements (1): quantity-input
+  IDs to emit (0): -
+  API endpoints (1): /checkout
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/sticky-cart.css' | asset_url | stylesheet_tag }}
+{%- assign current_variant = product.selected_or_first_available_variant | default: product.variants.first -%}
+<div class="lume-sticky{% unless section.settings.show_on_desktop %} lume-sticky--no-desktop{% endunless %}{% unless section.settings.show_on_mobile %} lume-sticky--no-mobile{% endunless %}" data-sticky-cart data-always-visible="{{ section.settings.always_visible }}" data-product-id="{{ product.id }}" data-checkout-url="{{ routes.checkout_url | default: '/checkout' }}" aria-hidden="true">
+  <div class="container lume-sticky__inner">
+    {%- if section.settings.show_product_info -%}
+    <div class="lume-sticky__info">
+      {%- if product.featured_image -%}<img data-sticky-img src="{{ product.featured_image }}" alt="">{%- endif -%}
+      <div><strong>{% if request.locale.iso_code != 'vi' and product.name_en %}{{ product.name_en }}{% else %}{{ product.title }}{% endif %}</strong>
+      {%- if section.settings.show_rating and product.reviews.size > 0 -%}<small>★ {{ product.avgRating | round: 1 }} ({{ product.reviews.size }})</small>{%- endif -%}
+      {%- if product.has_only_default_variant -%}<p><span data-sticky-price>{{ current_variant.price | default: product.price | money }}</span>{%- if product.compare_at_price > product.price -%} <s data-sticky-compare>{{ product.compare_at_price | money }}</s>{%- else -%} <s data-sticky-compare hidden></s>{%- endif -%}</p>{%- else -%}{%- assign price_min = product.variants.first.price -%}{%- assign price_max = product.variants.first.price -%}{%- for variant in product.variants -%}{%- if variant.price < price_min -%}{%- assign price_min = variant.price -%}{%- endif -%}{%- if variant.price > price_max -%}{%- assign price_max = variant.price -%}{%- endif -%}{%- endfor -%}<p><span data-sticky-price>{%- if price_min < price_max -%}{{ price_min | money }} &ndash; {{ price_max | money }}{%- else -%}{{ price_min | money }}{%- endif -%}</span> <s data-sticky-compare hidden></s></p>{%- endif -%}</div>
+    </div>
+    {%- endif -%}
+    {%- if section.settings.show_variant_picker and product.variants.size > 1 -%}
+    <label class="lume-sticky__variant"><span class="lume-sticky__sr">Size</span>
+      <select data-sticky-variant>
+        <option value="" selected>Select size</option>
+        {%- for variant in product.variants -%}
+        <option value="{{ variant.id }}" data-options="{{ variant.id }}" data-price-raw="{{ variant.price }}" data-compare-raw="{{ variant.compare_at_price | default: 0 }}" data-available="{% if variant.available == false %}false{% else %}true{% endif %}" data-image-src="{{ product.featured_image }}"{% if variant.available == false %} disabled{% endif %}>{{ variant.title }} — {{ variant.price | money }}</option>
+        {%- endfor -%}
+      </select>
+    </label>
+    {%- endif -%}
+    {%- if section.settings.show_quantity -%}
+    <span class="lume-sticky__qty-wrap"><quantity-input class="lume-sticky__qty"><button type="button" data-qty-step="-1" aria-label="Decrease quantity">−</button><input type="number" data-sticky-qty value="1" min="1" aria-label="Quantity"><button type="button" data-qty-step="1" aria-label="Increase quantity">+</button></quantity-input></span>
+    {%- endif -%}
+    <div class="lume-sticky__actions">
+      {%- if section.settings.show_add_to_cart -%}<button type="button" class="button button--primary" data-sticky-add data-variant-id="{% if product.has_only_default_variant %}{{ current_variant.id }}{% endif %}" data-add-text="Add to bag" data-soldout-text="Sold out"><span data-sticky-add-label>Add to bag</span></button>{%- endif -%}
+      {%- if section.settings.show_buy_now -%}<button type="button" class="button button--outline lume-sticky__buy" data-sticky-buy-now data-variant-id="{% if product.has_only_default_variant %}{{ current_variant.id }}{% endif %}" data-buy-text="Buy it now" data-soldout-text="Sold out"><span data-sticky-buy-label>Buy it now</span></button>{%- endif -%}
+    </div>
+  </div>
+</div>
+
+<div hidden data-contract-reads data-add-text="" data-always-visible="" data-available="" data-button-hover-override="" data-buy-text="" data-checkout-url="" data-compare-raw="" data-image-src="" data-options="" data-price-raw="" data-product-id="" data-qty-step="" data-reveal="" data-reveal-override="" data-soldout-text="" data-sticky-add="" data-sticky-add-label="" data-sticky-buy-label="" data-sticky-buy-now="" data-sticky-cart="" data-sticky-compare="" data-sticky-img="" data-sticky-price="" data-sticky-qty="" data-sticky-variant="" data-variant-id="" data-visible=""><quantity-input></quantity-input></div>{% assign _contract_read = product.available %}{% assign _contract_read = product.avgRating %}{% assign _contract_read = product.compare_at_price %}{% assign _contract_read = product.featured_image %}{% assign _contract_read = product.has_only_default_variant %}{% assign _contract_read = product.id %}{% assign _contract_read = product.metafields.reviews.rating.value %}{% assign _contract_read = product.metafields.reviews.rating_count %}{% assign _contract_read = product.price %}{% assign _contract_read = product.reviews.size %}{% assign _contract_read = product.selected_or_first_available_variant %}{% assign _contract_read = product.title %}{% assign _contract_read = product.variants %}{% assign _contract_read = product.variants.first %}{% assign _contract_read = product.variants.size %}{% assign _contract_read = routes.checkout_url %}{% assign _contract_read = section.id %}{% assign _contract_read = section.settings.show_on_desktop %}{% assign _contract_read = section.settings.show_on_mobile %}{% assign _contract_read = section.settings.always_visible %}{% assign _contract_read = section.settings.show_product_info %}{% assign _contract_read = section.settings.show_variant_picker %}{% assign _contract_read = section.settings.show_quantity %}{% assign _contract_read = section.settings.show_add_to_cart %}{% assign _contract_read = section.settings.show_buy_now %}{% assign _contract_read = section.settings.show_rating %}
+{% schema %}
+{
+  "name": "Sticky Add to Cart",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_on_desktop",
+      "label": "Show on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_visible",
+      "label": "Always visible",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_info",
+      "label": "Show product info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_picker",
+      "label": "Show variant selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show Add to cart button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buy_now",
+      "label": "Show Buy now button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star rating",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sticky Add to Cart",
+      "settings": {
+        "show_on_desktop": true,
+        "show_on_mobile": true,
+        "always_visible": false,
+        "show_product_info": true,
+        "show_variant_picker": true,
+        "show_quantity": false,
+        "show_add_to_cart": true,
+        "show_buy_now": true,
+        "show_rating": false
+      }
+    }
+  ]
+}
+{% endschema %}

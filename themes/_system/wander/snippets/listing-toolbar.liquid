@@ -1,0 +1,85 @@
+{{ 'sections/snippet-listing-toolbar.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Count + filter and sort menus (popover on desktop, bottom drawer on phone).
+  Params: uid, sort_id, sort_by, count, show_sort, show_price, min, max, clear_url, context ('search' adds relevance).
+{%- endcomment -%}
+{%- liquid
+  assign filtered = false
+  if min != blank or max != blank
+    assign filtered = true
+  endif
+  if context == 'search'
+    assign sort_values = 'relevance|price-ascending|price-descending|title-ascending|title-descending' | split: '|'
+  else
+    assign sort_values = 'manual|best-selling|price-ascending|price-descending|title-ascending|title-descending|created-descending|created-ascending' | split: '|'
+  endif
+  assign current_sort = sort_by | default: sort_values.first
+-%}
+<collection-facets class="listing-toolbar">
+  <p class="listing-toolbar__count muted tabular-nums">{%- if count != blank -%}{{ count | escape }} {{ 'tours' | t }}{%- endif -%}</p>
+  <div class="listing-toolbar__actions">
+    {%- if show_price -%}
+      <div class="listing-menu filter-popover" data-filter-popover data-listing-menu>
+        <button type="button" class="button button--outline button--sm" data-filter-toggle aria-expanded="false" aria-controls="ListingFilter-{{ uid | escape }}">
+          <span class="icon icon--sm">{% icon 'filter' %}</span>
+          <span>{{ 'Filters' | t }}</span>
+          {%- if filtered -%}<span class="badge badge--sm badge--primary">1</span>{%- endif -%}
+        </button>
+        <div class="listing-menu__panel" id="ListingFilter-{{ uid | escape }}" data-filter-panel hidden>
+          <div class="listing-menu__head">
+            <h2 class="h5">{{ 'Price per person' | t }}</h2>
+            <button type="button" class="icon-button icon-button--sm" data-listing-close aria-label="{{ 'Close' | t }}"><span class="icon icon--sm">{% icon 'close' %}</span></button>
+          </div>
+          <form class="listing-menu__form" data-price-filter-form>
+            <div class="listing-menu__range">
+              <div class="field">
+                <label class="field__label" for="ListingMin-{{ uid | escape }}">{{ 'Lowest' | t }}</label>
+                <input class="field__input tabular-nums" id="ListingMin-{{ uid | escape }}" type="number" inputmode="numeric" min="0" step="100000" placeholder="0" value="{{ min | escape }}" data-price-min>
+              </div>
+              <div class="field">
+                <label class="field__label" for="ListingMax-{{ uid | escape }}">{{ 'Highest' | t }}</label>
+                <input class="field__input tabular-nums" id="ListingMax-{{ uid | escape }}" type="number" inputmode="numeric" min="0" step="100000" placeholder="{{ 'Any' | t }}" value="{{ max | escape }}" data-price-max>
+              </div>
+            </div>
+            <div class="listing-menu__foot">
+              <a class="link" href="{{ clear_url | escape }}">{{ 'Clear' | t }}</a>
+              <button type="submit" class="button button--sm">{{ 'Show tours' | t }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    {%- endif -%}
+    {%- if show_sort -%}
+      <div class="listing-sort">
+        <label class="sr-only" for="{{ sort_id | escape }}">{{ 'Sort by' | t }}</label>
+        <select class="field__input" id="{{ sort_id | escape }}" data-sort-select>
+          {%- for value in sort_values -%}
+            {%- case value -%}
+              {%- when 'manual' -%}{%- assign label = 'Recommended' | t -%}
+              {%- when 'relevance' -%}{%- assign label = 'Most relevant' | t -%}
+              {%- when 'best-selling' -%}{%- assign label = 'Most booked' | t -%}
+              {%- when 'price-ascending' -%}{%- assign label = 'Price: low to high' | t -%}
+              {%- when 'price-descending' -%}{%- assign label = 'Price: high to low' | t -%}
+              {%- when 'title-ascending' -%}{%- assign label = 'Name: A to Z' | t -%}
+              {%- when 'title-descending' -%}{%- assign label = 'Name: Z to A' | t -%}
+              {%- when 'created-descending' -%}{%- assign label = 'Newest' | t -%}
+              {%- when 'created-ascending' -%}{%- assign label = 'Oldest' | t -%}
+            {%- endcase -%}
+            <option value="{{ value }}"{% if value == current_sort %} selected{% endif %}>{{ label }}</option>
+          {%- endfor -%}
+        </select>
+      </div>
+    {%- endif -%}
+  </div>
+  {%- if filtered -%}
+    <a class="chip listing-toolbar__active tabular-nums" href="{{ clear_url | escape }}" aria-label="{{ 'Remove price filter' | t }}">
+      <span>
+        {%- if min != blank and max != blank -%}{{ min | money }} – {{ max | money }}
+        {%- elsif min != blank -%}{{ 'From' | t }} {{ min | money }}
+        {%- else -%}{{ 'Up to' | t }} {{ max | money }}
+        {%- endif -%}
+      </span>
+      <span class="icon icon--sm">{% icon 'close' %}</span>
+    </a>
+  {%- endif -%}
+</collection-facets>

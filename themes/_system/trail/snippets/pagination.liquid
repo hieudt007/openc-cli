@@ -1,0 +1,37 @@
+{{ 'sections/snippet-pagination.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: pagination.liquid (pagination)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (7): paginate.current_page, paginate.next, paginate.next.url, paginate.pages, paginate.parts, paginate.previous, paginate.previous.url
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (11): data-current-page, data-lazy-steps, data-load-label, data-loading-label, data-next-url, data-pagination-label, data-pagination-loader, data-pagination-mode, data-pagination-progress, data-pagination-trigger, data-total-pages
+  Custom elements (1): pagination-loader
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- assign mode = settings.pagination_mode | default: 'pagination' -%}
+{%- if paginate.pages > 1 -%}
+<pagination-loader class="pager" data-pagination-loader data-pagination-mode="{{ mode | escape }}" data-current-page="{{ paginate.current_page }}" data-total-pages="{{ paginate.pages }}" data-next-url="{% if mode != 'pagination' %}{{ paginate.next.url | escape }}{% endif %}" data-lazy-steps="{{ settings.lazy_load_steps | default: 3 }}" data-load-label="{{ 'Show more tours' | t | escape }}" data-loading-label="{{ 'Loading' | t | escape }}">
+  {%- if mode != 'pagination' and paginate.next -%}
+    <p class="pager__progress" data-pagination-progress></p>
+    <button type="button" class="button button--outline" data-pagination-trigger>{{ 'Show more tours' | t }}</button>
+  {%- else -%}
+    <nav class="pager__nav pagination" data-pagination-label aria-label="{{ 'Pages' | t | escape }}">
+      {%- if paginate.previous -%}<a class="icon-button icon-button--outline" href="{{ paginate.previous.url | escape }}" aria-label="{{ 'Previous page' | t | escape }}">{{ 'chevron-left' | icon }}</a>{%- endif -%}
+      {%- for part in paginate.parts -%}
+        {%- if part.is_link -%}<a class="icon-button" href="{{ part.url | escape }}">{{ part.title }}</a>
+        {%- elsif part.title == paginate.current_page -%}<span class="icon-button icon-button--primary" aria-current="page">{{ part.title }}</span>
+        {%- else -%}<span class="icon-button">{{ part.title }}</span>{%- endif -%}
+      {%- endfor -%}
+      {%- if paginate.next -%}<a class="icon-button icon-button--outline" href="{{ paginate.next.url | escape }}" aria-label="{{ 'Next page' | t | escape }}">{{ 'chevron-right' | icon }}</a>{%- endif -%}
+    </nav>
+  {%- endif -%}
+</pagination-loader>
+{%- endif -%}

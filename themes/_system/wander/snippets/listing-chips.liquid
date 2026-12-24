@@ -1,0 +1,13 @@
+{{ 'sections/snippet-listing-chips.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Destination chips. Params: list (collections), current (handle), all_url.
+{%- endcomment -%}
+<nav class="listing-chips" aria-label="{{ 'Destinations' | t | escape }}" data-listing-chips>
+  <a class="chip" href="{{ all_url | default: '/collections/all' | escape }}"{% if current == 'all' %} aria-current="true"{% endif %}>{{ 'All tours' | t }}</a>
+  {%- for item in list -%}
+    {%- assign handle = item.handle | default: item.slug -%}
+    {%- if handle != 'all' and item.title != blank and item.type != 'post' -%}
+      <a class="chip" href="{{ item.url | escape }}"{% if current == handle %} aria-current="true"{% endif %}>{{ item.title | t | escape }}</a>
+    {%- endif -%}
+  {%- endfor -%}
+</nav>

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Pre-commit gate: run `openc check` on every theme with staged changes.
+// Pre-commit gate: run `openc check` on every theme with staged changes, and
+// validate its demo package (Vietnamese overlay included) when it ships one.
 // A change to the contract validator re-checks the contracts of all tracked themes.
 // Usage: node scripts/check-staged-themes.mjs
 import { execFileSync, spawnSync } from "node:child_process";
@@ -23,6 +24,10 @@ function run(args) {
 const failed = [];
 for (const theme of changed) {
   if (!run(["bin/openc.mjs", "check", theme])) failed.push(theme);
+  const slug = theme.startsWith("themes/_system/") ? theme.slice("themes/_system/".length) : null;
+  if (slug && existsSync(join(root, theme, "demo", "manifest.json")) && !run(["--import", "tsx", "scripts/theme-demo.ts", "validate", slug])) {
+    failed.push(`${theme} (demo)`);
+  }
 }
 if (validatorChanged) {
   for (const theme of themesIn(git("ls-files", "templates/skeleton", "themes/_system"))) {

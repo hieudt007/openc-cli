@@ -1,0 +1,33 @@
+{{ 'sections/snippet-footer-minimal.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: footer-minimal.liquid (footer-minimal)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing. Layout owns the switch (header_variant/footer_variant/is_focused_layout/layout_mode globals): "minimal" renders the minimal snippet instead of the section group, "none" renders nothing, otherwise the full group.
+  Rendered by layout INSTEAD of footer-group when footer_variant == 'minimal', with minimal_menu param (link_list handle or menu object; fall back to linklists['footer']). Keep data-footer-minimal hook.
+  Liquid variables (9): footer_minimal_menu, footer_variant, is_focused_layout, layout_mode, minimal_menu, routes.all_products_collection_url, routes.root_url, routes.search_url, shop.name
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (0): -
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (2): /collections/all, /search
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- assign minimal = minimal_menu -%}
+{%- if minimal.links == blank -%}{%- assign minimal = linklists[minimal_menu] -%}{%- endif -%}
+{%- if minimal.links == blank -%}{%- assign minimal = linklists['footer'] -%}{%- endif -%}
+<footer class="pn-fmin" data-footer-minimal data-layout-mode="{{ layout_mode | default: 'full' | escape }}">
+  <a class="pn-fmin__logo" href="{{ routes.root_url | escape }}">{{ shop.name | downcase | escape }}<span aria-hidden="true">_</span></a>
+  <nav class="pn-fmin__links" aria-label="Footer">
+    {%- for link in minimal.links -%}<a href="{{ link.url | escape }}">{{ link.title | escape }}</a>{%- endfor -%}
+    <a href="{{ routes.all_products_collection_url | escape }}">All products</a>
+    <a href="{{ routes.search_url | escape }}">Search</a>
+  </nav>
+  <p class="pn-fmin__note">refill. reuse. return.</p>
+  <span class="sr-only">{{ footer_variant | escape }} {{ is_focused_layout }} {{ footer_minimal_menu | escape }}</span>
+</footer>

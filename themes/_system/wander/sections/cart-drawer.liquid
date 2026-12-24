@@ -1,0 +1,253 @@
+{{ 'sections/cart-drawer.css' | asset_url | stylesheet_tag }}
+{{ 'sections/cart-lines.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'theme-cart.js' | asset_url }}" defer></script>
+{%- liquid
+  assign heading = section.settings.heading | default: 'Your bookings'
+  assign threshold = section.settings.free_shipping_threshold
+  if threshold == blank
+    if shop.currency == 'VND'
+      assign threshold = 5000000
+    else
+      assign threshold = 200
+    endif
+  endif
+  assign fs_pct = 0
+  assign fs_remaining = threshold | minus: cart.total_price
+  if threshold > 0
+    assign fs_pct = cart.total_price | times: 100 | divided_by: threshold
+    if fs_pct > 100
+      assign fs_pct = 100
+    endif
+  endif
+-%}
+<div id="CartDrawer" class="drawer bk-drawer" data-overlay data-cart-type="{{ section.settings.cart_type | default: 'drawer' | escape }}" data-reveal data-reveal-override="" data-button-hover-override="">
+  <div class="drawer__overlay" data-close-overlay></div>
+  <div class="drawer__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ heading | t | escape }}">
+    <div class="drawer__head">
+      <h2 class="h4">{{ heading | t | escape }} <span class="bk-drawer__count badge badge--primary{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-count>{{ cart.item_count }}</span></h2>
+      <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}"><span class="icon">{% icon 'close' %}</span></button>
+    </div>
+    <div class="drawer__body bk-drawer__body">
+      {%- if section.settings.show_shipping_bar and threshold > 0 -%}
+        <div class="bk-offer{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-shipping-bar data-threshold="{{ threshold }}" data-booking-offer data-text-more="{{ 'Add [amount] more to unlock the group offer' | t | escape }}" data-text-done="{{ 'Your group offer is unlocked' | t | escape }}">
+          <p class="bk-offer__msg" data-booking-offer-msg>
+            {%- if fs_remaining > 0 -%}
+              {%- assign fs_money = fs_remaining | money -%}
+              {{ 'Add [amount] more to unlock the group offer' | t | replace: '[amount]', fs_money | escape }}
+            {%- else -%}
+              {{ 'Your group offer is unlocked' | t }}
+            {%- endif -%}
+          </p>
+          <span data-shipping-msg hidden></span>
+          <div class="bk-offer__track"><div class="bk-offer__fill" data-shipping-fill data-pct="{{ fs_pct }}"></div></div>
+        </div>
+      {%- endif -%}
+      <div class="bk-lines" data-cart-items data-text-gift="{{ 'Gift' | t | escape }}" data-text-qty="{{ 'Seats' | t | escape }}" data-text-less="{{ 'Fewer seats' | t | escape }}" data-text-more="{{ 'More seats' | t | escape }}">
+        {%- for item in cart.items -%}
+          {%- liquid
+            assign line = forloop.index
+            assign img = item.image.src | default: item.image.url
+            if img == blank and item.image contains '/'
+              assign img = item.image
+            endif
+            assign variant = item.variant_title
+          -%}
+          <div class="cart-line" data-cart-line="{{ line }}">
+            <a href="{{ item.url | escape }}" class="cart-line__media">
+              {%- if img != blank -%}<img src="{{ img | escape }}" alt="{{ item.product_title | escape }}" class="cart-line__img" loading="lazy">{%- else -%}<div class="cart-line__img"><span class="icon">{% icon 'image' %}</span></div>{%- endif -%}
+            </a>
+            <div class="cart-line__body">
+              <div class="cart-line__top">
+                <div class="cart-line__info">
+                  <a href="{{ item.url | escape }}" class="cart-line__title">{{ item.product_title | escape }}</a>
+                  {%- if item.is_gift -%}<span class="badge badge--primary">{{ 'Gift' | t }}</span>
+                  {%- elsif variant != blank and variant != 'Default Title' -%}<div class="cart-line__variant">{{ variant | escape }}</div>{%- endif -%}
+                </div>
+                {%- unless item.is_gift -%}<button type="button" class="cart-remove" data-cart-remove="{{ line }}">{{ 'Remove' | t }}</button>{%- endunless -%}
+              </div>
+              <div class="cart-line__bottom">
+                {%- if item.is_gift -%}
+                  <span class="cart-line__variant tabular-nums">{{ 'Seats' | t }}: {{ item.quantity }}</span>
+                {%- else -%}
+                  <div class="cart-qty">
+                    <button type="button" class="icon-button" aria-label="{{ 'Fewer seats' | t }}" data-cart-qty="{{ line }}:{{ item.quantity | minus: 1 | at_least: 0 }}"><span data-cart-icon="minus" class="icon icon--sm">{% icon 'minus' %}</span></button>
+                    <span class="cart-qty__val">{{ item.quantity }}</span>
+                    <button type="button" class="icon-button" aria-label="{{ 'More seats' | t }}" data-cart-qty="{{ line }}:{{ item.quantity | plus: 1 }}"><span data-cart-icon="plus" class="icon icon--sm">{% icon 'plus' %}</span></button>
+                  </div>
+                {%- endif -%}
+                {%- if item.original_line_price > item.line_price -%}
+                  <div class="cart-line__prices"><span class="price__compare">{{ item.original_line_price | money }}</span><span class="price">{{ item.line_price | money }}</span></div>
+                {%- else -%}
+                  <span class="price">{{ item.line_price | money }}</span>
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+      <div class="empty-state bk-drawer__empty{% if cart.item_count > 0 %} hidden{% endif %}" data-cart-empty>
+        <span class="icon icon--lg">{% icon 'ticket' %}</span>
+        <h3 class="h4">{{ section.settings.empty_heading | t | escape }}</h3>
+        <p>{{ section.settings.empty_text | t | escape }}</p>
+        <a class="button" href="{{ routes.all_products_collection_url | default: '/collections/all' }}">{{ section.settings.empty_button_label | t | escape }}</a>
+      </div>
+      {%- if section.settings.show_recommendations -%}
+        <div class="bk-recs hidden" data-cart-recommendations>
+          <h3 class="bk-recs__title">{{ section.settings.recommendations_heading | t | escape }}</h3>
+          <div class="bk-recs__list" data-cart-rec-list data-text-add="{{ 'Add to my bookings' | t | escape }}"></div>
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="drawer__foot{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-footer>
+      <div class="bk-sum__row{% if cart.total_discount <= 0 %} hidden{% endif %}" data-cart-drawer-discount-row>
+        <span>{{ 'Discount' | t }} <span data-cart-drawer-coupon{% if cart.coupon_code == blank %} class="hidden"{% endif %}>{% if cart.coupon_code != blank %}({{ cart.coupon_code | escape }}){% endif %}</span></span>
+        <span class="tabular-nums" data-cart-drawer-discount>-{{ cart.total_discount | money }}</span>
+      </div>
+      <div class="bk-sum__row bk-sum__row--total">
+        <span>{{ 'Total' | t }}</span>
+        <span class="tabular-nums" data-cart-subtotal>{{ cart.total_price | money }}</span>
+      </div>
+      {%- if section.settings.show_checkout_note and section.settings.checkout_note != blank -%}
+        <p class="bk-sum__note">{{ section.settings.checkout_note | t | escape }}</p>
+      {%- endif -%}
+      <a class="button button--lg button--full" href="{{ routes.checkout_url | default: '/checkout' }}" data-booking-cta>{{ section.settings.checkout_button_label | t | escape }}</a>
+      {%- if section.settings.show_view_cart_button -%}
+        <a class="button button--ghost button--full" href="{{ routes.cart_url | default: '/cart' }}">{{ section.settings.view_cart_button_label | t | escape }}</a>
+      {%- endif -%}
+    </div>
+    <template data-cart-icons>
+      <span data-cart-icon="minus" class="icon icon--sm">{% icon 'minus' %}</span>
+      <span data-cart-icon="plus" class="icon icon--sm">{% icon 'plus' %}</span>
+      <span data-cart-icon="image" class="icon">{% icon 'image' %}</span>
+      <span data-cart-icon="remove">{{ 'Remove' | t }}</span>
+    </template>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "select",
+      "id": "cart_type",
+      "label": "Cart behavior",
+      "options": [
+        {
+          "value": "drawer",
+          "label": "Slide-out drawer"
+        },
+        {
+          "value": "page",
+          "label": "Dedicated cart page"
+        }
+      ],
+      "default": "drawer"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your bookings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shipping_bar",
+      "label": "Show offer progress bar",
+      "default": false
+    },
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Offer threshold amount",
+      "info": "Set 0 to hide, or leave empty for automatic currency default."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_recommendations",
+      "label": "Show other tour suggestions",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "recommendations_heading",
+      "label": "Recommendations heading",
+      "default": "Add another trip"
+    },
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "Empty heading",
+      "default": "No bookings yet"
+    },
+    {
+      "type": "textarea",
+      "id": "empty_text",
+      "label": "Empty description",
+      "default": "Pick a tour and a departure date to start your booking."
+    },
+    {
+      "type": "text",
+      "id": "empty_button_label",
+      "label": "Empty button label",
+      "default": "Browse all tours"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_checkout_note",
+      "label": "Show checkout summary note",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "checkout_note",
+      "label": "Checkout summary note",
+      "default": "We confirm your seats before you pay."
+    },
+    {
+      "type": "text",
+      "id": "checkout_button_label",
+      "label": "Checkout button label",
+      "default": "Continue booking"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_cart_button",
+      "label": "Show View cart button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_cart_button_label",
+      "label": "View cart button label",
+      "default": "View your bookings"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Cart drawer",
+      "settings": {
+        "cart_type": "drawer",
+        "heading": "Your bookings",
+        "show_shipping_bar": false,
+        "show_recommendations": true,
+        "recommendations_heading": "Add another trip",
+        "empty_heading": "No bookings yet",
+        "empty_text": "Pick a tour and a departure date to start your booking.",
+        "empty_button_label": "Browse all tours",
+        "show_checkout_note": true,
+        "checkout_note": "We confirm your seats before you pay.",
+        "checkout_button_label": "Continue booking",
+        "show_view_cart_button": true,
+        "view_cart_button_label": "View your bookings"
+      }
+    }
+  ]
+}
+{% endschema %}

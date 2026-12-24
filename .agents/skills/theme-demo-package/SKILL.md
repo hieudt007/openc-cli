@@ -54,3 +54,7 @@ Các lệnh `theme:demo` đã port sang openc-cli `scripts/theme-demo.ts` (chạ
 - Server dev web-base giữ cache site config trong RAM: sau `import` khởi động lại server mới thấy `siteLanguage` mới. (Trong preview openc-cli không có cache này — mỗi lần `openc serve` seed lại dữ liệu mới.)
 - FPC khóa theo đường dẫn; cookie `lang` có thể làm `/` bị cache sai ngôn ngữ trên dev web-base. Dùng `?locale=` hoặc xóa cache khi kiểm tra. (openc-cli không có FPC/Redis cache.)
 - Nhãn có `&` khớp từ điển bằng ký tự `&` thường.
+
+## Taxonomy riêng
+
+`content/taxonomies.json`: `[{ "slug", "name", "objectType": "product"|"post", "relation": "one"|"many" }]`. Mục của taxonomy là dòng trong `categories.json` với `type` bằng slug taxonomy (khoá dịch `category:<slug taxonomy>:<slug mục>`). Sản phẩm và bài viết trỏ tới mục bằng `"taxonomies": { "<slug>": ["<mục>"] }`. `type: product` và `type: post` vẫn là collection và category.

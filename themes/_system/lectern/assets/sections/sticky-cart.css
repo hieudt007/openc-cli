@@ -1,0 +1,18 @@
+.buybar { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); background: var(--color-background); border-top: var(--border-hairline); transform: translateY(100%); visibility: hidden; transition: transform var(--duration-base) var(--ease-out), visibility var(--duration-base); }
+.buybar[data-visible="true"] { transform: none; visibility: visible; }
+.buybar__inner { display: flex; align-items: center; gap: var(--gap-component); padding-block: var(--space-3); }
+.buybar__product { display: none; align-items: center; gap: var(--gap-component); margin-right: auto; min-width: 0; }
+.buybar__image { width: var(--space-20); aspect-ratio: var(--aspect-card); object-fit: cover; border-radius: var(--radius-sm); }
+.buybar__title { font-weight: var(--font-weight-medium); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.buybar__rating { display: flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-sm); }
+.buybar__price { display: flex; flex-direction: column; font-size: var(--font-size-lg); line-height: var(--line-height-snug); margin-right: auto; }
+.buybar__price .price-compare { font-size: var(--font-size-sm); }
+.buybar__button { min-width: 10rem; }
+.buybar__choice { justify-content: space-between; width: 100%; text-align: left; }
+body[data-sticky-cart-visible="true"] { padding-bottom: var(--space-20); }
+@media (min-width: 750px) {
+  .buybar__product { display: flex; }
+  .buybar__price { margin-right: 0; align-items: flex-end; }
+  .buybar--no-desktop { display: none; }
+}
+@media (max-width: 749px) { .buybar--no-mobile { display: none; } }

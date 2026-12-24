@@ -1,0 +1,114 @@
+{{ 'sections/featured-collection.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign col = section.settings.collection
+  if col.handle == blank
+    assign col = collections[section.settings.collection]
+  endif
+  if col == blank
+    assign col = collections.all
+  endif
+  assign engine = section.settings.slider_engine | default: 'native'
+  assign layout = 'grid'
+  if engine == 'swiper'
+    assign layout = 'carousel'
+  endif
+-%}
+<div class="shelf section-pad shelf--{{ layout | escape }}" data-reveal data-reveal-override="" data-reveal-group data-stagger="60" data-hover>
+  <div class="container">
+    {%- if section.settings.heading != blank or section.settings.eyebrow != blank -%}
+      <div class="section-head section-head--center">
+        {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | t | escape }}</p>{%- endif -%}
+        <h2 class="h1">{{ section.settings.heading | t | escape }}</h2>
+        {%- if section.settings.subheading != blank -%}<p class="muted">{{ section.settings.subheading | t | escape }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if col.products.size > 0 -%}
+      <ui-slider class="shelf__slider" data-slider-engine="{{ engine | escape }}" data-slider-per-view="2" data-slider-gap="24">
+        <div class="shelf__track" data-slider-track>
+          {%- for product in col.products limit: 8 -%}
+            <div class="shelf__item" data-reveal data-reveal-override="">{% render 'product-card', product: product %}</div>
+          {%- endfor -%}
+        </div>
+        {%- if layout == 'carousel' -%}
+          <div class="shelf__controls">
+            <button type="button" class="icon-button icon-button--outline" data-slider-prev aria-label="{{ 'Previous courses' | t }}">{% icon 'chevron-left' %}</button>
+            <div class="shelf__dots" data-slider-pagination></div>
+            <button type="button" class="icon-button icon-button--outline" data-slider-next aria-label="{{ 'Next courses' | t }}">{% icon 'chevron-right' %}</button>
+          </div>
+        {%- endif -%}
+      </ui-slider>
+      {%- if section.settings.show_view_all -%}
+        <p class="shelf__more"><a class="button button--outline" href="{{ col.url | default: routes.all_products_collection_url | escape }}">{{ 'See all courses' | t }}</a></p>
+      {%- endif -%}
+    {%- else -%}
+      <div class="empty-state">
+        <p class="muted">{{ 'No courses are open in this group yet.' | t }}</p>
+        <a class="button" href="{{ routes.all_products_collection_url | escape }}">{{ 'Browse all courses' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Badge",
+      "default": "Start here"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured courses"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "slider_engine",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "swiper",
+          "label": "Carousel (touch & drag)"
+        },
+        {
+          "value": "native",
+          "label": "Grid, two per row"
+        }
+      ],
+      "default": "native"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show view all button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection",
+      "settings": {
+        "eyebrow": "Start here",
+        "heading": "Featured courses",
+        "slider_engine": "native",
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

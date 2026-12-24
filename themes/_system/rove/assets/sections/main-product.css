@@ -1,0 +1,42 @@
+.tour { display: grid; gap: var(--space-6); align-items: start; }
+.tour__crumbs { grid-column: 1 / -1; font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+.tour__main { aspect-ratio: var(--ratio-card); overflow: hidden; border-radius: var(--token-radius); background: var(--token-surface); }
+.tour__main img { width: 100%; height: 100%; object-fit: cover; }
+.tour__thumbs { display: flex; gap: var(--space-2); overflow-x: auto; margin-top: var(--space-2); }
+.tour__thumbs button { width: 6rem; padding: 0; border: 0; background: none; cursor: pointer; }
+.tour__info { display: grid; gap: var(--token-space); padding: var(--space-6); border-radius: var(--token-radius); box-shadow: var(--shadow-card); }
+.tour__info p { margin: 0; }
+.tour__price strong { font-size: var(--font-size-xl); color: var(--token-cta); }
+.tour__dates { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.tour__dates legend { margin-bottom: var(--space-2); font-weight: var(--font-weight-bold); }
+.tour__dates label { position: relative; }
+.tour__dates input { position: absolute; inset: 0; margin: 0; appearance: none; cursor: pointer; }
+.tour__dates span { display: block; min-height: var(--target-touch-min); padding: var(--space-2) var(--space-3); border: var(--border-hairline) solid var(--token-border); border-radius: var(--token-radius); }
+.tour__dates input:checked + span { border-color: var(--token-accent); background: var(--token-accent); color: var(--token-accent-fg); }
+.tour__dates input:focus-visible + span { outline: var(--border-emphasis) solid var(--token-accent); outline-offset: var(--border-emphasis); }
+.tour__qty { display: flex; align-items: center; gap: var(--space-2); }
+.tour__qty input { width: 4rem; min-height: var(--target-touch-min); text-align: center; border: var(--border-hairline) solid var(--token-border); border-radius: var(--token-radius); }
+.tour__info .button { width: 100%; }
+.tour__popup { position: fixed; inset: 0; z-index: var(--z-sticky); display: grid; place-items: center; background: var(--overlay-backdrop-bg); }
+.tour__popup[hidden] { display: none; }
+.tour__popup > div { width: min(35rem, 92vw); max-height: 85vh; overflow: auto; padding: var(--token-space); background: var(--token-bg); border-radius: var(--token-radius); }
+.tour__head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); color: var(--token-text-secondary); font-size: var(--font-size-sm); }
+.tour__head > div:first-child { flex-basis: 100%; }
+.tour__head h1 { color: var(--token-text); font-size: var(--font-size-xl); }
+.tour__content { display: grid; gap: var(--space-6); min-width: 0; }
+.tour__content details { padding-top: var(--space-4); border-top: var(--border-hairline) solid var(--token-border); }
+.tour__content summary { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); cursor: pointer; }
+.tour__info > div:empty { display: none; }
+.tour__facts { margin: 0; font-size: var(--font-size-sm); }
+.tour__facts > div { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-2); border-bottom: var(--border-hairline) solid var(--token-border); }
+.tour__facts dt { display: flex; align-items: center; gap: var(--space-2); color: var(--token-text-secondary); }
+.tour__facts dd { margin: 0; text-align: right; font-weight: var(--font-weight-bold); }
+.tour__facts svg { width: var(--icon-md); height: var(--icon-md); }
+.tour__info .tour__call { text-align: center; font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+@media (min-width: 900px) { .tour { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .tour[data-sticky-info="true"] .tour__info { position: sticky; top: var(--space-24); } }
+.tour__info form + p, .tour__info product-form + p { margin-top: var(--space-3); font-size: var(--font-size-sm); color: var(--token-text-secondary); }
+product-gallery.tour__gallery { position: relative; display: block; }
+.tour__content summary { list-style: none; margin-bottom: var(--space-4); }
+.tour__content summary::-webkit-details-marker { display: none; }
+@media (max-width: 899px) { .tour__content { display: contents; } .tour__gallery { order: 1; min-width: 0; } .tour__info { order: 2; } .tour__content > div { order: 3; } }
+.tour__main { position: relative; }

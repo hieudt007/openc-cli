@@ -1,0 +1,6 @@
+.destinations__grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.destination { display: grid; overflow: hidden; border-radius: var(--token-radius); color: var(--token-accent-fg); text-decoration: none; }
+.destination__media, .destination__label { grid-area: 1 / 1; }
+.destination__media img { width: 100%; height: 100%; aspect-ratio: var(--aspect-portrait); object-fit: cover; }
+.destination__label { display: grid; align-self: end; padding: var(--space-6) var(--space-4) var(--space-4); background: linear-gradient(transparent, var(--overlay-backdrop-bg)); }
+@media (min-width: 48rem) { .destinations__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

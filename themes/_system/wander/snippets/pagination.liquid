@@ -1,0 +1,42 @@
+{{ 'sections/snippet-pagination.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Params: paginate, mode (numbered | load_more | infinite), lazy_steps.
+{%- endcomment -%}
+{%- liquid
+  assign pag_mode = mode | default: settings.pagination_mode | default: 'numbered'
+  assign max_lazy_steps = lazy_steps | default: settings.lazy_load_steps | default: 3 | plus: 0
+  assign load_label = 'Load more tours' | t
+  assign loading_label = 'Loading...' | t
+  assign progress_template = 'Page [current] of [total]' | t
+-%}
+{%- if paginate.pages > 1 -%}
+  {%- if pag_mode == 'infinite' or pag_mode == 'load_more' -%}
+    <pagination-loader class="pagination pagination--loader" data-pagination-loader data-pagination-mode="{{ pag_mode | escape }}" data-lazy-steps="{{ max_lazy_steps | escape }}" data-next-url="{{ paginate.next.url | escape }}" data-current-page="{{ paginate.current_page | escape }}" data-total-pages="{{ paginate.pages | escape }}">
+      {%- if paginate.next -%}
+        <button type="button" class="button button--outline" data-pagination-trigger data-load-label="{{ load_label | escape }}" data-loading-label="{{ loading_label | escape }}">
+          <span data-pagination-label>{{ load_label | escape }}</span>
+        </button>
+      {%- endif -%}
+      <span class="pagination__progress muted tabular-nums" data-pagination-progress data-progress-template="{{ progress_template | escape }}">{{ progress_template | replace: '[current]', paginate.current_page | replace: '[total]', paginate.pages | escape }}</span>
+    </pagination-loader>
+    <script src="{{ 'theme-listing.js' | asset_url }}" defer></script>
+  {%- else -%}
+    <nav class="pagination tabular-nums" aria-label="{{ 'Pagination' | t }}">
+      {%- if paginate.previous -%}
+        <a class="icon-button icon-button--sm icon-button--outline" href="{{ paginate.previous.url | escape }}" rel="prev" aria-label="{{ 'Previous page' | t }}"><span class="icon icon--sm">{% icon 'chevron-left' %}</span></a>
+      {%- endif -%}
+      {%- for part in paginate.parts -%}
+        {%- if part.is_link -%}
+          <a class="pagination__page" href="{{ part.url | escape }}">{{ part.title | escape }}</a>
+        {%- elsif part.title == paginate.current_page -%}
+          <span class="pagination__page pagination__page--current" aria-current="page">{{ part.title | escape }}</span>
+        {%- else -%}
+          <span class="pagination__gap">{{ part.title | escape }}</span>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if paginate.next -%}
+        <a class="icon-button icon-button--sm icon-button--outline" href="{{ paginate.next.url | escape }}" rel="next" aria-label="{{ 'Next page' | t }}"><span class="icon icon--sm">{% icon 'chevron-right' %}</span></a>
+      {%- endif -%}
+    </nav>
+  {%- endif -%}
+{%- endif -%}

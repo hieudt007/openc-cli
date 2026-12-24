@@ -1,0 +1,76 @@
+{{ 'sections/predictive-search.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign res = predictive_search.resources
+  assign total = res.products.size | plus: res.collections.size | plus: res.articles.size
+-%}
+<div class="psearch" data-reveal="visible" data-reveal-override="" data-card-hover-override="">
+  {%- if total > 0 -%}
+    {%- if res.collections.size > 0 -%}
+      <div class="cluster">
+        {%- for col in res.collections limit: 4 -%}<a class="badge badge--lg" href="{{ col.url | escape }}">{{ col.title | escape }}</a>{%- endfor -%}
+      </div>
+    {%- endif -%}
+    {%- if res.products.size > 0 -%}
+      <ul>
+        {%- for product in res.products limit: 6 -%}
+          <li>
+            <a class="psearch__item" href="{{ product.url | escape }}" data-product-card>
+              <span class="psearch__media media-frame" data-card-media>{%- if product.featured_image != blank -%}<img src="{{ product.featured_image | image_url: width: 200 }}" alt="" loading="lazy">{%- endif -%}</span>
+              <span class="psearch__info">
+                <span class="psearch__title">{{ product.title | escape }}</span>
+                {%- if section.settings.show_vendor and product.vendor != blank -%}<span class="muted">{{ product.vendor | escape }}</span>{%- endif -%}
+              </span>
+              {%- if section.settings.show_price -%}<span class="price">{{ product.price | money }}</span>{%- endif -%}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    {%- if res.articles.size > 0 -%}
+      <ul>
+        {%- for article in res.articles limit: 3 -%}<li><a class="psearch__article" href="{{ article.url | escape }}">{{ article.title | escape }}</a></li>{%- endfor -%}
+      </ul>
+    {%- endif -%}
+    {%- assign q_text = predictive_search.terms -%}
+    <a class="link psearch__all" href="{{ routes.search_url | escape }}?q={{ q_text | url_encode }}">{{ 'See all results' | t }}{% icon 'arrow-right' %}</a>
+  {%- else -%}
+    <p class="muted">{{ section.settings.empty_text | default: 'No matching courses. Try another word.' | t | escape }}</p>
+    <a class="link psearch__all" href="{{ routes.all_products_collection_url | escape }}">{{ 'Browse courses' | t }}{% icon 'arrow-right' %}</a>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Predictive search",
+  "settings": [
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty state text",
+      "default": "No matching courses. Try another word."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show course price in results",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show school name in results",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Predictive search",
+      "settings": {
+        "empty_text": "No matching courses. Try another word.",
+        "show_price": true,
+        "show_vendor": false
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,146 @@
+{{ 'sections/header.css' | asset_url | stylesheet_tag }}
+{%- if header_variant == 'minimal' -%}
+  {% render 'header-minimal' %}
+{%- else -%}
+  {%- liquid
+    assign menu = section.settings.menu
+    if menu.links == blank
+      assign menu = linklists[section.settings.menu]
+    endif
+    if menu.links == blank
+      assign menu = linklists.main_menu
+    endif
+    if menu.links == blank
+      assign menu = linklists['main-menu']
+    endif
+    assign sticky = 'none'
+    if section.settings.enable_sticky
+      assign sticky = 'always'
+    endif
+  -%}
+  <div class="site-header{% if section.settings.show_line_separator %} site-header--line{% endif %}" data-contract-section="header" data-header-root data-sticky-header="{{ sticky }}" data-logo-position="left" data-menu-type="inline" data-layout="{{ layout_mode | default: 'full' | escape }}" data-focused="{{ is_focused_layout | default: false }}" data-reveal-override="none" data-button-hover-override="">
+    <div class="site-header__row container">
+      <button type="button" class="icon-button site-header__burger" data-drawer-open="MobileNavDrawer" aria-label="{{ 'Menu' | t }}"><span class="icon">{% icon 'menu' %}</span></button>
+      {%- liquid
+        assign logo_tag = 'div'
+        if request.page_type == 'index' and section.settings.enable_homepage_h1
+          assign logo_tag = 'h1'
+        endif
+      -%}
+      <{{ logo_tag }} class="site-header__brand">
+        <a class="site-header__logo" href="{{ routes.root_url | escape }}" data-header-logo>
+          {%- if section.settings.logo != blank -%}
+            <img class="site-header__logo-image" src="{{ section.settings.logo | image_url: width: 320 | escape }}" alt="{{ shop.name | escape }}">
+          {%- else -%}
+            <span class="icon site-header__mark">{% icon 'compass' %}</span><span>{{ shop.name | escape }}</span>
+          {%- endif -%}
+          {%- if section.settings.heading_seo_text != blank -%}<span class="sr-only">{{ section.settings.heading_seo_text | t | escape }}</span>{%- endif -%}
+        </a>
+      </{{ logo_tag }}>
+      <div class="site-header__nav">{% render 'header-nav', menu: menu %}</div>
+      <div class="site-header__actions">
+        {%- if section.settings.enable_search -%}
+          <a class="icon-button" href="{{ routes.search_url | escape }}" aria-label="{{ 'Search tours' | t }}"{% if section.settings.enable_predictive_search %} data-modal-open="SearchModal" onclick="if(document.getElementById('SearchModal'))event.preventDefault()"{% endif %}><span class="icon">{% icon 'search' %}</span></a>
+        {%- endif -%}
+        {%- if section.settings.enable_account -%}
+          <a class="icon-button site-header__account" href="{{ routes.account_url | escape }}" aria-label="{{ 'Account' | t }}"><span class="icon">{% icon 'user' %}</span></a>
+        {%- endif -%}
+        {%- if section.settings.enable_cart -%}
+          <a class="icon-button" href="{{ routes.cart_url | escape }}" data-drawer-open="CartDrawer" aria-label="{{ 'My bookings' | t }}"><span class="icon">{% icon 'shopping-cart' %}</span>
+            {%- if section.settings.show_cart_count -%}<span class="icon-button__count tabular-nums{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-count>{{ cart.item_count | default: 0 }}</span>{%- endif -%}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+    {% render 'header-drawer', menu: menu, show_account: section.settings.enable_account %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_line_separator",
+      "label": "Show bottom border",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Sticky header on scroll",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_predictive_search",
+      "label": "Enable spotlight search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_account",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_cart",
+      "label": "Show cart icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart_count",
+      "label": "Show cart item count badge",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_homepage_h1",
+      "label": "Wrap homepage logo in H1",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading_seo_text",
+      "label": "Custom SEO logo text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header",
+      "settings": {
+        "menu": "main-menu",
+        "show_line_separator": true,
+        "enable_sticky": true,
+        "enable_search": true,
+        "enable_predictive_search": true,
+        "enable_account": true,
+        "enable_cart": true,
+        "show_cart_count": true,
+        "enable_homepage_h1": true
+      }
+    }
+  ]
+}
+{% endschema %}

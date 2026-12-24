@@ -1,0 +1,49 @@
+{{ 'sections/predictive-search.css' | asset_url | stylesheet_tag }}
+<div class="search-results" data-reveal="" data-reveal-override="">
+  {%- if predictive_search.performed -%}
+    {%- if predictive_search.resources.products.size == 0 -%}<p>{{ section.settings.empty_text | default: 'No tours found' | t }}</p>{%- endif -%}
+    {%- for product in predictive_search.resources.products -%}
+      <a class="search-results__item" href="{{ product.url }}" data-product-card="" data-card-hover-override="">
+        {%- if product.featured_image != blank -%}<img data-card-media="" src="{{ product.featured_image | image_url: width: 160 }}" alt="">{%- endif -%}
+        <span>{{ product.title }}{%- if section.settings.show_vendor and product.vendor != blank -%}<small>{{ product.vendor }}</small>{%- endif -%}</span>
+        {%- if section.settings.show_price -%}<strong>{{ product.price | money }}</strong>{%- endif -%}
+      </a>
+    {%- endfor -%}
+    <a href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}">{{ 'View all' | t }}</a>
+  {%- endif -%}
+</div>
+{% schema %}
+{
+  "name": "Predictive search",
+  "settings": [
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty state text",
+      "default": "No tours found"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show product price in results",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor in results",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Predictive search",
+      "settings": {
+        "empty_text": "No tours found",
+        "show_price": true,
+        "show_vendor": false
+      }
+    }
+  ]
+}
+{% endschema %}

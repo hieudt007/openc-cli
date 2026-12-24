@@ -109,12 +109,15 @@ openc serve themes/_system/<slug> --data themes/_system/<slug>/.cache/empty --po
 | Danh mục sản phẩm (có danh mục con, ảnh bìa, mô tả) | `categories.json` `type: product` | mọi danh mục mà menu và section trỏ tới |
 | Review | `records/product_reviews.json` | vài sản phẩm có, vài sản phẩm không |
 | Danh mục bài viết | `categories.json` `type: post` | 2 |
+| Taxonomy riêng của ngành (khoá học: giảng viên; tour: điểm đến), chỉ khi trang chi tiết cần | `taxonomies.json`, `categories.json` `type: <slug>`, `taxonomies` trong `products.json` | mỗi mục mở được `/<slug>/<mục>` |
 | Bài viết: ảnh bìa, tóm tắt, thân bài dài | `posts.json` | 6 |
 | Trang tĩnh: about, contact, faq, chính sách vận chuyển, đổi trả, bảo mật, điều khoản | `pages.json` | mọi link trong header và footer |
 | Menu chính (có cấp con), menu footer | `records/menus.json` | không link nào ra 404 |
 | Tên shop, tiền tệ | `options.json` | |
 | Ảnh cho hero, banner, ô danh mục | `theme-overrides.json`, `media/` | mọi setting ảnh trong `templates/*.json` |
 | Bản tiếng Việt của tất cả phần trên | `i18n/vi.json`, `locales/vi.json` | `validate` không báo thiếu |
+
+Taxonomy: theme đọc `product.taxonomies['<slug>']` và `article.taxonomies['<slug>']` (mỗi mục có `title`, `handle`, `url`). Route `/<slug>/<mục>` dùng `templates/<slug>.json`, không có thì sản phẩm dùng `collection`, bài viết dùng `category` rồi `blog`; theme bắt buộc có `collection.json` và `blog.json`. Liquid không liệt kê được mọi mục của taxonomy riêng, lưới ở trang chủ vẫn dùng collection hoặc menu.
 
 Cổng GĐ 2: mở từng link trong menu và footer, không link nào 404, không lưới nào trống.
 

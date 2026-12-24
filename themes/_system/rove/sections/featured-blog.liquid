@@ -1,0 +1,65 @@
+{{ 'sections/featured-blog.css' | asset_url | stylesheet_tag }}
+{%- assign fb = section.settings.blog -%}
+{%- if fb.articles == blank and fb != blank -%}{%- assign fb = blogs[fb] -%}{%- endif -%}
+<section class="section-space guides" data-reveal="" data-reveal-override="" data-button-hover-override="">
+  <div class="container">
+  <div class="section-head">
+    <div>
+      <h2 class="section-head__title">{{ section.settings.heading | t }}</h2>
+      {%- if section.settings.subheading != blank -%}<p class="section-head__text">{{ section.settings.subheading | t }}</p>{%- endif -%}
+    </div>
+    {%- if section.settings.show_view_all -%}<a class="button button--ghost" href="/blogs/{{ section.settings.blog }}">{{ 'View all' | t }}</a>{%- endif -%}
+  </div>
+  <div class="guides__grid" data-reveal-group="" data-stagger="">
+    {%- for article in fb.articles limit: 3 -%}
+      <article class="guide" data-product-card="" data-hover="">
+        <a class="guide__media" data-card-media="" href="{{ article.url }}" aria-label="{{ article.title | escape }}">{%- if article.image -%}<img src="{{ article.image | image_url: width: 600 }}" alt="" loading="lazy">{%- endif -%}</a>
+        <div class="guide__body">
+          <time>{{ article.published_at | date: '%d/%m/%Y' }}</time>
+          <h3><a href="{{ article.url }}">{{ article.title }}</a></h3>
+          <p>{{ article.excerpt | strip_html | truncate: 110 }}</p>
+        </div>
+      </article>
+    {%- endfor -%}
+  </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Featured blog",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Editorial notes"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show read all button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured blog",
+      "settings": {
+        "heading": "Editorial notes",
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

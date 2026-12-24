@@ -56,6 +56,8 @@ export interface DemoProduct {
   variants: DemoVariant[];
   collections: string[];
   flat: Record<string, unknown>;
+  /** Terms of shop-defined taxonomies: { <taxonomy slug>: [term slug] }. */
+  taxonomies?: Record<string, string[]>;
   /** Optional per-product metafields: { namespace: { key: value } }. Seed into the metafields table. */
   metafields?: Record<string, Record<string, unknown>>;
 }
@@ -83,9 +85,22 @@ export interface DemoPost {
   status: string;
   layout: string | null;
   categories: string[];
+  /** Terms of shop-defined taxonomies: { <taxonomy slug>: [term slug] }. */
+  taxonomies?: Record<string, string[]>;
   /** Optional per-article metafields: { namespace: { key: value } }. */
   metafields?: Record<string, Record<string, unknown>>;
 }
+export interface DemoTaxonomy {
+  slug: string;
+  name: string;
+  objectType: "product" | "post";
+  relation: "one" | "many";
+}
+/** Taxonomies every shop has; their terms are categories of type "product" / "post". */
+const SYSTEM_TAXONOMIES: DemoTaxonomy[] = [
+  { slug: "collections", name: "Collections", objectType: "product", relation: "many" },
+  { slug: "category", name: "Category", objectType: "post", relation: "many" },
+];
 export interface DemoPage {
   slug: string;
   title: string;
@@ -106,6 +121,9 @@ export interface DemoStore {
   getProductBySlug(slug: string): unknown | null;
   listCollections(): unknown[];
   getCollectionBySlug(slug: string): unknown | null;
+  getTaxonomy(slug: string): DemoTaxonomy | null;
+  /** One term of a taxonomy with its products or articles. */
+  getTerm(taxonomy: string, slug: string): Record<string, unknown> | null;
   searchProducts(q: string, opts?: { limit?: number; offset?: number }): { results: unknown[]; total: number };
   listPosts(): unknown[];
   getPostBySlug(slug: string): unknown | null;
@@ -218,7 +236,7 @@ function applyViOverlay<T extends Record<string, unknown>>(content: T, vi: DemoO
   const records = (out.records as Record<string, DemoRecord[]> | undefined) ?? {};
   for (const slug of BOOKING_RESOURCE_OBJECTS) {
     for (const r of records[slug] ?? []) {
-      apply(`record:${slug}:${r.entityId}`, r as unknown as Record<string, unknown>, ["data.name", "data.description"]);
+      apply(`record:${slug}:${r.entityId}`, r as unknown as Record<string, unknown>, ["data.name", "data.description", "data.chapter"]);
     }
   }
   for (const r of records.product_reviews ?? []) {
@@ -236,6 +254,7 @@ interface LoadedDemo {
   products: DemoProduct[];
   posts: DemoPost[];
   pages: DemoPage[];
+  taxonomies: DemoTaxonomy[];
   menus: DemoRecord[];
   reviews: DemoRecord[];
   themeOverrides: Record<string, Record<string, unknown>>;
@@ -289,6 +308,7 @@ function loadDemoDir(demoDir: string): LoadedDemo {
     products: resolvedBase.products as DemoProduct[],
     posts: resolvedBase.posts as DemoPost[],
     pages: resolvedBase.pages as DemoPage[],
+    taxonomies: readJsonIfExists<DemoTaxonomy[]>(path.join(demoDir, "content", "taxonomies.json"), []),
     menus: resolvedBase.records.menus as DemoRecord[],
     reviews: resolvedBase.records.product_reviews as DemoRecord[],
     themeOverrides: replaceMediaTokens(en.themeOverrides),
@@ -369,6 +389,14 @@ CREATE TABLE IF NOT EXISTS product_collections (
   collection_slug TEXT NOT NULL REFERENCES collections(slug),
   PRIMARY KEY (product_slug, collection_slug)
 );
+CREATE TABLE IF NOT EXISTS terms (
+  taxonomy TEXT NOT NULL, slug TEXT NOT NULL, name TEXT NOT NULL,
+  excerpt TEXT, body TEXT, cover_image TEXT, PRIMARY KEY (taxonomy, slug)
+);
+CREATE TABLE IF NOT EXISTS record_terms (
+  object_type TEXT NOT NULL, record_slug TEXT NOT NULL, taxonomy TEXT NOT NULL, term_slug TEXT NOT NULL,
+  PRIMARY KEY (object_type, record_slug, taxonomy, term_slug)
+);
 CREATE TABLE IF NOT EXISTS posts (
   slug TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'post',
   title TEXT NOT NULL, title_en TEXT, body TEXT, body_en TEXT,
@@ -388,7 +416,7 @@ CREATE TABLE IF NOT EXISTS menu_links (
 CREATE TABLE IF NOT EXISTS product_reviews (
   id TEXT PRIMARY KEY, product_slug TEXT NOT NULL,
   customer_name TEXT, rating INTEGER NOT NULL DEFAULT 5,
-  comment TEXT, comment_en TEXT, title TEXT, status TEXT NOT NULL DEFAULT 'approved',
+  comment TEXT, comment_en TEXT, title TEXT, title_en TEXT, status TEXT NOT NULL DEFAULT 'approved',
   attachments TEXT
 );
 CREATE TABLE IF NOT EXISTS metafields (
@@ -456,9 +484,16 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
   for (const c of readJsonIfExists<DemoCategory[]>(path.join(demoDir, "content", "categories.json"), [])) enCatBySlug.set(`${c.type}:${c.slug}`, replaceMediaTokens(c));
   const enPostBySlug = new Map<string, DemoPost>();
   for (const p of readJsonIfExists<DemoPost[]>(path.join(demoDir, "content", "posts.json"), [])) enPostBySlug.set(`${p.type}:${p.slug}`, replaceMediaTokens(p));
+  // English review copy for comment_en/title_en (base rows carry the vi overlay,
+  // same split as products/categories/posts above; without this the PDP showed
+  // Vietnamese reviews inside an English UI because comment_en was seeded null).
+  const enReviewById = new Map<string, Record<string, unknown>>();
+  for (const r of readJsonIfExists<DemoRecord[]>(path.join(demoDir, "content", "records", "product_reviews.json"), [])) {
+    enReviewById.set(r.entityId, (r.data ?? {}) as Record<string, unknown>);
+  }
 
   const db = new DatabaseSync(options.dbPath ?? ":memory:");
-  db.exec("DROP TABLE IF EXISTS product_reviews; DROP TABLE IF EXISTS menu_links; DROP TABLE IF EXISTS menus; DROP TABLE IF EXISTS posts; DROP TABLE IF EXISTS pages; DROP TABLE IF EXISTS metafields; DROP TABLE IF EXISTS product_collections; DROP TABLE IF EXISTS variants; DROP TABLE IF EXISTS collections; DROP TABLE IF EXISTS products; DROP TABLE IF EXISTS meta;");
+  db.exec("DROP TABLE IF EXISTS product_reviews; DROP TABLE IF EXISTS menu_links; DROP TABLE IF EXISTS menus; DROP TABLE IF EXISTS posts; DROP TABLE IF EXISTS pages; DROP TABLE IF EXISTS metafields; DROP TABLE IF EXISTS product_collections; DROP TABLE IF EXISTS variants; DROP TABLE IF EXISTS collections; DROP TABLE IF EXISTS products; DROP TABLE IF EXISTS terms; DROP TABLE IF EXISTS record_terms; DROP TABLE IF EXISTS meta;");
   db.exec(SCHEMA);
 
   const insertProduct = db.prepare(
@@ -472,13 +507,21 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     `INSERT INTO collections (slug, type, name, name_en, parent, excerpt, excerpt_en, body, body_en, cover_image, seo, content_blocks) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   const insertProductCollection = db.prepare(`INSERT OR IGNORE INTO product_collections (product_slug, collection_slug) VALUES (?, ?)`);
+  const insertTerm = db.prepare(`INSERT INTO terms (taxonomy, slug, name, excerpt, body, cover_image) VALUES (?, ?, ?, ?, ?, ?)`);
+  const insertRecordTerm = db.prepare(`INSERT OR IGNORE INTO record_terms (object_type, record_slug, taxonomy, term_slug) VALUES (?, ?, ?, ?)`);
+  const taxonomies = [...SYSTEM_TAXONOMIES, ...demo.taxonomies];
+  const seedTerms = (objectType: string, record: string, custom: Record<string, string[]> | undefined) => {
+    for (const [taxonomy, terms] of Object.entries(custom ?? {})) {
+      for (const term of terms) insertRecordTerm.run(objectType, record, taxonomy, term);
+    }
+  };
   const insertPost = db.prepare(
     `INSERT INTO posts (slug, type, title, title_en, body, body_en, excerpt, excerpt_en, cover_image, status, layout, categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   const insertMenu = db.prepare(`INSERT INTO menus (handle, entity_id, name) VALUES (?, ?, ?)`);
   const insertMenuLink = db.prepare(`INSERT INTO menu_links (id, menu_handle, label, url, sort_order, parent_id) VALUES (?, ?, ?, ?, ?, ?)`);
   const insertReview = db.prepare(
-    `INSERT INTO product_reviews (id, product_slug, customer_name, rating, comment, comment_en, title, status, attachments) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO product_reviews (id, product_slug, customer_name, rating, comment, comment_en, title, title_en, status, attachments) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   const insertMetafield = db.prepare(
     `INSERT OR REPLACE INTO metafields (owner_type, owner_slug, namespace, key, value_json) VALUES (?, ?, ?, ?, ?)`,
@@ -502,6 +545,11 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
   db.exec("BEGIN");
   try {
     for (const c of demo.categories) {
+      // A category whose type is a shop taxonomy is a term, never a collection.
+      if (demo.taxonomies.some((t) => t.slug === c.type)) {
+        insertTerm.run(c.type, c.slug, c.name, c.excerpt ?? null, c.body ?? null, c.coverImage ?? null);
+        continue;
+      }
       const en = enCatBySlug.get(`${c.type}:${c.slug}`);
       insertCollection.run(
         c.slug, c.type, c.name, en?.name ?? c.name, c.parent ?? null,
@@ -526,6 +574,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
         insertVariant.run(v.key, p.slug, v.sku ?? null, JSON.stringify(v.attributes ?? {}), vPrice, toVnd(v.salePrice, manifest), v.stock ?? null, v.status ?? "selling");
       }
       for (const slug of p.collections ?? []) insertProductCollection.run(p.slug, slug);
+      seedTerms("product", p.slug, { ...p.taxonomies, collections: p.collections ?? [] });
       seedMetafields("product", p.slug, p.metafields);
     }
     for (const p of demo.posts) {
@@ -535,6 +584,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
         p.excerpt, en?.excerpt ?? p.excerpt, p.coverImage ?? null, p.status ?? "published", p.layout ?? null,
         JSON.stringify(p.categories ?? []),
       );
+      seedTerms("post", p.slug, { ...p.taxonomies, category: p.categories ?? [] });
       seedMetafields("article", p.slug, p.metafields);
     }
     for (const pg of demo.pages) {
@@ -559,10 +609,14 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       const attachmentUrls = Array.isArray(data.attachmentUrls)
         ? (data.attachmentUrls as unknown[]).map(String)
         : [];
+      const enReview = enReviewById.get(r.entityId);
       insertReview.run(
         r.entityId, productSlug, data.customerName != null ? String(data.customerName) : null,
         Number(data.rating ?? 5), data.comment != null ? String(data.comment) : null,
-        null, data.title != null ? String(data.title) : null, String(data.status ?? "approved"),
+        enReview?.comment != null ? String(enReview.comment) : null,
+        data.title != null ? String(data.title) : null,
+        enReview?.title != null ? String(enReview.title) : null,
+        String(data.status ?? "approved"),
         JSON.stringify(attachmentUrls),
       );
     }
@@ -603,6 +657,25 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     return out;
   };
 
+  const termName = (taxonomy: string, slug: string): string | null => {
+    const row =
+      taxonomy === "collections" || taxonomy === "category"
+        ? db.prepare(`SELECT name FROM collections WHERE slug = ? AND type = ?`).get(slug, taxonomy === "category" ? "post" : "product")
+        : db.prepare(`SELECT name FROM terms WHERE taxonomy = ? AND slug = ?`).get(taxonomy, slug);
+    return row ? String((row as { name: unknown }).name) : null;
+  };
+
+  /** `product.taxonomies[slug]` / `article.taxonomies[slug]`, same shape as web-base. */
+  const taxonomiesOf = (objectType: string, record: string): Record<string, Array<Record<string, string>>> => {
+    const rows = db.prepare(`SELECT taxonomy, term_slug FROM record_terms WHERE object_type = ? AND record_slug = ? ORDER BY rowid`).all(objectType, record) as Array<{ taxonomy: string; term_slug: string }>;
+    const out: Record<string, Array<Record<string, string>>> = {};
+    for (const r of rows) {
+      const title = termName(r.taxonomy, r.term_slug);
+      if (title != null) (out[r.taxonomy] ??= []).push({ title, handle: r.term_slug, url: `/${r.taxonomy}/${r.term_slug}` });
+    }
+    return out;
+  };
+
   const reviewRowToView = (r: Record<string, unknown>): Record<string, unknown> => ({
     id: String(r.id), product_slug: String(r.product_slug),
     customer_name: r.customer_name ?? null,
@@ -610,7 +683,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     // below); the snake_case field stays for APIs.
     customerName: r.customer_name ?? null, rating: Number(r.rating ?? 5),
     comment: r.comment ?? null, comment_en: r.comment_en ?? null,
-    title: r.title ?? null, status: String(r.status),
+    title: r.title ?? null, title_en: r.title_en ?? null, status: String(r.status),
     attachmentUrls: parseJson<string[]>(typeof r.attachments === "string" ? r.attachments : null, []),
   });
 
@@ -633,9 +706,14 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     // `recommendations.products` first, so its fallback does not need
     // products on these objects either.
     const collectionViews = collections.map((s) => {
-      const cRow = db.prepare(`SELECT name FROM collections WHERE slug = ?`).get(s) as { name?: unknown } | undefined;
+      const cRow = db.prepare(`SELECT name, name_en, excerpt, excerpt_en FROM collections WHERE slug = ?`).get(s) as
+        { name?: unknown; name_en?: unknown; excerpt?: unknown; excerpt_en?: unknown } | undefined;
       const title = String(cRow?.name ?? s);
-      return { id: s, slug: s, handle: s, title, name: title, url: `/collections/${s}` };
+      return {
+        id: s, slug: s, handle: s, title, name: title,
+        name_en: cRow?.name_en ?? null, excerpt: cRow?.excerpt ?? null, excerpt_en: cRow?.excerpt_en ?? null,
+        url: `/collections/${s}`,
+      };
     });
     const images = parseJson<string[]>(String(row.image_urls ?? "[]"), []);
     const variantViews = variants.map((v) => {
@@ -652,6 +730,18 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     });
     // Shopify drops the variant picker reads: option names, their values and
     // the value of the preselected variant.
+    // Products without variant rows still have Shopify's default variant:
+    // themes put selected_or_first_available_variant.id into the add-to-cart
+    // form, and an empty id makes every add silently fail.
+    if (variantViews.length === 0) {
+      variantViews.push({
+        id: slug, key: slug, sku: row.sku ?? null, attributes: {}, options: [],
+        title: "Default Title", price: effective,
+        compare_at_price: salePrice != null ? price : null, sale_price: salePrice,
+        stock: row.stock ?? null, status: "selling",
+        available: row.stock == null || Number(row.stock) > 0,
+      });
+    }
     const selectedVariant = variantViews.find((v) => v.available) ?? variantViews[0] ?? null;
     const optionNames = [...new Set(variantViews.flatMap((v) => Object.keys(v.attributes)))];
     const optionsWithValues = optionNames.map((name, i) => ({
@@ -685,6 +775,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       // level now matches. `sale_price` keeps the raw sale value.
       price: effective, sale_price: salePrice, effective_price: effective,
       compare_at_price: salePrice != null ? price : null, stock: row.stock ?? null,
+      available: variantViews.length > 0 ? variantViews.some((v) => v.available) : row.stock == null || Number(row.stock) > 0,
       excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
       description: row.description ?? null, description_en: row.description_en ?? null,
       images, image_urls: images, featured_image: images[0] ?? null,
@@ -699,6 +790,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       avgRating, reviewCount,
       reviews: approvedReviews,
       metafields,
+      taxonomies: taxonomiesOf("product", slug),
       url: `/products/${slug}`,
     };
   };
@@ -725,17 +817,25 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     };
   };
 
-  const postRowToView = (row: Record<string, unknown>): Record<string, unknown> => ({
-    id: String(row.slug), slug: String(row.slug), handle: String(row.slug), type: String(row.type),
-    title: String(row.title), title_en: row.title_en ?? null,
-    body: row.body ?? null, body_en: row.body_en ?? null,
-    excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
-    cover_image: row.cover_image ?? null, image: row.cover_image ?? null, featured_image: row.cover_image ?? null,
-    status: row.status, layout: row.layout ?? null,
-    categories: parseJson<string[]>(String(row.categories ?? "[]"), []),
-    metafields: getMetafields("article", String(row.slug)),
-    url: `/blogs/${String(row.slug)}`,
-  });
+  const postRowToView = (row: Record<string, unknown>): Record<string, unknown> => {
+    const categories = parseJson<string[]>(String(row.categories ?? "[]"), []);
+    const blogHandle = categories[0] ?? "news";
+    const day = 1 + ([...String(row.slug)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 27);
+    return {
+      id: String(row.slug), slug: String(row.slug), handle: String(row.slug), type: String(row.type),
+      title: String(row.title), title_en: row.title_en ?? null,
+      body: row.body ?? null, body_en: row.body_en ?? null, content: row.body ?? null,
+      excerpt: row.excerpt ?? null, excerpt_en: row.excerpt_en ?? null,
+      cover_image: row.cover_image ?? null, image: row.cover_image ?? null, featured_image: row.cover_image ?? null,
+      status: row.status, layout: row.layout ?? null,
+      categories, tags: categories, blog_handle: blogHandle, blog: blogHandle,
+      author: (db.prepare(`SELECT value FROM meta WHERE key = ?`).get("shop_name") as { value?: string } | undefined)?.value ?? "Editorial", published_at: `2026-12-${String(day).padStart(2, "0")}T08:00:00Z`,
+      comments: [], comments_count: 0,
+      metafields: getMetafields("article", String(row.slug)),
+      taxonomies: taxonomiesOf("post", String(row.slug)),
+      url: `/blogs/${blogHandle}/${String(row.slug)}`,
+    };
+  };
 
   const pageRowToView = (row: Record<string, unknown>): Record<string, unknown> => ({
     id: String(row.slug), slug: String(row.slug), handle: String(row.slug),
@@ -781,15 +881,38 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       return row ? collectionRowToView(row) : null;
     },
 
+    getTaxonomy(slug) {
+      return taxonomies.find((t) => t.slug === slug) ?? null;
+    },
+
+    getTerm(taxonomy, slug) {
+      const tax = taxonomies.find((t) => t.slug === taxonomy);
+      const title = tax ? termName(taxonomy, slug) : null;
+      if (!tax || title == null) return null;
+      const row = (
+        taxonomy === "collections" || taxonomy === "category"
+          ? db.prepare(`SELECT excerpt, body FROM collections WHERE slug = ?`).get(slug)
+          : db.prepare(`SELECT excerpt, body FROM terms WHERE taxonomy = ? AND slug = ?`).get(taxonomy, slug)
+      ) as { excerpt?: unknown; body?: unknown };
+      const ids = (db.prepare(`SELECT record_slug FROM record_terms WHERE taxonomy = ? AND term_slug = ? ORDER BY rowid`).all(taxonomy, slug) as Array<{ record_slug: string }>).map((r) => r.record_slug);
+      const term: Record<string, unknown> = { id: slug, handle: slug, title, url: `/${taxonomy}/${slug}`, description: row.body ?? row.excerpt ?? "" };
+      if (tax.objectType === "product") {
+        const products = ids.map((id) => store.getProductBySlug(id)).filter(Boolean);
+        return { ...term, products, products_count: products.length };
+      }
+      const articles = ids.map((id) => store.getPostBySlug(id)).filter(Boolean);
+      return { ...term, articles, articles_count: articles.length };
+    },
+
     searchProducts(q, opts = {}) {
       const limit = clampInt(opts.limit, 50, 1, 100);
       const offset = clampInt(opts.offset, 0, 0, 100000);
       const term = `%${escapeLike(q.trim().toLowerCase())}%`;
-      const where = `WHERE lower(name) LIKE ? ESCAPE '\\' OR lower(name_en) LIKE ? ESCAPE '\\' OR lower(excerpt) LIKE ? ESCAPE '\\' OR lower(description) LIKE ? ESCAPE '\\'`;
-      const totalRow = db.prepare(`SELECT COUNT(*) AS c FROM products ${where}`).get(term, term, term, term) as { c: number };
+      const where = `WHERE lower(name) LIKE ? ESCAPE '\\' OR lower(name_en) LIKE ? ESCAPE '\\' OR lower(excerpt) LIKE ? ESCAPE '\\' OR lower(excerpt_en) LIKE ? ESCAPE '\\' OR lower(description) LIKE ? ESCAPE '\\' OR lower(description_en) LIKE ? ESCAPE '\\' OR lower(slug) LIKE ? ESCAPE '\\'`;
+      const totalRow = db.prepare(`SELECT COUNT(*) AS c FROM products ${where}`).get(term, term, term, term, term, term, term) as { c: number };
       const rows = db
         .prepare(`SELECT p.*, COALESCE(p.sale_price, p.price) AS effective_price FROM products p ${where} ORDER BY p.rowid LIMIT ? OFFSET ?`)
-        .all(term, term, term, term, limit, offset) as Array<Record<string, unknown>>;
+        .all(term, term, term, term, term, term, term, limit, offset) as Array<Record<string, unknown>>;
       return { results: rows.map(productRowToView), total: Number(totalRow?.c ?? 0) };
     },
 
@@ -872,7 +995,7 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
       insertReview.run(
         id, productSlug,
         data.customerName, Math.max(1, Math.min(5, Math.round(data.rating))),
-        data.comment ?? null, null, null, "pending",
+        data.comment ?? null, null, null, null, "pending",
         JSON.stringify(attachmentUrls),
       );
       return {

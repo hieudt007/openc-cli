@@ -1,0 +1,33 @@
+{{ 'sections/snippet-pagination.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign pag_mode = mode | default: settings.pagination_mode | default: 'numbered'
+  assign steps = lazy_steps | default: settings.lazy_load_steps | default: 3
+-%}
+{%- if paginate.pages > 1 -%}
+  {%- if pag_mode == 'infinite' or pag_mode == 'load_more' -%}
+    <pagination-loader class="pager pagination" data-pagination-loader data-pagination-mode="{{ pag_mode | escape }}" data-lazy-steps="{{ steps | escape }}" data-next-url="{{ paginate.next.url | escape }}" data-current-page="{{ paginate.current_page }}" data-total-pages="{{ paginate.pages }}">
+      {%- if paginate.next -%}
+        <button type="button" class="button button--outline" data-pagination-trigger data-load-label="{{ 'Load more' | t }}" data-loading-label="{{ 'Loading...' | t }}"><span data-pagination-label>{{ 'Load more' | t }}</span></button>
+      {%- endif -%}
+      <span class="pager__progress muted tabular-nums" data-pagination-progress>{{ 'Page' | t }} {{ paginate.current_page }} / {{ paginate.pages }}</span>
+    </pagination-loader>
+  {%- else -%}
+    <nav class="pager pagination tabular-nums" aria-label="{{ 'Pagination' | t }}">
+      {%- if paginate.previous -%}
+        <a class="button button--ghost button--sm" rel="prev" href="{{ paginate.previous.url | escape }}">{% icon 'chevron-left' %}{{ 'Previous' | t }}</a>
+      {%- endif -%}
+      {%- for part in paginate.parts -%}
+        {%- if part.is_link -%}
+          <a class="button button--ghost button--sm" href="{{ part.url | escape }}">{{ part.title }}</a>
+        {%- elsif part.title == paginate.current_page -%}
+          <span class="button button--sm" aria-current="page">{{ part.title }}</span>
+        {%- else -%}
+          <span class="pager__gap muted">{{ part.title }}</span>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if paginate.next -%}
+        <a class="button button--ghost button--sm" rel="next" href="{{ paginate.next.url | escape }}">{{ 'Next' | t }}{% icon 'chevron-right' %}</a>
+      {%- endif -%}
+    </nav>
+  {%- endif -%}
+{%- endif -%}

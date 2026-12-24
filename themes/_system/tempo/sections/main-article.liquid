@@ -5,12 +5,11 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (35): article.author, article.categories, article.categories.size, article.comments, article.comments_count, article.content, article.excerpt, article.image, article.image.alt, article.metafields.custom.faq, article.metafields.custom.faq.value, article.published_at, article.tags, article.tags.size, article.title, article.topic, article.topic.title, article.topic.url, article.url, block.shopify_attributes, block.type, blog.comments_enabled, blog.next_article, blog.next_article.url, blog.previous_article, blog.previous_article.url, blog.title, blog.url, form.posted_successfully, request.path, routes.blogs_url, routes.root_url, section.blocks, section.blocks.size, section.id
+  Liquid variables (35): article.author, article.categories, article.categories.size, article.comments, article.comments_count, article.content, article.excerpt, article.image, article.image.alt, article.metafields.custom.faq, article.metafields.custom.faq.value, article.published_at, article.tags, article.tags.size, article.title, article.url, block.shopify_attributes, block.type, blog.comments_enabled, blog.next_article, blog.next_article.url, blog.previous_article, blog.previous_article.url, blog.title, blog.url, form.posted_successfully, request.path, routes.blogs_url, routes.root_url, section.blocks, section.blocks.size, section.id
   Local assigns in source (2): author_initial, cat_limit
   Content settings (1): show_date[checkbox]
   Block title (3): show_categories[checkbox], show_date[checkbox], show_author[checkbox]
   Block category (1): label[text]
-  Block topic (1): label[text]
   Block author (2): label[text], show_date[checkbox]
   Block featured_image (0): -
   Block excerpt (0): -
@@ -77,13 +76,6 @@
               {%- endfor -%}
             </p>
           {%- endif -%}
-        {%- when 'topic' -%}
-          {%- if article.topic -%}
-            <p class="tempo-article__badges" {{ block.shopify_attributes }}>
-              {%- if block.settings.label != blank -%}<span class="tempo-article__badge-label">{{ block.settings.label }}</span>{%- endif -%}
-              <a class="tempo-article__badge" href="{{ article.topic.url }}">{{ article.topic.title }}</a>
-            </p>
-          {%- endif -%}
         {%- when 'title' -%}
           <header {{ block.shopify_attributes }}>
             {%- if block.settings.show_categories and article.categories.size > 0 -%}
@@ -91,7 +83,6 @@
                 {%- for cat in article.categories limit: cat_limit -%}
                   <span class="tempo-article__badge">{{ cat.title | default: cat }}</span>
                 {%- endfor -%}
-                {%- if article.topic -%}<a class="tempo-article__badge" href="{{ article.topic.url }}">{{ article.topic.title }}</a>{%- endif -%}
               </p>
             {%- endif -%}
             <h1 class="tempo-article__title">{{ article.title }}</h1>
@@ -226,7 +217,7 @@
         {
           "type": "checkbox",
           "id": "show_categories",
-          "label": "Show category & topic badges",
+          "label": "Show category badges",
           "default": true
         },
         {
@@ -246,17 +237,6 @@
     {
       "type": "category",
       "name": "Categories",
-      "settings": [
-        {
-          "type": "text",
-          "id": "label",
-          "label": "Label"
-        }
-      ]
-    },
-    {
-      "type": "topic",
-      "name": "Topic",
       "settings": [
         {
           "type": "text",

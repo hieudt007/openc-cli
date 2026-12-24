@@ -1,0 +1,63 @@
+{{ 'sections/main-list-collections.css' | asset_url | stylesheet_tag }}
+{{ 'sections/listing-shared.css' | asset_url | stylesheet_tag }}
+{%- assign all_url = routes.all_products_collection_url | default: '/collections/all' -%}
+<div class="container section-pad listing main-list-collections" data-reveal-override="inherit" data-button-hover-override="inherit" data-card-hover-override="inherit">
+  <header class="listing__head" data-reveal>
+    <h1 class="h1">{{ section.settings.heading | t | escape }}</h1>
+    <p class="listing__lead">{{ 'Choose where to go, then pick a departure date.' | t }}</p>
+  </header>
+  {%- if collections.size > 0 -%}
+    <ul class="grid-4 listing__grid">
+      {%- for item in collections -%}
+        {%- assign handle = item.handle | default: item.slug -%}
+        {%- if handle != 'all' and item.title != blank and item.type != 'post' -%}
+          {%- assign image = item.image | default: item.products.first.featured_image -%}
+          <li>
+            <a class="destination" href="{{ item.url | escape }}" data-product-card>
+              <span class="destination__media" data-card-media>
+                {%- if image -%}
+                  <img src="{{ image | image_url: width: 600 | escape }}" alt="" loading="lazy" width="600" height="600">
+                {%- else -%}
+                  {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </span>
+              <span class="destination__name">{{ item.title | t | escape }}</span>
+              {%- assign count = item.products_count | default: item.products.size -%}
+              {%- if count > 0 -%}<span class="destination__count">{{ count | escape }} {{ 'tours' | t }}</span>{%- endif -%}
+            </a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  {%- else -%}
+    <div class="empty-state">
+      <span class="icon icon--lg">{% icon 'compass' %}</span>
+      <h2 class="h3">{{ 'Destinations are on the way' | t }}</h2>
+      <p>{{ 'We are preparing new dates. Please check back soon.' | t }}</p>
+      <a class="button" href="{{ routes.root_url | default: '/' | escape }}">{{ 'Back to home' | t }}</a>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Destinations"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collections list",
+      "settings": {
+        "heading": "Destinations"
+      }
+    }
+  ]
+}
+{% endschema %}

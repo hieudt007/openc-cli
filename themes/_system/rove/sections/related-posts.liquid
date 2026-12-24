@@ -1,0 +1,92 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: related-posts.liquid (Related articles)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (4): article.id, blog.articles, blog.url, routes.blogs_url
+  Local assigns in source (1): rendered_count
+  Content settings (7): heading[text], blog[blog], show_image[checkbox], show_date[checkbox], show_author[checkbox], show_excerpt[checkbox], show_view_all[checkbox]
+  data-* hooks (9): data-button-hover-override, data-card-hover-override, data-card-media, data-hover, data-product-card, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- assign rel = blogs[section.settings.blog] | default: blog -%}
+<div class="container section-space guides" data-reveal="" data-reveal-override="" data-button-hover-override="" data-card-hover-override="" data-reveal-group="" data-stagger="">
+  <div class="section-head"><h2 class="section-head__title">{{ section.settings.heading | t }}</h2>{%- if section.settings.show_view_all -%}<a class="button button--ghost" href="{{ rel.url | default: routes.blogs_url }}">{{ 'View all' | t }}</a>{%- endif -%}</div>
+  <div class="guides__grid">
+    {%- assign shown = 0 -%}
+    {%- for item in rel.articles -%}{%- if item.id != article.id and shown < 3 -%}{%- assign shown = shown | plus: 1 -%}
+      <article class="guide" data-product-card="" data-hover="">
+        {%- if section.settings.show_image and item.image -%}<a class="guide__media" data-card-media="" href="{{ item.url }}" aria-label="{{ item.title | escape }}"><img src="{{ item.image | image_url: width: 600 }}" alt="" loading="lazy"></a>{%- endif -%}
+        <div class="guide__body">{%- if section.settings.show_date -%}<time>{{ item.published_at | date: '%d/%m/%Y' }}</time>{%- endif -%}<h3><a href="{{ item.url }}">{{ item.title }}</a></h3>{%- if section.settings.show_author -%}<p>{{ item.author }}</p>{%- endif -%}{%- if section.settings.show_excerpt -%}<p>{{ item.excerpt | strip_html | truncate: 110 }}</p>{%- endif -%}</div>
+      </article>
+    {%- endif -%}{%- endfor -%}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Related articles",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Related articles"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Fallback blog category"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show featured image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show read all button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Related articles",
+      "settings": {
+        "heading": "Related articles",
+        "show_image": true,
+        "show_date": true,
+        "show_author": false,
+        "show_excerpt": true,
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

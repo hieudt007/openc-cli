@@ -1,0 +1,14 @@
+.zoom { position: fixed; inset: 0; z-index: var(--z-modal); background: var(--token-text); color: var(--token-accent-fg); }
+.zoom__panel { position: relative; display: grid; height: 100%; padding: var(--space-12) var(--space-4); }
+.zoom__close { position: absolute; top: var(--space-2); right: var(--space-2); }
+.zoom__counter { position: absolute; top: var(--space-4); left: var(--space-4); }
+.zoom__stage { width: 100%; min-height: 0; overflow: hidden; }
+.zoom__stage .swiper-wrapper { display: flex; height: 100%; }
+.zoom__stage .swiper-slide { flex: 0 0 100%; }
+.zoom__stage .swiper-zoom-container { display: grid; height: 100%; place-items: center; }
+.zoom__stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.zoom__nav { position: absolute; top: 50%; z-index: var(--z-10); transform: translateY(-50%); }
+.zoom__nav[hidden] { display: none; }
+.zoom__nav--prev { left: var(--space-2); }
+.zoom__nav--next { right: var(--space-2); }
+.zoom__toggle { position: absolute; top: var(--space-3); right: calc(var(--space-3) + var(--space-12)); z-index: 1; }

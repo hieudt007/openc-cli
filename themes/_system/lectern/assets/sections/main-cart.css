@@ -1,0 +1,28 @@
+.cartpage__goal { margin-bottom: var(--gap-block); font-size: var(--font-size-sm); }
+.cartpage__track { height: var(--space-1); margin-top: var(--space-2); background: var(--color-surface); border-radius: var(--radius-full); overflow: hidden; }
+.cartpage__fill { height: 100%; width: 0; background: var(--color-primary); }
+.cartpage__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-block); align-items: start; }
+.cartpage__line { display: grid; grid-template-columns: var(--space-24) minmax(0, 1fr); gap: var(--gap-micro) var(--gap-component); padding-block: var(--space-5); border-bottom: var(--border-hairline); }
+.cartpage__line:first-child { border-top: var(--border-hairline); }
+.cartpage__media { display: block; aspect-ratio: var(--aspect-media, 16 / 10); align-self: start; }
+.cartpage__info { display: flex; flex-direction: column; gap: var(--gap-micro); min-width: 0; }
+.cartpage__title { font-weight: var(--font-weight-bold); line-height: var(--line-height-snug); }
+.cartpage__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-component); }
+.cartpage__qty { min-width: var(--space-8); text-align: center; }
+.cartpage__price { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--gap-micro); }
+.cartpage__coupon { display: flex; gap: var(--gap-micro); }
+.cartpage__coupon input { flex: 1; min-width: 0; }
+.cartpage__status { font-size: var(--font-size-sm); color: var(--color-success); }
+.cartpage__totals { display: flex; flex-direction: column; gap: var(--gap-micro); border-top: var(--border-hairline); padding-top: var(--space-4); }
+.cartpage__totals div { display: flex; justify-content: space-between; gap: var(--gap-component); }
+.cartpage__total { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
+.cartpage__legal { font-size: var(--font-size-sm); }
+.cartpage__more { margin-top: var(--gap-section); display: flex; flex-direction: column; gap: var(--gap-block); }
+@media (min-width: 768px) {
+  .cartpage__line { grid-template-columns: var(--space-32) minmax(0, 1fr) auto; }
+  .cartpage__price { grid-column: auto; flex-direction: column; align-items: flex-end; }
+}
+@media (min-width: 1024px) {
+  .cartpage__grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-16); }
+  .cartpage__summary { position: sticky; top: calc(var(--header-height) + var(--space-6)); }
+}

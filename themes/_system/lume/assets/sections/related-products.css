@@ -1,0 +1,105 @@
+.lume-related__head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-6);margin-bottom:var(--space-10)}
+.lume-related__head h2{font-size:var(--font-size-4xl);margin-top:var(--space-3)}
+.lume-related__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-6)}
+@media(max-width:989px){.lume-related__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:749px){.lume-related__grid{gap:var(--space-4)}}
+.lume-related__head .button{white-space:nowrap;flex:none}
+
+/* Round9 judge (d89d): two related cards stretched oversized across the
+   row. Cards always keep the standard grid width (4-col desktop, 2-col
+   mobile); empty slots are filled with more products in the section,
+   never by widening cards or centring a lone one. */
+@media(min-width:750px){
+ .lume-related__grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lume-related__grid:has(>.lume-card:nth-child(1 of .lume-card):nth-last-child(1 of .lume-card)){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lume-related__grid .lume-card{width:auto;justify-self:stretch}
+ .lume-related__grid .lume-card__media{aspect-ratio:var(--aspect-product)}
+}
+@media(max-width:749px){
+ .lume-related__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lume-related__grid:has(>.lume-card:nth-child(1 of .lume-card):nth-last-child(1 of .lume-card)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lume-related__grid:has(>.lume-card:nth-child(3 of .lume-card):nth-last-child(1 of .lume-card))>.lume-card:nth-last-child(1 of .lume-card){grid-column:auto}
+ .lume-related__grid .lume-card{width:auto;justify-self:stretch}
+ .lume-related__grid .lume-card__media{aspect-ratio:var(--aspect-product)}
+}
+
+/* Round10 judge: the view-all tile spanned 2 slots as a near-empty beige
+   panel with its label stranded bottom-left. Fill tiles are now always one
+   standard slot with real content (collection name/count/description, then
+   editorial routine/journal/help tiles), so 2 cards + 2 tiles balance the
+   desktop row and pair up 2+2 on mobile. No span rules anywhere. */
+.lume-related__tile{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-6);padding:var(--space-6);border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-xl);background:var(--token-surface);color:var(--token-text);text-decoration:none;min-height:100%}
+a.lume-related__tile{transition:border-color var(--duration-fast) var(--ease-smooth)}
+a.lume-related__tile:hover,a.lume-related__tile:focus-visible{border-color:var(--token-text)}
+.lume-related__editorial{background:var(--color-cream)}
+.lume-related__tile-top{display:grid;gap:var(--space-3);align-content:start}
+.lume-related__tile-title{font-size:var(--font-size-2xl);font-weight:var(--font-weight-semibold);line-height:1.2;text-wrap:balance}
+.lume-related__tile-count{font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--token-text-secondary)}
+.lume-related__tile-desc{color:var(--token-text-secondary);line-height:1.55;text-wrap:pretty}
+.lume-related__tile-cta{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);font-weight:var(--font-weight-semibold)}
+.lume-related__viewall-arrow{flex:none;display:grid;place-items:center;width:var(--target-touch-md);height:var(--target-touch-md);border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-full);font-size:var(--font-size-lg);transition:transform var(--duration-fast) var(--ease-smooth),border-color var(--duration-fast) var(--ease-smooth)}
+a.lume-related__tile:hover .lume-related__viewall-arrow{transform:translateX(var(--space-1));border-color:var(--token-text)}
+.lume-related__tile-links{display:grid}
+.lume-related__tile-links a{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding-block:var(--space-3);border-top:var(--border-hairline) solid var(--token-border);font-weight:var(--font-weight-semibold);color:var(--token-text);text-decoration:none}
+.lume-related__tile-links a:hover,.lume-related__tile-links a:focus-visible{text-decoration:underline;text-underline-offset:.25rem}
+@media(max-width:749px){
+ .lume-related__tile{padding:var(--space-4);gap:var(--space-4)}
+ .lume-related__tile-title{font-size:var(--font-size-lg)}
+ .lume-related__tile-desc{font-size:var(--font-size-sm)}
+ .lume-related__tile-links a{padding-block:var(--space-2)}
+}
+/* Collection tile lists the collection's products (locale names) so the
+   standard slot carries real content top to bottom, not a dead void. */
+.lume-related__tile-list{display:grid;margin-top:auto}
+.lume-related__tile-list>span{padding-block:var(--space-3);border-top:var(--border-hairline) solid var(--token-border);font-size:var(--font-size-sm);font-weight:var(--font-weight-medium);line-height:1.4}
+.lume-related__tile{min-height:0}
+@media(max-width:749px){.lume-related__tile-list>span{padding-block:var(--space-2)}}
+@media(max-width:749px){.lume-related__tile-list>span:nth-child(n+3){display:none}}
+.lume-related__tile-link-text{display:grid;gap:var(--space-1)}
+.lume-related__tile-link-text small{font-size:var(--font-size-sm);font-weight:var(--font-weight-normal);color:var(--token-text-secondary)}
+@media(max-width:749px){.lume-related__tile-link-text small{display:none}}
+
+/* Round11 judge (2143): on mobile the two fill tiles sat squeezed in the
+   2-col grid beside/under the product cards — narrow text columns with
+   wrapped titles and truncated lists. Product cards keep the 2-col row;
+   every tile now stacks full width below the cards, where its title,
+   description, product list and routine links get the whole row. */
+@media(max-width:749px){
+ .lume-related__grid .lume-related__tile{grid-column:1/-1;padding:var(--space-5);gap:var(--space-5)}
+ .lume-related__tile-title{font-size:var(--font-size-xl)}
+ .lume-related__tile-desc{font-size:var(--font-size-base)}
+ .lume-related__tile-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-5)}
+ .lume-related__tile-list>span:nth-child(n+3){display:block}
+ .lume-related__tile-links a{padding-block:var(--space-3)}
+ .lume-related__tile-link-text small{display:block}
+}
+
+/* Round12 judge (76f0): product cards beside full-height beige text boxes
+   read as two different card languages — the tile box ran past the card
+   media to the price line and carried far denser text. Tiles now use the
+   product-card anatomy: media-height panel (same aspect/radius as card
+   media) + plain meta row with the card meta's min-height, price/CTA
+   pinned to the shared bottom. */
+.lume-related__grid{align-items:stretch}
+.lume-related__grid .lume-card{display:flex;flex-direction:column;height:100%}
+.lume-related__grid .lume-card__meta{display:flex;flex-direction:column;flex:1;min-height:calc(var(--font-size-lg)*2.7 + var(--space-1) + var(--font-size-base)*1.5)}
+.lume-related__grid .lume-card__price{margin-top:auto}
+.lume-related__tile{display:flex;flex-direction:column;gap:var(--space-4);height:100%;min-height:0;padding:0;border:0;background:transparent}
+.lume-related__editorial{background:transparent}
+.lume-related__tile-media{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-4);aspect-ratio:var(--aspect-product);padding:var(--space-5);border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-xl);background:var(--color-cream);overflow:hidden}
+.lume-related__tile-top{gap:var(--space-2)}
+.lume-related__tile-title{font-size:var(--font-size-xl)}
+.lume-related__tile-desc{font-size:var(--font-size-sm);line-height:1.5}
+.lume-related__tile-list{margin-top:0}
+.lume-related__tile-list>span{padding-block:var(--space-2)}
+.lume-related__tile-links a{padding-block:var(--space-2);font-size:var(--font-size-sm)}
+.lume-related__tile-meta{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-3);flex:1;min-height:calc(var(--font-size-lg)*2.7 + var(--space-1) + var(--font-size-base)*1.5)}
+.lume-related__tile-meta-text{display:grid;gap:var(--space-1);min-width:0}
+.lume-related__tile-cta-label{font-size:var(--font-size-lg);font-weight:var(--font-weight-semibold);line-height:1.35;color:var(--token-text);text-decoration:none}
+a.lume-related__tile:hover .lume-related__tile-cta-label,a.lume-related__tile:focus-visible .lume-related__tile-cta-label,.lume-related__tile-cta-label:hover{text-decoration:underline;text-underline-offset:.25rem}
+.lume-related__tile-meta-text small{color:var(--token-text-secondary);font-size:var(--font-size-sm)}
+@media(max-width:749px){
+ .lume-related__grid .lume-related__tile{grid-column:1/-1;padding:0;gap:var(--space-3)}
+ .lume-related__tile-media{aspect-ratio:auto;padding:var(--space-5)}
+ .lume-related__tile-meta{min-height:0}
+}

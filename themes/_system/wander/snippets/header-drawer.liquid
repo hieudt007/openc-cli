@@ -1,0 +1,44 @@
+{{ 'sections/snippet-header-drawer.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Phone menu drawer. Params: menu, show_account. {%- endcomment -%}
+<div class="drawer menu-drawer" id="MobileNavDrawer" data-contract-section="header-drawer" data-overlay aria-hidden="true">
+  <div class="drawer__overlay" data-close-overlay></div>
+  <div class="drawer__panel drawer__panel--left" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Menu' | t }}">
+    <div class="drawer__head">
+      <span class="menu-drawer__title">{{ shop.name | escape }}</span>
+      <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}"><span class="icon">{% icon 'x' %}</span></button>
+    </div>
+    <div class="drawer__body">
+      <nav class="menu-drawer__nav" aria-label="{{ 'Main menu' | t }}">
+        {%- for link in menu.links -%}
+          {%- if link.links.size > 0 -%}
+            <details class="menu-drawer__group">
+              <summary class="menu-drawer__link">{{ link.title | t | escape }}<span class="icon">{% icon 'chevron-down' %}</span></summary>
+              <div class="menu-drawer__children">
+                <a class="menu-drawer__link menu-drawer__link--child" href="{{ link.url | escape }}">{{ 'View all' | t }}</a>
+                {%- for child in link.links -%}
+                  <a class="menu-drawer__link menu-drawer__link--child" href="{{ child.url | escape }}">{{ child.title | t | escape }}</a>
+                  {%- for leaf in child.links -%}<a class="menu-drawer__link menu-drawer__link--child" href="{{ leaf.url | escape }}">{{ leaf.title | t | escape }}</a>{%- endfor -%}
+                {%- endfor -%}
+              </div>
+            </details>
+          {%- else -%}
+            <a class="menu-drawer__link" href="{{ link.url | escape }}">{{ link.title | t | escape }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if show_account != false -%}
+          <a class="menu-drawer__link" href="{{ routes.account_url | escape }}">{{ 'Account' | t }}<span class="icon">{% icon 'user' %}</span></a>
+        {%- endif -%}
+      </nav>
+      {%- if localization.available_languages.size > 1 -%}
+        <div class="menu-drawer__locale">
+          {% form 'localization' %}
+            <input type="hidden" name="return_to" value="{{ request.path | default: '/' | escape }}">
+            <select class="field__input" id="MobileDrawerLocale" name="locale_code" data-locale-select aria-label="{{ 'Language' | t }}">
+              {%- for language in localization.available_languages -%}<option value="{{ language.iso_code | escape }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | default: language.name | escape }}</option>{%- endfor -%}
+            </select>
+          {% endform %}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

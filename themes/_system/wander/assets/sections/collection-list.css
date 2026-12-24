@@ -1,0 +1,8 @@
+.places__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-3); }
+.places__tile { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.places__media { display: block; aspect-ratio: var(--aspect-landscape, 4 / 3); margin-bottom: var(--space-1); overflow: hidden; border-radius: var(--radius-card); background: var(--color-surface); }
+.places__image, .places__media svg { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-slow) var(--ease-default); }
+.places__tile:hover .places__image { transform: scale(1.03); }
+.places__title { font-weight: var(--font-weight-medium); }
+.places__text { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+@media (min-width: 900px) { .places__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-block) var(--space-4); } }

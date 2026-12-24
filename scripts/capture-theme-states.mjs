@@ -141,7 +141,33 @@ const states = [
 ];
 
 async function visibleElement(page, selector) {
-  for (const element of await page.$$(selector)) if ((await element.boundingBox())?.width) return element;
+  for (const element of await page.$$(selector)) {
+    if (!(await element.boundingBox())?.width) continue;
+    // A scroll-gated FAB (lume mobile chat) keeps its box while
+    // opacity:0/visibility:hidden/pointer-events:none at the page top;
+    // boundingBox alone called it visible and the click fell through it,
+    // so chat-mobile came out identical to first-visit.
+    const shown = await element.evaluate((el) =>
+      el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+      getComputedStyle(el).pointerEvents !== "none").catch(() => false);
+    if (shown) return element;
+  }
+  return null;
+}
+
+// Some controls only appear once the shopper scrolls (mobile chat FABs that
+// must not cover first-viewport content) or disappear over the footer.
+// Scroll like a shopper would and re-check, instead of clicking through a
+// hidden element or forcing it visible in the DOM.
+async function revealByScrolling(page, selector) {
+  for (const screens of [0.75, 1.5, 0]) {
+    await page.evaluate((n) => scrollTo({ top: n * window.innerHeight, behavior: "instant" }), screens);
+    for (let i = 0; i < 5; i++) { // let opacity/visibility transitions settle
+      await wait(200);
+      const element = await visibleElement(page, selector);
+      if (element) return element;
+    }
+  }
   return null;
 }
 
@@ -150,17 +176,23 @@ async function run(page, step) {
   const action = step.click ? "click" : step.hover ? "hover" : "type";
   const raw = step.click || step.hover || step.type;
   const optional = raw.endsWith("?"); // a step that only some layouts need
-  const element = await visibleElement(page, optional ? raw.slice(0, -1) : raw);
+  const selector = optional ? raw.slice(0, -1) : raw;
+  let element = await visibleElement(page, selector);
+  if (!element && await page.$(selector)) element = await revealByScrolling(page, selector);
   if (!element) { if (optional) return; throw new Error(`no visible ${raw}`); }
-  await element.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  // Fixed controls are already in the viewport; scrollIntoView on one can
+  // drag the page into a gate that hides it again (near-footer/scroll-clear).
+  await element.evaluate((el) => { if (getComputedStyle(el).position !== "fixed") el.scrollIntoView({ block: "center" }); });
   await wait(300);
   if (action === "type") await element.type(step.text, { delay: 40 });
   else await element[action]();
   await wait(1200);
 }
 
-const browser = await puppeteer.launch({ executablePath: findBrowserExecutable(), headless: "new" });
+// --no-sandbox like the sibling scripts: this VM runs as root, where Chromium refuses to launch without it.
+const browser = await puppeteer.launch({ executablePath: findBrowserExecutable(), headless: "new", args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"] });
 const open = async (page, path) => {
+  await page.setCookie({ name: "locale", value: locale, url: host });
   await page.goto(host + path + (path.includes("?") ? "&" : "?") + "locale=" + locale, { waitUntil: "load", timeout: 60000 });
   await wait(900);
 };
@@ -168,7 +200,12 @@ const open = async (page, path) => {
 // A guest with a product in the cart and wishlist; fails loudly instead of judging empty screens as filled ones.
 async function fill(page) {
   await open(page, product);
-  await (await visibleElement(page, "[data-wishlist-toggle]"))?.click();
+  const wishlistBtn = await visibleElement(page, "[data-wishlist-toggle]");
+  if (wishlistBtn) {
+    await wishlistBtn.evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+    await wait(300);
+    await wishlistBtn.click().catch(() => {});
+  }
   const added = await page.evaluate(async (path) => {
     const data = await (await fetch(path + ".js")).json();
     const variant = data.variants?.find((v) => v.available) || data.variants?.[0];

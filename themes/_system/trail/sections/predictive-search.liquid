@@ -1,0 +1,72 @@
+{{ 'sections/predictive-search.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: predictive-search.liquid (Predictive search)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (6): product.featured_image, product.price, product.title, product.url, product.vendor, routes.search_url
+  Local assigns in source (1): q_text
+  Content settings (3): empty_text[text], show_price[checkbox], show_vendor[checkbox]
+  data-* hooks (5): data-card-hover-override, data-card-media, data-product-card, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- assign found = search.results | default: predictive_search.resources.products -%}
+<div class="pred" data-reveal="visible" data-reveal-override="none" data-card-hover-override="">
+  {%- if found.size > 0 -%}
+    <ul>
+      {%- for product in found limit: 6 -%}
+        <li><a class="pred__item" href="{{ product.url | escape }}" data-product-card>
+          <span class="pred__media media" data-card-media>{%- if product.featured_image -%}<img src="{{ product.featured_image | image_url: width: 160 | escape }}" alt="">{%- endif -%}</span>
+          <span class="pred__text"><span class="pred__name">{{ product.title | escape }}</span>
+            {%- if section.settings.show_vendor and product.vendor != blank -%}<span class="muted">{{ product.vendor | escape }}</span>{%- endif -%}
+            {%- if section.settings.show_price -%}<span class="price">{{ product.price | money }}</span>{%- endif -%}</span>
+        </a></li>
+      {%- endfor -%}
+    </ul>
+    <a class="link-more" href="{{ routes.search_url | escape }}?q={{ search.terms | default: predictive_search.terms | url_encode }}">{{ 'See all results' | t }}</a>
+  {%- else -%}
+    <div class="pred__none"><p class="muted">{{ section.settings.empty_text | t | escape }}</p><a class="button button--sm" href="{{ routes.all_products_collection_url | escape }}">{{ 'See all tours' | t }}</a></div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Predictive search",
+  "settings": [
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty state text",
+      "default": "No matching products found."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show product price in results",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor in results",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Predictive search",
+      "settings": {
+        "empty_text": "No matching products found.",
+        "show_price": true,
+        "show_vendor": false
+      }
+    }
+  ]
+}
+{% endschema %}

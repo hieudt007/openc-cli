@@ -1,0 +1,22 @@
+.reviews__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.reviews__list { padding: 0; list-style: none; }
+.reviews__list li { padding-block: var(--space-4); border-bottom: var(--border-hairline) solid var(--token-border); }
+.reviews__list p { margin: var(--space-2) 0 0; }
+.reviews__stars { margin-left: var(--space-2); color: var(--token-cta); }
+.reviews__media { padding: 0; border: 0; background: none; }
+.reviews__media img { width: var(--space-24); aspect-ratio: var(--ratio-card); object-fit: cover; }
+.review-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: flex-end; justify-content: center; background: var(--overlay-backdrop-bg); }
+.review-modal__panel { position: relative; width: min(var(--drawer-width), 100%); max-height: 90vh; overflow: auto; padding: var(--space-8) var(--space-6) var(--space-6); border-radius: var(--token-radius) var(--token-radius) 0 0; background: var(--token-bg); }
+.review-modal__close { position: absolute; top: var(--space-1); right: var(--space-1); }
+.review-modal__progress { width: 100%; }
+.review-modal fieldset { display: grid; gap: var(--space-3); margin: var(--space-4) 0; padding: 0; border: 0; }
+.review-modal fieldset[hidden] { display: none; }
+.review-modal__rating { display: flex; gap: var(--space-2); }
+.review-modal__rating label { position: relative; }
+.review-modal__rating input { position: absolute; inset: 0; margin: 0; appearance: none; cursor: pointer; }
+.review-modal__rating span { display: block; min-height: var(--target-touch-min); padding: var(--space-2) var(--space-3); border: var(--border-hairline) solid var(--token-border); border-radius: var(--token-radius); }
+.review-modal__rating input:checked + span { background: var(--token-cta); color: var(--token-cta-fg); }
+.review-modal__rating input:focus-visible + span { outline: var(--border-emphasis) solid var(--token-accent); }
+.review-modal__actions { display: flex; justify-content: flex-end; gap: var(--space-3); }
+.required { color: var(--token-cta); }
+@media (min-width: 48rem) { .review-modal { align-items: center; } .review-modal__panel { border-radius: var(--token-radius); } }

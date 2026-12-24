@@ -1,0 +1,44 @@
+{{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+{{ 'sections/snippet-product-zoom-modal.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: product-zoom-modal.liquid (product-zoom-modal)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (5): data-close-overlay, data-overlay, data-overlay-panel, data-zoom-swiper, data-zoom-wrapper
+  Optional hooks (core skips what is absent): data-zoom-counter, data-zoom-toggle, data-zoom-in-icon, data-zoom-out-icon, data-zoom-prev, data-zoom-next, data-zoom-thumbs
+  Custom elements (0): -
+  IDs to emit (1): ProductZoomModal
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Required UX (not optional):
+    - Open the reference's product photo and zoom it (desktop + phone) before writing markup. Build THAT
+      viewer: where close sits, whether there is a counter, arrows, thumbnails or a zoom button, the
+      backdrop colour, how images are fitted and moved through.
+    - Every control is opt-in: add an optional hook only when the reference shows that control.
+    - With one image, no counter, arrows or thumbnails.
+{% endcomment %}
+<div id="ProductZoomModal" class="modal zoom-view" data-overlay="modal" aria-hidden="true">
+  <div class="modal__overlay" data-close-overlay></div>
+  <div class="zoom-view__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Tour photos' | t }}">
+    <div class="zoom-view__head">
+      <button type="button" class="icon-button icon-button--overlay" data-close-overlay aria-label="{{ 'Close' | t }}"><span class="icon">{% icon 'close' %}</span></button>
+      <span class="zoom-view__counter tabular-nums" data-zoom-counter></span>
+      <button type="button" class="icon-button icon-button--overlay" data-zoom-toggle aria-label="{{ 'Zoom in or out' | t }}">
+        <span class="icon" data-zoom-in-icon>{% icon 'zoom-in' %}</span><span class="icon hidden" data-zoom-out-icon>{% icon 'zoom-out' %}</span>
+      </button>
+    </div>
+    <div class="zoom-view__stage">
+      <button type="button" class="icon-button icon-button--overlay zoom-view__nav zoom-view__nav--prev" data-zoom-prev aria-label="{{ 'Previous photo' | t }}"><span class="icon">{% icon 'chevron-left' %}</span></button>
+      <div class="swiper zoom-view__swiper" data-zoom-swiper><div class="swiper-wrapper" data-zoom-wrapper></div></div>
+      <button type="button" class="icon-button icon-button--overlay zoom-view__nav zoom-view__nav--next" data-zoom-next aria-label="{{ 'Next photo' | t }}"><span class="icon">{% icon 'chevron-right' %}</span></button>
+    </div>
+    <div class="zoom-view__thumbs" data-zoom-thumbs></div>
+  </div>
+</div>

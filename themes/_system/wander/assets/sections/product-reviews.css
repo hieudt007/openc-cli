@@ -1,0 +1,27 @@
+.tour-reviews { scroll-margin-top: var(--header-height); }
+.tour-reviews__body { display: flex; flex-direction: column; gap: var(--gap-block); }
+@media (min-width: 900px) { .tour-reviews__body { max-width: calc(100% - var(--max-w-sm) - var(--space-12)); } }
+.tour-reviews__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.tour-reviews__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--gap-block); }
+.tour-review { display: flex; flex-direction: column; gap: var(--gap-micro); min-width: 0; }
+.tour-review__head { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); row-gap: var(--space-1); line-height: var(--line-height-snug); }
+.tour-review__avatar { display: flex; flex: none; align-items: center; justify-content: center; width: var(--space-11); height: var(--space-11); border-radius: var(--radius-pill); background: var(--color-primary-tint); color: var(--color-primary); font-weight: var(--font-weight-bold); }
+.tour-review__thumb img, .tour-review__video { width: var(--space-20); height: var(--space-20); border-radius: var(--radius-field); object-fit: cover; }
+.tour-reviews__modal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-3); }
+.tour-reviews__progress { display: block; width: 100%; height: var(--space-1); margin-bottom: var(--space-5); border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-surface); accent-color: var(--color-primary); }
+.tour-reviews__progress::-webkit-progress-bar { background: var(--color-surface); }
+.tour-reviews__progress::-webkit-progress-value { background: var(--color-primary); }
+.tour-reviews__legend { margin-bottom: var(--space-2); }
+.tour-reviews__stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; }
+.tour-reviews__stars label { display: inline-flex; padding: var(--space-1); color: var(--color-border); cursor: pointer; }
+.tour-reviews__stars input:checked ~ label, .tour-reviews__stars label:hover, .tour-reviews__stars label:hover ~ label { color: var(--color-highlight); }
+.tour-reviews__stars input:checked ~ label svg, .tour-reviews__stars label:hover svg, .tour-reviews__stars label:hover ~ label svg { fill: currentColor; }
+.tour-reviews__stars input:focus-visible + label { outline: var(--border-emphasis) solid var(--color-primary); }
+.tour-reviews__nav { display: flex; gap: var(--space-2); }
+.tour-reviews__next { margin-inline-start: auto; }
+@media (max-width: 639px) {
+  .tour-reviews__modal { align-items: flex-end; padding: 0; }
+  .tour-reviews__modal .modal__panel { width: 100%; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+}
+.tour-review__head > div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.tour-reviews__head > div { display: flex; flex-direction: column; gap: var(--space-1); }

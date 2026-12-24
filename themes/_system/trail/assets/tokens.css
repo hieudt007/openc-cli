@@ -1,0 +1,46 @@
+/* Design tokens: values come from config/settings_schema.json via
+   snippets/theme-variables.liquid. Sections use var() only. */
+:root {
+  --token-bg: #ffffff; --token-surface: #f2f6f4; --token-text: #14211f; --token-text-secondary: #5a6b68;
+  --token-accent: #0f6b5c; --token-accent-fg: #ffffff; --token-border: #dfe7e4; --token-radius: 18px; --token-space: 16px;
+  --token-font-heading: "Plus Jakarta Sans", "Be Vietnam Pro", system-ui, sans-serif;
+  --token-font-body: "Be Vietnam Pro", system-ui, sans-serif;
+
+  --color-background: var(--token-bg); --color-surface: var(--token-surface); --color-text: var(--token-text);
+  --color-text-secondary: var(--token-text-secondary); --color-primary: var(--token-accent);
+  --color-primary-fg: var(--token-accent-fg); --color-border: var(--token-border);
+  --color-primary-soft: color-mix(in srgb, var(--token-accent) 9%, var(--token-bg));
+  --color-primary-strong: color-mix(in srgb, var(--token-accent) 82%, black);
+  --color-deep: color-mix(in srgb, var(--token-accent) 46%, black);
+  --color-on-deep: #f4faf8; --color-on-deep-muted: color-mix(in srgb, #f4faf8 72%, var(--color-deep));
+  --color-star: #e8a13a; --color-danger: #b42318; --color-success: #067647; --color-warning: #93590c;
+  --color-shade: #06211c;
+  --color-scrim: color-mix(in srgb, #06211c 55%, transparent);
+  --color-on-media: #ffffff;
+
+  --space-0-5: 2px; --space-1: 4px; --space-1-5: 6px; --space-2: 8px; --space-2-5: 10px; --space-3: 12px;
+  --space-3-5: 14px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-14: 56px; --space-16: 64px; --space-20: 80px; --space-24: 96px; --space-32: 128px;
+  --gap-micro: var(--space-2); --gap-component: var(--space-3-5); --gap-block: var(--space-6);
+  --gap-section: var(--space-14); --page-gutter: var(--space-4);
+
+  --font-size-xs: 0.75rem; --font-size-sm: 0.875rem; --font-size-md: 1rem; --font-size-lg: 1.125rem;
+  --font-size-xl: 1.3125rem; --font-size-2xl: 1.625rem; --font-size-3xl: 2rem; --font-size-4xl: 2.5rem;
+  --line-height-tight: 1.2; --line-height-snug: 1.4; --line-height-body: 1.65;
+  --tracking-tight: -0.015em; --tracking-wide: 0.1em;
+  --font-weight-regular: 400; --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 700;
+
+  --radius-sm: 8px; --radius-field: 12px; --radius-card: var(--token-radius); --radius-pill: 999px;
+  --border-hairline: 1px solid var(--color-border); --border-emphasis: 2px; --border-thick: 4px;
+  --opacity-muted: 0.45; --opacity-disabled: 0.55; --opacity-secondary: 0.6; --opacity-strong: 0.82;
+  --border-width: 1px;
+  --z-raised: 2; --z-dropdown: 30; --z-sticky: 45; --z-header: 50; --z-banner: 70; --z-drawer: 90; --z-toast: 120;
+  --aspect-square: 1 / 1; --aspect-video: 16 / 9; --aspect-portrait: 4 / 5; --aspect-product: 4 / 3; --aspect-wide: 16 / 10; --aspect-cinema: 21 / 9;
+  --duration-75: 75ms; --duration-100: 110ms; --duration-200: 200ms;
+  --shadow-float: 0 10px 30px color-mix(in srgb, #06211c 12%, transparent);
+  --control-height-sm: 36px; --control-height: 46px; --control-height-lg: 52px;
+  --container-max-width: 1248px; --container-narrow: 780px;
+  --duration-fast: 140ms; --duration-normal: 220ms; --duration-medium: 320ms;
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1); --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 1000px) { :root { --gap-section: var(--space-20); --page-gutter: var(--space-6); --font-size-4xl: 3rem; } }

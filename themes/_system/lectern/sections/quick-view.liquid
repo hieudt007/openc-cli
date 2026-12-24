@@ -1,0 +1,131 @@
+{{ 'sections/quick-view.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign product_form_id = 'QuickViewForm-' | append: section.id | append: '-' | append: product.id
+  assign main_media = current_variant.featured_image | default: product.featured_image
+  assign price = current_variant.price | default: product.price
+  assign compare = current_variant.compare_at_price | default: product.compare_at_price
+  assign available = current_variant.available
+  if available == nil
+    assign available = product.available
+  endif
+-%}
+{%- if product != blank -%}
+  <div class="qv" data-pdp-section data-reveal="visible" data-reveal-override="" data-button-hover-override="">
+    <div class="qv__media">
+      <product-gallery data-banner data-hover="">
+        <div class="qv__main media-frame" data-gallery-main data-banner-media>
+          {%- if main_media -%}<img src="{{ main_media | image_url: width: 960 }}" data-src="{{ main_media }}" alt="{{ product.title | escape }}">{%- endif -%}
+        </div>
+        {%- if product.images.size > 1 -%}
+          <div class="qv__thumbs">
+            {%- for image in product.images limit: 4 -%}
+              <button type="button" class="qv__thumb media-frame" data-gallery-thumb data-src="{{ image | image_url: width: 960 }}" aria-label="{{ 'View image' | t }} {{ forloop.index }}"><img src="{{ image | image_url: width: 200 }}" alt="" loading="lazy"></button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </product-gallery>
+    </div>
+    <div class="qv__info stack--component" data-product-root data-product-id="{{ product.id }}">
+      {%- if section.settings.show_vendor and product.vendor != blank -%}<p class="eyebrow">{{ product.vendor | escape }}</p>{%- endif -%}
+      <h2 class="h3">{{ product.title | escape }}</h2>
+      <p class="cluster">
+        <span class="price" data-pdp-price>{{ price | money }}</span>
+        <s class="price-compare" data-pdp-compare{% unless compare > price %} hidden{% endunless %}>{{ compare | money }}</s>
+        {%- if product.isFlashSale -%}
+          <span class="badge badge--success">{{ 'Limited offer' | t }}</span>
+          {%- if product.flashSaleEndTime != blank -%}<span class="tabular-nums" data-flash-countdown="{{ product.flashSaleEndTime | escape }}"></span>{%- endif -%}
+        {%- endif -%}
+      </p>
+      <p class="cluster muted">
+        <span data-pdp-stock data-instock-label="{{ 'Seats available' | t }}" data-soldout-label="{{ 'Class full' | t }}" data-stock-state="{% if available == false %}out{% else %}in{% endif %}">{% if available == false %}{{ 'Class full' | t }}{% else %}{{ 'Seats available' | t }}{% endif %}</span>
+        {%- if section.settings.show_sku and product.sku != blank -%}<span>{{ 'Course code' | t }} <span data-pdp-sku>{{ current_variant.sku | default: product.sku | escape }}</span></span>{%- endif -%}
+      </p>
+      {%- if section.settings.show_short_description and product.excerpt != blank -%}<p>{{ product.excerpt | strip_html | escape }}</p>{%- endif -%}
+      {%- unless product.has_only_default_variant -%}
+        <variant-picker class="stack--component">
+          <script type="application/json">{{ product.variants | json }}</script>
+          {%- for option in product.options_with_values -%}
+            <fieldset class="qv__option" data-option-group>
+              <legend class="field__label">{{ option.name | escape }}</legend>
+              {%- for value in option.values -%}
+                {%- liquid
+                  assign label = value.value | default: value
+                  assign selected = option.selected_value.value | default: option.selected_value
+                  assign opt_id = 'QV-' | append: product.id | append: '-' | append: forloop.parentloop.index | append: '-' | append: forloop.index
+                -%}
+                <input class="sr-only" type="radio" id="{{ opt_id }}" name="qv-{{ option.name | escape }}" value="{{ label | escape }}" form="{{ product_form_id }}"{% if selected == label %} checked{% endif %}>
+                <label class="chip" for="{{ opt_id }}">{{ label | escape }}</label>
+              {%- endfor -%}
+            </fieldset>
+          {%- endfor -%}
+        </variant-picker>
+      {%- endunless -%}
+      <div class="cluster">
+        <span class="field__label">{{ 'Seats' | t }}</span>
+        <quantity-input>
+          <button type="button" data-qty-step="-1" aria-label="{{ 'Decrease quantity' | t }}">{% icon 'minus' %}</button>
+          <input type="number" name="quantity" form="{{ product_form_id }}" value="1" min="1" aria-label="{{ 'Seats' | t }}">
+          <button type="button" data-qty-step="1" aria-label="{{ 'Increase quantity' | t }}">{% icon 'plus' %}</button>
+        </quantity-input>
+      </div>
+      <div class="qv__buy">
+        <product-form data-quick-view-form>
+          <form id="{{ product_form_id }}">
+            <input type="hidden" name="id" value="{{ current_variant.id }}">
+            <button type="submit" class="button button--lg button--full" data-add-text="{{ 'Add to cart' | t }}" data-soldout-text="{{ 'Class full' | t }}"{% if available == false %} disabled{% endif %}>{% if available == false %}{{ 'Class full' | t }}{% else %}{{ 'Add to cart' | t }}{% endif %}</button>
+          </form>
+        </product-form>
+        {%- if section.settings.show_wishlist -%}
+          <button type="button" class="icon-button icon-button--lg icon-button--outline" data-wishlist-toggle data-product-id="{{ product.id }}" aria-pressed="false" aria-label="{{ 'Save course' | t }}">{% icon 'heart' %}</button>
+        {%- endif -%}
+      </div>
+      <a class="link qv__more" href="{{ product.url | escape }}">{{ 'Course details' | t }}{% icon 'arrow-right' %}</a>
+    </div>
+  </div>
+{%- else -%}
+  <div class="empty-state"><p class="muted">{{ 'This course is no longer available.' | t }}</p><a class="button" href="/collections/all">{{ 'Browse courses' | t }}</a></div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Quick view product",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show school name",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show course code",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_short_description",
+      "label": "Show short description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Quick view product",
+      "settings": {
+        "show_vendor": true,
+        "show_sku": true,
+        "show_short_description": true,
+        "show_wishlist": true
+      }
+    }
+  ]
+}
+{% endschema %}

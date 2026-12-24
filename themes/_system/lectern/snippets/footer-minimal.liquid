@@ -1,0 +1,20 @@
+{{ 'sections/snippet-footer-minimal.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign mini_menu = minimal_menu | default: footer_minimal_menu
+  if mini_menu.links == blank
+    assign mini_menu = linklists[mini_menu] | default: linklists['footer']
+  endif
+-%}
+<footer class="minift" data-footer-minimal data-footer-variant="{{ footer_variant | escape }}" data-layout-mode="{{ layout_mode | default: 'focused' | escape }}" data-focused="{{ is_focused_layout }}">
+  <div class="container minift__inner">
+    <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</p>
+    <nav class="minift__links" aria-label="{{ 'Footer' | t }}">
+      <a href="{{ routes.root_url | escape }}">{{ 'Home' | t }}</a>
+      <a href="{{ routes.all_products_collection_url | default: '/collections/all' | escape }}">{{ 'All courses' | t }}</a>
+      <a href="{{ routes.search_url | default: '/search' | escape }}">{{ 'Search' | t }}</a>
+      {%- for link in mini_menu.links -%}
+        {%- unless link.url == '/collections/all' -%}<a href="{{ link.url | escape }}">{{ link.title | t | escape }}</a>{%- endunless -%}
+      {%- endfor -%}
+    </nav>
+  </div>
+</footer>

@@ -35,14 +35,11 @@
           {%- when 'title' -%}
             <header class="main-article__header" {{ block.shopify_attributes }}>
               {%- if block.settings.show_categories != false -%}
-                {%- if article.categories.size > 0 or article.topic != blank -%}
+                {%- if article.categories.size > 0 -%}
                   <div class="cluster">
                     {%- for cat in article.categories limit: 3 -%}
                       <a href="{{ cat.url | escape }}" class="badge badge--primary">{{ cat.title | escape }}</a>
                     {%- endfor -%}
-                    {%- if article.topic != blank -%}
-                      <a href="{{ article.topic.url | escape }}" class="badge">{{ article.topic.title | escape }}</a>
-                    {%- endif -%}
                   </div>
                 {%- endif -%}
               {%- endif -%}
@@ -76,16 +73,6 @@
                 {%- for cat in article.categories limit: cat_limit -%}
                   <a href="{{ cat.url | escape }}" class="badge badge--primary">{{ cat.title | escape }}</a>
                 {%- endfor -%}
-              </div>
-            {%- endif -%}
-
-          {%- when 'topic' -%}
-            {%- if article.topic != blank -%}
-              <div class="cluster" {{ block.shopify_attributes }}>
-                {%- if block.settings.label != blank -%}
-                  <span class="main-article__row-label">{{ block.settings.label | escape }}</span>
-                {%- endif -%}
-                <a href="{{ article.topic.url | escape }}" class="badge">{{ article.topic.title | escape }}</a>
               </div>
             {%- endif -%}
 
@@ -252,14 +239,11 @@
       {%- endfor -%}
     {%- else -%}
       <header class="main-article__header">
-        {%- if article.categories.size > 0 or article.topic != blank -%}
+        {%- if article.categories.size > 0 -%}
           <div class="cluster">
             {%- for cat in article.categories limit: 3 -%}
               <a href="{{ cat.url | escape }}" class="badge badge--primary">{{ cat.title | escape }}</a>
             {%- endfor -%}
-            {%- if article.topic != blank -%}
-              <a href="{{ article.topic.url | escape }}" class="badge">{{ article.topic.title | escape }}</a>
-            {%- endif -%}
           </div>
         {%- endif -%}
         <h1 class="h1">{{ article.title | escape }}</h1>
@@ -332,7 +316,7 @@
       "name": "Title & metadata",
       "limit": 1,
       "settings": [
-        { "type": "checkbox", "id": "show_categories", "label": "Show category & topic badges", "default": true },
+        { "type": "checkbox", "id": "show_categories", "label": "Show category badges", "default": true },
         { "type": "checkbox", "id": "show_date", "label": "Show publish date", "default": true },
         { "type": "checkbox", "id": "show_author", "label": "Show author", "default": true }
       ]
@@ -344,14 +328,6 @@
       "settings": [
         { "type": "text", "id": "label", "label": "Label" },
         { "type": "range", "id": "limit", "label": "Maximum categories", "min": 1, "max": 8, "step": 1, "default": 3 }
-      ]
-    },
-    {
-      "type": "topic",
-      "name": "Topic",
-      "limit": 1,
-      "settings": [
-        { "type": "text", "id": "label", "label": "Label" }
       ]
     },
     {

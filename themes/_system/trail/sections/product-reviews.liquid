@@ -1,0 +1,128 @@
+{{ 'sections/product-reviews.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: product-reviews.liquid (Product reviews)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (5): product.avgRating, product.id, product.reviews, product_reviews.require_login, section.id
+  Local assigns in source (3): is_video, media_lower, star_id
+  Content settings (3): heading[text], enable_upload[checkbox], always_show[checkbox]
+  data-* hooks (29): data-button-hover-override, data-card-hover-override, data-close-overlay, data-modal-open, data-overlay, data-overlay-panel, data-product-card, data-product-id, data-require-login, data-reveal, data-reveal-group, data-reveal-override, data-review-back, data-review-card, data-review-comment, data-review-files, data-review-form, data-review-form-wrap, data-review-media-trigger, data-review-name, data-review-next, data-review-status, data-review-step, data-review-submit, data-review-toggle, data-stagger, data-upload-cta, data-upload-hint, data-zoom-src
+  Custom elements (1): product-reviews
+  IDs to emit (1): ProductReviews
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Sign-in: `product_reviews.require_login` (shop setting) puts data-require-login on <product-reviews>;
+  plugin-reviews.js then sends guests to /account/login?return_to=... Do not test `customer` in Liquid (page cache).
+  Required UX (not optional, whatever the reference shows):
+    - The page shows summary + list only. The form is NEVER inline: "Write a review" (data-review-toggle
+      + data-modal-open) opens a popup ([data-overlay] > [data-overlay-panel] role="dialog"; bottom sheet
+      on phones) with [data-review-form-wrap] inside it, never `hidden`.
+    - Three steps, one at a time ([data-review-step="1|2|3|done"], progress bar, Back / Next):
+      1 rating (large stars, none preselected), 2 comment + photos, 3 name + submit, then a thank-you step.
+    - Required fields are visibly marked as such (the design chooses how); Next is blocked with an inline message until they are filled.
+    - The theme script owns the steps only (run in capture phase, preventDefault before the last step);
+      plugin-reviews.js keeps upload and submit. All copy through `| t`.
+{% endcomment %}
+{%- if product_reviews or section.settings.always_show or product.reviews.size > 0 -%}
+<div class="rev section-pad" data-reveal="fade-up" data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
+  <div class="container">
+    <product-reviews id="ProductReviews" class="rev__root" data-product-id="{{ product.id | escape }}"{% if product_reviews.require_login %} data-require-login{% endif %}>
+      <div class="rev__summary">
+        <h2 class="h3">{{ section.settings.heading | t | escape }}</h2>
+        {%- if product.reviews.size > 0 -%}
+          <p class="rev__score"><strong>{{ product.avgRating }}</strong><span class="rev__stars" aria-hidden="true">{%- for i in (1..5) -%}{%- assign r = product.avgRating | round -%}<span class="icon{% if i <= r %} icon--star{% endif %}">{{ 'star' | icon }}</span>{%- endfor -%}</span><span class="muted">{{ product.reviews.size }} {{ 'reviews' | t }}</span></p>
+        {%- else -%}
+          <p class="muted">{{ 'No reviews yet. Travellers can share theirs after the trip.' | t }}</p>
+        {%- endif -%}
+        <button type="button" class="button button--outline" data-review-toggle data-modal-open="ReviewModal">{{ 'Write a review' | t }}</button>
+      </div>
+      <ul class="rev__list" data-reveal-group data-stagger="60">
+        {%- for review in product.reviews limit: 6 -%}
+          <li class="rev__card" data-review-card data-product-card>
+            <p class="rev__stars" aria-label="{{ review.rating }}/5">{%- for i in (1..5) -%}<span class="icon icon--sm{% if i <= review.rating %} icon--star{% endif %}">{{ 'star' | icon }}</span>{%- endfor -%}</p>
+            {%- if review.title != blank -%}<h3 class="h6">{{ review.title | escape }}</h3>{%- endif -%}
+            <p class="rev__text">{{ review.comment | default: review.content | escape }}</p>
+            {%- assign media = review.attachmentUrls | default: review.attachment_urls -%}
+            {%- if media.size > 0 -%}<div class="cluster">{%- for url in media -%}<button type="button" class="rev__photo" data-review-media-trigger data-zoom-src="{{ url | escape }}"><img src="{{ url | escape }}" alt="{{ 'Traveller photo' | t | escape }}" loading="lazy"></button>{%- endfor -%}</div>{%- endif -%}
+            <p class="rev__who">{{ review.customerName | default: review.author | default: review.customer_name | escape }}</p>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      <div class="modal" id="ReviewModal" data-overlay role="presentation">
+        <button type="button" class="overlay__scrim" data-close-overlay tabindex="-1" aria-label="{{ 'Close' | t | escape }}"></button>
+        <div class="modal__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Write a review' | t | escape }}">
+          <button type="button" class="icon-button modal__close" data-close-overlay aria-label="{{ 'Close' | t | escape }}">{{ 'close' | icon }}</button>
+          <div class="rev__wrap" data-review-form-wrap>
+            <h2 class="h4">{{ 'Write a review' | t }}</h2>
+            <div class="rev__progress" aria-hidden="true"><i></i></div>
+            <form class="rev__form" data-review-form novalidate>
+              <div class="rev__step" data-review-step="1">
+                <fieldset><legend class="field__label required">{{ 'How was the trip?' | t }}</legend>
+                  <div class="rate">{%- for i in (1..5) reversed -%}<input type="radio" id="Rate-{{ section.id }}-{{ i }}" name="rating" value="{{ i }}" required><label for="Rate-{{ section.id }}-{{ i }}" aria-label="{{ i }}">{{ 'star' | icon }}</label>{%- endfor -%}</div>
+                </fieldset>
+                <p class="text-danger" data-step-error hidden>{{ 'Choose a star rating to continue.' | t }}</p>
+                <button type="button" class="button button--full" data-review-next>{{ 'Next' | t }}</button>
+              </div>
+              <div class="rev__step" data-review-step="2" hidden>
+                <label class="field"><span class="field__label required">{{ 'Your comments' | t }}</span><textarea class="field__input" data-review-comment required></textarea></label>
+                <p class="text-danger" data-step-error hidden>{{ 'Write a few words to continue.' | t }}</p>
+                {%- if section.settings.enable_upload -%}<div class="rev__files"><span class="hidden" data-upload-cta>{{ 'Add photos from the trip' | t }}</span><span class="hidden" data-upload-hint>{{ 'Up to 5 images' | t }}</span><input type="file" accept="image/*" multiple data-review-files></div>{%- endif -%}
+                <div class="rev__nav"><button type="button" class="button button--outline" data-review-back>{{ 'Back' | t }}</button><button type="button" class="button" data-review-next>{{ 'Next' | t }}</button></div>
+              </div>
+              <div class="rev__step" data-review-step="3" hidden>
+                <label class="field"><span class="field__label required">{{ 'Your name' | t }}</span><input class="field__input" type="text" data-review-name required autocomplete="name"></label>
+                <p class="text-danger" data-step-error hidden>{{ 'Enter your name.' | t }}</p>
+                <div class="rev__nav"><button type="button" class="button button--outline" data-review-back>{{ 'Back' | t }}</button><button type="submit" class="button" data-review-submit>{{ 'Send review' | t }}</button></div>
+              </div>
+              <div class="rev__step" data-review-step="done" hidden><p class="h5">{{ 'Thank you. Your review is waiting for approval.' | t }}</p><button type="button" class="button button--full" data-close-overlay>{{ 'Close' | t }}</button></div>
+              <p data-review-status role="status" hidden></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </product-reviews>
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product reviews",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Customer reviews"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_upload",
+      "label": "Allow media attachments",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_show",
+      "label": "Show even when review addon is inactive",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product reviews",
+      "settings": {
+        "heading": "Customer reviews",
+        "enable_upload": true,
+        "always_show": false
+      }
+    }
+  ]
+}
+{% endschema %}

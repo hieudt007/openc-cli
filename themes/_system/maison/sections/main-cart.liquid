@@ -1,0 +1,117 @@
+{{ 'sections/main-cart.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-cart.liquid (Cart page)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (13): cart.coupon_code, cart.cross_sells, cart.cross_sells.size, cart.item_count, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.checkout_url, shop.currency
+  Local assigns in source (2): fs_pct, fs_remaining
+  Content settings (2): free_shipping_threshold[number], cart_legal_note[text]
+  data-* hooks (14): data-button-hover-override, data-card-hover-override, data-cart-clear, data-cart-coupon-clear, data-cart-coupon-status, data-cart-line, data-cart-page-root, data-cart-qty, data-cart-remove, data-cart-shipping-bar, data-pct, data-reveal, data-reveal-override, data-threshold
+  Optional hooks (core skips what is absent): data-cart-coupon-form, data-cart-coupon-input, data-cart-note-input, data-shipping-fill, data-shipping-msg
+  Custom elements (0): -
+  IDs to emit (2): CartCoupon, CartNote
+  API endpoints (1): /checkout
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
+<section class="wrap cartp" data-cart-page-root data-button-hover-override data-card-hover-override data-reveal-override>
+  <h1 class="cartp__h">Your cart</h1>
+  {%- if cart.item_count > 0 -%}
+  <div class="cartp__layout">
+    <div>
+      <div class="cartp__ship" data-cart-shipping-bar data-threshold="{{ section.settings.free_shipping_threshold | default: 500000 }}">
+        <p data-shipping-msg>Free shipping on orders over 500.000₫</p>
+        <span class="cartd__bar"><span data-shipping-fill data-pct="0"></span></span>
+      </div>
+      <ul class="cartp__items">
+        {%- for item in cart.items -%}
+        <li class="cartp__item" data-cart-line data-variant-id="{{ item.variant_id | default: item.id }}">
+          <a href="{{ item.url }}">{% if item.image %}<img src="{{ item.image | image_url: width: 300 }}" alt="{{ item.title | escape }}">{% endif %}</a>
+          <div class="cartp__item-info">
+            <a class="cartp__item-title" href="{{ item.url }}">{{ item.product.title | default: item.title }}</a>
+            {%- if item.variant.title and item.variant.title != 'Default Title' -%}<p class="form-note">{{ item.variant.title }}</p>{%- endif -%}
+            <div class="cartp__item-ctl">
+              <quantity-input class="qty">
+                <button type="button" data-cart-qty="-1" aria-label="Decrease quantity">{% render 'icon', name: 'minus' %}</button>
+                <input type="number" value="{{ item.quantity }}" min="0" aria-label="Quantity">
+                <button type="button" data-cart-qty="1" aria-label="Increase quantity">{% render 'icon', name: 'plus' %}</button>
+              </quantity-input>
+              <button class="link-u" type="button" data-cart-remove>Remove</button>
+            </div>
+          </div>
+          <p class="cartp__item-price">{{ item.final_line_price | default: item.line_price | money }}</p>
+        </li>
+        {%- endfor -%}
+      </ul>
+      <button class="link-u" type="button" data-cart-clear>Clear cart</button>
+      {%- if cart.cross_sells.size > 0 -%}
+      <div class="cartp__cross">
+        <h2>Complete your order</h2>
+        <div class="pgrid cartp__cross-grid">
+          {%- for product in cart.cross_sells limit: 4 -%}{% render 'product-card', product: product %}{%- endfor -%}
+        </div>
+      </div>
+      {%- endif -%}
+    </div>
+    <aside class="cartp__summary">
+      <h2>Order summary</h2>
+      <form data-cart-coupon-form class="cartp__coupon">
+        <label class="label" for="CartCoupon">Promo code</label>
+        <div class="cartp__coupon-row">
+          <input id="CartCoupon" class="input" type="text" data-cart-coupon-input value="{{ cart.coupon_code }}" placeholder="Enter code">
+          <button class="btn" type="submit">Apply</button>
+        </div>
+        <p class="form-note" data-cart-coupon-status hidden></p>
+        {%- if cart.coupon_code != blank -%}<button class="link-u" type="button" data-cart-coupon-clear>Remove code</button>{%- endif -%}
+      </form>
+      <label class="field"><span>Order note</span>
+        <textarea id="CartNote" class="input" data-cart-note-input placeholder="Anything we should know?">{{ cart.note }}</textarea>
+      </label>
+      <div class="cartp__row"><span>Subtotal</span><span>{{ cart.items_subtotal_price | money }}</span></div>
+      {%- if cart.total_discount > 0 -%}<div class="cartp__row"><span>Discount</span><span>-{{ cart.total_discount | money }}</span></div>{%- endif -%}
+      <div class="cartp__row cartp__row--total"><span>Total</span><span>{{ cart.total_price | money }}</span></div>
+      <p class="form-note">{{ section.settings.cart_legal_note | default: 'Taxes and shipping calculated at checkout.' }}</p>
+      <a class="btn btn--solid btn--main" href="{{ routes.checkout_url | default: '/checkout' }}">Checkout</a>
+      <a class="btn cartp__continue" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+    </aside>
+  </div>
+  {%- else -%}
+  <div class="empty">
+    <h2>Your cart is empty</h2>
+    <p>Beautiful rooms start with one considered piece. Browse the collection to begin.</p>
+    <a class="btn btn--solid" href="{{ routes.all_products_collection_url }}">Shop all products</a>
+  </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free shipping threshold",
+      "info": "Set 0 to hide, or leave empty for automatic currency default."
+    },
+    {
+      "type": "text",
+      "id": "cart_legal_note",
+      "label": "Checkout summary note",
+      "default": "Taxes and shipping calculated at checkout."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart page",
+      "settings": {
+        "cart_legal_note": "Taxes and shipping calculated at checkout."
+      }
+    }
+  ]
+}
+{% endschema %}

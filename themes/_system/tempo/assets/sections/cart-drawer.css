@@ -26,8 +26,9 @@
   padding: var(--space-3) var(--space-8); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold);
   border: var(--border-hairline) solid var(--token-border); border-radius: var(--radius-pill); }
 .tempo-cart__empty-links a:hover { border-color: var(--token-text); }
-.tempo-cart__items { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-10); }
-.tempo-cart__panel:has(> .tempo-cart__empty:not(.hidden)) .tempo-cart__items { display: none; }
+.tempo-cart__scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.tempo-cart__items { padding: var(--space-3) var(--space-10); }
+.tempo-cart__panel:has(> .tempo-cart__empty:not(.hidden)) .tempo-cart__scroll { display: none; }
 .cart-line { display: flex; gap: var(--space-7); padding: var(--space-8) 0; border-bottom: var(--border-hairline) solid var(--token-border); }
 .cart-line__media { flex: 0 0 5.25rem; }
 .cart-line__img { width: 5.25rem; height: 5.25rem; object-fit: cover; background: var(--token-surface); }
@@ -46,11 +47,18 @@
 .tempo-cart__row--subtotal { font-weight: var(--font-weight-bold); font-size: var(--font-size-md); }
 .tempo-cart__row--discount { color: var(--token-sale); }
 .tempo-cart__note { font-size: var(--font-size-sm); color: var(--token-text-secondary); }
-.tempo-cart__order-note { display: grid; gap: var(--space-3); }
-.tempo-cart__order-note label { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+.tempo-cart__order-note textarea { width: 100%; }
+.tempo-cart__order-note summary { min-height: 2.75rem; align-content: center; cursor: pointer; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
 .tempo-cart__order-note textarea { resize: vertical; min-height: 2.75rem; }
 .tempo-cart__checkout, .tempo-cart__view { width: 100%; }
 .tempo-cart__view { min-height: 2.75rem; }
 /* M19: money tabular so subtotal/discount digits do not jitter. */
 .tempo-cart__row, .cart-line .price { font-variant-numeric: tabular-nums; }
 .tempo-cart__row { align-items: baseline; }
+.cart-rec__item > div { flex: 1; min-width: 0; }
+.cart-rec__item > button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; }
+/* No rule lines inside the drawer: blocks are separated by space and a tinted band. */
+.tempo-cart__panel .overlay-head, .tempo-cart__ship, .tempo-cart__panel .cart-line, .tempo-cart__recs, .tempo-cart__footer { border: 0; }
+.tempo-cart__recs { background: var(--token-surface); }
+.tempo-cart__recs .cart-rec__media img { background: var(--token-bg); }
+.cart-rec__item > button.icon-button--outline { border: 0; border-radius: 50%; background: var(--token-bg); }

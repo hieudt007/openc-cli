@@ -1,0 +1,82 @@
+{{ 'sections/cookie-consent.css' | asset_url | stylesheet_tag }}
+<cookie-consent class="bk-cookie" data-delay="1200" data-disabled="{% if section.settings.enable %}false{% else %}true{% endif %}" data-reveal data-reveal-override="" data-button-hover-override="" hidden aria-hidden="true">
+  <div class="bk-cookie__card" role="dialog" aria-label="{{ 'Cookie consent' | t }}">
+    <p class="bk-cookie__text">{{ section.settings.text | t | escape }}
+      {%- if section.settings.policy_link != blank %} <a class="link" href="{{ section.settings.policy_link | escape }}">{{ section.settings.policy_text | t | escape }}</a>
+      {%- elsif section.settings.policy_text != blank %} <a class="link" href="/pages/privacy">{{ section.settings.policy_text | t | escape }}</a>
+      {%- endif -%}
+    </p>
+    <div class="bk-cookie__prefs" data-cookie-prefs hidden>
+      <label class="bk-cookie__pref"><input type="checkbox" checked disabled> {{ 'Essential cookies (always on)' | t }}</label>
+      <label class="bk-cookie__pref" data-cookie-analytics><input type="checkbox"> {{ 'Analytics cookies' | t }}</label>
+      <label class="bk-cookie__pref" data-cookie-marketing><input type="checkbox"> {{ 'Marketing cookies' | t }}</label>
+      <button type="button" class="button button--sm button--outline" data-cookie-action="save-prefs">{{ 'Save choices' | t }}</button>
+    </div>
+    <div class="bk-cookie__actions">
+      <button type="button" class="button button--sm" data-cookie-action="accept">{{ section.settings.accept_text | t | escape }}</button>
+      <button type="button" class="button button--sm button--muted" data-cookie-action="decline">{{ section.settings.decline_text | t | escape }}</button>
+      <button type="button" class="cart-remove" data-cookie-action="toggle-prefs">{{ 'Options' | t }}</button>
+    </div>
+  </div>
+</cookie-consent>
+
+{% schema %}
+{
+  "name": "Cookie consent",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable",
+      "label": "Enable cookie consent banner",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Message",
+      "default": "We use cookies to run the site and understand which tours interest you."
+    },
+    {
+      "type": "text",
+      "id": "policy_text",
+      "label": "Policy link text",
+      "default": "Privacy Policy"
+    },
+    {
+      "type": "url",
+      "id": "policy_link",
+      "label": "Privacy policy URL"
+    },
+    {
+      "type": "text",
+      "id": "accept_text",
+      "label": "Accept button label",
+      "default": "Accept all"
+    },
+    {
+      "type": "text",
+      "id": "decline_text",
+      "label": "Decline button label",
+      "default": "Essential only"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Cookie consent",
+      "settings": {
+        "enable": true,
+        "text": "We use cookies to run the site and understand which tours interest you.",
+        "policy_text": "Privacy Policy",
+        "accept_text": "Accept all",
+        "decline_text": "Essential only"
+      }
+    }
+  ]
+}
+{% endschema %}

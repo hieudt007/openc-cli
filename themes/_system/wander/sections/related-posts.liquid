@@ -1,0 +1,97 @@
+{{ 'sections/related-posts.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign source = blog
+  if section.settings.blog != blank
+    if source.articles.size == 0 or source == blank
+      assign source = blogs[section.settings.blog] | default: section.settings.blog
+    endif
+  endif
+  assign rendered_count = 0
+  assign others = 0
+  for item in source.articles
+    if item.id != article.id
+      assign others = others | plus: 1
+    endif
+  endfor
+-%}
+{%- if others > 0 -%}
+  <div class="container section-pad related-posts" data-reveal-override="inherit" data-button-hover-override="inherit" data-card-hover-override="inherit">
+    <div class="related-posts__head">
+      <h2 class="h2">{{ section.settings.heading | t | escape }}</h2>
+      {%- if section.settings.show_view_all -%}
+        <a class="link" href="{{ source.url | default: routes.blogs_url | default: '/blogs/news' | escape }}">{{ 'Read all' | t }}</a>
+      {%- endif -%}
+    </div>
+    <div class="grid-3" data-reveal-group data-stagger="60">
+      {%- for item in source.articles -%}
+        {%- if item.id != article.id and rendered_count < 3 -%}
+          {%- assign rendered_count = rendered_count | plus: 1 -%}
+          <div data-reveal>{% render 'listing-post-card', article: item, show_image: section.settings.show_image, show_date: section.settings.show_date, show_author: section.settings.show_author, show_excerpt: section.settings.show_excerpt %}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Related articles",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Related articles"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Fallback blog category"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show featured image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show read all button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Related articles",
+      "settings": {
+        "heading": "Related articles",
+        "show_image": true,
+        "show_date": true,
+        "show_author": false,
+        "show_excerpt": true,
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

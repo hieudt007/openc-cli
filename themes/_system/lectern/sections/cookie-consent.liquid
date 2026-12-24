@@ -1,0 +1,77 @@
+{{ 'sections/cookie-consent.css' | asset_url | stylesheet_tag }}
+<cookie-consent class="cookie" hidden aria-hidden="true" data-delay="1200" data-disabled="{% if section.settings.enable %}false{% else %}true{% endif %}" data-reveal="visible" data-reveal-override="" data-button-hover-override="">
+  <p class="cookie__text">{{ section.settings.text | default: 'We use cookies to keep you signed in and to see which courses people read.' | t | escape }}
+    {%- if section.settings.policy_link != blank %} <a class="cookie__link" href="{{ section.settings.policy_link | escape }}">{{ section.settings.policy_text | t | escape }}</a>{% endif -%}
+  </p>
+  <div class="cookie__prefs stack--micro" data-cookie-prefs hidden>
+    <label class="cookie__option" data-cookie-analytics><input type="checkbox" checked>{{ 'Analytics' | t }}</label>
+    <label class="cookie__option" data-cookie-marketing><input type="checkbox" checked>{{ 'Marketing' | t }}</label>
+    <button type="button" class="button button--sm button--outline" data-cookie-action="save-prefs">{{ 'Save choices' | t }}</button>
+  </div>
+  <div class="cookie__actions">
+    <button type="button" class="button button--sm" data-cookie-action="accept">{{ section.settings.accept_text | default: 'Accept all' | t | escape }}</button>
+    <button type="button" class="button button--sm button--outline" data-cookie-action="decline">{{ section.settings.decline_text | default: 'Reject non-essential' | t | escape }}</button>
+    <button type="button" class="cart-remove" data-cookie-action="toggle-prefs">{{ 'Choose' | t }}</button>
+  </div>
+</cookie-consent>
+
+{% schema %}
+{
+  "name": "Cookie consent",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable",
+      "label": "Enable cookie consent banner",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Message",
+      "default": "We use cookies to keep you signed in and to see which courses people read."
+    },
+    {
+      "type": "text",
+      "id": "policy_text",
+      "label": "Policy link text",
+      "default": "Privacy Policy"
+    },
+    {
+      "type": "url",
+      "id": "policy_link",
+      "label": "Privacy policy URL"
+    },
+    {
+      "type": "text",
+      "id": "accept_text",
+      "label": "Accept button label",
+      "default": "Accept all"
+    },
+    {
+      "type": "text",
+      "id": "decline_text",
+      "label": "Decline button label",
+      "default": "Reject non-essential"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Cookie consent",
+      "settings": {
+        "enable": true,
+        "text": "We use cookies to keep you signed in and to see which courses people read.",
+        "policy_text": "Privacy Policy",
+        "accept_text": "Accept all",
+        "decline_text": "Reject non-essential"
+      }
+    }
+  ]
+}
+{% endschema %}

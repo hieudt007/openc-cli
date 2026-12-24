@@ -1,0 +1,137 @@
+{{ 'sections/slideshow.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign slider_engine = section.settings.slider_engine | default: 'swiper'
+  assign loop_enabled = section.settings.loop
+  assign autoplay_ms = 0
+  if section.settings.enable_autoplay
+    assign autoplay_ms = 6000
+  endif
+  assign many = false
+  if section.blocks.size > 1
+    assign many = true
+  endif
+-%}
+<div class="slides section-pad" data-contract-section="slideshow" data-reveal="" data-reveal-override="none">
+  <div class="container">
+    {%- if section.blocks.size > 0 -%}
+      {%- if slider_engine == 'swiper' -%}{{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}{%- endif -%}
+      <ui-slider class="slides__slider" data-slider-engine="{{ slider_engine | escape }}" data-slider-per-view="1" data-slider-gap="16" data-slider-loop="{{ loop_enabled }}" data-slider-autoplay="{{ autoplay_ms }}">
+        <div class="slider-viewport" data-slider-viewport>
+        <div class="slides__track" data-slider-track>
+          {%- for block in section.blocks -%}
+            <div class="slides__slide" data-banner data-hover="" {{ block.shopify_attributes }}>
+              <div class="slides__media" data-banner-media>
+                {%- if block.settings.image != blank -%}
+                  <img class="slides__image" src="{{ block.settings.image | image_url: width: 1800 | escape }}" alt="" loading="lazy">
+                {%- else -%}
+                  {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </div>
+              <div class="slides__content">
+                {%- if block.settings.heading != blank -%}<h2 class="h2">{{ block.settings.heading | t | escape }}</h2>{%- endif -%}
+                {%- if block.settings.subtitle != blank -%}<p>{{ block.settings.subtitle | t | escape }}</p>{%- endif -%}
+                {%- if block.settings.button_label != blank -%}<a class="button button--overlay" href="{{ block.settings.button_link | default: routes.all_products_collection_url | escape }}">{{ block.settings.button_label | t | escape }}</a>{%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+        </div>
+        {%- if many -%}
+          <button type="button" class="icon-button icon-button--solid slides__arrow slides__arrow--prev" data-slider-prev aria-label="{{ 'Previous' | t }}"><span class="icon">{% icon 'chevron-left' %}</span></button>
+          <button type="button" class="icon-button icon-button--solid slides__arrow slides__arrow--next" data-slider-next aria-label="{{ 'Next' | t }}"><span class="icon">{% icon 'chevron-right' %}</span></button>
+          {%- if section.settings.show_dots -%}<div class="slides__dots" data-slider-pagination></div>{%- endif -%}
+        {%- endif -%}
+      </ui-slider>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Slideshow",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "slider_engine",
+      "label": "Slider engine",
+      "options": [
+        {
+          "value": "swiper",
+          "label": "Swiper carousel (touch & drag)"
+        },
+        {
+          "value": "native",
+          "label": "Native CSS scroll snap"
+        }
+      ],
+      "default": "swiper"
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Infinite loop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show pagination dots",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_autoplay",
+      "label": "Auto-advance slides",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Slide image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Early booking season"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "Reserve your seats before departures fill up."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "See all tours"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slideshow",
+      "settings": {
+        "slider_engine": "swiper",
+        "loop": true,
+        "show_dots": true,
+        "enable_autoplay": false
+      }
+    }
+  ]
+}
+{% endschema %}

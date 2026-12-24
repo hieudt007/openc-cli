@@ -1,0 +1,13 @@
+{{ 'sections/template-locked.css' | asset_url | stylesheet_tag }}
+<div class="locked section-pad">
+  <article-unlock class="locked__card" data-slug="{{ slug | escape }}">
+    <span class="badge badge--primary">{{ 'lock' | icon }} {{ 'Protected article' | t }}</span>
+    <h1 class="h3">{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+    <p class="muted">{{ 'This article is password protected. Enter the password to continue reading.' | t }}</p>
+    <form class="locked__form" data-unlock-form>
+      <div class="field"><label class="field__label" for="UnlockPassword">{{ 'Password' | t }}</label><input class="field__input" id="UnlockPassword" type="password" name="password" required autocomplete="current-password" data-unlock-input></div>
+      <p class="text-danger" data-unlock-error role="alert" hidden></p>
+      <button type="submit" class="button button--full" data-unlock-submit>{{ 'Unlock article' | t }}</button>
+    </form>
+  </article-unlock>
+</div>

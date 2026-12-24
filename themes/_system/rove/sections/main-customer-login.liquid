@@ -1,0 +1,56 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-customer-login.liquid (Customer login)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (1): shop.turnstileSiteKey
+  Local assigns in source (0): -
+  Content settings (2): heading[text], subheading[text]
+  data-* hooks (12): data-appearance, data-auth-status, data-auth-turnstile, data-button-hover-override, data-layout-mode, data-otp-back, data-otp-request-form, data-otp-sent-msg, data-otp-verify-form, data-reveal, data-reveal-override, data-sitekey
+  Custom elements (1): customer-login
+  IDs to emit (2): LoginIdentifier, LoginOtpCode
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+<div class="container section-space page-narrow" data-reveal="" data-reveal-override="" data-button-hover-override="" data-layout-mode="" data-appearance="">
+  <h1>{{ section.settings.heading | t }}</h1>
+  <p>{{ section.settings.subheading | t }}</p>
+  <customer-login>
+    <form data-otp-request-form=""><label class="field" for="LoginIdentifier">{{ 'Phone or email' | t }}<input class="field__input" id="LoginIdentifier" name="identifier" required autocomplete="username"></label><button type="submit" class="button">{{ 'Send code' | t }}</button></form>
+    <form data-otp-verify-form="" hidden><p data-otp-sent-msg=""></p><label class="field" for="LoginOtpCode">{{ 'Verification code' | t }}<input class="field__input" id="LoginOtpCode" name="code" inputmode="numeric" autocomplete="one-time-code" required></label><button type="submit" class="button">{{ 'Sign in' | t }}</button><button type="button" class="cart-remove" data-otp-back="">{{ 'Back' | t }}</button></form>
+    <p data-auth-status="" aria-live="polite"></p>
+    {%- if shop.turnstileSiteKey != blank -%}<div data-auth-turnstile="" data-sitekey="{{ shop.turnstileSiteKey }}"></div>{%- endif -%}
+  </customer-login>
+</div>
+{% schema %}
+{
+  "name": "Customer login",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Sign in"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "We send a code to your phone or email."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer login",
+      "settings": {
+        "heading": "Welcome back",
+        "subheading": "Enter your email or phone number to sign in."
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,96 @@
+{{ 'sections/main-customer-account.css' | asset_url | stylesheet_tag }}
+<div class="account section-pad" data-reveal data-reveal-override="" data-button-hover-override="">
+  <div class="container">
+    <div class="account__head">
+      <div>
+        <h1 class="h1">{{ section.settings.heading | t | escape }}</h1>
+        <p class="muted">{{ customer.name | escape }}{% if customer.email %}, {{ customer.email | escape }}{% endif %}{% if customer.phone %}, {{ customer.phone | escape }}{% endif %}</p>
+      </div>
+      <button type="button" class="button button--sm button--outline" data-customer-logout>{{ 'Sign out' | t }}</button>
+    </div>
+
+    <section class="account__block" id="courses" data-my-courses data-text-progress="{{ 'lessons completed' | t }}" data-text-continue="{{ 'Continue learning' | t }}" data-text-open="{{ 'View course' | t }}" data-text-pending="{{ 'Waiting for payment' | t }}">
+      <h2 class="h2">{{ 'My courses' | t }}</h2>
+      {%- assign seen = '|' -%}
+      <ul class="account__courses" data-my-course-list>
+        {%- for order in customer.orders -%}
+          {%- for item in order.line_items -%}
+            {%- assign course_id = item.product_id | default: item.productSlug -%}
+            {%- assign marker = '|' | append: course_id | append: '|' -%}
+            {%- unless seen contains marker -%}
+              {%- assign seen = seen | append: course_id | append: '|' -%}
+              <li class="account__course" data-my-course="{{ course_id | escape }}">
+                <a class="account__course-media media-frame" href="{{ item.url | default: item.product.url | default: '/products/' | append: '' }}{% unless item.url or item.product.url %}{{ item.productSlug }}{% endunless %}" tabindex="-1" aria-label="{{ item.title | escape }}">{% if item.image %}<img src="{{ item.image | image_url: width: 480 }}" alt="">{% endif %}</a>
+                <div class="account__course-body">
+                  <h3 class="h4">{{ item.title | escape }}</h3>
+                  <div class="progress" hidden><span class="progress__bar" data-progress-bar></span></div>
+                  <p class="muted tabular-nums" data-progress-text>{{ 'Waiting for payment' | t }}</p>
+                  <a class="link" data-course-link href="{% if item.url %}{{ item.url }}{% elsif item.product.url %}{{ item.product.url }}{% else %}/products/{{ item.productSlug }}{% endif %}">{{ 'View course' | t }}</a>
+                </div>
+              </li>
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </ul>
+      {%- if seen == '|' -%}
+        <div class="empty-state">
+          <p class="h4">{{ 'You have not enrolled in a course yet.' | t }}</p>
+          <p class="muted">{{ 'Pick a course and your lessons will appear here after payment.' | t }}</p>
+          <a class="button" href="{{ routes.all_products_collection_url }}">{{ 'Browse courses' | t }}</a>
+        </div>
+      {%- endif -%}
+    </section>
+
+    <section class="account__block">
+      <h2 class="h2">{{ 'Payment history' | t }}</h2>
+      {%- if customer.orders.size > 0 -%}
+        <ul class="account__orders">
+          {%- for order in customer.orders -%}
+            <li>
+              <a class="account__order" href="{{ order.customer_url }}">
+                <span class="account__order-name">{{ order.name | default: order.order_number | escape }}</span>
+                <span class="muted">{{ order.created_at | date: '%d/%m/%Y' }}</span>
+                <span class="badge">{{ order.financial_status_label | default: order.financial_status | escape }}</span>
+                <span class="price">{{ order.total_price | money }}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <p class="muted">{{ 'No payments yet.' | t }}</p>
+      {%- endif -%}
+    </section>
+
+    <section class="account__block" data-account-wishlist>
+      <h2 class="h2">{{ 'Saved courses' | t }}</h2>
+      <div class="grid-3" data-account-wishlist-items></div>
+      <div class="empty-state" data-account-wishlist-empty hidden>
+        <p class="muted">{{ 'Courses you save will appear here.' | t }}</p>
+        <a class="button button--outline" href="{{ routes.all_products_collection_url }}">{{ 'Browse courses' | t }}</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer account",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "My account"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer account",
+      "settings": {
+        "heading": "My account"
+      }
+    }
+  ]
+}
+{% endschema %}

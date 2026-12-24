@@ -1,0 +1,148 @@
+{{ 'sections/newsletter-popup.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign mode = section.settings.mode | default: 'newsletter'
+  assign link = section.settings.cta_link | default: routes.all_products_collection_url
+-%}
+{%- if section.settings.enable -%}
+<newsletter-popup data-delay="5000" data-cooldown-days="7" data-disabled="{% if section.settings.enable %}false{% else %}true{% endif %}">
+  <div class="modal popup" id="NewsletterPopupModal" data-newsletter-modal data-overlay="modal" aria-hidden="true">
+    <div class="modal__scrim" data-close-overlay></div>
+    <div class="modal__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | default: 'New courses, by email' | t | escape }}" data-reveal="visible" data-reveal-override="" data-button-hover-override="">
+      <button type="button" class="icon-button icon-button--overlay popup__close" data-close-overlay aria-label="{{ 'Close' | t }}">{% icon 'close' %}</button>
+      {%- if mode == 'image-only' -%}
+        <a href="{{ link | escape }}">{%- if section.settings.image -%}<img src="{{ section.settings.image | image_url: width: 900 }}" alt="{{ section.settings.heading | t | escape }}">{%- else -%}<span class="modal__body">{{ section.settings.heading | t | escape }}</span>{%- endif -%}</a>
+      {%- else -%}
+        {%- if section.settings.image -%}<img class="popup__image" src="{{ section.settings.image | image_url: width: 900 }}" alt="">{%- endif -%}
+        <div class="modal__body stack--component">
+          {%- if section.settings.badge != blank -%}<p class="eyebrow">{{ section.settings.badge | t | escape }}</p>{%- endif -%}
+          <h2 class="h3">{{ section.settings.heading | default: 'New courses, by email' | t | escape }}</h2>
+          <p class="muted">{{ section.settings.text | default: 'A short note when a new course or class date opens.' | t | escape }}</p>
+          {%- if mode == 'banner' -%}
+            <a class="button button--full" href="{{ link | escape }}">{{ section.settings.button_label | t | escape }}</a>
+          {%- else -%}
+            <storefront-form>
+              <form class="stack--component" action="/contact" method="post" data-success-message="{{ 'Thanks for subscribing.' | t }}">
+                <input type="hidden" name="form_type" value="customer">
+                <input type="hidden" name="contact[tags]" value="newsletter,popup">
+                {%- if section.settings.ask_name -%}<input class="field__input" type="text" name="contact[name]" placeholder="{{ 'Full name' | t }}" aria-label="{{ 'Full name' | t }}" autocomplete="name">{%- endif -%}
+                <input class="field__input" type="email" name="contact[email]" required autocomplete="email" placeholder="{{ section.settings.placeholder | default: 'Email address' | t | escape }}" aria-label="{{ 'Email address' | t }}">
+                <button type="submit" class="button button--full">{{ section.settings.button_label | default: 'Subscribe' | t | escape }}</button>
+                <p class="form-status hidden" data-form-status role="status"></p>
+              </form>
+            </storefront-form>
+          {%- endif -%}
+          <button type="button" class="cart-remove popup__dismiss" data-newsletter-dismiss data-close-overlay>{{ section.settings.dismiss_label | default: 'No, thanks' | t | escape }}</button>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</newsletter-popup>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Newsletter popup",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable",
+      "label": "Enable automatic popup",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Modal type",
+      "options": [
+        {
+          "value": "newsletter",
+          "label": "Newsletter signup form"
+        },
+        {
+          "value": "banner",
+          "label": "Announcement / Promo banner (CTA button)"
+        },
+        {
+          "value": "image-only",
+          "label": "Clickable banner poster only"
+        }
+      ],
+      "default": "newsletter"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Banner image"
+    },
+    {
+      "type": "text",
+      "id": "badge",
+      "label": "Badge",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "New courses, by email"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Description",
+      "default": "A short note when a new course or class date opens."
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Email placeholder (newsletter mode)",
+      "default": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Banner CTA / Poster link"
+    },
+    {
+      "type": "checkbox",
+      "id": "ask_name",
+      "label": "Ask for name (newsletter mode)",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "dismiss_label",
+      "label": "Dismiss link label",
+      "default": "No, thanks"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Newsletter popup",
+      "settings": {
+        "enable": true,
+        "mode": "newsletter",
+        "badge": "",
+        "heading": "New courses, by email",
+        "text": "A short note when a new course or class date opens.",
+        "placeholder": "Email address",
+        "button_label": "Subscribe",
+        "ask_name": false,
+        "dismiss_label": "No, thanks"
+      }
+    }
+  ]
+}
+{% endschema %}

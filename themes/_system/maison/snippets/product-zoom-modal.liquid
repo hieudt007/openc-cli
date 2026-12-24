@@ -1,0 +1,19 @@
+{{ 'sections/snippet-product-zoom-modal.css' | asset_url | stylesheet_tag }}
+<div id="ProductZoomModal" data-overlay aria-hidden="true">
+  <div class="zoom" data-overlay-panel role="dialog" aria-modal="true" aria-label="Product image zoom">
+    <div class="zoom__bar">
+      <span class="zoom__counter" data-zoom-counter>1 / 1</span>
+      <div class="zoom__tools">
+        <button class="icon-btn" type="button" data-zoom-toggle aria-label="Toggle zoom">
+          <span data-zoom-in-icon>{% render 'icon', name: 'plus' %}</span>
+          <span data-zoom-out-icon hidden>{% render 'icon', name: 'minus' %}</span>
+        </button>
+        <button class="icon-btn" type="button" data-close-overlay aria-label="Close zoom">{% render 'icon', name: 'close' %}</button>
+      </div>
+    </div>
+    <div class="zoom__stage"><div class="swiper zoom__swiper" data-zoom-swiper><div class="swiper-wrapper" data-zoom-wrapper></div></div></div>
+    <button class="zoom__nav zoom__nav--prev" type="button" data-zoom-prev aria-label="Previous image">{% render 'icon', name: 'chevron-left' %}</button>
+    <button class="zoom__nav zoom__nav--next" type="button" data-zoom-next aria-label="Next image">{% render 'icon', name: 'chevron-right' %}</button>
+    <div class="zoom__thumbs" data-zoom-thumbs></div>
+  </div>
+</div>

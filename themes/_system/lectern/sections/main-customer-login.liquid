@@ -1,0 +1,59 @@
+{{ 'sections/main-customer-login.css' | asset_url | stylesheet_tag }}
+<div class="login section-pad" data-reveal data-reveal-override="" data-button-hover-override="" data-layout-mode="focused">
+  <div class="container container--narrow">
+    <customer-login class="login__col" data-otp-sent-msg="{{ 'We sent a code to your email or phone.' | t }}">
+      <div class="login__head">
+        <h1 class="h1">{{ section.settings.heading | t | escape }}</h1>
+        <p class="muted">{{ section.settings.subheading | t | escape }}</p>
+      </div>
+      <p class="form-status login__status hidden" data-auth-status role="status"></p>
+      <form class="login__form" data-otp-request-form>
+        <div class="field">
+          <label class="field__label" for="LoginIdentifier">{{ 'Email or phone number' | t }}</label>
+          <input class="field__input" id="LoginIdentifier" type="text" name="identifier" autocomplete="username" required>
+        </div>
+        {%- if shop.turnstileSiteKey != blank -%}<div data-auth-turnstile data-sitekey="{{ shop.turnstileSiteKey | escape }}" data-appearance="interaction-only"></div>{%- endif -%}
+        <button type="submit" class="button button--full">{{ 'Send me a code' | t }}</button>
+      </form>
+      <form class="login__form hidden" data-otp-verify-form>
+        <input type="hidden" name="identifier">
+        <div class="field">
+          <label class="field__label" for="LoginOtpCode">{{ 'Verification code' | t }}</label>
+          <input class="field__input" id="LoginOtpCode" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+        </div>
+        <button type="submit" class="button button--full">{{ 'Sign in' | t }}</button>
+        <button type="button" class="button button--ghost button--full" data-otp-back>{{ 'Use a different email or number' | t }}</button>
+      </form>
+    </customer-login>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer login",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome back"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Enter your email or phone number to sign in."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer login",
+      "settings": {
+        "heading": "Welcome back",
+        "subheading": "Enter your email or phone number to sign in."
+      }
+    }
+  ]
+}
+{% endschema %}

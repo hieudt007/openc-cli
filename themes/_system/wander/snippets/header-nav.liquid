@@ -1,0 +1,30 @@
+{{ 'sections/snippet-header-nav.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Desktop navigation. Param: menu (link list). {%- endcomment -%}
+<nav class="nav" data-contract-section="header-nav" data-menu-mode="dropdown" aria-label="{{ 'Main menu' | t }}">
+  {%- for link in menu.links -%}
+    {%- if link.links.size > 0 -%}
+      <div class="nav__item" data-header-menu>
+        <a class="nav__link" href="{{ link.url | escape }}" data-header-menu-trigger aria-expanded="false">{{ link.title | t | escape }}<span class="icon icon--sm nav__chevron" data-header-chevron>{% icon 'chevron-down' %}</span></a>
+        <div class="nav__panel" data-header-menu-panel hidden>
+          <ul class="nav__list">
+            {%- for child in link.links -%}
+              {%- if child.links.size > 0 -%}
+                <li class="nav__sub" data-header-submenu>
+                  <button type="button" class="nav__sublink" data-header-submenu-trigger aria-expanded="false">{{ child.title | t | escape }}<span class="icon icon--sm">{% icon 'chevron-right' %}</span></button>
+                  <ul class="nav__list nav__subpanel" data-header-submenu-panel hidden>
+                    <li><a class="nav__sublink" href="{{ child.url | escape }}">{{ 'View all' | t }}</a></li>
+                    {%- for leaf in child.links -%}<li><a class="nav__sublink" href="{{ leaf.url | escape }}">{{ leaf.title | t | escape }}</a></li>{%- endfor -%}
+                  </ul>
+                </li>
+              {%- else -%}
+                <li><a class="nav__sublink" href="{{ child.url | escape }}">{{ child.title | t | escape }}</a></li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      </div>
+    {%- else -%}
+      <a class="nav__link" href="{{ link.url | escape }}">{{ link.title | t | escape }}</a>
+    {%- endif -%}
+  {%- endfor -%}
+</nav>

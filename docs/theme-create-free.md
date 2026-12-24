@@ -236,6 +236,8 @@ tử nào, trình bày ra sao là tự do, miễn ngữ nghĩa đúng.
   `data-cart-subtotal`, thanh freeship `data-shipping-msg`,
   `data-shipping-fill`, gợi ý `data-cart-recommendations`,
   `data-cart-rec-list`.
+  Nút "+" của gợi ý chỉ mang `data-quick-add` (thêm thẳng biến thể còn hàng
+  đầu tiên); không gắn `data-quick-view-trigger` vì core sẽ mở quick view thay vì thêm.
 - Trang giỏ: `data-cart-page-root`, `data-cart-line`, `data-cart-remove`,
   `data-cart-qty`, `data-cart-note-input`, `data-cart-coupon-form`,
   `data-cart-coupon-input`, `data-cart-subtotal`.
@@ -699,3 +701,11 @@ dòng riêng:
    bảng tiến độ cập nhật. Coordinator chỉ nhận trang khi evidence của
    trang exit 0 và cặp ảnh/số đo kiểm chứng được; thiếu ảnh mobile,
    DOM/motion chưa verify hoặc pending là trả lại, không báo xong.
+
+## Taxonomy (matches web-base)
+
+- Demo package: declare shop taxonomies in `demo/content/taxonomies.json` (`slug`, `name`, `objectType` product|post, `relation` one|many). Their terms are entries in `categories.json` with `type` = the taxonomy slug. Products and posts point to them with `"taxonomies": { "<slug>": ["<term>"] }`.
+- Liquid: `product.taxonomies['<slug>']` and `article.taxonomies['<slug>']` are arrays of `{ title, handle, url }`; there is no `article.topic`.
+- Routes: `/<taxonomy>/<term>` renders `templates/<taxonomy>.json`, else `collection` (product) or `category` then `blog` (post). Every theme must ship `collection.json` and `blog.json`.
+- Liquid cannot list all terms of a custom taxonomy; use collections or a menu for that.
+- `web-base`'s demo importer does not yet create shop taxonomies from `taxonomies.json`.

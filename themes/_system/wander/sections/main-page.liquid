@@ -1,0 +1,31 @@
+{{ 'sections/main-page.css' | asset_url | stylesheet_tag }}
+{%- assign content = page.content | default: page.body -%}
+{%- if content != blank or section.settings.show_title -%}
+  <div class="container container--narrow section-pad main-page" data-reveal data-reveal-override="inherit">
+    {%- if section.settings.show_title -%}<h1 class="h1">{{ page.title | t | escape }}</h1>{%- endif -%}
+    {%- if content != blank -%}<div class="rte main-page__body">{{ content }}</div>{%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Page content",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_title",
+      "label": "Show page title",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Page content",
+      "settings": {
+        "show_title": true
+      }
+    }
+  ]
+}
+{% endschema %}

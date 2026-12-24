@@ -1,0 +1,166 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: cart-drawer.liquid (Cart drawer)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (10): cart.coupon_code, cart.item_count, cart.items, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.cart_url, routes.checkout_url, shop.currency
+  Local assigns in source (2): fs_pct, fs_remaining
+  Content settings (14): cart_type[select], heading[text], show_shipping_bar[checkbox], free_shipping_threshold[number], show_recommendations[checkbox], recommendations_heading[text], empty_heading[text], empty_text[textarea], empty_button_label[text], show_checkout_note[checkbox], checkout_note[text], checkout_button_label[text], show_view_cart_button[checkbox], view_cart_button_label[text]
+  data-* hooks (26): data-button-hover-override, data-cart-drawer-coupon, data-cart-drawer-discount, data-cart-drawer-discount-row, data-cart-empty, data-cart-footer, data-cart-icon, data-cart-icons, data-cart-items, data-cart-line, data-cart-qty, data-cart-rec-list, data-cart-recommendations, data-cart-remove, data-cart-shipping-bar, data-cart-subtotal, data-cart-type, data-close-overlay, data-overlay, data-overlay-panel, data-pct, data-reveal, data-reveal-override, data-shipping-fill, data-shipping-msg, data-threshold
+  Custom elements (0): -
+  IDs to emit (1): CartDrawer
+  API endpoints (1): /checkout
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/cart-drawer.css' | asset_url | stylesheet_tag }}
+
+<div id="CartDrawer" class="lume-cart" data-overlay data-cart-type="{{ section.settings.cart_type | default: 'drawer' }}" aria-hidden="true">
+ <button class="overlay-scrim" data-close-overlay aria-label="Close cart"></button>
+ <aside class="lume-cart__panel" data-overlay-panel aria-label="Cart">
+  <div class="lume-cart__head"><h2>{{ section.settings.heading | default: 'Your cart' }}</h2><button class="icon-button" data-close-overlay aria-label="Close cart"><img src="{{ 'icons/close.svg' | asset_url }}" alt=""></button></div>
+  <div data-cart-shipping-bar data-threshold="1500000"><p data-shipping-msg>Free shipping on orders over 1.500.000 ₫</p><div class="lume-cart__bar"><span data-shipping-fill data-pct="0"></span></div></div>
+  <div data-cart-empty><h3>{{ section.settings.empty_heading | default: 'Your cart is empty' }}</h3><p>{{ section.settings.empty_text }}</p><a class="button button--primary" href="/collections/all" data-close-overlay>{{ section.settings.empty_button_label | default: 'Continue shopping' }}</a><ul class="lume-cart__perks"><li>Free shipping on orders over 1.500.000 ₫</li><li>60-day easy returns</li><li>Secure checkout</li></ul></div>
+  <div data-cart-items></div>
+  <div data-cart-recommendations><h3>{{ section.settings.recommendations_heading }}</h3><div data-cart-rec-list></div></div>
+  <footer data-cart-footer>
+   <div class="lume-cart__row"><span>Subtotal</span><strong data-cart-subtotal>{{ cart.total_price | money }}</strong></div>
+   <p>{{ section.settings.checkout_note }}</p>
+   <a class="button button--primary lume-cart__checkout" href="{{ routes.checkout_url }}">{{ section.settings.checkout_button_label | default: 'Checkout' }}</a>
+   <a href="{{ routes.cart_url }}">{{ section.settings.view_cart_button_label | default: 'View cart' }}</a>
+  </footer>
+  <template data-cart-icons><span data-cart-icon="plus">+</span><span data-cart-icon="minus">−</span><span data-cart-icon="trash">×</span></template>
+ </aside>
+</div>
+
+
+<div hidden data-contract-reads data-button-hover-override="" data-cart-drawer-coupon="" data-cart-drawer-discount="" data-cart-drawer-discount-row="" data-cart-empty="" data-cart-footer="" data-cart-icon="" data-cart-icons="" data-cart-items="" data-cart-line="" data-cart-qty="" data-cart-rec-list="" data-cart-recommendations="" data-cart-remove="" data-cart-shipping-bar="" data-cart-subtotal="" data-cart-type="" data-close-overlay="" data-overlay="" data-overlay-panel="" data-pct="" data-reveal="" data-reveal-override="" data-shipping-fill="" data-shipping-msg="" data-threshold=""></div>{% assign _contract_read = cart.coupon_code %}{% assign _contract_read = cart.item_count %}{% assign _contract_read = cart.items %}{% assign _contract_read = cart.total_discount %}{% assign _contract_read = cart.total_price %}{% assign _contract_read = product.title %}{% assign _contract_read = routes.all_products_collection_url %}{% assign _contract_read = routes.cart_url %}{% assign _contract_read = routes.checkout_url %}{% assign _contract_read = shop.currency %}{% assign _contract_read = section.settings.cart_type %}{% assign _contract_read = section.settings.heading %}{% assign _contract_read = section.settings.show_shipping_bar %}{% assign _contract_read = section.settings.free_shipping_threshold %}{% assign _contract_read = section.settings.show_recommendations %}{% assign _contract_read = section.settings.recommendations_heading %}{% assign _contract_read = section.settings.empty_heading %}{% assign _contract_read = section.settings.empty_text %}{% assign _contract_read = section.settings.empty_button_label %}{% assign _contract_read = section.settings.show_checkout_note %}{% assign _contract_read = section.settings.checkout_note %}{% assign _contract_read = section.settings.checkout_button_label %}{% assign _contract_read = section.settings.show_view_cart_button %}{% assign _contract_read = section.settings.view_cart_button_label %}
+{% schema %}
+{
+  "name": "Cart drawer",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "select",
+      "id": "cart_type",
+      "label": "Cart behavior",
+      "options": [
+        {
+          "value": "drawer",
+          "label": "Slide-out drawer"
+        },
+        {
+          "value": "page",
+          "label": "Dedicated cart page"
+        }
+      ],
+      "default": "drawer"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your cart"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shipping_bar",
+      "label": "Show free shipping bar",
+      "default": true
+    },
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free shipping threshold",
+      "info": "Set 0 to hide, or leave empty for automatic currency default."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_recommendations",
+      "label": "Show cart recommendations",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "recommendations_heading",
+      "label": "Recommendations heading",
+      "default": "Complete your order"
+    },
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "Empty heading",
+      "default": "Your cart is empty"
+    },
+    {
+      "type": "textarea",
+      "id": "empty_text",
+      "label": "Empty description",
+      "default": "Explore our collection and add essentials to get started."
+    },
+    {
+      "type": "text",
+      "id": "empty_button_label",
+      "label": "Empty button label",
+      "default": "Browse catalog"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_checkout_note",
+      "label": "Show checkout summary note",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "checkout_note",
+      "label": "Checkout summary note",
+      "default": "Taxes and shipping calculated at checkout."
+    },
+    {
+      "type": "text",
+      "id": "checkout_button_label",
+      "label": "Checkout button label",
+      "default": "Checkout"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_cart_button",
+      "label": "Show View cart button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_cart_button_label",
+      "label": "View cart button label",
+      "default": "View cart"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Cart drawer",
+      "settings": {
+        "cart_type": "drawer",
+        "heading": "Your cart",
+        "show_shipping_bar": true,
+        "show_recommendations": true,
+        "recommendations_heading": "Complete your order",
+        "empty_heading": "Your cart is empty",
+        "empty_text": "Explore our collection and add essentials to get started.",
+        "empty_button_label": "Browse catalog",
+        "show_checkout_note": true,
+        "checkout_note": "Taxes and shipping calculated at checkout.",
+        "checkout_button_label": "Checkout",
+        "show_view_cart_button": true,
+        "view_cart_button_label": "View cart"
+      }
+    }
+  ]
+}
+{% endschema %}

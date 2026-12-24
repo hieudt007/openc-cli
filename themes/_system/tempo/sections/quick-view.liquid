@@ -120,7 +120,8 @@
             <fieldset class="tempo-qv__option" data-option-group=""{% if is_size %} data-size-required="true" aria-describedby="QvSizeError-{{ section.id }}"{% endif %}>
               <legend>{{ option.name }}{% if is_size %} <a class="link-underline tempo-qv__size-guide" href="/pages/size-guide">Size Guide</a>{% endif %}</legend>
               <div class="tempo-qv__values{% if is_size %} tempo-qv__values--size{% endif %}">
-                {%- for value in option.values -%}
+                {%- for option_value in option.values -%}
+                  {%- assign value = option_value.value | default: option_value -%}
                   {%- liquid
                     assign value_available = false
                     for variant in product.variants

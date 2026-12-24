@@ -1,0 +1,99 @@
+{{ 'sections/related-posts.css' | asset_url | stylesheet_tag }}
+{{ 'sections/post-card.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign source_blog = blog
+  if section.settings.blog != blank and blogs[section.settings.blog]
+    assign source_blog = blogs[section.settings.blog]
+  endif
+  assign rendered_count = 0
+-%}
+{%- capture cards -%}
+  {%- for post in source_blog.articles -%}
+    {%- if post.id != article.id and rendered_count < 3 -%}
+      {%- assign rendered_count = rendered_count | plus: 1 -%}
+      <article class="post" data-product-card data-reveal data-reveal-override="">
+        {%- if section.settings.show_image -%}<a class="post__media media-frame" href="{{ post.url }}" data-card-media tabindex="-1" aria-hidden="true" aria-label="{{ post.title | escape }}">{%- if post.image != blank -%}<img src="{{ post.image | image_url: width: 800 }}" alt="" loading="lazy" width="800" height="500">{%- endif -%}</a>{%- endif -%}
+        <h3 class="post__title"><a href="{{ post.url }}">{{ post.title | escape }}</a></h3>
+        <p class="post__meta">
+          {%- if section.settings.show_date and post.published_at != blank -%}<time datetime="{{ post.published_at | date: '%Y-%m-%d' }}">{{ post.published_at | date: '%d/%m/%Y' }}</time>{%- endif -%}
+          {%- if section.settings.show_author and post.author != blank -%}<span>{{ post.author | escape }}</span>{%- endif -%}
+        </p>
+        {%- if section.settings.show_excerpt and post.excerpt != blank -%}<p class="muted">{{ post.excerpt | strip_html | truncate: 140 | escape }}</p>{%- endif -%}
+      </article>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if rendered_count > 0 -%}
+  <div class="related-notes section-pad" data-reveal data-reveal-override="" data-button-hover-override="" data-card-hover-override="" data-hover>
+    <div class="container">
+      <div class="section-head">
+        <h2 class="h2">{{ section.settings.heading | t | escape }}</h2>
+        {%- if section.settings.show_view_all -%}<a class="link" href="{{ source_blog.url | default: '/blogs/news' | escape }}">{{ 'Read all' | t }}{% icon 'arrow-right' %}</a>{%- endif -%}
+      </div>
+      <div class="posts" data-reveal-group data-stagger="60">{{ cards }}</div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Related articles",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Related articles"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Fallback blog category"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show featured image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show read all button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Related articles",
+      "settings": {
+        "heading": "Related articles",
+        "show_image": true,
+        "show_date": true,
+        "show_author": false,
+        "show_excerpt": true,
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

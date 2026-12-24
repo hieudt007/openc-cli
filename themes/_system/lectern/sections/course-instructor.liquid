@@ -1,0 +1,24 @@
+{{ 'sections/course-instructor.css' | asset_url | stylesheet_tag }}
+{%- assign custom = product.metafields.custom -%}
+{%- if custom.instructor or product.taxonomies['instructors'] -%}
+<div class="instructor section-pad" id="instructor" data-reveal data-reveal-override="">
+  <div class="container">
+    <p class="eyebrow">{{ section.settings.eyebrow | t | escape }}</p>
+    {%- assign term = product.taxonomies['instructors'].first -%}
+    <h2 class="instructor__name">{% if term %}<a href="{{ term.url }}">{{ term.title | escape }}</a>{% else %}{{ custom.instructor | escape }}{% endif %}</h2>
+    <p class="instructor__title">{{ custom.instructor_title | escape }}</p>
+    {%- if custom.instructor_bio -%}<p class="instructor__bio lead">{{ custom.instructor_bio | escape }}</p>{%- endif -%}
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Course instructor",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small label", "default": "Meet your teacher" }
+  ],
+  "presets": [{ "name": "Course instructor", "settings": {} }]
+}
+{% endschema %}

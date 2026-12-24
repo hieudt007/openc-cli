@@ -1,0 +1,67 @@
+{{ 'sections/main-customer-account.css' | asset_url | stylesheet_tag }}
+<div class="container section-pad bk-account" data-reveal data-reveal-override="" data-button-hover-override="">
+  <header class="bk-account__head">
+    <div>
+      <h1 class="h1">{{ section.settings.heading | default: 'My account' | t | escape }}</h1>
+      {%- if customer.name != blank -%}<p class="muted">{{ customer.name | escape }}</p>{%- endif -%}
+    </div>
+    <button type="button" class="button button--outline" data-customer-logout>{{ 'Sign out' | t }}</button>
+  </header>
+  <div class="bk-account__grid">
+    <section class="bk-account__block">
+      <h2 class="h3">{{ 'My bookings' | t }}{% if customer.orders.size > 0 %} <span class="muted">({{ customer.orders.size }})</span>{% endif %}</h2>
+      {%- if customer.orders.size > 0 -%}
+        <ul class="bk-account__orders">
+          {%- for order in customer.orders -%}
+            <li><a class="bk-account__order" href="{{ order.customer_url | escape }}">
+              <span class="bk-account__cell">{%- for line in order.line_items limit: 1 -%}<strong>{{ line.title | default: line.product_title | escape }}</strong>{%- endfor -%}<span>{{ order.name | default: order.order_number | escape }}</span><span class="muted">{{ order.created_at | date: '%d/%m/%Y' }}</span></span>
+              <span class="bk-account__cell bk-account__cell--end"><strong class="tabular-nums">{{ order.total_price | money }}</strong><span class="muted">{{ order.financial_status_label | t | escape }}</span></span>
+              <span class="icon icon--sm">{% icon 'chevron-right' %}</span>
+            </a></li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="bk-account__empty">
+          <p class="muted">{{ 'You have no bookings yet.' | t }}</p>
+          <a class="button" href="{{ routes.all_products_collection_url | escape }}">{{ 'Browse all tours' | t }}</a>
+        </div>
+      {%- endif -%}
+    </section>
+    <aside class="bk-account__side">
+      <section class="bk-account__block">
+        <h2 class="h4">{{ 'Profile' | t }}</h2>
+        {%- if customer.name != blank -%}<p>{{ customer.name | escape }}</p>{%- endif -%}
+        {%- if customer.email != blank -%}<p>{{ customer.email | escape }}</p>{%- endif -%}
+        {%- if customer.phone != blank -%}<p>{{ customer.phone | escape }}</p>{%- endif -%}
+      </section>
+      <section class="bk-account__block" data-account-wishlist>
+        <h2 class="h4">{{ 'Saved tours' | t }}</h2>
+        <div class="bk-account__wl" data-account-wishlist-items hidden></div>
+        <div class="stack stack--component" data-account-wishlist-empty hidden><p class="muted">{{ 'Tap the heart on a tour to keep it here.' | t }}</p><p><a class="button button--outline button--sm" href="{{ routes.all_products_collection_url | escape }}">{{ 'Browse tours' | t }}</a></p></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer account",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "My account"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer account",
+      "settings": {
+        "heading": "My account"
+      }
+    }
+  ]
+}
+{% endschema %}

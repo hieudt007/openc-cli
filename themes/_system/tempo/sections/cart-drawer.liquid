@@ -69,6 +69,7 @@
         </ul>
       </nav>
     </div>
+    <div class="tempo-cart__scroll">
     <div class="tempo-cart__items" data-cart-items="">
       {%- for item in cart.items -%}
         {%- liquid
@@ -114,6 +115,7 @@
         <div data-cart-rec-list=""></div>
       </div>
     {%- endif -%}
+    </div>
     <div class="tempo-cart__footer{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-footer="">
       <div class="tempo-cart__row tempo-cart__row--discount{% if cart.total_discount == 0 %} hidden{% endif %}" data-cart-drawer-discount-row="">
         <span>Discount <span data-cart-drawer-coupon="">{% if cart.coupon_code %}({{ cart.coupon_code }}){% endif %}</span></span>
@@ -123,10 +125,10 @@
         <span>Subtotal</span>
         <span data-cart-subtotal="">{{ cart.total_price | money }}</span>
       </div>
-      <div class="tempo-cart__order-note">
-        <label for="CartDrawerNote">Order note</label>
-        <textarea class="field" id="CartDrawerNote" data-cart-note-input="" rows="2" placeholder="Add a note for your order">{{ cart.note }}</textarea>
-      </div>
+      <details class="tempo-cart__order-note"{% if cart.note != blank %} open{% endif %}>
+        <summary>Order note</summary>
+        <textarea class="field" id="CartDrawerNote" data-cart-note-input="" rows="2" aria-label="Order note" placeholder="Add a note for your order">{{ cart.note }}</textarea>
+      </details>
       {%- if section.settings.show_checkout_note -%}
         <p class="tempo-cart__note">{{ section.settings.checkout_note }}{% if shop.currency %} ({{ shop.currency }}){% endif %}</p>
       {%- endif -%}

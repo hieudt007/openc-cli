@@ -1,0 +1,20 @@
+.cookie-card { position: fixed; left: 1rem; bottom: 1rem; z-index: var(--z-cookie); width: min(26.5rem, calc(100vw - 2rem)); background: var(--color-white); border-radius: var(--radius-panel); box-shadow: var(--shadow-cookie); opacity: 0; transform: translateY(var(--space-4)); transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease); }
+.cookie-card[data-open="true"] { opacity: 1; transform: none; }
+.cookie-card__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
+.cookie-card__title { font-family: var(--font-heading); font-size: var(--font-size-md); font-weight: var(--font-weight-normal); line-height: 1.2; color: var(--color-ink); }
+.cookie-card__text { font-size: var(--font-size-xs); line-height: 1.45; color: var(--color-text-secondary); }
+.cookie-card__prefs { display: flex; flex-direction: column; gap: var(--space-3); background: var(--color-cream-pale); border-radius: var(--radius-lg); padding: var(--space-4); }
+.cookie-card__pref { display: flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-sm); cursor: pointer; }
+.cookie-card__actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: nowrap; }
+.cookie-card__customize { margin-left: auto; font-size: var(--font-size-sm); color: var(--color-text-secondary); white-space: nowrap; }
+body[data-sticky-cart-visible="true"] .cookie-card { bottom: 6.5rem; }
+@media (max-width: 560px) {
+  .cookie-card { left: 0; right: 0; bottom: 0; width: auto; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+  .cookie-card__body { padding: var(--space-4) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); gap: var(--space-1-5); }
+  .cookie-card__title { font-size: var(--font-size-md); line-height: 1.2; }
+  .cookie-card__text { font-size: var(--font-size-sm); line-height: 1.45; }
+  .cookie-card__actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--space-2); margin-top: var(--space-1-5); }
+  .cookie-card__actions .button { width: 100%; }
+  .cookie-card__customize { margin-left: 0; min-height: 2.75rem; padding-inline: var(--space-1); }
+  body[data-sticky-cart-visible="true"] .cookie-card { left: 0.5rem; right: 0.5rem; bottom: 5.5rem; border-radius: var(--radius-panel); }
+}

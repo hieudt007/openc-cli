@@ -1,0 +1,49 @@
+.reviews__summary { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); }
+.reviews__stars { display: inline-flex; gap: var(--space-0-5); color: var(--color-forest); }
+.reviews__star { width: 0.9375rem; height: 0.9375rem; }
+.reviews__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6); align-items: start; }
+.review-card { border-radius: var(--radius-md); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+.review-card--blue { background: var(--color-quote-blue); }
+.review-card--green { background: var(--color-quote-green); }
+.review-card__title { font-size: var(--font-size-lg); font-weight: var(--font-weight-normal); }
+.review-card__comment { font-size: var(--font-size-sm); line-height: 1.47; }
+.review-card__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 2.75rem; margin-top: var(--space-2); padding-top: var(--space-4); border-top: var(--border-width) solid var(--color-border); }
+.review-card__media { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; flex: none; }
+.review-card__thumb { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-sm); overflow: hidden; padding: 0; }
+.review-card__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.review-card__author { font-weight: var(--font-weight-medium); color: var(--color-forest); font-size: var(--font-size-sm); }
+.reviews__modal { z-index: var(--z-modal); }
+.reviews__modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); }
+.reviews__form, .reviews__form [data-review-step] { display: flex; flex-direction: column; gap: var(--space-5); }
+.reviews__rating-input { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.reviews__rating-option input { position: absolute; opacity: 0; pointer-events: none; }
+.reviews__rating-option span { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--control-height-sm); padding-inline: var(--space-4); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); cursor: pointer; }
+.reviews__rating-option input:checked + span { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-white); }
+.reviews__form-actions { display: flex; gap: var(--space-3); }
+.reviews__form-actions .button { flex: 1; }
+.reviews__status { font-size: var(--font-size-sm); }
+@media (min-width: 801px) {
+  .reviews__grid:has(> :nth-child(3):last-child),
+  .reviews__grid:has(> :nth-child(5):last-child),
+  .reviews__grid:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, 1fr); }
+  .reviews__grid:has(> :only-child) { grid-template-columns: minmax(0, 34rem); }
+}
+@media (max-width: 800px) { .reviews__grid { grid-template-columns: 1fr; gap: var(--space-5); } }
+.reviews__progress { height: 0.25rem; background: var(--color-quote-green); border-radius: var(--radius-pill); overflow: hidden; margin-bottom: var(--space-6); }
+.reviews__progress span { display: block; height: 100%; width: 33%; background: var(--color-forest); border-radius: var(--radius-pill); transition: width var(--duration) var(--ease); }
+.reviews__required { color: var(--color-danger); }
+.reviews__step-error { color: var(--color-danger); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); margin-block: var(--space-3); }
+.reviews__rating-input { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-block: var(--space-4); }
+@media (max-width: 700px) {
+  .reviews__modal .modal__content { margin: 0; position: absolute; left: 0; right: 0; bottom: 0; top: auto; width: 100vw; max-height: 92dvh; overflow-y: auto; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+}
+.reviews__summary { flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .reviews__summary { font-size: var(--font-size-sm); }
+}
+.reviews.section-pad { padding-bottom: var(--space-8); }
+.reviews__summary { white-space: nowrap; }
+@media (max-width: 700px) {
+  .reviews__head { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  .reviews__head .h2 { white-space: nowrap; }
+}

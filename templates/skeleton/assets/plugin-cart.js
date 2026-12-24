@@ -82,7 +82,7 @@
           const url = esc(p.url || (p.slug ? `/products/${p.slug}` : '#'));
           const rawImg = p.featured_image || (Array.isArray(p.imageUrls) ? p.imageUrls[0] : '');
           const img = typeof rawImg === 'string' ? rawImg : (rawImg?.src || rawImg?.url || '');
-          const variantId = p.selected_or_first_available_variant?.id || p.variants?.[0]?.id || p.id;
+          const variantId = p.selected_or_first_available_variant?.id || p.variants?.find((v) => v.available !== false)?.id || p.variants?.[0]?.id || p.id;
           const price = p.salePrice != null && Number(p.salePrice) > 0 ? Number(p.salePrice) : Number(p.price || 0);
           return `
             <div class="cart-rec__item">
@@ -93,7 +93,7 @@
                 <a href="${url}" class="block text-xs font-medium text-fg truncate">${title}</a>
                 <div class="price text-xs">${esc(window.ThemeMoney ? window.ThemeMoney.format(price) : String(price))}</div>
               </div>
-              <button type="button" class="icon-button icon-button--outline icon-button--sm shrink-0" aria-label="Add to cart" data-quick-add="${esc(variantId)}" data-quick-view-trigger="" data-quick-view-url="${url}">${plusHtml}</button>
+              <button type="button" class="icon-button icon-button--outline icon-button--sm shrink-0" aria-label="Add to cart" data-quick-add="${esc(variantId)}">${plusHtml}</button>
             </div>
           `;
         })

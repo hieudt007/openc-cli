@@ -1,0 +1,11 @@
+{{ 'sections/snippet-footer-minimal.css' | asset_url | stylesheet_tag }}
+<footer class="fmin" data-footer-minimal data-footer-variant="{{ footer_variant | default: 'minimal' }}">
+  <div class="wrap fmin__row">
+    <p>© {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</p>
+    {%- if minimal_menu and minimal_menu.links.size > 0 -%}<nav aria-label="Footer">{%- for link in minimal_menu.links -%}<a href="{{ link.url }}">{{ link.title }}</a>{%- endfor -%}</nav>{%- else -%}<nav aria-label="Footer">
+      <a href="{{ routes.root_url }}">Home</a>
+      <a href="{{ routes.all_products_collection_url }}">Shop</a>
+      <a href="{{ routes.search_url }}">Search</a>
+    </nav>{%- endif -%}
+  </div>
+</footer>

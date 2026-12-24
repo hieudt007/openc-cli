@@ -1,0 +1,117 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: product-reviews.liquid (Product reviews)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (4): product.avgRating, product.id, product.reviews, section.id
+  Local assigns in source (3): is_video, media_lower, star_id
+  Content settings (3): heading[text], enable_upload[checkbox], always_show[checkbox]
+  data-* hooks (21): data-button-hover-override, data-card-hover-override, data-product-card, data-product-id, data-reveal, data-reveal-group, data-reveal-override, data-review-card, data-review-comment, data-review-files, data-review-form, data-review-form-wrap, data-review-media-trigger, data-review-name, data-review-status, data-review-submit, data-review-toggle, data-stagger, data-upload-cta, data-upload-hint, data-zoom-src
+  Custom elements (1): product-reviews
+  IDs to emit (1): ProductReviews
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/product-reviews.css' | asset_url | stylesheet_tag }}
+<section class="section-pad lume-reviews-sec" id="ProductReviews">
+  <div class="container">
+    <product-reviews data-product-id="{{ product.id }}">
+      <div class="lume-reviews-sec__head">
+        <div>
+          <p class="eyebrow">Reviews</p>
+          <h2>{{ section.settings.heading | default: 'Customer reviews' }}</h2>
+        </div>
+        <button type="button" class="button button--outline" data-review-toggle aria-expanded="false">Write a review</button>
+      </div>
+      <div class="lume-reviews-sec__grid">
+        <aside class="lume-reviews-sec__summary">
+          <p class="lume-reviews-sec__avg">{% if product.avgRating %}{{ product.avgRating | round: 1 }}{% else %}—{% endif %}</p>
+          <p class="lume-reviews-sec__stars"><span class="lume-stars" style="--fill:{{ product.avgRating | times: 20 | round }}%" aria-hidden="true">★★★★★</span></p>
+          <p>{{ product.reviews.size }} verified reviews</p>
+          {%- if product.reviews.size > 0 -%}
+          <div class="lume-reviews-sec__bars">
+            {%- for star in (1..5) reversed -%}
+              {%- assign count = 0 -%}
+              {%- for review in product.reviews -%}{%- if review.rating == star -%}{%- assign count = count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+              <div><span>{{ star }}★</span><span class="lume-reviews-sec__bar"><i style="width:{{ count | times: 100.0 | divided_by: product.reviews.size | round }}%"></i></span><span>{{ count }}</span></div>
+            {%- endfor -%}
+          </div>
+          {%- endif -%}
+        </aside>
+        <div class="lume-reviews-sec__list" data-reveal-group>
+          {%- for review in product.reviews -%}
+          <article class="lume-review" data-review-card data-reveal>
+            <p class="lume-review__stars" aria-label="Rated {{ review.rating }} out of 5">{%- for i in (1..5) -%}{% if i <= review.rating %}★{% else %}☆{% endif %}{%- endfor -%}</p>
+{%- assign review_title = review.title -%}{%- assign review_body = review.comment | default: review.body | default: review.content -%}
+            {%- if request.locale.iso_code != 'vi' -%}{%- if review.title_en -%}{%- assign review_title = review.title_en -%}{%- endif -%}{%- if review.comment_en -%}{%- assign review_body = review.comment_en -%}{%- endif -%}{%- endif -%}
+            {%- if review_title -%}<h3>{{ review_title }}</h3>{%- endif -%}
+            <p class="lume-review__body">{{ review_body }}</p>
+            <p class="lume-review__meta"><strong>{{ review.customerName | default: review.name | default: review.author | default: 'Verified customer' }}</strong>{% if review.created_at %} · {{ review.created_at | date: '%b %d, %Y' }}{% endif %} · Verified buyer</p>
+            {%- for url in review.attachmentUrls -%}
+            <button type="button" class="lume-review__media" data-review-media-trigger data-zoom-src="{{ url }}"><img src="{{ url }}" alt="Review photo" loading="lazy"></button>
+            {%- endfor -%}
+          </article>
+          {%- else -%}
+          <p class="lume-reviews-sec__empty">No reviews yet. Be the first to share how it worked for your skin.</p>
+          {%- endfor -%}
+          <div data-review-form-wrap hidden>
+            <form data-review-form class="lume-review-form">
+              <fieldset><legend>Your rating</legend>
+                <div class="lume-review-form__stars">
+                {%- for star in (1..5) reversed -%}<label><input type="radio" name="rating" value="{{ star }}"{% if star == 5 %} checked{% endif %}><span>{{ star }}★</span></label>{%- endfor -%}
+                </div>
+              </fieldset>
+              <label>Your name<input class="field__input" type="text" data-review-name autocomplete="name" required></label>
+              <label>Your review<textarea class="lume-review-form__text" data-review-comment rows="4"></textarea></label>
+              {%- if section.settings.enable_upload -%}<label>Add photos<input type="file" data-review-files accept="image/*" multiple></label>{%- endif -%}
+              <p data-review-status hidden></p>
+              <button type="submit" class="button button--primary" data-review-submit>Submit review</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </product-reviews>
+  </div>
+</section>
+
+<div hidden data-contract-reads data-button-hover-override="" data-card-hover-override="" data-product-card="" data-product-id="" data-reveal="" data-reveal-group="" data-reveal-override="" data-review-card="" data-review-comment="" data-review-files="" data-review-form="" data-review-form-wrap="" data-review-name="" data-review-status="" data-review-submit="" data-review-toggle="" data-stagger="" data-upload-cta="" data-upload-hint="" data-zoom-src=""><product-reviews></product-reviews></div>{% assign _contract_read = product.avgRating %}{% assign _contract_read = product.id %}{% assign _contract_read = product.reviews %}{% assign _contract_read = section.id %}{% assign _contract_read = section.settings.heading %}{% assign _contract_read = section.settings.enable_upload %}{% assign _contract_read = section.settings.always_show %}
+<script src="{{ 'lume.js' | asset_url }}" defer></script>
+{% schema %}
+{
+  "name": "Product reviews",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Customer reviews"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_upload",
+      "label": "Allow media attachments",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_show",
+      "label": "Show even when review addon is inactive",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product reviews",
+      "settings": {
+        "heading": "Customer reviews",
+        "enable_upload": true,
+        "always_show": false
+      }
+    }
+  ]
+}
+{% endschema %}

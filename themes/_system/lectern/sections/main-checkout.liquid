@@ -1,0 +1,335 @@
+{{ 'sections/main-checkout.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign email_mode = section.settings.email_field | default: 'required'
+  assign address2_mode = section.settings.address2_field | default: 'hidden'
+  assign city_mode = section.settings.city_field | default: 'hidden'
+  assign state_mode = section.settings.state_field | default: 'hidden'
+  assign zip_mode = section.settings.zip_code_field | default: 'hidden'
+  assign country_mode = section.settings.country_field | default: 'hidden'
+  assign with_address = section.settings.collect_address
+-%}
+<div class="enrol section-pad" data-layout-mode="focused" data-reveal="visible" data-reveal-override="" data-button-hover-override="">
+  <div class="container">
+    <h1 class="h1 enrol__title">{{ section.settings.heading | default: 'Complete your enrolment' | t | escape }}</h1>
+    {%- if cart.items.size == 0 -%}
+      <div class="empty-state">
+        <p class="h3">{{ 'No course chosen yet' | t }}</p>
+        <p class="muted">{{ 'Choose a course first, then come back to enrol.' | t }}</p>
+        <a class="button" href="/collections/all">{{ 'Browse courses' | t }}</a>
+      </div>
+    {%- else -%}
+    <checkout-flow>
+      <script type="application/json" data-checkout-items>{{ checkoutItemsJson | default: '[]' }}</script>
+      <div class="enrol__grid">
+        <form class="enrol__form" data-checkout-form>
+          <fieldset class="enrol__group">
+            <legend class="h4">{{ 'Your details' | t }}</legend>
+            <div class="field">
+              <label class="field__label" for="CheckoutName">{{ 'Full name' | t }}</label>
+              <input class="field__input" id="CheckoutName" type="text" name="customerName" autocomplete="name" required value="{{ customer.name | escape }}">
+            </div>
+            <div class="field">
+              <label class="field__label" for="CheckoutPhone">{{ 'Phone number' | t }}</label>
+              <input class="field__input" id="CheckoutPhone" type="tel" name="customerPhone" autocomplete="tel" required value="{{ customer.phone | escape }}">
+            </div>
+            {%- if email_mode != 'hidden' -%}
+              <div class="field">
+                <label class="field__label" for="CheckoutEmail">{{ 'Email address' | t }}{% if email_mode == 'optional' %} <span class="muted">({{ 'optional' | t }})</span>{% endif %}</label>
+                <input class="field__input" id="CheckoutEmail" type="email" name="customerEmail" autocomplete="email"{% if email_mode == 'required' %} required{% endif %} value="{{ customer.email | escape }}">
+              </div>
+            {%- endif -%}
+          </fieldset>
+
+          {%- comment -%} Courses need no address: the order is sent as "pickup" (no fee) unless the merchant collects one. {%- endcomment -%}
+          <fieldset class="enrol__group"{% unless with_address %} hidden{% endunless %}>
+            <legend class="h4">{{ 'Course materials' | t }}</legend>
+            <div class="enrol__choices" data-fulfillment-options>
+              {%- if with_address -%}
+                <label class="choice-card"><input type="radio" name="fulfillmentMethod" value="delivery" checked><span>{{ 'Send to my address' | t }}</span></label>
+                {%- if section.settings.show_store_pickup -%}
+                  <label class="choice-card"><input type="radio" name="fulfillmentMethod" value="pickup"><span>{{ 'Collect at the studio' | t }}</span></label>
+                {%- endif -%}
+              {%- else -%}
+                <label><input type="radio" name="fulfillmentMethod" value="pickup" checked></label>
+              {%- endif -%}
+            </div>
+            <div class="enrol__group" data-delivery-fields{% unless with_address %} hidden{% endunless %}>
+              {%- if country_mode != 'hidden' -%}
+                <div class="field"><label class="field__label" for="CheckoutCountry">{{ 'Country' | t }}</label><input class="field__input" id="CheckoutCountry" type="text" name="shippingCountry" autocomplete="country-name"{% if with_address and country_mode == 'required' %} required{% endif %} value="{{ customer.default_address.country | escape }}"></div>
+              {%- endif -%}
+              {%- if section.settings.show_province -%}
+                <div class="field">
+                  <label class="field__label" for="CheckoutProvince">{{ 'City or province' | t }}</label>
+                  <select class="field__input" id="CheckoutProvince" name="customerProvince" data-checkout-province data-native-select>
+                    <option value="">{{ 'Select city or province' | t }}</option>
+                  </select>
+                </div>
+              {%- endif -%}
+              <div class="field enrol__address">
+                <label class="field__label" for="CheckoutAddress">{{ 'Address' | t }}</label>
+                <div class="enrol__address-wrap">
+                  <input class="field__input" id="CheckoutAddress" type="text" name="customerAddress" data-checkout-address autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="CheckoutAddressSuggestions" value="{{ customer.default_address.address1 | escape }}">
+                  <button type="button" class="icon-button enrol__clear hidden" data-address-clear aria-label="{{ 'Clear address' | t }}">{% icon 'close' %}</button>
+                </div>
+                <div class="enrol__suggestions hidden" id="CheckoutAddressSuggestions" data-address-suggestions role="listbox" aria-label="{{ 'Address suggestions' | t }}"></div>
+                <template data-address-pin-tpl>{% icon 'map-pin' %}</template>
+              </div>
+              {%- if address2_mode != 'hidden' -%}
+                <div class="field"><label class="field__label" for="CheckoutAddress2">{{ 'Apartment or floor' | t }}</label><input class="field__input" id="CheckoutAddress2" type="text" name="shippingAddress2" autocomplete="address-line2"{% if with_address and address2_mode == 'required' %} required{% endif %} value="{{ customer.default_address.address2 | escape }}"></div>
+              {%- endif -%}
+              {%- if city_mode != 'hidden' -%}
+                <div class="field"><label class="field__label" for="CheckoutCity">{{ 'City' | t }}</label><input class="field__input" id="CheckoutCity" type="text" name="shippingCity" autocomplete="address-level2"{% if with_address and city_mode == 'required' %} required{% endif %} value="{{ customer.default_address.city | escape }}"></div>
+              {%- endif -%}
+              {%- if state_mode != 'hidden' -%}
+                <div class="field"><label class="field__label" for="CheckoutState">{{ 'State or region' | t }}</label><input class="field__input" id="CheckoutState" type="text" name="shippingState" autocomplete="address-level1"{% if with_address and state_mode == 'required' %} required{% endif %} value="{{ customer.default_address.province | escape }}"></div>
+              {%- endif -%}
+              {%- if zip_mode != 'hidden' -%}
+                <div class="field"><label class="field__label" for="CheckoutZipCode">{{ 'Postal code' | t }}</label><input class="field__input" id="CheckoutZipCode" type="text" name="shippingZipCode" autocomplete="postal-code"{% if with_address and zip_mode == 'required' %} required{% endif %} value="{{ customer.default_address.zip | escape }}"></div>
+              {%- endif -%}
+            </div>
+            <div{% if with_address %} data-pickup-fields hidden{% else %} hidden{% endif %}>
+              <label class="field__label" for="CheckoutStore">{{ 'Studio' | t }}</label>
+              <select class="field__input" id="CheckoutStore" name="storeId" data-checkout-store data-native-select>
+                <option value="{% unless with_address %}online{% endunless %}">{% if with_address %}{{ 'Select a studio' | t }}{% else %}{{ 'Online' | t }}{% endif %}</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <fieldset class="enrol__group">
+            <legend class="h4">{{ 'Payment' | t }}</legend>
+            <div class="enrol__choices" data-payment-methods data-label-cod="{{ 'Pay in cash' | t }}" data-label-bank-transfer="{{ 'Bank transfer' | t }}">
+              <label class="choice-card"><input type="radio" name="paymentMethod" value="cod" checked><span>{{ 'Pay in cash' | t }}</span></label>
+            </div>
+          </fieldset>
+
+          {%- if section.settings.show_order_note -%}
+            <div class="field">
+              <label class="field__label" for="CheckoutNote">{{ 'Note for the school' | t }} <span class="muted">({{ 'optional' | t }})</span></label>
+              <textarea class="field__input" id="CheckoutNote" name="note" rows="2">{{ cart.note | escape }}</textarea>
+            </div>
+          {%- endif -%}
+          {%- if shop.turnstileSiteKey != blank -%}
+            <div data-checkout-turnstile><div class="cf-turnstile" data-sitekey="{{ shop.turnstileSiteKey | escape }}" data-appearance="interaction-only"></div></div>
+          {%- endif -%}
+          <p class="enrol__error hidden" data-checkout-error role="alert"></p>
+          <button type="submit" class="button button--lg button--full" data-checkout-submit>{{ 'Enrol now' | t }}</button>
+        </form>
+
+        <aside class="enrol__summary stack--component">
+          <h2 class="h4">{{ 'Your course' | t }}</h2>
+          <ul data-checkout-summary-items>
+            {%- for item in cart.items -%}
+              {%- assign line_title = item.product.title | default: item.product_title -%}
+              <li class="enrol__line">
+                <div class="enrol__thumb media-frame">{%- if item.image != blank -%}<img src="{{ item.image | image_url: width: 200 }}" alt="" loading="lazy">{%- endif -%}</div>
+                <div class="enrol__line-info">
+                  <p class="enrol__line-title">{{ line_title | escape }}</p>
+                  {%- unless item.variant.title == 'Default Title' or item.variant.title == blank -%}<p class="muted">{{ item.variant.title | escape }}</p>{%- endunless -%}
+                  <p class="muted tabular-nums">{{ 'Seats' | t }}: {{ item.quantity }}</p>
+                </div>
+                <span class="price">{{ item.line_price | money }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+          <div class="enrol__coupon">
+            <input class="field__input" type="text" data-checkout-coupon-input value="{{ cart.coupon_code | escape }}" placeholder="{{ 'Discount code' | t }}" aria-label="{{ 'Discount code' | t }}">
+            <button type="button" class="button button--outline" data-checkout-coupon-apply>{{ 'Apply' | t }}</button>
+          </div>
+          <p class="hidden" data-checkout-coupon-status></p>
+          {%- if section.settings.show_coupon_list -%}<div class="cluster" data-checkout-coupon-list hidden></div>{%- endif -%}
+          <dl class="enrol__totals">
+            <div><dt>{{ 'Subtotal' | t }}</dt><dd data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price | default: cart.total_price | default: 0 }}">{{ cart.items_subtotal_price | default: cart.total_price | money }}</dd></div>
+            <div class="{% unless cart.total_discount > 0 %}hidden{% endunless %}" data-checkout-discount-row><dt>{{ 'Discount' | t }}</dt><dd data-checkout-discount data-raw-discount="{{ cart.total_discount | default: 0 }}">-{{ cart.total_discount | default: 0 | money }}</dd></div>
+            <div{% unless with_address %} hidden{% endunless %}><dt>{{ 'Delivery fee' | t }}</dt><dd data-checkout-shipping>{{ 0 | money }}</dd></div>
+            <div class="enrol__total"><dt>{{ 'Total' | t }}</dt><dd data-checkout-total>{{ cart.total_price | money }}</dd></div>
+          </dl>
+          <a class="link enrol__back" href="{{ routes.cart_url | default: '/cart' | escape }}">{{ 'Edit your cart' | t }}</a>
+        </aside>
+      </div>
+    </checkout-flow>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Checkout",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Complete your enrolment"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_coupon_list",
+      "label": "Show available coupon codes",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_store_pickup",
+      "label": "Offer collection at the studio (needs address collection)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_province",
+      "label": "Show province / region selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_order_note",
+      "label": "Show order note",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "collect_address",
+      "label": "Ask for an address (for posted course materials)",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "email_field",
+      "label": "Email address",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "required"
+    },
+    {
+      "type": "select",
+      "id": "address2_field",
+      "label": "Apartment / Suite",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "hidden"
+    },
+    {
+      "type": "select",
+      "id": "city_field",
+      "label": "City",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "hidden"
+    },
+    {
+      "type": "select",
+      "id": "state_field",
+      "label": "State / Region",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "hidden"
+    },
+    {
+      "type": "select",
+      "id": "zip_code_field",
+      "label": "Postal / ZIP code",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "hidden"
+    },
+    {
+      "type": "select",
+      "id": "country_field",
+      "label": "Country / Region",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "optional",
+          "label": "Optional"
+        },
+        {
+          "value": "required",
+          "label": "Required"
+        }
+      ],
+      "default": "hidden"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Checkout",
+      "settings": {
+        "heading": "Complete your enrolment",
+        "show_coupon_list": true,
+        "show_store_pickup": true,
+        "show_province": true,
+        "show_order_note": true,
+        "email_field": "required",
+        "address2_field": "hidden",
+        "city_field": "hidden",
+        "state_field": "hidden",
+        "zip_code_field": "hidden",
+        "country_field": "hidden"
+      }
+    }
+  ]
+}
+{% endschema %}

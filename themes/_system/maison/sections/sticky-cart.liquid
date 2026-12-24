@@ -1,0 +1,151 @@
+{{ 'sections/sticky-cart.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: sticky-cart.liquid (Sticky Add to Cart)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (16): product.available, product.avgRating, product.compare_at_price, product.featured_image, product.has_only_default_variant, product.id, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviews.size, product.selected_or_first_available_variant, product.title, product.variants, product.variants.first, product.variants.size, section.id
+  Local assigns in source (1): v_img
+  Content settings (8): show_on_desktop[checkbox], show_on_mobile[checkbox], always_visible[checkbox], show_product_info[checkbox], show_variant_picker[checkbox], show_quantity[checkbox], show_add_to_cart[checkbox], show_rating[checkbox]
+  data-* hooks (21): data-add-text, data-always-visible, data-available, data-button-hover-override, data-close-overlay, data-overlay, data-overlay-panel, data-product-id, data-reveal, data-reveal-override, data-soldout-text, data-sticky-add, data-sticky-add-label, data-sticky-cart, data-sticky-compare, data-sticky-img, data-sticky-price, data-sticky-qty, data-sticky-sheet-open, data-variant-id, data-visible
+  Optional hooks (core skips what is absent): data-qty-step
+  Custom elements (1): quantity-input
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Required UX (not optional, whatever the reference shows):
+    - NO variant field in the bar (no select, swatches or chips) on any screen. Variants are chosen in the
+      product section; on a multi-variant product its picker starts with nothing selected.
+    - Add to cart with no variant chosen (theme script, capture phase, so the core does not add):
+        desktop: smooth-scroll to the product section's picker and show a text message beside it;
+        phone (<750px): open a bottom sheet ([data-overlay] > [data-overlay-panel] role="dialog",
+        data-sticky-sheet-open) listing every variant with price and sold-out state. Picking one checks the
+        matching radio in the picker, dispatches `change` (the core then syncs the bar) and closes the sheet.
+    - With a variant chosen, Add to cart adds it directly.
+    - Phone bar stays one compact row.
+{% endcomment %}
+{%- assign is_available = product.available -%}{%- if is_available == nil -%}{%- assign is_available = product.selected_or_first_available_variant.available -%}{%- endif -%}{%- if is_available == nil -%}{%- assign is_available = true -%}{%- endif -%}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+-%}
+<div class="sticky" data-sticky-cart data-product-id="{{ product.id }}" data-variant-id="{{ current_variant.id }}"
+  data-always-visible="{{ section.settings.always_visible }}" data-visible="false" aria-hidden="true"
+  data-show-desktop="{{ section.settings.show_on_desktop }}" data-show-mobile="{{ section.settings.show_on_mobile }}"
+  data-button-hover-override data-reveal-override {% unless section.settings.show_add_to_cart %}hidden{% endunless %}>
+  <div class="wrap sticky__row">
+    {%- if section.settings.show_product_info -%}
+    <div class="sticky__info">
+      {%- if product.featured_image -%}<img data-sticky-img src="{{ product.featured_image | image_url: width: 160 }}" alt="">{%- endif -%}
+      <div>
+        <p class="sticky__title">{{ product.title }}</p>
+        <p class="sticky__price"><span data-sticky-price>{{ current_variant.price | default: product.price | money }}</span>
+        <s data-sticky-compare {% unless product.compare_at_price > product.price %}hidden{% endunless %}>{{ product.compare_at_price | money }}</s>
+        {%- if section.settings.show_rating and product.reviews.size > 0 -%}<span class="stars">{% render 'icon', name: 'star' %} {{ product.avgRating }}</span>{%- endif -%}</p>
+      </div>
+    </div>
+    {%- endif -%}
+    {%- if section.settings.show_quantity -%}
+    <quantity-input class="qty sticky__qty">
+      <button type="button" data-qty-step="-1" aria-label="Decrease quantity">{% render 'icon', name: 'minus' %}</button>
+      <input type="number" value="1" min="1" data-sticky-qty aria-label="Quantity">
+      <button type="button" data-qty-step="1" aria-label="Increase quantity">{% render 'icon', name: 'plus' %}</button>
+    </quantity-input>
+    {%- endif -%}
+    <button class="btn btn--solid sticky__add" type="button" data-sticky-add data-sticky-sheet-open="StickySizeSheet" data-variant-picker="{{ section.settings.show_variant_picker }}" data-variant-id="{{ current_variant.id }}" data-add-text="Add to cart" data-soldout-text="Sold out" data-available="{{ is_available }}">
+      <span data-sticky-add-label>Add to cart</span>
+    </button>
+  </div>
+</div>
+{%- unless product.has_only_default_variant -%}
+<div id="StickySizeSheet" data-overlay aria-hidden="true">
+  <div class="sheet-b sticky-sheet" data-overlay-panel role="dialog" aria-modal="true" aria-label="Choose size">
+    <div class="ov-head"><h3>Choose size</h3><button class="icon-btn" type="button" data-close-overlay aria-label="Close">{% render 'icon', name: 'close' %}</button></div>
+    <div class="sticky-sheet__body">
+      <p class="sticky-sheet__title">{{ product.title }}</p>
+      {%- for option in product.options_with_values -%}
+      <p class="label">{{ option.name }}</p>
+      <div class="pdp__pills">
+        {%- for value in option.values -%}
+        <button class="pill-btn" type="button" data-sheet-option="{{ value | escape }}">{{ value }}</button>
+        {%- endfor -%}
+      </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Sticky Add to Cart",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_on_desktop",
+      "label": "Show on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_visible",
+      "label": "Always visible",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_info",
+      "label": "Show product info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_picker",
+      "label": "Show variant selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show Add to cart button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star rating",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sticky Add to Cart",
+      "settings": {
+        "show_on_desktop": true,
+        "show_on_mobile": true,
+        "always_visible": false,
+        "show_product_info": true,
+        "show_variant_picker": true,
+        "show_quantity": false,
+        "show_add_to_cart": true,
+        "show_rating": false
+      }
+    }
+  ]
+}
+{% endschema %}

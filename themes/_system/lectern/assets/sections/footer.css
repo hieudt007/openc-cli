@@ -1,0 +1,26 @@
+.ftr { margin-top: calc(var(--gap-section) / 2); border-top: var(--border-hairline); padding-block: var(--space-12) var(--space-6); font-size: var(--font-size-sm); }
+.ftr__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.ftr__brand { display: flex; flex-direction: column; gap: var(--gap-micro); max-width: var(--max-w-sm, 24rem); margin-bottom: var(--gap-block); }
+.ftr__name { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-tight); }
+.ftr__contact { display: flex; align-items: center; gap: var(--gap-micro); min-height: var(--control-height-sm); }
+.ftr__open { display: none; }
+.ftr__heading { font-weight: var(--font-weight-bold); margin-bottom: var(--space-3); }
+.ftr__links a { display: flex; align-items: center; min-height: var(--control-height-md); color: var(--color-text-secondary); }
+.ftr__links a:hover, .ftr__small:hover { color: var(--color-primary); }
+.ftr__news { display: flex; flex-direction: column; gap: var(--gap-micro); margin-block: var(--gap-block); }
+.ftr__news-row { display: flex; flex-wrap: wrap; gap: var(--gap-micro); }
+.ftr__news-row input { flex: 1; min-width: 12rem; }
+.ftr__social { display: flex; flex-wrap: wrap; align-items: flex-start; margin-top: var(--gap-component); }
+.ftr__bottom { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-8); margin-top: var(--space-12); color: var(--color-text-secondary); }
+.ftr__small { min-height: var(--control-height-md); display: inline-flex; align-items: center; }
+.ftr__locale { margin-inline-start: auto; }
+@media (min-width: 768px) {
+  .ftr__grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--gap-block) var(--space-16); }
+  .ftr__brand { margin: 0 auto 0 0; }
+  .ftr__col { min-width: 11rem; }
+  .ftr__fold { display: none; }
+  .ftr__open { display: block; }
+  .ftr__links a { min-height: var(--control-height-sm); }
+  .ftr__news { margin: 0; max-width: 22rem; }
+  .ftr__custom { flex-basis: 100%; }
+}

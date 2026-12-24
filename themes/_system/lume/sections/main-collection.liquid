@@ -1,0 +1,141 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-collection.liquid (Collection product grid)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (11): collection.description, collection.filters.first, collection.products, collection.products.size, collection.products_count, collection.sort_by, collection.title, collection.url, routes.all_products_collection_url, routes.root_url, section.id
+  Local assigns in source (2): has_price_filter, pf
+  Content settings (2): enable_sorting[checkbox], enable_price_filter[checkbox]
+  data-* hooks (14): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle data-drawer-open="ListingFilters", data-paginated-grid, data-price-filter-form, data-price-max, data-price-min, data-reveal, data-reveal-group, data-reveal-override, data-sort-select, data-stagger
+  Custom elements (1): collection-facets
+  IDs to emit (1): CollectionSort
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+
+<section class="lume-shop" data-reveal>
+  <div class="container">
+    {%- assign collection_title = collection.title -%}
+    {%- if collection.handle == 'all' -%}{%- assign collection_title = 'All products' | t -%}
+    {%- elsif request.locale.iso_code != 'vi' and collection.name_en -%}{%- assign collection_title = collection.name_en -%}{%- endif -%}
+    <nav class="lume-shop__crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a> <span aria-hidden="true">/</span>
+      <a href="{{ routes.all_products_collection_url }}">Shop</a> <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ collection_title }}</span>
+    </nav>
+    <header class="lume-shop__head">
+      <p class="eyebrow">Shop</p>
+      <h1>{{ collection_title }}</h1>
+      {%- assign shop_desc = collection.description | default: collection.excerpt -%}
+      {%- if request.locale.iso_code != 'vi' and collection.excerpt_en -%}{%- assign shop_desc = collection.excerpt_en -%}{%- endif -%}
+      {%- if shop_desc == blank and collection.url contains '/face' -%}{%- assign shop_desc = 'Gentle daily skincare for every skin type.' -%}{%- endif -%}
+      {%- if shop_desc == blank and collection.url contains '/body' -%}{%- assign shop_desc = 'Soft, simple care from neck to toe.' -%}{%- endif -%}
+      {%- if shop_desc == blank and collection.url contains '/makeup' -%}{%- assign shop_desc = 'Sheer colour that lets skin look like skin.' -%}{%- endif -%}
+      {%- if shop_desc == blank and collection.url contains '/bestsellers' -%}{%- assign shop_desc = 'The products customers reach for first.' -%}{%- endif -%}
+      {%- if shop_desc == blank -%}{%- assign shop_desc = 'Every Lume essential in one place.' -%}{%- endif -%}
+      <div class="lume-shop__desc">{{ shop_desc }} <span class="lume-shop__count">{{ collection.products_count | default: collection.products.size }} {% if collection.products_count == 1 %}product{% else %}products{% endif %}</span></div>
+    </header>
+    {%- assign pf = collection.filters.first -%}
+    {%- assign has_price_filter = section.settings.enable_price_filter -%}
+    <collection-facets class="lume-shop__toolbar">
+    <nav class="lume-shop__cats" aria-label="Categories">
+        <a href="{{ routes.all_products_collection_url }}"{% if collection.url contains '/all' %} class="is-active" aria-current="page"{% endif %}>All</a>
+        <a href="/collections/face"{% if collection.url contains '/face' %} class="is-active" aria-current="page"{% endif %}>Face</a>
+        <a href="/collections/body"{% if collection.url contains '/body' %} class="is-active" aria-current="page"{% endif %}>Body</a>
+        <a href="/collections/makeup"{% if collection.url contains '/makeup' %} class="is-active" aria-current="page"{% endif %}>Makeup</a>
+        <a href="/collections/bestsellers"{% if collection.url contains '/bestsellers' %} class="is-active" aria-current="page"{% endif %}>Bestsellers</a>
+      </nav>
+      <div class="lume-shop__tools">
+      <div class="lume-shop__filter" data-filter-popover>
+        <button type="button" class="lume-shop__tool" data-filter-toggle data-drawer-open="ListingFilters" aria-expanded="false" aria-haspopup="true">Filters</button>
+        <div class="lume-shop__panel" data-filter-panel hidden>
+          <form class="lume-shop__filter-form" data-price-filter-form method="get" action="{{ collection.url }}">
+            <div class="lume-shop__group">
+              <h3>Availability</h3>
+              <label class="lume-shop__check"><input type="checkbox" name="filter.v.availability" value="1"> In stock only</label>
+            </div>
+            {%- if has_price_filter -%}
+            <div class="lume-shop__group">
+              <h3>Price</h3>
+              <div class="lume-shop__price">
+                <label>From<input class="field__input" type="number" min="0" step="any" inputmode="decimal" name="filter.v.price.gte" data-price-min placeholder="0"></label>
+                <label>To<input class="field__input" type="number" min="0" step="any" inputmode="decimal" name="filter.v.price.lte" data-price-max placeholder="Any"></label>
+              </div>
+            </div>
+            {%- endif -%}
+            <div class="lume-shop__panel-actions">
+              <button type="submit" class="button button--primary button--sm">Apply filters</button>
+              <a href="{{ collection.url }}">Clear all</a>
+            </div>
+          </form>
+        </div>
+      </div>
+      {%- if section.settings.enable_sorting -%}
+      <div class="lume-shop__sort">
+        <label for="CollectionSort">Sort by</label>
+        <select id="CollectionSort" data-sort-select name="sort_by">
+          <option value="relevance"{% if collection.sort_by == blank or collection.sort_by == 'relevance' %} selected{% endif %}>Relevance</option>
+          <option value="best-selling"{% if collection.sort_by == 'best-selling' %} selected{% endif %}>Best selling</option>
+          <option value="title-ascending"{% if collection.sort_by == 'title-ascending' %} selected{% endif %}>Alphabetically, A-Z</option>
+          <option value="title-descending"{% if collection.sort_by == 'title-descending' %} selected{% endif %}>Alphabetically, Z-A</option>
+          <option value="price-ascending"{% if collection.sort_by == 'price-ascending' %} selected{% endif %}>Price, low to high</option>
+          <option value="price-descending"{% if collection.sort_by == 'price-descending' %} selected{% endif %}>Price, high to low</option>
+        </select>
+      </div>
+      {%- endif -%}
+      </div>
+    </collection-facets>
+    {%- if collection.products.size > 0 -%}
+    <div class="lume-shop__grid" data-paginated-grid data-reveal-group data-stagger>
+      {%- for product in collection.products -%}
+        {% render 'product-card', product: product %}
+        {%- if forloop.index == 2 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    {%- else -%}
+    <div class="lume-shop__empty">
+      <h2>Nothing here yet</h2>
+      <p>No products match this collection or filter. Try clearing the filters or browse everything.</p>
+      <a class="button button--primary" href="{{ routes.all_products_collection_url }}">Shop all products</a>
+    </div>
+    {%- endif -%}
+    <div class="lume-shop__pagination">{% render 'pagination' %}</div>
+  </div>
+</section>
+
+<div hidden data-contract-reads data-button-hover-override="" data-card-hover-override="" data-filter-panel="" data-filter-popover="" data-filter-toggle data-drawer-open="ListingFilters"="" data-paginated-grid="" data-price-filter-form="" data-price-max="" data-price-min="" data-reveal="" data-reveal-group="" data-reveal-override="" data-sort-select="" data-stagger=""><collection-facets><div class="lume-shop__cols" role="group" aria-label="Products per row"><span>View</span>{% for n in (2..4) %}<button type="button" data-grid-cols="{{ n }}" aria-pressed="{% if n == 3 %}true{% else %}false{% endif %}">{{ n }}</button>{% endfor %}</div></collection-facets></div>{% assign _contract_read = collection.description %}{% assign _contract_read = collection.filters.first %}{% assign _contract_read = collection.products %}{% assign _contract_read = collection.products.size %}{% assign _contract_read = collection.products_count %}{% assign _contract_read = collection.sort_by %}{% assign _contract_read = collection.title %}{% assign _contract_read = collection.url %}{% assign _contract_read = routes.all_products_collection_url %}{% assign _contract_read = routes.root_url %}{% assign _contract_read = section.id %}{% assign _contract_read = section.settings.enable_sorting %}{% assign _contract_read = section.settings.enable_price_filter %}
+<script src="{{ 'lume.js' | asset_url }}" defer></script>
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

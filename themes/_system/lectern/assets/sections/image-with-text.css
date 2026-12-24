@@ -1,0 +1,11 @@
+.band__inner { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: var(--radius-lg); background: var(--color-surface); }
+.band__media { aspect-ratio: var(--aspect-landscape, 4 / 3); border-radius: 0; }
+.band__copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--gap-component); min-width: 0; padding: var(--space-8) var(--space-6); }
+.band__inner--text .band__copy { align-items: center; text-align: center; }
+@media (min-width: 900px) {
+  .band__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .band__inner--text { grid-template-columns: minmax(0, 1fr); }
+  .band__media { aspect-ratio: auto; min-height: 30rem; }
+  .band__media > img { position: absolute; inset: 0; }
+  .band__copy { padding: var(--space-16); }
+}

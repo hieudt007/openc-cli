@@ -1,0 +1,43 @@
+.fab__root { position: fixed; z-index: var(--z-sticky); right: var(--space-4); bottom: var(--space-4); display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.fab__toggle, .fab__item { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: var(--radius-pill); box-shadow: var(--shadow-float); }
+.fab__toggle { background: var(--color-primary); color: var(--color-primary-fg); }
+.fab__menu { display: flex; flex-direction: column; gap: var(--space-2); visibility: hidden; opacity: 0; transform: translateY(var(--space-2)); transition: opacity var(--duration-normal) var(--ease-default), transform var(--duration-normal) var(--ease-default), visibility var(--duration-normal); }
+[data-fab-open="true"] .fab__menu { visibility: visible; opacity: 1; transform: none; }
+.fab__item { background: var(--color-background); color: var(--color-primary); }
+.fab__item--primary { background: var(--color-primary); color: var(--color-primary-fg); }
+.fab__item--success { background: var(--color-success); color: var(--color-primary-fg); }
+.fab__item--info { background: var(--color-deep); color: var(--color-on-deep); }
+.fab__item img { width: 1.75rem; height: 1.75rem; object-fit: contain; }
+.cc__panel { width: min(25rem, 100%); }
+.cc__gate { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); overflow-y: auto; }
+.cc__gate[hidden] { display: none; }
+.cc__lead { display: flex; flex-direction: column; gap: var(--space-3); }
+.cc__hero { display: flex; flex-direction: column; gap: var(--space-2); }
+.cc__hero[hidden] { display: none; }
+.cc__quick { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.cc__quick button { text-align: left; }
+.cc__msgs { display: flex; flex-direction: column; gap: var(--space-3); }
+.cc__form { display: flex; align-items: flex-end; gap: var(--space-2); }
+.cc__input { flex: 1; min-width: 0; resize: none; }
+.cc__preview { display: flex; align-items: flex-start; gap: var(--space-1); }
+.cc__preview[hidden] { display: none; }
+.cc__preview img { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: var(--radius-sm); }
+.customer-chat__msg { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); max-width: 88%; }
+.customer-chat__msg--user { align-self: flex-end; align-items: flex-end; }
+.customer-chat__bubble { padding: var(--space-2) var(--space-3); border-radius: var(--radius-field); background: var(--color-surface); font-size: var(--font-size-sm); }
+.customer-chat__msg--user .customer-chat__bubble { background: var(--color-primary); color: var(--color-primary-fg); }
+.customer-chat__images img { max-width: 11.25rem; border-radius: var(--radius-field); }
+.customer-chat__actions { display: flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.customer-chat__action-btn { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; }
+.customer-chat__action-btn svg { width: 0.9375rem; height: 0.9375rem; }
+.customer-chat__typing { display: flex; gap: var(--space-1); }
+.customer-chat__products-carousel { display: flex; gap: var(--space-2); overflow-x: auto; max-width: 100%; }
+.customer-chat__product-card { flex: 0 0 11.875rem; border: var(--border-hairline); border-radius: var(--radius-field); overflow: hidden; }
+.customer-chat__card-media img { width: 100%; aspect-ratio: var(--aspect-product); object-fit: cover; }
+.customer-chat__card-body { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); font-size: var(--font-size-xs); }
+.customer-chat__card-title { font-weight: var(--font-weight-semibold); }
+.customer-chat__card-price { color: var(--color-primary); font-weight: var(--font-weight-bold); }
+@media (max-width: 749px) { .cc__panel.drawer__panel { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; } }
+customer-chat { display: contents; }
+/* A floating launcher sits on top of booking controls on a phone; the header carries the chat there. */
+@media (max-width: 749px) { .fab__root { display: none; } }

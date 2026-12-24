@@ -1,0 +1,90 @@
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+{{ 'sections/listing-shared.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign per_page = 12
+  assign handle = collection.handle | default: 'all'
+  assign all_url = routes.all_products_collection_url | default: '/collections/all'
+  assign pf = collection.filters.first
+  assign lead = collection.description | default: collection.body | default: collection.excerpt | strip_html | strip
+  assign filtered = false
+  if pf.min_value.value != blank or pf.max_value.value != blank
+    assign filtered = true
+  endif
+-%}
+<div class="container section-pad listing main-collection" data-section-type="main-collection" data-reveal-override="inherit" data-button-hover-override="inherit" data-card-hover-override="inherit">
+  <header class="listing__head" data-reveal>
+    <h1 class="h1">{% if handle == 'all' %}{{ 'All tours' | t }}{% else %}{{ collection.title | t | escape }}{% endif %}</h1>
+    <p class="listing__lead">{% if lead != blank %}{{ lead | t | escape }}{% else %}{{ 'Small-group departures with our own guides. Pick a date and book your seats.' | t }}{% endif %}</p>
+  </header>
+  {% render 'listing-chips', list: collections, current: handle, all_url: all_url %}
+  {%- if collection.products.size > 0 or filtered -%}
+    {% render 'listing-toolbar', uid: section.id, sort_id: 'CollectionSort', sort_by: collection.sort_by, count: collection.products_count, show_sort: section.settings.enable_sorting, show_price: section.settings.enable_price_filter, min: pf.min_value.value, max: pf.max_value.value, clear_url: collection.url %}
+  {%- endif -%}
+  {%- if collection.products.size > 0 -%}
+    {%- paginate collection.products by per_page -%}
+      <div class="grid-4 listing__grid" data-paginated-grid data-reveal-group data-stagger="40">
+        {%- for product in collection.products -%}
+          {% render 'product-card', product: product %}
+        {%- endfor -%}
+      </div>
+      {% render 'pagination', paginate: paginate, mode: section.settings.pagination_mode %}
+    {%- endpaginate -%}
+  {%- elsif filtered -%}
+      <div class="empty-state">
+        <span class="icon icon--lg">{% icon 'compass' %}</span>
+        <h2 class="h3">{{ 'No tours in this price range' | t }}</h2>
+        <p>{{ 'Try a wider range or clear the filter.' | t }}</p>
+        <a class="button" href="{{ collection.url | escape }}">{{ 'Clear filter' | t }}</a>
+      </div>
+  {%- else -%}
+      <div class="empty-state">
+        <span class="icon icon--lg">{% icon 'compass' %}</span>
+        <h2 class="h3">{{ 'New departures are on the way' | t }}</h2>
+        <p>{{ 'We are preparing dates for this destination. See the tours open for booking now.' | t }}</p>
+        <a class="button" href="{{ all_url | escape }}">{{ 'View all tours' | t }}</a>
+      </div>
+  {%- endif -%}
+</div>
+<script src="{{ 'theme-listing.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "pagination_mode",
+      "label": "Pagination style",
+      "options": [
+        { "value": "numbered", "label": "Page numbers" },
+        { "value": "load_more", "label": "Load more button" },
+        { "value": "infinite", "label": "Load on scroll" }
+      ],
+      "default": "numbered"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true,
+        "pagination_mode": "numbered"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -163,7 +163,8 @@
                   <div class="t-pdp__opt-group" data-option-group>
                     <span class="t-pdp__opt-label" id="{{ opt_id }}-label">{{ option.name }}</span>
                     <div class="t-pdp__opt-pills" id="{{ opt_id }}" role="radiogroup" aria-labelledby="{{ opt_id }}-label">
-                      {%- for value in option.values -%}
+                      {%- for option_value in option.values -%}
+                        {%- assign value = option_value.value | default: option_value -%}
                         <label class="t-pdp__opt-pill">
                           <input type="radio" class="sr-only" name="{{ opt_id }}" value="{{ value | escape }}" data-option-value="{{ value | escape }}"{% if option.selected_value == value %} checked{% endif %}>
                           <span>{{ value | escape }}</span>

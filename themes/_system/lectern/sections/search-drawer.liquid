@@ -1,0 +1,43 @@
+{{ 'sections/search-drawer.css' | asset_url | stylesheet_tag }}
+{%- assign placeholder = section.settings.placeholder | default: 'Search courses...' | t -%}
+<div class="modal search" id="SearchModal" data-overlay="modal" aria-hidden="true">
+  <div class="modal__scrim" data-close-overlay></div>
+  <div class="modal__panel modal__panel--wide" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Search' | t }}" data-button-hover-override="">
+    <predictive-search data-reveal="visible" data-reveal-override="">
+      <form class="search__form modal__head" action="{{ routes.search_url | escape }}" method="get" role="search">
+        <input class="field__input" type="search" name="q" autocomplete="off" placeholder="{{ placeholder | escape }}" aria-label="{{ 'Search' | t }}">
+        <button type="submit" class="icon-button" aria-label="{{ 'Search' | t }}">{% icon 'search' %}</button>
+        <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">{% icon 'close' %}</button>
+      </form>
+      <div class="search__results" data-predictive-results aria-live="polite"></div>
+    </predictive-search>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search drawer",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Search input placeholder",
+      "default": "Search courses..."
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Search drawer",
+      "settings": {
+        "placeholder": "Search courses..."
+      }
+    }
+  ]
+}
+{% endschema %}

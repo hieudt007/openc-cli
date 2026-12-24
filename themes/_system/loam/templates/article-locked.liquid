@@ -1,0 +1,20 @@
+<div class="color-scheme-1 section-pad">
+  <div class="container container--narrow">
+    <article-unlock class="article-locked" data-slug="{{ slug | escape }}">
+      <div class="article-locked__head">
+        <span class="badge badge--cream">{% icon 'lock', class: 'icon' %} Protected article</span>
+        <h1 class="h2">{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+        <p class="lede">This article is password protected. Enter the password to continue reading.</p>
+      </div>
+      <form class="article-locked__form" data-unlock-form>
+        <div class="field">
+          <label class="field__label" for="UnlockPassword">Password</label>
+          <input id="UnlockPassword" class="field__input" type="password" name="password" required
+            autocomplete="current-password" placeholder="Enter article password" data-unlock-input>
+        </div>
+        <p class="article-locked__error" data-unlock-error role="alert" hidden></p>
+        <button type="submit" class="button button--lg button--full" data-unlock-submit>Unlock article</button>
+      </form>
+    </article-unlock>
+  </div>
+</div>

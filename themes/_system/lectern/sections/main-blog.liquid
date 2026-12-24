@@ -1,0 +1,52 @@
+{{ 'sections/main-blog.css' | asset_url | stylesheet_tag }}
+{{ 'sections/post-card.css' | asset_url | stylesheet_tag }}
+<div class="blog section-pad" data-reveal data-reveal-override="" data-button-hover-override="" data-card-hover-override="">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <h1 class="display">{{ section.settings.heading | default: blog.title | t | escape }}</h1>
+    </div>
+    {%- paginate blog.articles by 12 -%}
+      {%- if blog.articles.size > 0 -%}
+        <div class="posts" data-paginated-grid>
+          {%- for article in blog.articles -%}
+            <article class="post" data-product-card>
+              <a class="post__media media-frame" href="{{ article.url }}" data-card-media tabindex="-1" aria-hidden="true" aria-label="{{ article.title | escape }}">{%- if article.image != blank -%}<img src="{{ article.image | image_url: width: 800 }}" alt="" loading="lazy" width="800" height="500">{%- endif -%}</a>
+              <h2 class="post__title"><a href="{{ article.url }}">{{ article.title | escape }}</a></h2>
+              {%- if article.published_at != blank -%}<p class="post__meta"><time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%d/%m/%Y' }}</time></p>{%- endif -%}
+              {%- if article.excerpt != blank -%}<p class="muted">{{ article.excerpt | strip_html | truncate: 140 | escape }}</p>{%- endif -%}
+            </article>
+          {%- endfor -%}
+        </div>
+        {%- if paginate.pages > 1 -%}{% render 'pagination', paginate: paginate %}{%- endif -%}
+      {%- else -%}
+        <div class="empty-state">
+          <p class="muted">{{ 'No notes have been published yet.' | t }}</p>
+          <a class="button" href="{{ routes.root_url | escape }}">{{ 'Back to home' | t }}</a>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Fallback heading",
+      "default": "Journal"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog posts",
+      "settings": {
+        "heading": "Journal"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,8 @@
+{{ 'sections/snippet-quick-view-modal.css' | asset_url | stylesheet_tag }}
+<div id="QuickViewModal" data-overlay aria-hidden="true">
+  <div class="modal-c qv-modal" data-overlay-panel role="dialog" aria-modal="true" aria-label="Quick view">
+    <button class="icon-btn qv-modal__close" type="button" data-close-overlay aria-label="Close quick view">{% render 'icon', name: 'close' %}</button>
+    <div data-quick-view-skeleton class="qv-modal__skel" hidden><p>Loading…</p></div>
+    <div data-quick-view-body></div>
+  </div>
+</div>

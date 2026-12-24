@@ -1,0 +1,68 @@
+{{ 'sections/main-customer-order.css' | asset_url | stylesheet_tag }}
+<div class="order section-pad" data-reveal data-reveal-override="" data-button-hover-override="">
+  <div class="container">
+    <a class="link order__back" href="{{ routes.account_url | escape }}">{% icon 'arrow-left' %}{{ 'Back to my account' | t }}</a>
+    {%- if order -%}
+      <h1 class="h1">{{ section.settings.heading | t | escape }} {{ order.name | default: order.order_number | escape }}</h1>
+      <p class="muted">{{ order.created_at | date: '%d/%m/%Y' }}</p>
+      <dl class="order__status">
+        <div><dt>{{ 'Payment status' | t }}</dt><dd>{%- case order.financial_status -%}{%- when 'paid' -%}{{ 'Paid' | t }}{%- when 'pending' -%}{{ 'Awaiting payment' | t }}{%- else -%}{{ order.financial_status | default: '-' | escape }}{%- endcase -%}</dd></div>
+        <div><dt>{{ 'Course access' | t }}</dt><dd>{%- if order.fulfillment_status == 'fulfilled' -%}{{ 'Lessons are open' | t }}{%- else -%}{{ 'Being set up' | t }}{%- endif -%}</dd></div>
+        <div><dt>{{ 'Payment method' | t }}</dt><dd>{%- case order.payment_method -%}{%- when 'cod' -%}{{ 'Cash payment' | t }}{%- when 'bank_transfer' -%}{{ 'Bank transfer' | t }}{%- else -%}{{ order.payment_method | default: '-' | escape }}{%- endcase -%}</dd></div>
+      </dl>
+      <div class="order__grid">
+        <ul class="order__lines">
+          {%- for item in order.line_items -%}
+            <li class="order__line">
+              <span class="order__media media-frame">{%- if item.image != blank -%}<img src="{{ item.image | image_url: width: 300 }}" alt="" loading="lazy">{%- endif -%}</span>
+              <span class="order__name">{{ item.title | escape }}<span class="muted">{{ 'Seats' | t }}: {{ item.quantity }}</span></span>
+              <span class="price">{{ item.line_price | money }}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+        <div class="order__summary">
+          <p class="order__row"><span>{{ 'Subtotal' | t }}</span><span>{{ order.subtotal_price | money }}</span></p>
+          {%- if order.total_discounts > 0 -%}<p class="order__row"><span>{{ 'Discount' | t }}</span><span>-{{ order.total_discounts | money }}</span></p>{%- endif -%}
+          {%- if order.total_shipping_price > 0 -%}<p class="order__row"><span>{{ 'Other fees' | t }}</span><span>{{ order.total_shipping_price | money }}</span></p>{%- endif -%}
+          <p class="order__row order__total"><span>{{ 'Total' | t }}</span><span class="price">{{ order.total_price | money }}</span></p>
+          {%- if order.shipping_address -%}
+            <h2 class="h4">{{ 'Contact details' | t }}</h2>
+            <p class="muted">{{ order.shipping_address.name | escape }}<br>{{ order.shipping_address.phone | escape }}
+              {%- if order.shipping_address.address1 != blank -%}<br>{{ order.shipping_address.address1 | escape }}{%- endif -%}
+              {%- if order.shipping_address.province != blank -%}, {{ order.shipping_address.province | escape }}{%- endif -%}
+            </p>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- else -%}
+      <div class="empty-state">
+        <h1 class="h2">{{ 'Order not found' | t }}</h1>
+        <p class="muted">{{ 'Sign in with the email or number you used to enrol.' | t }}</p>
+        <a class="button" href="{{ routes.account_url | escape }}">{{ 'Go to my account' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer order",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title prefix",
+      "default": "Order"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer order",
+      "settings": {
+        "heading": "Order"
+      }
+    }
+  ]
+}
+{% endschema %}

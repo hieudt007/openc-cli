@@ -1,0 +1,20 @@
+.card-tour { display: flex; flex-direction: column; gap: var(--space-2-5); min-width: 0; }
+.card-tour__media { position: relative; aspect-ratio: var(--aspect-square); overflow: hidden; border-radius: var(--radius-card); background: var(--color-surface); }
+.card-tour__link, .card-tour__image, .card-tour__link .placeholder-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card-tour__image { object-fit: cover; transition: transform var(--duration-slow) var(--ease-default), opacity var(--duration-normal) var(--ease-default); }
+.card-tour__image--second { opacity: 0; }
+@media (hover: hover) {
+  .card-tour:hover .card-tour__image { transform: scale(1.03); }
+  .card-tour:hover .card-tour__image--second { opacity: 1; }
+  .card-tour__quick { opacity: 0; }
+  .card-tour:hover .card-tour__quick, .card-tour:focus-within .card-tour__quick { opacity: 1; }
+}
+.card-tour__badges { position: absolute; top: var(--space-2-5); inset-inline-start: var(--space-2-5); display: flex; gap: var(--space-1); }
+.card-tour__wish { position: absolute; top: var(--space-1-5); inset-inline-end: var(--space-1-5); }
+.card-tour__quick { position: absolute; inset-inline: var(--space-2-5); bottom: var(--space-2-5); display: flex; justify-content: flex-end; gap: var(--space-2); transition: opacity var(--duration-normal) var(--ease-default); }
+.card-tour__info { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; font-size: var(--font-size-sm); line-height: var(--line-height-snug); }
+.card-tour__title { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); letter-spacing: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2em * 1.35); line-height: var(--line-height-snug); }
+.card-tour__meta { color: var(--color-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2em * 1.35); }
+.card-tour__price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); }
+.card-tour__price s { color: var(--color-text-secondary); }
+.card-tour__unit { color: var(--color-text-secondary); }

@@ -1,0 +1,149 @@
+{{ 'sections/product-reviews.css' | asset_url | stylesheet_tag }}
+{%- if section.settings.always_show or active_plugins contains 'product-review' -%}
+<script src="{{ 'review-steps.js' | asset_url }}" defer></script>
+{%- liquid
+  assign total = product.reviews.size | default: 0
+  assign average = product.avgRating | default: 0 | round: 1
+  assign modal_id = 'ReviewModal-' | append: section.id
+-%}
+<div class="reviews section-pad" id="reviews" data-reveal data-reveal-override="" data-card-hover-override="" data-button-hover-override="">
+  <div class="container">
+    <product-reviews class="reviews__layout" id="ProductReviews" data-product-id="{{ product.id }}"{% if product_reviews.require_login %} data-require-login{% endif %}>
+      <div class="reviews__summary">
+        <h2 class="h2">{{ section.settings.heading | default: 'Learner reviews' | t | escape }}</h2>
+        {%- if total > 0 -%}
+          <p class="reviews__score tabular-nums"><strong class="display">{{ average }}</strong><span class="muted">/5</span></p>
+          <p class="muted tabular-nums">{{ total }} {{ 'reviews' | t }}</p>
+          <ul class="reviews__bars">
+            {%- for step in (1..5) reversed -%}
+              {%- assign hits = product.reviews | where: 'rating', step | size -%}
+              <li class="reviews__bar tabular-nums"><span>{{ step }}{% icon 'star' %}</span><progress max="{{ total }}" value="{{ hits }}" aria-label="{{ step }}/5"></progress><span class="muted">{{ hits }}</span></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        <button type="button" class="button button--outline reviews__write" data-review-toggle data-modal-open="{{ modal_id }}" aria-haspopup="dialog" aria-controls="{{ modal_id }}">{{ 'Write a review' | t }}</button>
+      </div>
+
+      {%- if total > 0 -%}
+        <ul class="reviews__list" data-reveal-group data-stagger="40">
+          {%- for review in product.reviews -%}
+            <li class="reviews__item" data-review-card data-product-card data-reveal>
+              <div class="reviews__byline">
+                <strong>{{ review.customerName | default: 'Learner' | escape }}</strong>
+                <span class="reviews__stars" role="img" aria-label="{{ review.rating }}/5">{% for n in (1..5) %}<span{% if n <= review.rating %} data-on{% endif %}>{% icon 'star' %}</span>{% endfor %}</span>
+              </div>
+              {%- if review.comment != blank -%}<p>{{ review.comment | escape }}</p>{%- endif -%}
+              {%- if review.attachmentUrls.size > 0 -%}
+                <div class="reviews__media cluster">
+                  {%- for url in review.attachmentUrls -%}
+                    {%- assign media_lower = url | downcase -%}
+                    {%- assign is_video = false -%}
+                    {%- if media_lower contains '.mp4' or media_lower contains '.webm' or media_lower contains '.mov' -%}{%- assign is_video = true -%}{%- endif -%}
+                    {%- if is_video -%}
+                      <video class="reviews__video" src="{{ url | escape }}" controls preload="metadata"></video>
+                    {%- else -%}
+                      <button type="button" class="reviews__thumb media-frame" data-review-media-trigger data-zoom-src="{{ url | escape }}" aria-label="{{ 'Enlarge photo' | t }}"><img src="{{ url | escape }}" alt="{{ 'Review photo' | t }}" loading="lazy"></button>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="empty-state">
+          <h3 class="h3">{{ 'No reviews yet' | t }}</h3>
+          <p class="muted">{{ 'Finished a few lessons? Be the first to tell other learners how it went.' | t }}</p>
+        </div>
+      {%- endif -%}
+
+      <div class="modal reviews__modal" id="{{ modal_id }}" data-overlay aria-hidden="true">
+        <div class="modal__scrim" data-close-overlay></div>
+        <div class="modal__panel" data-overlay-panel role="dialog" aria-modal="true" aria-labelledby="ReviewTitle-{{ section.id }}">
+          <div class="modal__head">
+            <h2 class="h3" id="ReviewTitle-{{ section.id }}">{{ 'Write a review' | t }}</h2>
+            <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">{% icon 'close' %}</button>
+          </div>
+          <div class="modal__body" data-review-form-wrap>
+            <form class="stack--block" data-review-form novalidate>
+              <progress class="reviews__progress" max="3" value="1" aria-label="{{ 'Progress' | t }}"></progress>
+              <div data-review-step="1" data-missing="{{ 'Please choose a rating.' | t }}">
+                <fieldset class="reviews__rate">
+                  <legend class="field__label">{{ 'How was the course?' | t }} <span aria-hidden="true">*</span></legend>
+                  <div class="reviews__rate-row">
+                    {%- for n in (1..5) reversed -%}
+                      {%- assign star_id = 'Star-' | append: section.id | append: '-' | append: n -%}
+                      <input class="sr-only" type="radio" name="rating" id="{{ star_id }}" value="{{ n }}" required><label for="{{ star_id }}">{% icon 'star' %}<span class="sr-only">{{ n }}/5</span></label>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              </div>
+              <div class="stack--component" data-review-step="2" data-missing="{{ 'Please write a few words about the course.' | t }}" hidden>
+                <label class="field"><span class="field__label">{{ 'Your review' | t }} <span aria-hidden="true">*</span></span><textarea class="field__input" rows="4" data-review-comment required></textarea></label>
+                {%- if section.settings.enable_upload -%}
+                  <div class="field">
+                    <span class="field__label">{{ 'Photos or video' | t }}</span>
+                    <span hidden data-upload-cta>{{ 'Choose files' | t }}</span>
+                    <span hidden data-upload-hint>{{ 'Up to 5 files' | t }}</span>
+                    <input type="file" accept="image/*,video/*" multiple data-review-files aria-label="{{ 'Photos or video' | t }}">
+                  </div>
+                {%- endif -%}
+              </div>
+              <div data-review-step="3" data-missing="{{ 'Please enter your name.' | t }}" hidden>
+                <label class="field"><span class="field__label">{{ 'Your name' | t }} <span aria-hidden="true">*</span></span><input class="field__input" type="text" autocomplete="name" data-review-name required></label>
+              </div>
+              <div class="stack--component" data-review-step="done" hidden>
+                <p>{{ 'Thank you! Your review has been submitted for approval.' | t }}</p>
+                <button type="button" class="button" data-close-overlay>{{ 'Close' | t }}</button>
+              </div>
+              <p class="form-status reviews__status" role="status" data-review-status hidden></p>
+              <div class="reviews__nav">
+                <button type="button" class="button button--ghost" data-review-back hidden>{{ 'Back' | t }}</button>
+                <button type="button" class="button reviews__next" data-review-next>{{ 'Continue' | t }}</button>
+                <button type="submit" class="button reviews__next" data-review-submit hidden>{{ 'Submit review' | t }}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </product-reviews>
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product reviews",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Learner reviews"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_upload",
+      "label": "Allow media attachments",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_show",
+      "label": "Show even when review addon is inactive",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product reviews",
+      "settings": {
+        "heading": "Learner reviews",
+        "enable_upload": true,
+        "always_show": false
+      }
+    }
+  ]
+}
+{% endschema %}

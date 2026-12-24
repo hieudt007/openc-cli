@@ -1,0 +1,8 @@
+{{ 'sections/snippet-header-minimal.css' | asset_url | stylesheet_tag }}
+<header class="mini-header" data-contract-section="header-minimal" data-header-minimal data-variant="{{ header_variant | default: 'minimal' | escape }}" data-page="{{ request.page_type | escape }}" data-layout="{{ layout_mode | default: 'full' | escape }}" data-focused="{{ is_focused_layout | default: true }}">
+  <div class="mini-header__row container">
+    <a class="mini-header__back" href="{{ routes.root_url | escape }}"><span class="icon">{% icon 'arrow-left' %}</span><span class="mini-header__back-text">{{ 'Back to home' | t }}</span></a>
+    <a class="mini-header__logo" href="{{ routes.root_url | escape }}"><span class="icon icon--lg">{% icon 'compass' %}</span>{{ shop.name | escape }}</a>
+    <a class="icon-button mini-header__cart" href="{{ routes.cart_url | escape }}" data-drawer-open="CartDrawer" aria-label="{{ 'My bookings' | t }}"><span class="icon">{% icon 'shopping-cart' %}</span><span class="icon-button__count tabular-nums{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-count>{{ cart.item_count | default: 0 }}</span></a>
+  </div>
+</header>

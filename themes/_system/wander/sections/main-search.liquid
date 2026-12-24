@@ -1,0 +1,107 @@
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+{{ 'sections/listing-shared.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign per_page = 12
+  assign all_url = routes.all_products_collection_url | default: '/collections/all'
+  assign search_url = routes.search_url | default: '/search'
+  assign sf = search.filters.first | default: searchFilters.first
+  assign filtered = false
+  if sf.min_value.value != blank or sf.max_value.value != blank
+    assign filtered = true
+  endif
+  assign tour_count = 0
+  for item in search.results
+    if item.object_type != 'article' and item.object_type != 'page'
+      assign tour_count = tour_count | plus: 1
+    endif
+  endfor
+  assign clear_url = search.terms | url_encode | prepend: '?q=' | prepend: search_url
+  assign extra_count = search.resources.collections.size | default: 0 | plus: search.resources.articles.size
+  if pages.size > 0 and search.results.first.object_type != blank
+    assign extra_count = extra_count | plus: pages.size
+  endif
+-%}
+<div class="container section-pad listing main-search" data-section-type="main-search" data-reveal-override="inherit" data-button-hover-override="inherit" data-card-hover-override="inherit">
+  <header class="listing__head" data-reveal>
+    <h1 class="h1">{% if search.performed %}{{ 'Results for' | t }} “{{ search.terms | escape }}”{% else %}{{ 'Find your next trip' | t }}{% endif %}</h1>
+  </header>
+  <form class="main-search__form" action="{{ search_url | escape }}" method="get" role="search">
+    <input class="field__input main-search__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'Destination or tour name' | t }}" aria-label="{{ 'Search tours' | t }}">
+    <button type="submit" class="button main-search__submit" aria-label="{{ 'Search' | t }}"><span class="icon">{% icon 'search' %}</span><span class="main-search__submit-text">{{ 'Search' | t }}</span></button>
+  </form>
+  {%- if search.performed == false -%}
+    {% render 'listing-chips', list: collections, current: '', all_url: all_url %}
+  {%- endif -%}
+  {%- if search.performed -%}
+    {%- if tour_count > 0 or filtered -%}
+      {% render 'listing-toolbar', uid: section.id, sort_id: 'SearchSort', sort_by: search.sort_by, count: tour_count, show_sort: true, show_price: true, min: sf.min_value.value, max: sf.max_value.value, clear_url: clear_url, context: 'search' %}
+    {%- endif -%}
+    {%- if tour_count > 0 -%}
+      {%- paginate search.results by per_page -%}
+        <div class="grid-4 listing__grid" data-paginated-grid>
+          {%- for item in search.results -%}
+            {%- if item.object_type != 'article' and item.object_type != 'page' -%}
+              {% render 'product-card', product: item %}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        {% render 'pagination', paginate: paginate, mode: section.settings.pagination_mode %}
+      {%- endpaginate -%}
+    {%- endif -%}
+    {%- if extra_count > 0 -%}
+      <section class="main-search__extras">
+        <h2 class="h3">{{ 'Destinations and stories' | t }}</h2>
+        <ul class="main-search__links">
+          {%- for entry in search.resources.collections limit: 6 -%}
+            <li><a href="{{ entry.url | escape }}"><span class="icon icon--sm">{% icon 'map-pin' %}</span><span>{{ entry.title | t | escape }}</span></a></li>
+          {%- endfor -%}
+          {%- for entry in search.resources.articles limit: 6 -%}
+            <li><a href="{{ entry.url | escape }}"><span class="icon icon--sm">{% icon 'compass' %}</span><span>{{ entry.title | t | escape }}</span></a></li>
+          {%- endfor -%}
+          {%- if search.results.first.object_type != blank -%}
+            {%- for entry in pages limit: 6 -%}
+              <li><a href="{{ entry.url | escape }}"><span class="icon icon--sm">{% icon 'message-square' %}</span><span>{{ entry.title | t | escape }}</span></a></li>
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+      </section>
+    {%- endif -%}
+    {%- if tour_count == 0 and extra_count == 0 -%}
+      <div class="empty-state">
+        <span class="icon icon--lg">{% icon 'compass' %}</span>
+        <h2 class="h3">{{ 'No tours match your search' | t }}</h2>
+        <p>{{ 'Try a destination name, or browse every departure.' | t }}</p>
+        <a class="button" href="{{ all_url | escape }}">{{ 'View all tours' | t }}</a>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+</div>
+<script src="{{ 'theme-listing.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "pagination_mode",
+      "label": "Pagination style",
+      "options": [
+        { "value": "numbered", "label": "Page numbers" },
+        { "value": "load_more", "label": "Load more button" },
+        { "value": "infinite", "label": "Load on scroll" }
+      ],
+      "default": "numbered"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {
+        "pagination_mode": "numbered"
+      }
+    }
+  ]
+}
+{% endschema %}

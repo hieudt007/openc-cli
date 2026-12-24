@@ -1,0 +1,19 @@
+.listing-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.listing-toolbar__count { font-size: var(--font-size-sm); }
+.listing-toolbar__actions { display: flex; gap: var(--space-2); margin-inline-start: auto; }
+.listing-toolbar__active { order: 1; }
+.listing-menu { position: relative; }
+.listing-menu__panel { position: absolute; z-index: var(--z-dropdown, 40); top: calc(100% + var(--space-2)); inset-inline-end: 0; display: flex; flex-direction: column; gap: var(--space-3); width: min(20rem, calc(100vw - var(--page-gutter) * 2)); padding: var(--space-4); border-radius: var(--radius-card); background: var(--color-background); box-shadow: var(--shadow-float); }
+.listing-menu__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.listing-menu__form { display: flex; flex-direction: column; gap: var(--space-4); }
+.listing-menu__range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.listing-menu__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.listing-menu__options { display: flex; flex-direction: column; }
+.listing-menu__option { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: var(--control-height-sm); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); font-size: var(--font-size-sm); text-align: start; }
+.listing-menu__option:hover { background: var(--color-surface); }
+.listing-menu__option[aria-pressed="true"] { font-weight: var(--font-weight-bold); color: var(--color-primary); }
+.listing-menu__option[aria-pressed="false"] .icon { visibility: hidden; }
+@media (max-width: 639px) {
+  .listing-menu:has([data-filter-panel]:not([hidden]))::before { content: ""; position: fixed; inset: 0; z-index: var(--z-drawer, 90); background: var(--color-overlay); }
+  .listing-menu__panel { position: fixed; z-index: var(--z-modal, 91); inset: auto 0 0 0; width: auto; max-height: 80vh; overflow-y: auto; padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + env(safe-area-inset-bottom)); border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+}

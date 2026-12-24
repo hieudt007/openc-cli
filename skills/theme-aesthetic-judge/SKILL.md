@@ -55,6 +55,15 @@ Chỉ ghi lỗi khi một người mua **nhìn là thấy ngay** và bạn nói 
 Đề xuất là ý để người dùng quyết, không phải hướng dẫn sửa lỗi trong `defects`. Chỉ ghi ý cụ thể trên ảnh đó; không có thì để trống.
 Rail thò một phần thẻ ở mép là cử chỉ vuốt, không phải bị cắt.
 
+## Icon đồng bộ (soi riêng một lượt trên từng ảnh)
+Sau khi nhìn bố cục, đi lại ảnh lần nữa chỉ để nhìn icon và ký hiệu (−, +, ×, mũi tên, chevron, giỏ, tìm kiếm, tài khoản, sao, mạng xã hội, chat). Mỗi icon so với chữ cạnh nó, khung chứa nó và các icon khác trên cùng ảnh. FAIL khi:
+- **Lệch cỡ:** icon to hơn hẳn chữ hay số đi cùng (dấu −/+ cao gấp đôi con số trong ô số lượng), chiếm gần hết chiều cao nút, hoặc nhỏ đến mức lọt thỏm.
+- **Lệch độ nét:** nét đậm cạnh nét mảnh, hoặc nét icon đậm hơn hẳn nét chữ xung quanh; icon đặc lẫn icon viền.
+- **Lệch tâm:** không nằm giữa nút/vòng tròn, không thẳng hàng với chữ, khoảng cách hai bên trong cùng cụm không đều.
+- **Không đồng bộ:** cùng một chức năng mà mỗi chỗ một hình hay một cỡ (nút đóng, mũi tên, giỏ); lẫn hai bộ icon; icon là ký tự chữ cạnh icon SVG; icon méo, vỡ, bị cắt.
+
+Nhóm phải soi đích danh khi có trên ảnh: ô tăng giảm số lượng (PDP, sticky bar, quick view, drawer giỏ, trang giỏ), header, nút đóng, mũi tên slider và phân trang, accordion, footer. Lỗi icon là `major`; icon che hay làm nút không nhận ra được là `critical`. `what` ghi rõ icon nào lệch so với cái gì.
+
 ## Ảnh xám
 Mọi ảnh trong trang đã đổi thành ô xám có chủ đích: chấm theme, không chấm ảnh demo. Ô xám không phải lỗi.
 

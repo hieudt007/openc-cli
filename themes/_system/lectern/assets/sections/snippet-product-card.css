@@ -1,0 +1,18 @@
+.card__course { position: relative; display: flex; flex-direction: column; gap: var(--gap-component); min-width: 0; height: 100%; }
+.card__media { display: block; aspect-ratio: var(--aspect-card); }
+.card__media img { transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out); }
+.card__media-second { position: absolute; inset: 0; opacity: 0; }
+.card__course:hover .card__media img { transform: scale(1.03); }
+.card__body { display: flex; flex-direction: column; flex: 1; gap: var(--gap-micro); }
+.card__meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); row-gap: var(--space-1); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.card__title { font-size: var(--font-size-xl); line-height: var(--line-height-snug); }
+.card__link:hover { color: var(--color-primary); }
+.card__foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-micro); margin-top: auto; padding-top: var(--space-3); border-top: var(--border-hairline); }
+.card__teacher { font-size: var(--font-size-sm); }
+.card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--gap-micro); font-size: var(--font-size-lg); }
+.card__price .price-compare { font-size: var(--font-size-sm); }
+.card__rating { display: flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-sm); }
+.card__rating svg { width: var(--space-4); height: var(--space-4); fill: currentColor; color: var(--color-primary); }
+.card__quick { display: flex; flex-wrap: wrap; gap: var(--gap-micro); }
+.card__rating { min-height: var(--space-6); }
+@media (min-width: 750px) { .card__title { min-height: calc(2em * var(--line-height-snug)); } }

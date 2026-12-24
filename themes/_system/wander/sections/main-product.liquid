@@ -1,0 +1,845 @@
+{{ 'sections/main-product.css' | asset_url | stylesheet_tag }}
+{{ 'sections/booking.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-product.liquid (Product details)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (58): block.id, block.shopify_attributes, block.type, current_variant, main_media, product.available, product.avgRating, product.brand, product.brand.title, product.brand.url, product.collections, product.collections.first, product.collections.first.title, product.collections.first.url, product.collections.size, product.compare_at_price, product.description, product.excerpt, product.featured_image, product.flashSaleEndTime, product.flashSaleItem.quantityLimit, product.flashSaleItem.soldQuantity, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.metafields.custom.cross_sell, product.metafields.custom.faq, product.metafields.custom.faq.value, product.metafields.custom.giftproduct, product.metafields.custom.giftproduct.value, product.metafields.custom.specs, product.metafields.custom.specs.value, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.options_with_values, product.price, product.reviews.size, product.selected_or_first_available_variant, product.sku, product.tags, product.tags.size, product.title, product.type, product.url, product.variants, product.variants.first, product.vendor, product_form_id, recommendations.products, request.path, routes.root_url, routes.search_url, section.blocks, section.blocks.size, section.id, zoom_mode
+  Local assigns in source (9): active_sku, gift_handle, gift_label, modal_id, opt_id, popup_heading, popup_label, spec_label, spec_value
+  Content settings (2): enable_sticky_info[checkbox], image_zoom[select]
+  Block vendor (1): show_label[checkbox]
+  Block category (0): -
+  Block title (1): show_vendor[checkbox]
+  Block rating (1): show_zero_rating[checkbox]
+  Block price (1): show_tax_note[checkbox]
+  Block sku (1): show_when_empty[checkbox]
+  Block inventory (0): -
+  Block short_description (0): -
+  Block variant_picker (0): -
+  Block quantity_selector (0): -
+  Block buy_buttons (2): show_wishlist[checkbox], show_stock_notify[checkbox]
+  Block description (2): heading[text], collapsible[checkbox]
+  Block specs (1): heading[text]
+  Block faq (0): -
+  Block collapsible_tab (4): heading[text], icon[select], content[richtext], open_by_default[checkbox]
+  Block popup (3): text[text], heading[text], content[richtext]
+  Block text (2): icon[select], text[text]
+  Block tags (0): -
+  Block complementary (1): heading[text]
+  Block share (1): share_label[text]
+  Block custom_liquid (1): custom_liquid[liquid]
+  data-* hooks (38): data-add-text, data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-close-overlay, data-flash-countdown, data-gallery-images, data-instock-label, data-low-label, data-low-threshold, data-modal-open, data-option-group, data-overlay, data-overlay-panel, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-reveal, data-reveal-override, data-share-trigger, data-soldout-label, data-soldout-text, data-src, data-stock-email, data-stock-notify-form, data-stock-state, data-stock-status, data-stock-submit, data-variant-id, data-wishlist-toggle, data-zoom-mode, data-zoom-src
+  Optional hooks (core skips what is absent): data-gallery-main, data-gallery-thumb, data-gallery-zoom-btn, data-share-title, data-share-url
+  Custom elements (6): product-form, product-gallery, quantity-input, stock-notify, ui-modal, variant-picker
+  IDs to emit (0): -
+  API endpoints (1): /search
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Composition (not optional):
+    - CODE every block type and setting above (merchants can add them in the editor).
+    - COMPOSE templates/product.json from the reference only: add a block, or switch on a setting, only when
+      the reference product page shows that element, in the reference's order. The shipped template is the
+      bare minimum, not a checklist to fill.
+  Gallery (not optional):
+    - Look at the reference product page (desktop + phone) first and build ITS gallery: thumbnails on the
+      left or below, a grid of tiles, a vertical stack, a swipe carousel. Never default to big image + strip.
+    - Always: <product-gallery> with <script type="application/json" data-gallery-images> [{src,thumb,alt}].
+    - One large image with thumbnails: data-gallery-main + data-gallery-thumb; the core swaps and zooms.
+    - Grid or stack (no single main image): use neither hook; the theme script opens a tile with
+      window.ThemeZoom.open(images, index) and re-orders tiles on `variant:change`.
+  Blocks (code EVERY type, even ones the reference page does not show): vendor, category, title, rating, price, sku, inventory, short_description, variant_picker, quantity_selector, buy_buttons, description, specs, faq, collapsible_tab, popup, text, tags, complementary, share, custom_liquid
+{% endcomment %}
+{%- liquid
+  assign selected = current_variant | default: product.selected_or_first_available_variant | default: product.variants.first
+  assign product_form_id = product_form_id | default: 'BookingForm-' | append: section.id
+  assign zoom_mode = section.settings.image_zoom | default: 'lightbox'
+  assign date_option = nil
+  assign type_option = nil
+  unless product.has_only_default_variant
+    assign date_option = product.options_with_values[0]
+    assign type_option = product.options_with_values[1]
+  endunless
+  assign needs_date = false
+  assign sold_out_dates = 0
+  if date_option
+    if date_option.values.size > 1
+      assign needs_date = true
+    endif
+  endif
+  assign parts = product.description | split: '<h2'
+  assign rating_value = product.avgRating | default: product.metafields.reviews.rating.value
+  assign rating_count = product.reviews.size | default: product.metafields.reviews.rating_count | default: 0
+  assign has_inventory_block = false
+  assign bookable = false
+  for v in product.variants
+    if v.available
+      assign bookable = true
+    endif
+  endfor
+  if product.variants.size == 0 and product.available != false
+    assign bookable = true
+  endif
+  assign flash = false
+  assign main_media = main_media | default: product.featured_image
+  if product.isFlashSale
+    assign flash = true
+  endif
+  for block in section.blocks
+    if block.type == 'inventory'
+      assign has_inventory_block = true
+    endif
+  endfor
+-%}
+
+<div class="tour container{% if section.settings.enable_sticky_info %} tour--sticky{% endif %}" data-pdp-section data-product-root data-reveal-override="none" data-button-hover-override="" data-banner-hover-override="">
+  <header class="tour__head">
+    <nav class="tour__crumbs" aria-label="{{ 'Breadcrumb' | t }}">
+      <a href="{{ routes.root_url | default: '/' | escape }}">{{ 'Home' | t }}</a>
+      {%- if product.collections.size > 0 -%}
+        <span class="icon icon--sm">{% icon 'chevron-right' %}</span>
+        <a href="{{ product.collections.first.url | escape }}">{{ product.collections.first.title | escape }}</a>
+      {%- endif -%}
+    </nav>
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'title' -%}
+        <div class="tour__title" {{ block.shopify_attributes }}>
+          <h1 class="h1">{{ product.title | escape }}</h1>
+          {%- if block.settings.show_vendor and product.vendor != blank -%}
+            <span class="muted">{{ 'Operated by' | t }} {{ product.vendor | escape }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+    <div class="tour__bar">
+      <div class="tour__facts">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'rating' -%}
+              {%- if rating_count > 0 or block.settings.show_zero_rating -%}
+                <a class="tour__fact rating tabular-nums" href="#ProductReviews" {{ block.shopify_attributes }}>
+                  <span class="icon icon--sm">{% icon 'star' %}</span>
+                  {%- if rating_count > 0 -%}<strong>{{ rating_value | round: 1 }}</strong>{%- endif -%}
+                  <span class="link">{{ rating_count }} {{ 'reviews' | t }}</span>
+                </a>
+              {%- endif -%}
+            {%- when 'short_description' -%}
+              {%- if product.excerpt != blank -%}
+                <span class="tour__fact" {{ block.shopify_attributes }}><span class="icon icon--sm">{% icon 'clock' %}</span>{{ product.excerpt | strip_html | escape }}</span>
+              {%- endif -%}
+            {%- when 'vendor' -%}
+              {%- assign vendor_name = product.brand.title | default: product.vendor -%}
+              {%- if vendor_name != blank -%}
+                <span class="tour__fact" {{ block.shopify_attributes }}>
+                  <span class="icon icon--sm">{% icon 'users' %}</span>
+                  {%- if block.settings.show_label -%}<span>{{ 'Operated by' | t }}</span>{%- endif -%}
+                  {%- if product.brand.url != blank -%}<a class="link" href="{{ product.brand.url | escape }}">{{ vendor_name | escape }}</a>{%- else -%}<span>{{ vendor_name | escape }}</span>{%- endif -%}
+                </span>
+              {%- endif -%}
+            {%- when 'category' -%}
+              {%- if product.collections.size > 0 -%}
+                <span class="tour__fact" {{ block.shopify_attributes }}>
+                  <span class="icon icon--sm">{% icon 'map-pin' %}</span>
+                  {%- for col in product.collections limit: 3 -%}<a class="link" href="{{ col.url | escape }}">{{ col.title | escape }}</a>{%- endfor -%}
+                </span>
+              {%- elsif product.type != blank -%}
+                <span class="tour__fact" {{ block.shopify_attributes }}>{{ product.type | escape }}</span>
+              {%- endif -%}
+            {%- when 'sku' -%}
+              {%- if selected.sku != blank or product.sku != blank or block.settings.show_when_empty -%}
+                <span class="tour__fact muted" {{ block.shopify_attributes }}>{{ 'Tour code' | t }} <span data-pdp-sku>{{ selected.sku | default: product.sku | default: '—' | escape }}</span></span>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+      <div class="tour__actions">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'share' -%}
+            <button type="button" class="button button--sm button--ghost" data-share-trigger data-share-title="{{ product.title | escape }}" {{ block.shopify_attributes }}>
+              <span class="icon icon--sm">{% icon 'share' %}</span>{{ block.settings.share_label | default: 'Share link' | t | escape }}
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- for block in section.blocks -%}
+        {%- if block.type == 'buy_buttons' and block.settings.show_wishlist -%}
+          <button type="button" class="icon-button icon-button--sm icon-button--outline" data-wishlist-toggle data-product-id="{{ product.id | escape }}" aria-label="{{ 'Save tour' | t }}" aria-pressed="false">
+            <span class="icon icon--sm">{% icon 'heart' %}</span>
+          </button>
+        {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </header>
+
+  {%- assign photo_count = product.images.size | default: 0 -%}
+  <product-gallery class="tour-gallery tour-gallery--{{ photo_count | at_most: 5 }} tour-gallery--zoom-{{ zoom_mode | escape }}" data-zoom-mode="{{ zoom_mode | escape }}">
+    <div class="tour-gallery__track" data-booking-track data-pdp-swipe>
+      {%- for image in product.images -%}
+        {%- if forloop.first and main_media != blank -%}{%- assign image = main_media -%}{%- endif -%}
+        <button type="button" class="tour-gallery__tile" data-booking-tile="{{ forloop.index0 }}" data-src="{{ image | image_url: width: 1600 | escape }}" data-zoom-src="{{ image | image_url: width: 1600 | escape }}"{% if zoom_mode == 'none' %} tabindex="-1" aria-disabled="true"{% endif %} aria-label="{{ 'View photo' | t }} {{ forloop.index }}">
+          <img src="{% if forloop.first %}{{ image | image_url: width: 1200 | escape }}{% else %}{{ image | image_url: width: 700 | escape }}{% endif %}" alt="{{ image.alt | default: product.title | escape }}" {% unless forloop.first %}loading="lazy"{% endunless %} width="800" height="600">
+        </button>
+      {%- else -%}
+        <div class="tour-gallery__tile">{{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+      {%- endfor -%}
+    </div>
+    {%- if photo_count > 1 -%}
+      <span class="tour-gallery__counter badge tabular-nums" aria-hidden="true"><span data-booking-counter>1</span> / {{ photo_count }}</span>
+      {%- if zoom_mode != 'none' -%}
+        <button type="button" class="tour-gallery__all button button--sm button--overlay" data-booking-tile="0" data-gallery-zoom-btn>
+          <span class="icon icon--sm">{% icon 'image' %}</span>{{ 'See all photos' | t }} ({{ photo_count }})
+        </button>
+      {%- endif -%}
+    {%- endif -%}
+    <script type="application/json" data-gallery-images>[{% for image in product.images %}{"src":{{ image | image_url: width: 1600 | json }},"thumb":{{ image | image_url: width: 200 | json }},"alt":{{ image.alt | default: product.title | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+  </product-gallery>
+
+  <div class="tour__columns">
+    <div class="tour__main">
+      <nav class="tour-tabs" aria-label="{{ 'Tour contents' | t }}" data-booking-tabs>
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'description' -%}
+            <a class="tour-tabs__link" href="#tour-overview" aria-current="true">{{ block.settings.heading | default: 'Overview' | t | escape }}</a>
+            {%- for part in parts offset: 1 -%}
+              {%- assign part_split = part | split: '</h2>' -%}
+              {%- assign part_title = part_split[0] | prepend: '<h2' | strip_html | strip -%}
+              <a class="tour-tabs__link" href="#tour-part-{{ forloop.index }}">{{ part_title }}</a>
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if rating_count > 0 -%}<a class="tour-tabs__link" href="#ProductReviews">{{ 'Reviews' | t }}</a>{%- endif -%}
+      </nav>
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'description' -%}
+            <div class="tour__blocks" {{ block.shopify_attributes }}>
+              <section class="tour-part" id="tour-overview">
+                <h2 class="h3">{{ block.settings.heading | default: 'Overview' | t | escape }}</h2>
+                <div class="rte">{{ parts[0] }}</div>
+              </section>
+              {%- for part in parts offset: 1 -%}
+                {%- assign part_split = part | split: '</h2>' -%}
+                {%- assign part_title = part_split[0] | prepend: '<h2' | strip_html | strip -%}
+                {%- assign part_body = part_split[1] -%}
+                {%- assign part_kind = 'text' -%}
+                {%- if part_body contains '<h3' -%}{%- assign part_kind = 'timeline' -%}{%- elsif part_body contains '<h4' -%}{%- assign part_kind = 'lists' -%}{%- endif -%}
+                {%- if block.settings.collapsible -%}
+                  <details class="tour-part" id="tour-part-{{ forloop.index }}" open>
+                    <summary class="tour-part__summary"><h2 class="h3">{{ part_title }}</h2><span class="icon">{% icon 'chevron-down' %}</span></summary>
+                    <div class="tour-part__body tour-part__body--{{ part_kind }} rte">{{ part_body }}</div>
+                  </details>
+                {%- else -%}
+                  <section class="tour-part" id="tour-part-{{ forloop.index }}">
+                    <h2 class="h3">{{ part_title }}</h2>
+                    <div class="tour-part__body tour-part__body--{{ part_kind }} rte">{{ part_body }}</div>
+                  </section>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- when 'specs' -%}
+            {%- assign specs = product.metafields.custom.specs.value | default: product.metafields.custom.specs -%}
+            {%- if specs != blank -%}
+              <section class="tour-part" {{ block.shopify_attributes }}>
+                <h2 class="h3">{{ block.settings.heading | default: 'Specifications' | t | escape }}</h2>
+                <dl class="tour-specs">
+                  {%- for spec in specs -%}
+                    {%- assign spec_label = spec.label | default: spec.name | default: spec.key -%}
+                    {%- assign spec_value = spec.value | default: spec.val -%}
+                    {%- if spec_label != blank or spec_value != blank -%}
+                      <div class="tour-specs__row"><dt class="muted">{{ spec_label | escape }}</dt><dd>{{ spec_value | escape }}</dd></div>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </dl>
+              </section>
+            {%- endif -%}
+          {%- when 'faq' -%}
+            {%- assign faq_list = product.metafields.custom.faq.value | default: product.metafields.custom.faq -%}
+            {%- if faq_list != blank -%}
+              <section class="tour-part" {{ block.shopify_attributes }}>
+                <h2 class="h3">{{ 'Frequently asked questions' | t }}</h2>
+                <div>
+                  {%- for item in faq_list -%}
+                    <details>
+                      <summary class="accordion__summary"><span>{{ item.question | default: item.q | default: item.title | escape }}</span><span class="icon">{% icon 'chevron-down' %}</span></summary>
+                      <div class="rte muted">{{ item.answer | default: item.a | default: item.content }}</div>
+                    </details>
+                  {%- endfor -%}
+                </div>
+              </section>
+            {%- endif -%}
+          {%- when 'collapsible_tab' -%}
+            <details class="tour-part" {% if block.settings.open_by_default %}open{% endif %} {{ block.shopify_attributes }}>
+              <summary class="accordion__summary">
+                <span class="cluster">
+                  {%- if block.settings.icon != 'none' and block.settings.icon != blank -%}<span class="icon icon--sm">{% icon block.settings.icon %}</span>{%- endif -%}
+                  {{ block.settings.heading | t | escape }}
+                </span>
+                <span class="icon">{% icon 'chevron-down' %}</span>
+              </summary>
+              <div class="rte">{{ block.settings.content }}</div>
+            </details>
+          {%- when 'popup' -%}
+            {%- assign modal_id = 'ProductPopup-' | append: section.id | append: '-' | append: block.id -%}
+            {%- assign popup_label = block.settings.text | t -%}
+            {%- assign popup_heading = block.settings.heading | t -%}
+            <div {{ block.shopify_attributes }}>
+              <button type="button" class="button button--sm button--outline" data-modal-open="{{ modal_id | escape }}">{{ popup_label | escape }}</button>
+              <ui-modal id="{{ modal_id | escape }}" class="modal" data-overlay="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="{{ popup_heading | escape }}">
+                <div class="modal__overlay" data-close-overlay></div>
+                <div class="modal__panel stack" data-overlay-panel>
+                  <div class="tour__modal-head">
+                    <h2 class="h4">{{ popup_heading | escape }}</h2>
+                    <button type="button" class="icon-button icon-button--sm" data-close-overlay aria-label="{{ 'Close' | t }}"><span class="icon icon--sm">{% icon 'close' %}</span></button>
+                  </div>
+                  <div class="rte">{{ block.settings.content }}</div>
+                </div>
+              </ui-modal>
+            </div>
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}
+              <p class="tour__fact" {{ block.shopify_attributes }}>
+                {%- if block.settings.icon != 'none' and block.settings.icon != blank -%}<span class="icon icon--sm">{% icon block.settings.icon %}</span>{%- endif -%}
+                {{ block.settings.text | t | escape }}
+              </p>
+            {%- endif -%}
+          {%- when 'tags' -%}
+            {%- if product.tags.size > 0 -%}
+              <div class="cluster" {{ block.shopify_attributes }}>
+                {%- for tag in product.tags -%}
+                  <a class="chip" href="{{ routes.search_url | default: '/search' | escape }}?q={{ tag | url_encode }}">{{ tag | escape }}</a>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          {%- when 'complementary' -%}
+            {%- assign cross_sell = product.metafields.custom.cross_sell.value | default: product.metafields.custom.cross_sell | default: recommendations.products -%}
+            {%- if cross_sell.size > 0 -%}
+              <section class="tour-part" {{ block.shopify_attributes }}>
+                <h2 class="h3">{{ block.settings.heading | default: 'Pairs well with' | t | escape }}</h2>
+                <ul class="tour-pairs">
+                  {%- for rel in cross_sell limit: 3 -%}
+                    {%- assign rel_variant = rel.selected_or_first_available_variant | default: rel.variants.first -%}
+                    <li class="tour-pairs__item">
+                      {%- if rel.featured_image -%}<img class="tour-pairs__image" src="{{ rel.featured_image | image_url: width: 200 | escape }}" alt="" loading="lazy" width="80" height="80">{%- endif -%}
+                      <div class="tour-pairs__info">
+                        <a href="{{ rel.url | escape }}">{{ rel.title | escape }}</a>
+                        <span class="muted tabular-nums">{{ 'From' | t }} {{ rel.price | money }}</span>
+                      </div>
+                      {%- if rel.available -%}
+                        <button type="button" class="icon-button icon-button--sm icon-button--outline" data-quick-add="{{ rel_variant.id | escape }}" aria-label="{{ 'Add to my bookings' | t }}"><span class="icon icon--sm">{% icon 'plus' %}</span></button>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </section>
+            {%- endif -%}
+          {%- when 'custom_liquid' -%}
+            <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+
+    <aside class="tour__aside">
+      <div class="booking" id="Booking-{{ section.id }}" data-booking data-needs-date="{{ needs_date }}" data-checkout-url="/checkout"
+        data-msg-date="{{ 'Please choose a departure date' | t }}" data-msg-travellers="{{ 'Add at least one traveller' | t }}"
+        data-msg-error="{{ 'Could not book this tour. Please try again.' | t }}" data-msg-left="{{ 'seats left' | t }}">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'price' -%}
+              <div class="booking__price" {{ block.shopify_attributes }}>
+                <p class="booking__amount tabular-nums">
+                  <span>{{ 'From' | t }}</span>
+                  <strong data-pdp-price>{{ product.price | money }}</strong>
+                  <s class="muted" data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{% if product.compare_at_price > product.price %}{{ product.compare_at_price | money }}{% endif %}</s>
+                  <span class="muted">{{ '/ person' | t }}</span>
+                </p>
+                {%- if flash and product.flashSaleEndTime != blank -%}
+                  <p class="booking__note">{{ 'Early price ends in' | t }} <strong class="tabular-nums" data-flash-countdown="{{ product.flashSaleEndTime | escape }}"></strong></p>
+                  {%- if product.flashSaleItem.quantityLimit > 0 -%}
+                    <p class="booking__note">{{ product.flashSaleItem.soldQuantity | default: 0 }} / {{ product.flashSaleItem.quantityLimit }} {{ 'early seats taken' | t }}</p>
+                  {%- endif -%}
+                {%- endif -%}
+                {%- if block.settings.show_tax_note -%}<p class="booking__note">{{ 'Taxes and surcharges are shown at checkout.' | t }}</p>{%- endif -%}
+              </div>
+
+            {%- when 'variant_picker' -%}
+              {%- if date_option -%}
+                <variant-picker class="booking__dates" {{ block.shopify_attributes }}>
+                  <fieldset data-option-group data-booking-dates>
+                    <legend class="booking__legend">{% if type_option %}{{ 'Departure date' | t }}{% else %}{{ date_option.name | escape }}{% endif %}</legend>
+                    <div class="booking__date-grid">
+                      {%- for value in date_option.values -%}
+                        {%- assign date_value = value.value | default: value -%}
+                        {%- assign date_open = false -%}
+                        {%- assign date_seats = nil -%}
+                        {%- for v in product.variants -%}
+                          {%- assign v_date = v.options[0] | default: v.option1 -%}
+                          {%- if v_date == date_value -%}
+                            {%- if date_seats == nil -%}{%- assign date_seats = v.inventory_quantity | default: v.stock -%}{%- endif -%}
+                            {%- if v.available -%}{%- assign date_open = true -%}{%- endif -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                        <label class="booking-date">
+                          <input class="sr-only" type="radio" name="departure-{{ section.id }}" value="{{ date_value | escape }}" data-booking-date {% unless date_open %}disabled{% endunless %}{% if date_open and needs_date == false %} checked{% endif %}>
+                          <span class="booking-date__body">
+                            <strong class="tabular-nums">{{ date_value | escape }}</strong>
+                            <small class="booking-date__seats{% if date_seats and date_seats <= 8 %} booking-date__seats--low{% endif %}">
+                              {%- unless date_open -%}{{ 'Sold out' | t }}{%- elsif date_seats and date_seats > 0 -%}{{ date_seats }} {{ 'seats left' | t }}{%- else -%}{{ 'Seats available' | t }}{%- endunless -%}
+                            </small>
+                          </span>
+                        </label>
+                      {%- endfor -%}
+                    </div>
+                  </fieldset>
+                  {%- unless has_inventory_block -%}
+                    <p class="booking__stock" data-pdp-stock data-stock-state="{% if bookable %}in{% else %}out{% endif %}" data-low-threshold="8" data-low-label="{{ 'Seats left:' | t }}" data-instock-label="{{ 'Seats available' | t }}" data-soldout-label="{{ 'Sold out' | t }}">{% unless bookable %}{{ 'Sold out' | t }}{% endunless %}</p>
+                  {%- endunless -%}
+                  <script type="application/json">{{ product.variants | json }}</script>
+                </variant-picker>
+              {%- endif -%}
+
+            {%- when 'inventory' -%}
+              <p class="booking__stock" data-pdp-stock data-stock-state="{% if bookable %}in{% else %}out{% endif %}" data-low-threshold="8" data-low-label="{{ 'Seats left:' | t }}" data-instock-label="{{ 'Seats available' | t }}" data-soldout-label="{{ 'Sold out' | t }}" {{ block.shopify_attributes }}>{% if bookable %}{{ 'Seats available' | t }}{% else %}{{ 'Sold out' | t }}{% endif %}</p>
+
+            {%- when 'quantity_selector' -%}
+              {%- if bookable -%}
+                <div class="booking__travellers" {{ block.shopify_attributes }}>
+                  <p class="booking__legend">{{ 'Travellers' | t }}</p>
+                  {%- if type_option -%}
+                    {%- for value in type_option.values -%}
+                      {%- assign type_value = value.value | default: value -%}
+                      {%- assign type_price = nil -%}
+                      {%- for v in product.variants -%}
+                        {%- assign v_type = v.options[1] | default: v.option2 -%}
+                        {%- if v_type == type_value -%}
+                          {%- if type_price == nil or v.price < type_price -%}{%- assign type_price = v.price -%}{%- endif -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                      <div class="booking-row" data-booking-row="{{ type_value | escape }}">
+                        <div class="booking-row__label"><span>{{ type_value | escape }}</span><small class="muted tabular-nums" data-booking-row-price>{{ type_price | money }}</small></div>
+                        <quantity-input>
+                          <button type="button" data-qty-step="-1" aria-label="{{ 'Remove one traveller' | t }}"><span class="icon icon--sm">{% icon 'minus' %}</span></button>
+                          <input type="number" inputmode="numeric" data-booking-qty name="{% if forloop.first %}quantity{% else %}travellers_{{ forloop.index }}{% endif %}" value="{% if forloop.first %}1{% else %}0{% endif %}" min="{% if forloop.first %}1{% else %}0{% endif %}" form="{{ product_form_id | escape }}" aria-label="{{ type_value | escape }}">
+                          <button type="button" data-qty-step="1" aria-label="{{ 'Add one traveller' | t }}"><span class="icon icon--sm">{% icon 'plus' %}</span></button>
+                        </quantity-input>
+                      </div>
+                    {%- endfor -%}
+                  {%- else -%}
+                    <div class="booking-row" data-booking-row="">
+                      <div class="booking-row__label"><span>{{ 'Travellers' | t }}</span><small class="muted tabular-nums" data-booking-row-price>{{ product.price | money }}</small></div>
+                      <quantity-input>
+                        <button type="button" data-qty-step="-1" aria-label="{{ 'Remove one traveller' | t }}"><span class="icon icon--sm">{% icon 'minus' %}</span></button>
+                        <input type="number" inputmode="numeric" data-booking-qty name="quantity" value="1" min="1" form="{{ product_form_id | escape }}" aria-label="{{ 'Travellers' | t }}">
+                        <button type="button" data-qty-step="1" aria-label="{{ 'Add one traveller' | t }}"><span class="icon icon--sm">{% icon 'plus' %}</span></button>
+                      </quantity-input>
+                    </div>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+            {%- when 'buy_buttons' -%}
+              <div class="booking__buy" {{ block.shopify_attributes }}>
+                {%- assign gift_offers = product.metafields.custom.giftproduct.value | default: product.metafields.custom.giftproduct -%}
+                {%- if gift_offers != blank -%}
+                  <p class="booking__note">
+                    <span class="icon icon--sm">{% icon 'ticket' %}</span>{{ 'Booking includes a gift:' | t }}
+                    {%- for offer in gift_offers limit: 3 %} {{ offer.title | default: offer.name | default: offer | escape }}{% endfor -%}
+                  </p>
+                {%- endif -%}
+                {%- if bookable -%}
+                  <p class="booking__total"><span>{{ 'Total' | t }}</span><strong class="tabular-nums" data-booking-total data-empty="{{ 'Pick a date' | t }}">{{ 'Pick a date' | t }}</strong></p>
+                {%- endif -%}
+                <p class="booking__error" role="alert" data-booking-error hidden></p>
+                <product-form>
+                  <form id="{{ product_form_id | escape }}" method="post" action="/cart/add" data-booking-form>
+                    <input type="hidden" name="id" value="{{ selected.id | escape }}">
+                    <button type="submit" class="button button--lg button--full" data-booking-submit data-add-text="{{ 'Book this tour' | t }}" data-soldout-text="{{ 'Sold out' | t }}" {% unless bookable %}disabled{% endunless %}>{% if bookable %}{{ 'Book this tour' | t }}{% else %}{{ 'Sold out' | t }}{% endif %}</button>
+                  </form>
+                </product-form>
+                {%- assign terms_url = '/pages/returns' -%}
+                {%- if parts.size > 1 -%}{%- assign last_part = parts.size | minus: 1 -%}{%- assign terms_url = '#tour-part-' | append: last_part -%}{%- endif -%}
+                <p class="booking__note">{{ 'You pay at checkout.' | t }} <a class="link" href="{{ terms_url | escape }}">{{ 'Cancellation terms' | t }}</a></p>
+
+                {%- if block.settings.show_stock_notify -%}
+                  {%- assign gone_id = nil -%}
+                  {%- capture gone_options -%}
+                    {%- for v in product.variants -%}
+                      {%- assign v_type = v.options[1] | default: v.option2 -%}
+                      {%- if v.available == false -%}
+                        {%- assign is_adult = true -%}
+                        {%- if type_option -%}
+                          {%- assign first_type = type_option.values[0].value | default: type_option.values[0] -%}
+                          {%- if v_type != first_type -%}{%- assign is_adult = false -%}{%- endif -%}
+                        {%- endif -%}
+                        {%- if is_adult -%}
+                          {%- assign gone_id = gone_id | default: v.id -%}
+                          <option value="{{ v.id | escape }}">{{ v.options[0] | default: v.title | escape }}</option>
+                        {%- endif -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endcapture -%}
+                  {%- if gone_id or bookable == false -%}
+                    <details class="booking__notify" {% unless bookable %}open{% endunless %}>
+                      <summary class="accordion__summary"><span>{{ 'Notify me when seats open' | t }}</span><span class="icon icon--sm">{% icon 'chevron-down' %}</span></summary>
+                      <div class="stack stack--component">
+                        {%- if gone_id and date_option -%}
+                          <label class="field"><span class="field__label">{{ 'Sold-out departure' | t }}</span><select class="field__input" data-native-select data-booking-gone>{{ gone_options }}</select></label>
+                        {%- endif -%}
+                        <stock-notify data-product-id="{{ product.id | escape }}" data-variant-id="{{ gone_id | default: selected.id | escape }}">
+                          <form class="booking__notify-form" data-stock-notify-form>
+                            <input type="email" class="field__input" required autocomplete="email" placeholder="{{ 'Your email' | t }}" aria-label="{{ 'Your email' | t }}" data-stock-email>
+                            <button type="submit" class="button button--outline" data-stock-submit>{{ 'Notify me' | t }}</button>
+                          </form>
+                          <p class="booking__note" role="status" data-stock-status hidden></p>
+                        </stock-notify>
+                      </div>
+                    </details>
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+        <script type="application/json" data-booking-data>{{ product.variants | json }}</script>
+      </div>
+    </aside>
+  </div>
+</div>
+{% render 'product-zoom-modal' %}
+
+{% schema %}
+{
+  "name": "Product details",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_info",
+      "label": "Sticky product summary",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_zoom",
+      "label": "Image zoom",
+      "options": [
+        {
+          "value": "lightbox",
+          "label": "Open lightbox on click"
+        },
+        {
+          "value": "hover",
+          "label": "Click / Hover inline magnifier"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "lightbox"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "vendor",
+      "name": "Brand / Vendor",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_label",
+          "label": "Show label",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Categories & collections",
+      "settings": []
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_vendor",
+          "label": "Show inline vendor",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Product rating",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_zero_rating",
+          "label": "Show when 0 reviews",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_tax_note",
+          "label": "Show tax & shipping note",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "sku",
+      "name": "SKU & Barcode",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_when_empty",
+          "label": "Show placeholder when empty",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "inventory",
+      "name": "Inventory status",
+      "settings": []
+    },
+    {
+      "type": "short_description",
+      "name": "Short description",
+      "settings": []
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "settings": []
+    },
+    {
+      "type": "quantity_selector",
+      "name": "Quantity selector",
+      "settings": []
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons & wishlist",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_wishlist",
+          "label": "Show wishlist button",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_stock_notify",
+          "label": "Show back-in-stock form when sold out",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Product details"
+        },
+        {
+          "type": "checkbox",
+          "id": "collapsible",
+          "label": "Collapsible accordion",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "specs",
+      "name": "Specifications table",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Specifications"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Product FAQ metafields",
+      "settings": []
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "Collapsible row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Shipping and delivery"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Shipping truck"
+            },
+            {
+              "value": "shield-check",
+              "label": "Warranty"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check"
+            }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Ships within 24 hours with 30-day return coverage.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "popup",
+      "name": "Pop-up modal",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Link label",
+          "default": "Size guide"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Size guide"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Add sizing chart or measurement instructions here.</p>"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text row",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "shield-check",
+              "label": "Shield"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check"
+            }
+          ],
+          "default": "check-circle"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Dispatched within 24 business hours."
+        }
+      ]
+    },
+    {
+      "type": "tags",
+      "name": "Product tags",
+      "settings": []
+    },
+    {
+      "type": "complementary",
+      "name": "Complementary products",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Pairs well with"
+        }
+      ]
+    },
+    {
+      "type": "share",
+      "name": "Share",
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "Label",
+          "default": "Share link"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product details",
+      "settings": {
+        "enable_sticky_info": true,
+        "image_zoom": "lightbox"
+      }
+    }
+  ]
+}
+{% endschema %}

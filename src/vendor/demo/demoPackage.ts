@@ -70,6 +70,8 @@ export interface DemoProduct {
   collections: string[];
   /** Flat custom-record data of the product (collection_ids excluded). */
   flat: Record<string, unknown>;
+  /** Terms of shop-defined taxonomies: { <taxonomy slug>: [term slug] }. */
+  taxonomies?: Record<string, string[]>;
 }
 export interface DemoCategory {
   type: string;
@@ -93,12 +95,22 @@ export interface DemoPost {
   status: string;
   layout: string | null;
   categories: string[];
+  /** Terms of shop-defined taxonomies: { <taxonomy slug>: [term slug] }. */
+  taxonomies?: Record<string, string[]>;
+}
+/** A shop-defined taxonomy. Its terms are categories whose `type` is this slug. */
+export interface DemoTaxonomy {
+  slug: string;
+  name: string;
+  objectType: "product" | "post";
+  relation: "one" | "many";
 }
 export interface DemoRecord {
   entityId: string;
   data: Record<string, unknown>;
 }
 export interface DemoContent {
+  taxonomies?: DemoTaxonomy[];
   categories: DemoCategory[];
   products: DemoProduct[];
   posts: DemoPost[];
@@ -152,6 +164,7 @@ export function translatablePaths(kind: string, entity: any): string[] {
   } else if (BOOKING_RESOURCE_OBJECTS.some((o) => kind === `record:${o}`)) {
     add("data.name", entity.data?.name);
     add("data.description", entity.data?.description);
+    add("data.chapter", entity.data?.chapter);
   } else if (kind === "record:product_reviews") {
     add("data.comment", entity.data?.comment);
     add("data.title", entity.data?.title);
@@ -243,6 +256,7 @@ function buildLoaded(read: (rel: string) => Buffer | null, names: string[]): Loa
   if (!manifest) throw new Error("demo package has no manifest.json");
   if (manifest.version !== DEMO_PACKAGE_VERSION) throw new Error(`Unsupported demo package version ${manifest.version}`);
   const content: DemoContent = {
+    taxonomies: json("content/taxonomies.json", []),
     categories: json("content/categories.json", EMPTY_CONTENT.categories),
     products: json("content/products.json", EMPTY_CONTENT.products),
     posts: json("content/posts.json", EMPTY_CONTENT.posts),
