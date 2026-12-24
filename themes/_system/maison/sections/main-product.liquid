@@ -96,7 +96,7 @@
             {%- if product.reviews.size > 0 or block.settings.show_zero_rating -%}
             <p class="stars" {{ block.shopify_attributes }}>
               {%- for i in (1..5) -%}{% render 'icon', name: 'star' %}{%- endfor -%}
-              <span>{{ product.avgRating | default: 0 }} · {{ product.metafields.reviews.rating_count | default: product.reviews.size }} reviews</span>
+              <span>{{ product.avgRating | default: 0 }} · {{ product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size }} reviews</span>
             </p>
             {%- endif -%}
           {%- when 'price' -%}

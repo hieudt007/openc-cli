@@ -7,12 +7,12 @@
   assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
   assign product_form_id = 'ProductForm-' | append: section.id
   assign main_media = current_variant.featured_image | default: product.featured_image
-  assign rating_val = product.metafields.reviews.rating.value | default: product.avgRating
-  assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size | default: 0
+  assign rating_val = product.avgRating | default: product.metafields.reviews.rating.value.rating
+  assign rating_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size | default: 0
   assign specs_list = product.metafields.custom.specs.value | default: product.metafields.custom.specs
   assign faq_list = product.metafields.custom.faq.value | default: product.metafields.custom.faq
   assign gift_offers = product.metafields.custom.giftproduct.value | default: product.metafields.custom.giftproduct
-  assign cross_sell = product.metafields.custom.cross_sell | default: recommendations.products
+  assign cross_sell = product.metafields.custom.cross_sell.value | default: recommendations.products
   assign share_url = product.url | default: request.path
   assign zoom_mode = section.settings.image_zoom | default: 'lightbox'
   assign allergens = product.metafields.custom.allergens.value | default: product.metafields.custom.allergens

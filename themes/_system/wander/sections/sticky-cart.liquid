@@ -44,8 +44,8 @@
       assign multi = true
     endif
   endunless
-  assign rating_value = product.avgRating | default: product.metafields.reviews.rating.value
-  assign rating_count = product.reviews.size | default: product.metafields.reviews.rating_count | default: 0
+  assign rating_value = product.avgRating | default: product.metafields.reviews.rating.value.rating
+  assign rating_count = product.reviews.size | default: product.reviewCount | default: product.metafields.reviews.rating_count | default: 0
 -%}
 <div class="sticky-book{% if section.settings.show_on_mobile %} sticky-book--phone{% else %} sticky-book--no-phone{% endif %}{% unless section.settings.show_on_desktop %} sticky-book--no-desktop{% endunless %}" data-sticky-cart data-always-visible="{{ section.settings.always_visible }}" data-product-id="{{ product.id | escape }}" data-reveal-override="none" data-button-hover-override="" aria-hidden="true">
   <div class="container sticky-book__row">

@@ -41,10 +41,10 @@
         <div class="sticky-cart__text">
           <p class="sticky-cart__title">{{ product.title | downcase | escape }}</p>
           {%- if section.settings.show_rating -%}
-            {%- assign sticky_rating = product.metafields.reviews.rating.value | default: product.avgRating -%}
+            {%- assign sticky_rating = product.avgRating | default: product.metafields.reviews.rating.value.rating -%}
             {%- if sticky_rating > 0 -%}
               <p class="sticky-cart__rating"><span class="stars" aria-hidden="true">{% icon 'star' %}</span>
-                {{ sticky_rating }} ({{ product.metafields.reviews.rating_count | default: product.reviews.size }})</p>
+                {{ sticky_rating }} ({{ product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size }})</p>
             {%- endif -%}
           {%- endif -%}
         </div>

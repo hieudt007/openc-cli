@@ -124,8 +124,8 @@
                 <h1 class="pn-pdp__title">{{ product.title | escape }}</h1>
                 {%- if product.type != blank -%}<p class="pn-pdp__type">{{ product.type | escape }}</p>{%- endif -%}
               {%- when 'rating' -%}
-                {%- assign rating_value = product.metafields.reviews.rating.value | default: product.avgRating -%}
-                {%- assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size -%}
+                {%- assign rating_value = product.avgRating | default: product.metafields.reviews.rating.value.rating -%}
+                {%- assign rating_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size -%}
                 {%- if rating_value > 0 or block.settings.show_zero_rating -%}
                   <p class="pn-pdp__rating">
                     <span class="stars" aria-hidden="true">{%- assign rating_rounded = rating_value | round -%}{%- for i in (1..5) -%}<span{% if i > rating_rounded %} class="is-off"{% endif %}>{% icon 'star' %}</span>{%- endfor -%}</span>

@@ -104,8 +104,8 @@
             </div>
 
           {%- when 'rating' -%}
-            {%- assign rating_val = product.metafields.reviews.rating.value | default: product.avgRating -%}
-            {%- assign rating_cnt = product.metafields.reviews.rating_count | default: product.reviews.size -%}
+            {%- assign rating_val = product.avgRating | default: product.metafields.reviews.rating.value.rating -%}
+            {%- assign rating_cnt = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size -%}
             {%- if rating_val > 0 or block.settings.show_zero_rating -%}
               <div class="t-pdp__rating" {{ block.shopify_attributes }}>
                 <span>★ {{ rating_val | default: 0 }}</span>
@@ -302,7 +302,7 @@
             {%- endif -%}
 
           {%- when 'complementary' -%}
-            {%- assign cross = product.metafields.custom.cross_sell | default: recommendations.products -%}
+            {%- assign cross = product.metafields.custom.cross_sell.value | default: recommendations.products -%}
             {%- assign gift_handle = product.metafields.custom.giftproduct.value | default: product.metafields.custom.giftproduct -%}
             {%- assign gift_label = gift_handle.title | default: gift_handle -%}
             {%- if cross.size > 0 or gift_label != blank -%}

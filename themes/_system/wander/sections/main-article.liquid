@@ -1,7 +1,7 @@
 {{ 'sections/main-article.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign published = article.published_at | default: article.metafields.custom.published_at
-  assign author = article.author | default: article.metafields.custom.author
+  assign published = article.published_at
+  assign author = article.author
   assign image = article.image | default: article.cover_image
   assign content = article.content | default: article.body
   assign faq_list = article.metafields.custom.faq.value | default: article.metafields.custom.faq

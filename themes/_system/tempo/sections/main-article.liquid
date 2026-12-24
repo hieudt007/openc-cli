@@ -29,7 +29,7 @@
 {% endcomment %}
 {{ 'sections/main-article.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign author_initial = article.author | default: article.metafields.custom.author | default: 'T' | slice: 0
+  assign author_initial = article.author | default: 'T' | slice: 0
   assign cat_limit = 4
   assign img = article.image
   assign img_src = ''
@@ -56,7 +56,7 @@
       {%- endif -%}
       <h1 class="tempo-article__title">{{ article.title }}</h1>
       {%- if section.settings.show_date -%}
-        <p class="tempo-article__meta">{{ article.published_at | default: article.metafields.custom.published_at | date: '%d %b %Y' }}</p>
+        <p class="tempo-article__meta">{{ article.published_at | date: '%d %b %Y' }}</p>
       {%- endif -%}
       {%- if img_src != '' -%}
         <figure class="tempo-article__media" data-banner-media="">
@@ -88,9 +88,9 @@
             <h1 class="tempo-article__title">{{ article.title }}</h1>
             <p class="tempo-article__meta">
               {%- if block.settings.show_date or section.settings.show_date -%}
-                <span>{{ article.published_at | default: article.metafields.custom.published_at | date: '%d %b %Y' }}</span>
+                <span>{{ article.published_at | date: '%d %b %Y' }}</span>
               {%- endif -%}
-              {%- assign article_author = article.author | default: article.metafields.custom.author -%}
+              {%- assign article_author = article.author -%}
               {%- if block.settings.show_author and article_author != blank -%}
                 <span>By {{ article_author }}</span>
               {%- endif -%}
@@ -121,14 +121,14 @@
             </div>
           {%- endif -%}
         {%- when 'author' -%}
-          {%- assign article_author = article.author | default: article.metafields.custom.author -%}
+          {%- assign article_author = article.author -%}
           {%- if article_author != blank -%}
             <div class="tempo-article__author" {{ block.shopify_attributes }}>
               <span class="tempo-article__avatar" aria-hidden="true">{{ author_initial }}</span>
               <p>
                 <span class="tempo-article__author-label">{{ block.settings.label | default: 'Written by' }}</span>
                 <strong>{{ article_author }}</strong>
-                {%- if block.settings.show_date -%}<span class="tempo-article__author-date">{{ article.published_at | default: article.metafields.custom.published_at | date: '%d %b %Y' }}</span>{%- endif -%}
+                {%- if block.settings.show_date -%}<span class="tempo-article__author-date">{{ article.published_at | date: '%d %b %Y' }}</span>{%- endif -%}
               </p>
             </div>
           {%- endif -%}

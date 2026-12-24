@@ -54,7 +54,7 @@
           <a class="tempo-blog__media" href="{{ article.url }}" data-card-media="" aria-label="{{ article.title | escape }}">
             {%- if img_src != '' -%}<img src="{{ img_src }}" alt="{{ article.title | escape }}" loading="lazy">{%- endif -%}
           </a>
-          {%- assign pub_date = article.published_at | default: article.metafields.custom.published_at -%}
+          {%- assign pub_date = article.published_at -%}
           <p class="tempo-blog__meta">
             {%- if pub_date != blank -%}<time datetime="{{ pub_date }}">{{ pub_date | date: '%d %b %Y' }}</time>{%- endif -%}
             {%- if article.categories.size > 0 -%}<span class="tempo-blog__cat">{{ article.categories.first.title | default: article.categories.first }}</span>{%- endif -%}

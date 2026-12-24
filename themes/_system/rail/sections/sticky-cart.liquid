@@ -39,8 +39,8 @@
   if product.has_only_default_variant or product.variants.size == 1
     assign needs_choice = false
   endif
-  assign rating = product.metafields.reviews.rating.value | default: product.avgRating
-  assign count = product.metafields.reviews.rating_count | default: product.reviews.size
+  assign rating = product.avgRating | default: product.metafields.reviews.rating.value.rating
+  assign count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size
   assign v_img = current_variant.featured_image | default: product.featured_image
   assign screens = ''
   if section.settings.show_on_desktop

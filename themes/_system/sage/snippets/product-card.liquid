@@ -99,8 +99,8 @@
       </div>
     {%- endif -%}
 
-    {%- assign card_rating = product.metafields.reviews.rating.value | default: product.avgRating -%}
-    {%- assign card_rev_count = product.metafields.reviews.rating_count | default: product.reviewCount | default: 0 -%}
+    {%- assign card_rating = product.avgRating | default: product.metafields.reviews.rating.value.rating -%}
+    {%- assign card_rev_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviewCount | default: 0 -%}
     {%- if card_rating != blank and card_rating > 0 -%}
       <div class="card__rating" data-card-rating>
         <span class="icon card__rating-star">{% icon 'star' %}</span>

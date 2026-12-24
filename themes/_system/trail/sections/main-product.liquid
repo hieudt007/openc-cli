@@ -62,8 +62,8 @@
 {%- assign tour_highlights = mf.highlights.value | default: mf.highlights -%}
 {%- assign tour_included = mf.included.value | default: mf.included -%}
 {%- assign tour_excluded = mf.excluded.value | default: mf.excluded -%}
-{%- assign rating_value = product.metafields.reviews.rating.value | default: product.avgRating -%}
-{%- assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size -%}
+{%- assign rating_value = product.avgRating | default: product.metafields.reviews.rating.value.rating -%}
+{%- assign rating_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size -%}
 {%- assign zoom_mode = section.settings.image_zoom -%}
 {%- assign main_media = product.featured_image -%}
 {%- assign has_description = false -%}
@@ -291,7 +291,7 @@
             {%- when 'tags' -%}
               {%- if product.tags.size > 0 -%}<div class="cluster" {{ block.shopify_attributes }}>{%- for tag in product.tags -%}<a class="badge" href="{{ routes.search_url | escape }}?q={{ tag | url_encode }}">{{ tag | escape }}</a>{%- endfor -%}</div>{%- endif -%}
             {%- when 'complementary' -%}
-              {%- assign cross = product.metafields.custom.cross_sell.value | default: product.metafields.custom.cross_sell -%}
+              {%- assign cross = product.metafields.custom.cross_sell.value | default: product.metafields.custom.cross_sell.value -%}
               {%- if cross == blank -%}{%- assign cross = recommendations.products -%}{%- endif -%}
               {%- if cross != blank -%}
                 <section class="pdp__block" {{ block.shopify_attributes }}><h2 class="h3">{{ block.settings.heading | t | escape }}</h2>

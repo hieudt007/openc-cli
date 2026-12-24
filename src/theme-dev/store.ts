@@ -646,13 +646,20 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     throw err;
   }
 
-  /** Nested metafields drop for one owner: { namespace: { key: parsed value } }. */
+  /** Nested metafields drop for one owner: { namespace: { key: { value } } }. */
   const getMetafields = (ownerType: string, ownerSlug: string): Record<string, Record<string, unknown>> => {
     const rows = db.prepare(`SELECT namespace, key, value_json FROM metafields WHERE owner_type = ? AND owner_slug = ?`).all(ownerType, ownerSlug) as Array<Record<string, unknown>>;
     const out: Record<string, Record<string, unknown>> = {};
     for (const r of rows) {
+      const parsed = parseJson(String(r.value_json ?? "null"), null);
+      if (parsed == null) continue;
+      if (Array.isArray(parsed) && parsed.length === 0) continue;
+      if (typeof parsed === "string" && parsed.trim() === "") continue;
       const ns = String(r.namespace);
-      (out[ns] ??= {})[String(r.key)] = parseJson(String(r.value_json ?? "null"), null);
+      const wrapped = (typeof parsed === "object" && !Array.isArray(parsed) && "value" in (parsed as Record<string, unknown>))
+        ? parsed
+        : { value: parsed };
+      (out[ns] ??= {})[String(r.key)] = wrapped;
     }
     return out;
   };
@@ -761,9 +768,16 @@ export function openDemoStore(options: { themeDir: string; dataDir?: string; dbP
     // Seeded values win when the demo defines the namespace itself.
     const seededMf = getMetafields("product", slug);
     const reviewsNs: Record<string, unknown> = { ...((seededMf["reviews"] as Record<string, unknown> | undefined) ?? {}) };
-    if (reviewsNs["rating"] == null) reviewsNs["rating"] = { value: Math.round(avgRating * 10) / 10 };
-    if (reviewsNs["rating_count"] == null) reviewsNs["rating_count"] = reviewCount;
-    const metafields = { ...seededMf, reviews: reviewsNs };
+    if (avgRating > 0 || reviewCount > 0) {
+      const rounded = Math.round(avgRating * 10) / 10;
+      if (reviewsNs["rating"] == null) {
+        reviewsNs["rating"] = { value: { rating: rounded, scale_min: 1, scale_max: 5 } };
+      }
+      if (reviewsNs["rating_count"] == null) {
+        reviewsNs["rating_count"] = reviewCount;
+      }
+    }
+    const metafields = Object.keys(reviewsNs).length > 0 ? { ...seededMf, reviews: reviewsNs } : seededMf;
     return {
       id: slug, slug, handle: slug, title: String(row.name), name: String(row.name), name_en: row.name_en ?? null,
       sku: row.sku ?? null, vendor: row.vendor ?? null, brand: row.brand ?? null,

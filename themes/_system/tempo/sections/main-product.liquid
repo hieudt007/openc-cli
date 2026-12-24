@@ -78,8 +78,8 @@
   endif
   assign product_form_id = 'ProductForm-' | append: section.id
   assign zoom_mode = section.settings.image_zoom | default: 'lightbox'
-  assign rating_value = product.metafields.reviews.rating.value | default: product.avgRating
-  assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size
+  assign rating_value = product.avgRating | default: product.metafields.reviews.rating.value.rating
+  assign rating_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size
   assign rating_value_num = rating_value | default: 0 | plus: 0
   assign rating_count_num = rating_count | default: 0 | plus: 0
   assign share_url = product.url | default: request.path
@@ -622,7 +622,7 @@
               </div>
             {%- endif -%}
           {%- when 'complementary' -%}
-            {%- if recommendations.products.size > 0 or product.metafields.custom.cross_sell != blank -%}
+            {%- if recommendations.products.size > 0 or product.metafields.custom.cross_sell.value != blank -%}
               <div class="tempo-pdp__complementary" {{ block.shopify_attributes }}>
                 <h2>{{ block.settings.heading }}</h2>
                 {%- for item in recommendations.products limit: 3 -%}

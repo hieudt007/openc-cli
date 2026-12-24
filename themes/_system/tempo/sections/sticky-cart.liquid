@@ -54,8 +54,8 @@
   elsif product.featured_image != blank
     assign v_img = product.featured_image
   endif
-  assign rating_value = product.metafields.reviews.rating.value | default: product.avgRating
-  assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size
+  assign rating_value = product.avgRating | default: product.metafields.reviews.rating.value.rating
+  assign rating_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size
   assign rating_round = rating_value | default: 0 | round
   assign rating_value_num = rating_value | default: 0 | plus: 0
   assign rating_count_num = rating_count | default: 0 | plus: 0

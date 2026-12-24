@@ -5,8 +5,8 @@
   assign reveal_ov = section.settings.reveal | default: 'inherit'
   assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
   assign main_media = current_variant.featured_image | default: product.featured_image
-  assign rating_val = product.metafields.reviews.rating.value | default: product.avgRating
-  assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size | default: 0
+  assign rating_val = product.avgRating | default: product.metafields.reviews.rating.value.rating
+  assign rating_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size | default: 0
   assign always_visible = false
   if section.settings.always_visible == true
     assign always_visible = true

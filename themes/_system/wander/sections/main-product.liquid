@@ -70,8 +70,8 @@
     endif
   endif
   assign parts = product.description | split: '<h2'
-  assign rating_value = product.avgRating | default: product.metafields.reviews.rating.value
-  assign rating_count = product.reviews.size | default: product.metafields.reviews.rating_count | default: 0
+  assign rating_value = product.avgRating | default: product.metafields.reviews.rating.value.rating
+  assign rating_count = product.reviews.size | default: product.reviewCount | default: product.metafields.reviews.rating_count | default: 0
   assign has_inventory_block = false
   assign bookable = false
   for v in product.variants
@@ -314,7 +314,7 @@
               </div>
             {%- endif -%}
           {%- when 'complementary' -%}
-            {%- assign cross_sell = product.metafields.custom.cross_sell.value | default: product.metafields.custom.cross_sell | default: recommendations.products -%}
+            {%- assign cross_sell = product.metafields.custom.cross_sell.value | default: product.metafields.custom.cross_sell.value | default: recommendations.products -%}
             {%- if cross_sell.size > 0 -%}
               <section class="tour-part" {{ block.shopify_attributes }}>
                 <h2 class="h3">{{ block.settings.heading | default: 'Pairs well with' | t | escape }}</h2>

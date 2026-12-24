@@ -29,8 +29,8 @@
 {{ 'sections/sticky-cart.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign sticky_variant = product.selected_or_first_available_variant | default: product.variants.first
-  assign sticky_rating = product.metafields.reviews.rating.value | default: product.avgRating
-  assign sticky_rev_count = product.metafields.reviews.rating_count | default: product.reviews.size
+  assign sticky_rating = product.avgRating | default: product.metafields.reviews.rating.value.rating
+  assign sticky_rev_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size
 -%}
 <div class="sticky-cart" data-sticky-cart data-product-id="{{ product.id | escape }}"
   data-always-visible="{{ section.settings.always_visible }}" data-visible="false" aria-hidden="true"

@@ -46,11 +46,11 @@
             <span class="price" data-sticky-price>{{ product.price | money }}</span>
           </p>
           {%- if section.settings.show_rating -%}
-            {%- assign s_rating = product.metafields.reviews.rating.value | default: product.avgRating -%}
+            {%- assign s_rating = product.avgRating | default: product.metafields.reviews.rating.value.rating -%}
             {%- if s_rating > 0 -%}
               <p class="pn-sticky__rating">
                 <span class="stars" aria-hidden="true">{%- assign s_rounded = s_rating | round -%}{%- for i in (1..5) -%}<span{% if i > s_rounded %} class="is-off"{% endif %}>{% icon 'star' %}</span>{%- endfor -%}</span>
-                <span class="tabular-nums">{{ s_rating }} ({{ product.metafields.reviews.rating_count | default: product.reviews.size }})</span>
+                <span class="tabular-nums">{{ s_rating }} ({{ product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size }})</span>
               </p>
             {%- endif -%}
           {%- endif -%}

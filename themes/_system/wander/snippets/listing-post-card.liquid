@@ -4,8 +4,8 @@
 {%- endcomment -%}
 {%- liquid
   assign image = article.image | default: article.cover_image
-  assign date = article.published_at | default: article.metafields.custom.published_at
-  assign author = article.author | default: article.metafields.custom.author
+  assign date = article.published_at
+  assign author = article.author
 -%}
 <article class="post-card" data-product-card data-hover="">
   {%- if show_image and image != blank -%}

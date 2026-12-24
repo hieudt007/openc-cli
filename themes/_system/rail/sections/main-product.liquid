@@ -67,8 +67,8 @@
   if product.has_only_default_variant or product.variants.size == 1
     assign needs_choice = false
   endif
-  assign card_rating = product.metafields.reviews.rating.value | default: product.avgRating
-  assign card_count = product.metafields.reviews.rating_count | default: product.reviews.size
+  assign card_rating = product.avgRating | default: product.metafields.reviews.rating.value.rating
+  assign card_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size
   assign has_tabs = false
   assign first_tab = ''
   for block in section.blocks
@@ -362,7 +362,7 @@
           </p>
         {%- when 'complementary' -%}
           {%- liquid
-            assign cross = product.metafields.custom.cross_sell.value | default: product.metafields.custom.cross_sell | default: recommendations.products
+            assign cross = product.metafields.custom.cross_sell.value | default: product.metafields.custom.cross_sell.value | default: recommendations.products
             assign gift = product.metafields.custom.giftproduct.value | default: product.metafields.custom.giftproduct
           -%}
           <div class="stack stack--component" {{ block.shopify_attributes }}>

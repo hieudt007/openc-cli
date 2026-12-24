@@ -285,7 +285,16 @@
       </div>
       <h2 class="pg-details__title">Product details</h2>
       <div class="pg-details__body">{{ product.description }}</div>
-      {% if product.metafields.custom.specs %}<div class="pg-details__body">{{ product.metafields.custom.specs }}</div>{% endif %}
+      {% assign specs_val = product.metafields.custom.specs.value | default: product.metafields.custom.specs %}
+      {% if specs_val != blank %}
+        <div class="pg-details__body">
+          {% if specs_val.first %}
+            {% for s in specs_val %}<p><strong>{{ s.label | default: s.key | default: s.name | escape }}:</strong> {{ s.value | default: s | escape }}</p>{% endfor %}
+          {% else %}
+            {{ specs_val }}
+          {% endif %}
+        </div>
+      {% endif %}
       <dl class="pg-details__specs">
         <div><dt>Style</dt><dd>{{ product.variants.first.sku }}</dd></div>
         {% if product.type != blank %}<div><dt>Type</dt><dd>{{ product.type | escape }}</dd></div>{% endif %}

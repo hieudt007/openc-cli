@@ -79,8 +79,8 @@
             </div>
           {%- when 'rating' -%}
             {%- liquid
-              assign rating_value = product.metafields.reviews.rating.value | default: product.avgRating
-              assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size
+              assign rating_value = product.avgRating | default: product.metafields.reviews.rating.value.rating
+              assign rating_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size
             -%}
             {%- if rating_count > 0 or block.settings.show_zero_rating -%}
               <a class="course__row course__rating tabular-nums" href="#reviews" {{ block.shopify_attributes }}>{% icon 'star' %}<strong>{{ rating_value }}</strong><span class="muted">{{ rating_count }} {{ 'reviews' | t }}</span></a>
@@ -236,7 +236,7 @@
           {%- when 'complementary' -%}
             {%- assign gift_handle = product.metafields.custom.giftproduct.value | default: product.metafields.custom.giftproduct -%}
             {%- assign gift_label = block.settings.heading | default: 'Pairs well with' -%}
-            {%- if product.metafields.custom.cross_sell or gift_handle -%}
+            {%- if product.metafields.custom.cross_sell.value or gift_handle -%}
               <div class="course__row" {{ block.shopify_attributes }}>
                 <h2 class="h4">{{ gift_label | escape }}</h2>
                 {%- if gift_handle -%}<a class="link" href="/products/{{ gift_handle | escape }}">{{ 'View course' | t }}</a>{%- endif -%}

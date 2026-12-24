@@ -28,7 +28,7 @@
         <div>
           <strong>{{ product.title }}</strong>
           {%- if section.settings.show_rating and product.avgRating > 0 -%}
-            <span> ★ {{ product.metafields.reviews.rating.value | default: product.avgRating }} ({{ product.metafields.reviews.rating_count | default: product.reviews.size }})</span>
+            <span> ★ {{ product.avgRating | default: product.metafields.reviews.rating.value.rating }} ({{ product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size }})</span>
           {%- endif -%}
           <div>
             <span data-sticky-price data-price-raw="{{ current_variant.price | default: product.price }}">{{ current_variant.price | default: product.price | money }}</span>

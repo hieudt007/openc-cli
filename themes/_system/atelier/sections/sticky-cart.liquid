@@ -39,8 +39,8 @@
           <p class="a-sticky__title">{{ product.title | escape }}</p>
           <p><s data-sticky-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s> <strong data-sticky-price>{{ product.price | money }}</strong>
           {%- if section.settings.show_rating -%}
-            {%- assign rating_count = product.metafields.reviews.rating_count | default: product.reviews.size | default: 0 -%}
-            {%- if rating_count > 0 %} <span>★ {{ product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value | default: product.avgRating }} ({{ rating_count }})</span>{% endif -%}
+            {%- assign rating_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: product.reviews.size | default: 0 -%}
+            {%- if rating_count > 0 %} <span>★ {{ product.avgRating | default: product.metafields.reviews.rating.value.rating }} ({{ rating_count }})</span>{% endif -%}
           {%- endif -%}</p>
         </div>
       </div>

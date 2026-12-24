@@ -32,7 +32,8 @@
 <div class="buybar{% unless section.settings.show_on_desktop %} buybar--no-desktop{% endunless %}{% unless section.settings.show_on_mobile %} buybar--no-mobile{% endunless %}" data-sticky-cart="" data-always-visible="{{ section.settings.always_visible }}" data-product-id="{{ product.id }}" data-available="{{ product.available }}" aria-hidden="true" data-reveal="" data-reveal-override="" data-button-hover-override="">
   {%- if section.settings.show_product_info -%}
     {%- if product.featured_image != blank -%}<img data-sticky-img="" src="{{ product.featured_image | image_url: width: 120 }}" alt="">{%- endif -%}
-    <div><strong>{{ product.title }}</strong> <s data-sticky-compare=""{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s> <span data-sticky-price="">{{ product.price | money }}</span>{%- if section.settings.show_rating and product.metafields.reviews.rating_count > 0 %} ★ {{ product.metafields.reviews.rating.value }} ({{ product.reviews.size }}){%- endif -%}</div>
+    {%- assign sticky_rev_count = product.reviewCount | default: product.metafields.reviews.rating_count | default: 0 -%}
+    <div><strong>{{ product.title }}</strong> <s data-sticky-compare=""{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s> <span data-sticky-price="">{{ product.price | money }}</span>{%- if section.settings.show_rating and sticky_rev_count > 0 %} ★ {{ product.avgRating | default: product.metafields.reviews.rating.value.rating }} ({{ sticky_rev_count }}){%- endif -%}</div>
   {%- endif -%}
   {%- if section.settings.show_variant_picker and product.has_only_default_variant != true and product.variants.size > 1 -%}
     <button type="button" class="button button--outline" data-drawer-open="BuySheet-{{ section.id }}">{{ 'Departure date' | t }}</button>

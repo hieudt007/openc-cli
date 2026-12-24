@@ -24,7 +24,7 @@
       {%- for article in blog.articles -%}
         <article class="guide" data-product-card="">
           <a class="guide__media" data-card-media="" href="{{ article.url }}" aria-label="{{ article.title | escape }}">{%- if article.image -%}<img src="{{ article.image | image_url: width: 600 }}" alt="" loading="lazy">{%- endif -%}</a>
-          <div class="guide__body">{%- assign posted = article.published_at | default: article.metafields.custom.published_at.value | default: article.metafields.custom.published_at -%}{%- if posted != blank -%}<time>{{ posted | date: '%d/%m/%Y' }}</time>{%- endif -%}<h2><a href="{{ article.url }}">{{ article.title }}</a></h2><p>{{ article.excerpt | strip_html | truncate: 110 }}</p></div>
+          <div class="guide__body">{%- assign posted = article.published_at -%}{%- if posted != blank -%}<time>{{ posted | date: '%d/%m/%Y' }}</time>{%- endif -%}<h2><a href="{{ article.url }}">{{ article.title }}</a></h2><p>{{ article.excerpt | strip_html | truncate: 110 }}</p></div>
         </article>
       {%- endfor -%}
       {% render 'pagination', paginate: paginate %}

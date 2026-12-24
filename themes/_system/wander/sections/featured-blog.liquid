@@ -12,7 +12,7 @@
     {%- if journal.articles.size > 0 -%}
       <div class="journal__rail rail">
         {%- for article in journal.articles limit: 6 -%}
-          {%- assign published = article.published_at | default: article.metafields.custom.published_at -%}
+          {%- assign published = article.published_at -%}
           <article class="journal__card" data-product-card data-reveal="" data-hover="">
             <a class="journal__media" href="{{ article.url | escape }}" data-card-media tabindex="-1" aria-hidden="true">
               {%- if article.image != blank -%}<img class="journal__image" src="{{ article.image | image_url: width: 700 | escape }}" alt="" loading="lazy">{%- else -%}{{ 'collection-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}{%- endif -%}
