@@ -1,0 +1,71 @@
+{{ 'sections/related-products.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign related_source = recommendations.products
+  if related_source == blank or related_source.size == 0
+    assign related_source = product.collections.first.products
+  endif
+  if related_source == blank or related_source.size == 0
+    assign related_source = collections.all.products
+  endif
+  assign visible_count = 4
+  assign overflow_index = 0
+-%}
+<section
+  class="related-products"
+  data-section-id="{{ section.id }}"
+  data-reveal="fade"
+  data-reveal-override=""
+  data-card-hover-override=""
+  data-button-hover-override=""
+>
+  <div class="container">
+    <h2 class="section-heading-rule related-products__heading">{{ section.settings.heading | default: 'You may also like' | escape }}</h2>
+
+    <pagination-loader
+      data-pagination-loader
+      data-pagination-mode="{% if section.settings.enable_lazy_load %}load-more{% else %}static{% endif %}"
+      data-batch-size="4"
+      data-lazy-steps="2"
+      data-total-items="{{ related_source.size | default: 0 }}"
+      data-load-label="{{ 'Load more' | t }}"
+      data-loading-label="{{ 'Loading...' | t }}"
+    >
+      <div class="related-products__grid" data-paginated-grid>
+        {%- for rel in related_source limit: 8 -%}
+          {%- if rel.id != product.id -%}
+            {%- assign overflow_index = overflow_index | plus: 1 -%}
+            <div class="related-products__item{% if section.settings.enable_lazy_load and overflow_index > visible_count %} hidden{% endif %}" data-lazy-batch-items>
+              {% render 'product-card', product: rel, show_quick_view: false, show_quick_add: false %}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.enable_lazy_load and overflow_index > visible_count -%}
+        <div class="related-products__actions">
+          <span class="related-products__progress" data-pagination-progress></span>
+          <button type="button" class="button button--outline" data-pagination-trigger>
+            <span data-pagination-label>{{ 'Load more' | t }}</span>
+          </button>
+        </div>
+      {%- endif -%}
+    </pagination-loader>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Related products",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You may also like" },
+    { "type": "checkbox", "id": "enable_lazy_load", "label": "Enable lazy loading", "default": false }
+  ],
+  "presets": [
+    {
+      "name": "Related products",
+      "settings": { "heading": "You may also like", "enable_lazy_load": false }
+    }
+  ]
+}
+{% endschema %}

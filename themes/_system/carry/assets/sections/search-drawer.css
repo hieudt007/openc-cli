@@ -1,0 +1,45 @@
+/* Search Drawer — Top spotlight overlay */
+.search-drawer {
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.search-drawer__panel {
+  width: 100%;
+  background: var(--token-bg);
+  border-bottom: var(--border-hairline) solid var(--token-border);
+  padding-block: var(--space-5);
+  transform: translateY(-100%);
+}
+
+.search-drawer[data-open="true"] .search-drawer__panel {
+  transform: translateY(0);
+}
+
+.search-drawer__box {
+  display: block;
+}
+
+.search-drawer__form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.search-drawer__icon {
+  color: var(--token-text-secondary);
+  flex-shrink: 0;
+}
+
+.search-drawer__field {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-drawer__results {
+  margin-top: var(--space-4);
+  padding-bottom: var(--space-4);
+  max-height: calc(100dvh - var(--space-32));
+  overflow-y: auto;
+}

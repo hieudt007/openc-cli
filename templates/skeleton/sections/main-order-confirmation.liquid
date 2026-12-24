@@ -5,17 +5,15 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (19): downloadableItems, order.financial_status, order.line_items, order.name, order.order_number, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, paymentInstructionHtml, pickupStore, routes.account_url, routes.all_products_collection_url, upsellProducts
+  Liquid variables (21): downloadableItems, order.financial_status, order.line_items, order.name, order.order_number, order.payment_instructions, order.payment_method, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, paymentInstructionHtml, pickupStore, routes.account_url, routes.all_products_collection_url, upsellProducts
   Local assigns in source (1): dl_href
   Content settings (3): heading[text], subheading[text], show_upsells[checkbox]
-  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-copy-text, data-layout-mode, data-order-downloads, data-order-payment-instructions, data-reveal, data-reveal-override
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (1): product-card
+  data-* hooks (5): data-copy-text, data-layout-mode, data-order-downloads, data-order-payment-instructions, data-payment-qr
+  Reference-first UX:
+    - For bank transfer / VietQR orders (`order.payment_instructions.is_bank_transfer` or `order.payment_method == 'bank_transfer'`), render QR + bank info from `order.payment_instructions` (`qr_url`, `bank_name`, `account_number`, `account_name`, `transfer_content`, `amount`) with fallback `paymentInstructionHtml`, and store pickup details from `pickupStore`.
+  W3C/ARIA: aria-label on [data-copy-text] triggers and status announcement when copied.
 {% endcomment %}
-<div data-contract-section="main-order-confirmation" data-button-hover-override="" data-card-hover-override="" data-copy-text="" data-layout-mode="" data-order-downloads="" data-order-payment-instructions="" data-reveal="" data-reveal-override="">
+<div data-contract-section="main-order-confirmation" data-copy-text="" data-layout-mode="" data-order-downloads="" data-order-payment-instructions="" data-payment-qr="">
   {%- if section.settings.heading -%}<span data-contract-setting="heading"></span>{%- endif -%}
   {%- if section.settings.subheading -%}<span data-contract-setting="subheading"></span>{%- endif -%}
   {%- if section.settings.show_upsells -%}<span data-contract-setting="show_upsells"></span>{%- endif -%}
@@ -38,6 +36,8 @@
   {%- assign _contract_16 = routes.account_url -%}
   {%- assign _contract_17 = routes.all_products_collection_url -%}
   {%- assign _contract_18 = upsellProducts -%}
+  {%- assign _contract_19 = order.payment_instructions -%}
+  {%- assign _contract_20 = order.payment_method -%}
 </div>
 
 {% schema %}

@@ -1,0 +1,22 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+  <head>
+    {% render 'meta-tags' %}
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 | escape }}">
+    {%- endif -%}
+    {{ 'tokens.css' | asset_url | stylesheet_tag }}
+    {% render 'theme-variables' %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body class="carry-body">
+    <a href="#MainContent" class="sr-only button button--sm">
+      {{ 'Skip to content' | t }}
+    </a>
+    <main id="MainContent" role="main" tabindex="-1">
+      {{ rawHtml }}
+    </main>
+  </body>
+</html>

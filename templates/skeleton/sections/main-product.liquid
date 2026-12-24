@@ -22,9 +22,9 @@
   Block description (2): heading[text], collapsible[checkbox]
   Block specs (1): heading[text]
   Block faq (0): -
-  Block collapsible_tab (4): heading[text], icon[select], content[richtext], open_by_default[checkbox]
+  Block collapsible_tab (4): heading[text], icon[text], content[richtext], open_by_default[checkbox]
   Block popup (3): text[text], heading[text], content[richtext]
-  Block text (2): icon[select], text[text]
+  Block text (2): icon[text], text[text]
   Block tags (0): -
   Block complementary (1): heading[text]
   Block share (1): share_label[text]
@@ -49,12 +49,13 @@
     - Grid or stack (no single main image): use neither hook; the theme script opens a tile with
       window.ThemeZoom.open(images, index) and re-orders tiles on `variant:change`.
   Blocks (code EVERY type, even ones the reference page does not show): vendor, category, title, rating, price, sku, inventory, short_description, variant_picker, quantity_selector, buy_buttons, description, specs, faq, collapsible_tab, popup, text, tags, complementary, share, custom_liquid
+  W3C/ARIA: popup dialogs ([data-overlay] > [data-overlay-panel]) use role="dialog" aria-modal="true" aria-labelledby/aria-label and unique scoped IDs; [data-wishlist-toggle] sets aria-pressed; active thumbnails use aria-current; [data-option-group] uses <fieldset>/<legend> or role="radiogroup"; stock/countdown use aria-live="polite".
 {% endcomment %}
-<div data-contract-section="main-product" data-add-text="" data-banner="" data-banner-hover-override="" data-banner-media="" data-button-hover-override="" data-close-overlay="" data-flash-countdown="" data-gallery-images="" data-instock-label="" data-low-label="" data-low-threshold="" data-modal-open="" data-option-group="" data-overlay="" data-overlay-panel="" data-pdp-price="" data-pdp-section="" data-product-id="" data-product-root="" data-reveal="" data-reveal-override="" data-soldout-label="" data-soldout-text="" data-src="" data-stock-state="" data-variant-id="" data-zoom-mode="" data-zoom-src="" data-pdp-compare="" data-pdp-sku="" data-pdp-stock="" data-qty-step="" data-share-trigger="" data-stock-email="" data-stock-notify-form="" data-stock-status="" data-stock-submit="" data-wishlist-toggle="">
-  <stock-notify></stock-notify>
+<div data-contract-section="main-product" data-add-text="" data-close-overlay="" data-flash-countdown="" data-instock-label="" data-low-label="" data-low-threshold="" data-modal-open="" data-option-group="" data-overlay="" data-overlay-panel="" data-pdp-compare="" data-pdp-price="" data-pdp-section="" data-pdp-sku="" data-pdp-stock="" data-product-root="" data-qty-step="" data-share-trigger="" data-soldout-label="" data-soldout-text="" data-src="" data-stock-email="" data-stock-notify-form="" data-stock-state="" data-stock-status="" data-stock-submit="" data-variant-id="" data-wishlist-toggle="" data-zoom-src="">
+  <stock-notify data-product-id=""></stock-notify>
   <quantity-input></quantity-input>
   <product-form></product-form>
-  <product-gallery></product-gallery>
+  <product-gallery data-zoom-mode="" data-gallery-images=""></product-gallery>
   <ui-modal></ui-modal>
   <variant-picker></variant-picker>
   {%- if section.settings.enable_sticky_info -%}<span data-contract-setting="enable_sticky_info"></span>{%- endif -%}
@@ -101,9 +102,6 @@
       {%- if block.settings.custom_liquid -%}<span data-contract-block-setting="custom_liquid"></span>{%- endif -%}
     </div>
   {%- endfor -%}
-  {%- assign _contract_0 = block.id -%}
-  {%- assign _contract_1 = block.shopify_attributes -%}
-  {%- assign _contract_2 = block.type -%}
   {%- assign _contract_3 = current_variant -%}
   {%- assign _contract_4 = main_media -%}
   {%- assign _contract_5 = product.available -%}
@@ -343,32 +341,10 @@
           "default": "Shipping and delivery"
         },
         {
-          "type": "select",
+          "type": "text",
           "id": "icon",
-          "label": "Icon",
-          "options": [
-            {
-              "value": "none",
-              "label": "None"
-            },
-            {
-              "value": "truck",
-              "label": "Shipping truck"
-            },
-            {
-              "value": "shield-check",
-              "label": "Warranty"
-            },
-            {
-              "value": "package",
-              "label": "Package"
-            },
-            {
-              "value": "check-circle",
-              "label": "Check"
-            }
-          ],
-          "default": "truck"
+          "label": "Icon name (from assets/icons/*.svg)",
+          "default": ""
         },
         {
           "type": "richtext",
@@ -413,28 +389,10 @@
       "name": "Text row",
       "settings": [
         {
-          "type": "select",
+          "type": "text",
           "id": "icon",
-          "label": "Icon",
-          "options": [
-            {
-              "value": "none",
-              "label": "None"
-            },
-            {
-              "value": "truck",
-              "label": "Truck"
-            },
-            {
-              "value": "shield-check",
-              "label": "Shield"
-            },
-            {
-              "value": "check-circle",
-              "label": "Check"
-            }
-          ],
-          "default": "check-circle"
+          "label": "Icon name (from assets/icons/*.svg)",
+          "default": ""
         },
         {
           "type": "text",

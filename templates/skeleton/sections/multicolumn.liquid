@@ -5,18 +5,12 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (3): block.shopify_attributes, routes.all_products_collection_url, section.blocks
-  Local assigns in source (0): -
+  Liquid variables (2): routes.all_products_collection_url, section.blocks
   Content settings (2): heading[text], subheading[text]
-  Block column (6): image[image_picker], icon[select], heading[text], text[richtext], link_label[text], link[url]
-  data-* hooks (5): data-card-hover-override, data-card-media, data-product-card, data-reveal, data-reveal-override
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
+  Block column (6): image[image_picker], icon[text], heading[text], text[richtext], link_label[text], link[url]
+  W3C/ARIA: decorative icons use aria-hidden="true", images use alt text, maintain heading hierarchy (<h2>/<h3>).
 {% endcomment %}
-<div data-contract-section="multicolumn" data-card-hover-override="" data-card-media="" data-product-card="" data-reveal="" data-reveal-override="">
+<div data-contract-section="multicolumn">
   {%- if section.settings.heading -%}<span data-contract-setting="heading"></span>{%- endif -%}
   {%- if section.settings.subheading -%}<span data-contract-setting="subheading"></span>{%- endif -%}
   {%- for block in section.blocks -%}
@@ -29,7 +23,6 @@
       {%- if block.settings.link -%}<span data-contract-block-setting="link"></span>{%- endif -%}
     </div>
   {%- endfor -%}
-  {%- assign _contract_0 = block.shopify_attributes -%}
   {%- assign _contract_1 = routes.all_products_collection_url -%}
   {%- assign _contract_2 = section.blocks -%}
 </div>
@@ -62,32 +55,10 @@
           "label": "Image"
         },
         {
-          "type": "select",
+          "type": "text",
           "id": "icon",
-          "label": "Icon (when no image)",
-          "options": [
-            {
-              "value": "",
-              "label": "None"
-            },
-            {
-              "value": "truck",
-              "label": "Shipping truck"
-            },
-            {
-              "value": "shield-check",
-              "label": "Warranty shield"
-            },
-            {
-              "value": "check-circle",
-              "label": "Checkmark"
-            },
-            {
-              "value": "star",
-              "label": "Star"
-            }
-          ],
-          "default": "truck"
+          "label": "Icon name (from assets/icons/*.svg)",
+          "default": ""
         },
         {
           "type": "text",

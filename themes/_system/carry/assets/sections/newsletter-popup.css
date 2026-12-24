@@ -1,0 +1,76 @@
+/* Newsletter Popup Modal */
+.nl-modal {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.nl-modal__panel {
+  position: relative;
+  width: 100%;
+  max-width: var(--modal-width-sm);
+  background: var(--token-bg);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transform: translateY(var(--space-4));
+}
+
+.nl-modal[data-open="true"] .nl-modal__panel {
+  transform: translateY(0);
+}
+
+.nl-modal__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: var(--z-sticky);
+}
+
+.nl-modal__media {
+  aspect-ratio: var(--aspect-video);
+  overflow: hidden;
+}
+
+.nl-modal__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nl-modal__content {
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.nl-modal__badge {
+  color: var(--token-text-secondary);
+}
+
+.nl-modal__heading {
+  font-size: var(--font-size-2xl);
+}
+
+.nl-modal__text {
+  font-size: var(--font-size-sm);
+  color: var(--token-text-secondary);
+}
+
+.nl-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.nl-modal__dismiss {
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-xs);
+  color: var(--token-text-secondary);
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: var(--space-1);
+}

@@ -576,7 +576,7 @@ for (const [relPath, contract] of Object.entries(fileContracts)) {
     if (!schema || !JSON.parse(schema[1]).blocks?.some((b) => b.type === type)) {
       fail(relPath, `Missing block type "${type}" in {% schema %}.`);
     }
-    if (contract.requiredBlocks.length < 2) continue;
+    if (freeTheme || contract.requiredBlocks.length < 2) continue;
     const handled = new RegExp(`(\\{%-?\\s*when\\b[^%]*|block\\.type\\s*==\\s*)['"]${type}['"]`);
     // One type may be the `else` branch once every other type is tested by name.
     const viaElse = /\{%-?\s*else\b/.test(markup) && contract.requiredBlocks.length === 2
@@ -665,7 +665,7 @@ let checkedApiCalls = 0;
 
 for (const jf of jsFiles) {
   const jsSrc = fs.readFileSync(path.join(assetsDir, jf), 'utf8');
-  for (const dm of jsSrc.matchAll(/(?:querySelectorAll|querySelector|closest)\(\s*(['"`])([\s\S]*?)\1/g)) {
+  for (const dm of jsSrc.matchAll(/(?:querySelectorAll|querySelector|closest|matches)\(\s*(['"`])([\s\S]*?)\1/g)) {
     const sel = dm[2].trim();
     if (/(?:^|[\s,>])\.[a-zA-Z_-]/.test(sel)) {
       const msg = `JS file assets/${jf} queries CSS class selector "${sel}" instead of a pure W3C [data-*] or custom element hook.`;

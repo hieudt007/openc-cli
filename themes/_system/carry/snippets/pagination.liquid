@@ -1,0 +1,55 @@
+{{ 'sections/snippet-pagination.css' | asset_url | stylesheet_tag }}
+{%- if paginate.pages > 1 -%}
+  <nav class="pagination" aria-label="{{ 'Pagination' | t }}">
+    <pagination-loader
+      class="pagination__loader"
+      data-pagination-loader
+      data-pagination-mode="load-more"
+      data-current-page="{{ paginate.current_page }}"
+      data-total-pages="{{ paginate.pages }}"
+      data-next-url="{{ paginate.next.url | escape }}"
+      data-lazy-steps="2"
+      data-load-label="{{ 'Load more' | t }}"
+      data-loading-label="{{ 'Loading...' | t }}"
+    >
+      <span class="pagination__progress" data-pagination-progress>
+        {{ paginate.current_page }} / {{ paginate.pages }}
+      </span>
+
+      {%- if paginate.next -%}
+        <a
+          href="{{ paginate.next.url }}"
+          class="button button--outline"
+          data-pagination-trigger
+        >
+          <span data-pagination-label>{{ 'Load more' | t }}</span>
+          <span class="icon icon--xs" aria-hidden="true">{% icon 'arrow-right' %}</span>
+        </a>
+      {%- endif -%}
+
+      <div class="pagination__links">
+        {%- if paginate.previous -%}
+          <a href="{{ paginate.previous.url }}" class="icon-button icon-button--outline" aria-label="{{ 'Previous' | t }}">
+            <span class="icon icon--xs" aria-hidden="true">{% icon 'chevron-left' %}</span>
+          </a>
+        {%- endif -%}
+
+        {%- for part in paginate.parts -%}
+          {%- if part.is_link -%}
+            <a href="{{ part.url }}" class="pagination__page">{{ part.title }}</a>
+          {%- elsif part.title == paginate.current_page -%}
+            <span class="pagination__page pagination__page--current" aria-current="page">{{ part.title }}</span>
+          {%- else -%}
+            <span class="pagination__ellipsis">{{ part.title }}</span>
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- if paginate.next -%}
+          <a href="{{ paginate.next.url }}" class="icon-button icon-button--outline" aria-label="{{ 'Next' | t }}">
+            <span class="icon icon--xs" aria-hidden="true">{% icon 'chevron-right' %}</span>
+          </a>
+        {%- endif -%}
+      </div>
+    </pagination-loader>
+  </nav>
+{%- endif -%}

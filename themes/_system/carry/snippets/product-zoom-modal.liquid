@@ -1,0 +1,39 @@
+{{ 'sections/snippet-product-zoom-modal.css' | asset_url | stylesheet_tag }}
+<aside
+  id="ProductZoomModal"
+  class="zoom-modal"
+  data-overlay
+  aria-hidden="true"
+  aria-label="{{ 'Product image viewer' | t }}"
+>
+  <div class="zoom-modal__panel" data-overlay-panel>
+    <div class="zoom-modal__top">
+      <span class="zoom-modal__counter" data-zoom-counter>1 / 1</span>
+      <div class="zoom-modal__top-actions">
+        <button type="button" class="icon-button" data-zoom-toggle aria-label="{{ 'Zoom image' | t }}">
+          <span class="icon icon--md" data-zoom-in-icon aria-hidden="true">{% icon 'zoom-in' %}</span>
+          <span class="icon icon--md" data-zoom-out-icon hidden aria-hidden="true">{% icon 'zoom-out' %}</span>
+        </button>
+        <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">
+          <span class="icon icon--md" aria-hidden="true">{% icon 'x' %}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="zoom-modal__stage">
+      <button type="button" class="icon-button icon-button--outline zoom-modal__nav zoom-modal__nav--prev" data-zoom-prev aria-label="{{ 'Previous' | t }}">
+        <span class="icon icon--sm" aria-hidden="true">{% icon 'arrow-left' %}</span>
+      </button>
+
+      <div class="swiper zoom-modal__swiper" data-zoom-swiper>
+        <div class="swiper-wrapper" data-zoom-wrapper></div>
+      </div>
+
+      <button type="button" class="icon-button icon-button--outline zoom-modal__nav zoom-modal__nav--next" data-zoom-next aria-label="{{ 'Next' | t }}">
+        <span class="icon icon--sm" aria-hidden="true">{% icon 'arrow-right' %}</span>
+      </button>
+    </div>
+
+    <div class="zoom-modal__thumbs" data-zoom-thumbs></div>
+  </div>
+</aside>

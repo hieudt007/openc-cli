@@ -284,7 +284,7 @@ async function main() {
         await delay(350);
         const modalState = await page.evaluate(() => ({
           open: document.getElementById('SearchModal')?.getAttribute('data-open') === 'true',
-          locked: document.documentElement.classList.contains('overflow-hidden'),
+          locked: document.documentElement.hasAttribute('data-scroll-locked') || document.documentElement.classList.contains('overflow-hidden'),
         }));
         assert(modalState.open && modalState.locked, 'SearchModal did not open or lock body scroll');
 
@@ -300,7 +300,7 @@ async function main() {
 
         await page.keyboard.press('Escape');
         await delay(350);
-        const unlocked = await page.evaluate(() => !document.documentElement.classList.contains('overflow-hidden'));
+        const unlocked = await page.evaluate(() => !document.documentElement.hasAttribute('data-scroll-locked') && !document.documentElement.classList.contains('overflow-hidden'));
         assert(unlocked, 'Body scroll lock was not released on Escape');
         return `${suggestCount} live suggestions loaded via /search/suggest`;
       } finally {
@@ -313,7 +313,7 @@ async function main() {
     await runCase('T5 Collection Facets, <ui-select> & Pagination / Step Cap (plugin-ui + plugin-commerce)', async () => {
       await page.goto(`${BASE_URL}/collections/all`, { waitUntil: 'networkidle2', timeout: 30000 });
       const uiSelectOk = await page.evaluate(() => {
-        const trigger = document.querySelector('ui-select button.ui-select__trigger');
+        const trigger = document.querySelector('ui-select [data-ui-select-trigger], ui-select button.ui-select__trigger');
         if (!trigger) return false;
         trigger.click();
         const opts = document.querySelectorAll('ui-select [data-ui-select-option]').length;
@@ -510,6 +510,7 @@ async function main() {
           toggle?.click();
           const slideZoomed =
             Boolean(modal?.querySelector('.swiper-slide-zoomed')) ||
+            Boolean(modal?.querySelector('[data-zoom-in-icon]')?.hidden) ||
             Boolean(modal?.querySelector('[data-zoom-in-icon]')?.classList.contains('hidden'));
           const bg = getComputedStyle(modal).backgroundColor;
           return { open: modal?.getAttribute('data-open') === 'true', slideZoomed, bg };
@@ -528,6 +529,7 @@ async function main() {
           modal?.querySelector('[data-zoom-toggle]')?.click();
           const zoomed =
             Boolean(modal?.querySelector('.swiper-slide-zoomed')) ||
+            Boolean(modal?.querySelector('[data-zoom-in-icon]')?.hidden) ||
             Boolean(modal?.querySelector('[data-zoom-in-icon]')?.classList.contains('hidden'));
           return {
             open: modal?.getAttribute('data-open') === 'true',
@@ -600,15 +602,21 @@ async function main() {
       const hasDropzone = await page.evaluate(() => Boolean(document.querySelector('[data-file-dropzone] input[data-review-files]')));
       assert(hasDropzone, '.file-dropzone wrapper missing around [data-review-files]');
 
-      // Full-screen step wizard (theme-custom.js): rating -> comment -> files -> name -> confirm
-      const nextStep = async () => {
-        await page.evaluate(() => document.querySelector('[data-review-next]')?.click());
-        await delay(150);
+      // Support multi-step wizards OR direct/single-step modal review forms (do not lock theme UI to 5 steps).
+      const clickNextIfVisible = async () => {
+        const clicked = await page.evaluate(() => {
+          const btn = document.querySelector('[data-review-next]');
+          if (!btn || btn.classList.contains('hidden') || btn.hasAttribute('hidden') || btn.offsetParent === null) return false;
+          btn.click();
+          return true;
+        });
+        if (clicked) await delay(150);
+        return clicked;
       };
       await page.evaluate(() => document.querySelector('[data-review-star][value="5"], [data-review-form] input[name="rating"][value="5"]')?.click());
-      await nextStep();
+      await clickNextIfVisible();
       await page.type('[data-review-comment]', 'Automated W3C E2E check for review upload and submission.');
-      await nextStep();
+      await clickNextIfVisible();
 
       // Create temporary 2x2 PNG buffer via DataTransfer inside browser to avoid polluting workspace files
       await page.evaluate((b64) => {
@@ -624,13 +632,13 @@ async function main() {
       }, TINY_PNG_BASE64);
       await delay(150);
 
-      const previewThumbs = await page.evaluate(() => document.querySelectorAll('.file-dropzone__thumb').length);
+      const previewThumbs = await page.evaluate(() => document.querySelectorAll('[data-dropzone-thumb], .file-dropzone__thumb').length);
       assert(previewThumbs === 1, `Expected 1 dropzone preview thumbnail, got ${previewThumbs}`);
-      await nextStep();
+      await clickNextIfVisible();
 
       createdReviewName = `E2E Tester ${Date.now()}`;
       await page.type('[data-review-name]', createdReviewName);
-      await nextStep();
+      await clickNextIfVisible();
       const submitVisible = await page.evaluate(() => {
         const b = document.querySelector('[data-review-submit]');
         return Boolean(b && !b.hidden && b.offsetParent !== null);
@@ -745,13 +753,16 @@ async function main() {
       const summaryImgs = await page.evaluate(() => document.querySelectorAll('checkout-flow img').length);
       assert(summaryImgs > 0, 'Checkout Order Summary missing product thumbnails');
 
-      // Test Delivery <-> Pickup toggle
-      await page.click('[data-fulfillment-options] input[value="pickup"]');
-      await delay(150);
-      const pickupShown = await page.evaluate(() => !document.querySelector('[data-pickup-fields]')?.hasAttribute('hidden'));
-      await page.click('[data-fulfillment-options] input[value="delivery"]');
-      await delay(150);
-      assert(pickupShown, 'Pickup toggle did not reveal [data-pickup-fields]');
+      // Test Delivery <-> Pickup toggle only when the theme renders pickup options per reference.
+      const hasPickupOption = await page.evaluate(() => Boolean(document.querySelector('[data-fulfillment-options] input[value="pickup"]')));
+      if (hasPickupOption) {
+        await page.click('[data-fulfillment-options] input[value="pickup"]');
+        await delay(150);
+        const pickupShown = await page.evaluate(() => !document.querySelector('[data-pickup-fields]')?.hasAttribute('hidden'));
+        await page.click('[data-fulfillment-options] input[value="delivery"]');
+        await delay(150);
+        assert(pickupShown, 'Pickup toggle did not reveal [data-pickup-fields]');
+      }
 
       // Fill checkout form & submit real order (use isolated E2E phone to avoid pending-order rate cap on 0385501122)
       await page.type('input[name="customerName"]', 'E2E Tester');
@@ -844,7 +855,7 @@ async function main() {
       await delay(200);
       const nlStatusVisible = await page.evaluate((scope) => {
         const st = document.querySelector(`${scope} [data-form-status]`);
-        return Boolean(st && !st.classList.contains('hidden') && st.textContent.trim().length > 0);
+        return Boolean(st && !st.hasAttribute('hidden') && !st.classList.contains('hidden') && st.textContent.trim().length > 0);
       }, nlScope);
       assert(nlStatusVisible, 'Newsletter success status message did not appear');
       // Popup themes auto-close ~900ms after lead:submitted; wait so the

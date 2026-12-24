@@ -8,19 +8,11 @@
   Liquid variables (18): first_variant, product.available, product.avgRating, product.compare_at_price, product.featured_image, product.images, product.isFlashSale, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviewCount, product.selected_or_first_available_variant, product.title, product.url, product.variants.first, product.vendor, show_quick_add, show_quick_view
   Local assigns in source (2): card_rating, card_rev_count
   Content settings (0): -
-  data-* hooks (2): data-hover, data-media-secondary
   Optional hooks (core skips what is absent): data-card-quick, data-quick-add, data-quick-view-trigger, data-quick-view-url
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
-  Card content (not optional):
-    - The card shows exactly what the reference card shows, nothing more.
-    - Quick view and quick add exist ONLY if the reference card has them; same for rating, vendor, second
-      image on hover and badges. Settings show_quick_view / show_quick_add stay false otherwise.
+  Reference-first UX: card shows only what reference card shows (quick view/add, rating, vendor, secondary image, badges).
+  W3C/ARIA: never nest <button>/<a> inside an outer <a>; provide alt on primary image (alt="" on decorative secondary image); <button type="button" aria-label="..."> on quick actions.
 {% endcomment %}
-<div data-contract-section="product-card" data-hover="" data-media-secondary="">
+<div data-contract-section="product-card">
   {%- assign _contract_0 = first_variant -%}
   {%- assign _contract_1 = product.available -%}
   {%- assign _contract_2 = product.avgRating -%}

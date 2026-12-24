@@ -1,0 +1,35 @@
+/* Related Products Grid */
+.related-products {
+  padding-block: var(--space-12);
+  border-top: var(--border-hairline) solid var(--token-border);
+}
+
+.related-products__heading {
+  margin-bottom: var(--space-6);
+}
+
+.related-products__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .related-products__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+.related-products__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.related-products__progress {
+  font-size: var(--font-size-xs);
+  color: var(--token-text-secondary);
+}

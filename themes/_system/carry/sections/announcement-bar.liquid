@@ -1,0 +1,50 @@
+{{ 'sections/announcement-bar.css' | asset_url | stylesheet_tag }}
+<div class="announcement-bar" data-reveal="fade" data-reveal-override="">
+  <div class="container announcement-bar__inner">
+    <a href="/pages/about-us" class="announcement-bar__side announcement-bar__side--left">
+      <span class="icon icon--xs" aria-hidden="true">{% icon 'sparkles' %}</span>
+      <span>{{ 'Our Mission' | t }}</span>
+    </a>
+
+    <div class="announcement-bar__center">
+      {%- if section.settings.link != blank -%}
+        <a href="{{ section.settings.link }}" class="announcement-bar__link">{{ section.settings.text | escape }}</a>
+      {%- else -%}
+        <span class="announcement-bar__text">{{ section.settings.text | escape }}</span>
+      {%- endif -%}
+    </div>
+
+    <a href="/pages/contact" class="announcement-bar__side announcement-bar__side--right">
+      <span class="icon icon--xs" aria-hidden="true">{% icon 'map-pin' %}</span>
+      <span>{{ 'Find a Store' | t }}</span>
+    </a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Announcement text",
+      "default": "Fast Shipping • Lifetime Warranty • 30-Day Returns"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar",
+      "settings": {
+        "text": "Fast Shipping • Lifetime Warranty • 30-Day Returns"
+      }
+    }
+  ]
+}
+{% endschema %}

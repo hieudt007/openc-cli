@@ -1,0 +1,61 @@
+{{ 'sections/collapsible-content.css' | asset_url | stylesheet_tag }}
+<section class="faq-section" data-reveal="fade" data-reveal-override="">
+  <div class="container">
+    <div class="faq-section__inner">
+      <div class="faq-section__head">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="section-heading-rule">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="faq-section__sub">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="faq-section__rows">
+        {%- for block in section.blocks -%}
+          <details class="faq-row" {% if section.settings.open_first and forloop.first %}open{% endif %} {{ block.shopify_attributes }}>
+            <summary class="faq-row__summary">
+              <span>{{ block.settings.heading | escape }}</span>
+              <span class="accordion-icon faq-row__icon" aria-hidden="true">
+                <span class="icon icon--xs accordion-icon--plus">{% icon 'plus' %}</span>
+                <span class="icon icon--xs accordion-icon--minus">{% icon 'minus' %}</span>
+              </span>
+            </summary>
+            <div class="faq-row__body">{{ block.settings.row_content }}</div>
+          </details>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collapsible content",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently asked questions" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Everything you need to know about ordering, shipping, and returns." },
+    { "type": "checkbox", "id": "open_first", "label": "Expand first item", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "collapsible_row",
+      "name": "FAQ item",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Question", "default": "Question title" },
+        { "type": "richtext", "id": "row_content", "label": "Answer", "default": "<p>Answer content</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collapsible content",
+      "blocks": [
+        { "type": "collapsible_row", "settings": { "heading": "What is covered by your lifetime warranty?", "row_content": "<p>Every buckle, zipper, and seam is covered against manufacturing defects for life.</p>" } },
+        { "type": "collapsible_row", "settings": { "heading": "How long does shipping take?", "row_content": "<p>In-stock orders ship within one business day.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

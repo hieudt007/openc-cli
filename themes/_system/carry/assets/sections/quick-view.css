@@ -1,0 +1,142 @@
+/* Quick View Product Content */
+.quick-view {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .quick-view {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8);
+  }
+}
+
+.quick-view__gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.quick-view__main {
+  position: relative;
+  aspect-ratio: var(--aspect-square);
+  background: var(--token-surface);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.quick-view__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quick-view__placeholder {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--token-text-secondary);
+}
+
+.quick-view__thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.quick-view__thumb {
+  aspect-ratio: var(--aspect-square);
+  padding: 0;
+  border: var(--border-hairline) solid var(--token-border);
+  border-radius: var(--radius-sm);
+  background: var(--token-surface);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.quick-view__thumb[aria-current="true"] {
+  border-color: var(--token-border-strong);
+}
+
+.quick-view__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quick-view__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.quick-view__vendor {
+  color: var(--token-text-secondary);
+}
+
+.quick-view__title {
+  font-size: var(--font-size-2xl);
+}
+
+.quick-view__sku,
+.quick-view__stock,
+.quick-view__excerpt {
+  font-size: var(--font-size-xs);
+  color: var(--token-text-secondary);
+}
+
+.quick-view__price-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.quick-view__variants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.quick-view__option-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.quick-view__option-label {
+  color: var(--token-text-secondary);
+}
+
+.quick-view__option-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.quick-view__choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.quick-view__buy-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.quick-view__submit {
+  flex: 1;
+}
+
+.quick-view__full-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  margin-top: var(--space-1);
+}

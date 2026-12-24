@@ -30,7 +30,7 @@ import { resolveThemeSettings } from "./theme-dev/settings.js";
 import { findCyclicThemeColors, findDeadSchemeFields, findFrozenSchemeColors, findUnscopedColorAliases } from "./vendor/schemeAliasCheck.js";
 import { findTailwindLeaks } from "./vendor/themeTailwindGuard.js";
 import { openDemoStore } from "./theme-dev/store.js";
-import { buildCartJson, createCartStore, getMockOrder, handleMockApi, listMockOrders } from "./theme-dev/api.js";
+import { buildCartJson, buildMockPaymentInstructions, createCartStore, getMockOrder, handleMockApi, listMockOrders, MOCK_PAYMENT_METHODS, MOCK_PICKUP_STORES, MOCK_PROVINCES } from "./theme-dev/api.js";
 import { searchUiLibrary } from "./ui-library/search.js";
 import { startUiLibraryServer } from "./ui-library/serve.js";
 import { installBundledSkills } from "./ui-library/init-skills.js";
@@ -765,12 +765,52 @@ async function contextForTemplate(
         queries: q ? [q] : [],
       },
     };
+  } else if (templateName === "checkout") {
+    ctx["payment_methods"] = MOCK_PAYMENT_METHODS;
+    ctx["fulfillment_methods"] = [
+      { method: "delivery", title: "Shipping delivery", enabled: true },
+      { method: "pickup", title: "Store pickup", enabled: true },
+    ];
+    ctx["pickup_stores"] = MOCK_PICKUP_STORES;
+    ctx["provinces"] = MOCK_PROVINCES;
+    ctx["methodConfig"] = {
+      delivery: true,
+      pickup: true,
+      paymentMethods: MOCK_PAYMENT_METHODS,
+      stores: MOCK_PICKUP_STORES,
+      provinces: MOCK_PROVINCES,
+    };
   } else if (templateName === "page" || templateName.startsWith("page.")) {
     const slug = String(extra["pageSlug"] ?? "");
     ctx["page"] = slug ? await safe(() => store.getPageBySlug(slug), null) : null;
   } else if (templateName === "order-confirmation") {
     const code = String(extra["orderCode"] ?? "");
-    ctx["order"] = code ? getMockOrder(code) ?? null : null;
+    const foundOrder = code ? (getMockOrder(code) as Record<string, unknown> | undefined) ?? null : null;
+    if (foundOrder) {
+      ctx["order"] = foundOrder;
+      ctx["paymentInstructionHtml"] = String(foundOrder["paymentInstructionHtml"] ?? "");
+      ctx["pickupStore"] = foundOrder["pickupStore"] ?? null;
+      ctx["downloadableItems"] = Array.isArray(foundOrder["downloadableItems"]) ? foundOrder["downloadableItems"] : [];
+    } else {
+      // Static build / preview fallback so /order-confirmation shows realistic confirmation + QR structure.
+      const fallbackPay = buildMockPaymentInstructions("DEMO1024", "bank_transfer", 1250000);
+      ctx["order"] = {
+        order_number: "DEMO1024",
+        name: "DEMO1024",
+        financial_status: "pending",
+        payment_method: "bank_transfer",
+        payment_instructions: fallbackPay.structured,
+        subtotal_price: 1220000,
+        total_discounts: 0,
+        total_shipping_price: 30000,
+        total_price: 1250000,
+        line_items: [],
+      };
+      ctx["paymentInstructionHtml"] = fallbackPay.html;
+      ctx["pickupStore"] = null;
+      ctx["downloadableItems"] = [];
+    }
+    ctx["upsellProducts"] = asArray(base["products"]).slice(0, 4);
   }
   return ctx;
 }
@@ -876,6 +916,7 @@ async function runThemeChecks(themeDir: string): Promise<boolean> {
   const gates: Array<{ name: string; file: string; runner: "tsx" | "node" }> = [
     { name: "Reference shots", file: "scripts/check-reference.mjs", runner: "node" },
     { name: "Liquid", file: "scripts/validateThemeLiquid.ts", runner: "tsx" },
+    { name: "Liquid engine", file: "scripts/validateLiquidEngine.mjs", runner: "node" },
     { name: "W3C HTML/ARIA", file: "scripts/validateThemeW3cHtml.mjs", runner: "node" },
     { name: "CSS", file: "scripts/validateThemeCss.ts", runner: "tsx" },
     { name: "JS", file: "scripts/validateThemeJs.ts", runner: "tsx" },

@@ -1,0 +1,21 @@
+{{ 'sections/snippet-quick-view-modal.css' | asset_url | stylesheet_tag }}
+<aside
+  id="QuickViewModal"
+  class="qv-modal"
+  data-overlay
+  aria-hidden="true"
+  aria-label="{{ 'Quick view' | t }}"
+>
+  <div class="qv-modal__panel" data-overlay-panel>
+    <button type="button" class="icon-button qv-modal__close" data-close-overlay aria-label="{{ 'Close' | t }}">
+      <span class="icon icon--md" aria-hidden="true">{% icon 'x' %}</span>
+    </button>
+
+    <div class="qv-modal__skeleton" data-quick-view-skeleton hidden>
+      <div class="qv-modal__skel-box"></div>
+      <div class="qv-modal__skel-lines"></div>
+    </div>
+
+    <div class="qv-modal__body" data-quick-view-body></div>
+  </div>
+</aside>

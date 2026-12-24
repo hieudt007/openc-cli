@@ -1,0 +1,73 @@
+{{ 'sections/cookie-consent.css' | asset_url | stylesheet_tag }}
+<cookie-consent
+  class="cookie-bar"
+  data-delay="1200"
+  data-disabled="{% if section.settings.enable %}false{% else %}true{% endif %}"
+  hidden
+  data-reveal=""
+  data-reveal-override=""
+  data-button-hover-override=""
+>
+  <div class="cookie-bar__card">
+    <p class="cookie-bar__text">
+      {{ section.settings.text | default: 'We use cookies to improve your browsing experience, personalize content, and analyze traffic.' | escape }}
+      <a href="{{ section.settings.policy_link | default: '/pages/privacy' }}" class="cookie-bar__link">
+        {{ section.settings.policy_text | default: 'Privacy Policy' | escape }}
+      </a>
+    </p>
+
+    <div class="cookie-bar__actions">
+      <button type="button" class="button button--outline button--sm" data-cookie-action="toggle-prefs">
+        {{ 'Customize' | t }}
+      </button>
+      <button type="button" class="button button--outline button--sm" data-cookie-action="decline">
+        {{ section.settings.decline_text | default: 'Reject non-essential' | escape }}
+      </button>
+      <button type="button" class="button button--sm" data-cookie-action="accept">
+        {{ section.settings.accept_text | default: 'Accept all' | escape }}
+      </button>
+    </div>
+
+    <div class="cookie-bar__prefs" data-cookie-prefs hidden>
+      <label class="cookie-bar__pref-row" data-cookie-analytics>
+        <input type="checkbox" checked>
+        <span>{{ 'Analytics & Performance' | t }}</span>
+      </label>
+      <label class="cookie-bar__pref-row" data-cookie-marketing>
+        <input type="checkbox" checked>
+        <span>{{ 'Marketing & Personalization' | t }}</span>
+      </label>
+      <button type="button" class="button button--sm" data-cookie-action="save-prefs">
+        {{ 'Save preferences' | t }}
+      </button>
+    </div>
+  </div>
+</cookie-consent>
+
+{% schema %}
+{
+  "name": "Cookie consent",
+  "tag": "aside",
+  "settings": [
+    { "type": "checkbox", "id": "enable", "label": "Enable cookie consent banner", "default": true },
+    { "type": "textarea", "id": "text", "label": "Message", "default": "We use cookies to improve your browsing experience, personalize content, and analyze traffic." },
+    { "type": "text", "id": "policy_text", "label": "Policy link text", "default": "Privacy Policy" },
+    { "type": "url", "id": "policy_link", "label": "Privacy policy URL" },
+    { "type": "text", "id": "accept_text", "label": "Accept button label", "default": "Accept all" },
+    { "type": "text", "id": "decline_text", "label": "Decline button label", "default": "Reject non-essential" }
+  ],
+  "enabled_on": { "groups": ["custom.overlay"] },
+  "presets": [
+    {
+      "name": "Cookie consent",
+      "settings": {
+        "enable": true,
+        "text": "We use cookies to improve your browsing experience, personalize content, and analyze traffic.",
+        "policy_text": "Privacy Policy",
+        "accept_text": "Accept all",
+        "decline_text": "Reject non-essential"
+      }
+    }
+  ]
+}
+{% endschema %}

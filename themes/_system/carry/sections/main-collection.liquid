@@ -1,0 +1,238 @@
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign col_img = collection.featured_image | default: collection.image | default: collection.products.first.featured_image
+  assign pf = collection.filters.first
+  assign has_price_filter = false
+  if section.settings.enable_price_filter and pf
+    assign has_price_filter = true
+  endif
+-%}
+<div
+  class="collection-page"
+  data-section-id="{{ section.id }}"
+  data-reveal=""
+  data-reveal-group=""
+  data-reveal-override=""
+  data-stagger=""
+  data-card-hover-override=""
+  data-button-hover-override=""
+>
+  <header class="collection-hero" data-banner>
+    {%- if col_img -%}
+      <div class="collection-hero__media" data-banner-media>
+        <img src="{{ col_img | image_url: width: 1440 }}" alt="{{ collection.title | escape }}" loading="eager" class="collection-hero__img">
+        <span class="collection-hero__scrim" aria-hidden="true"></span>
+      </div>
+    {%- endif -%}
+
+    <div class="container collection-hero__inner{% if col_img %} collection-hero__inner--overlay{% endif %}">
+      <nav class="collection-hero__crumbs" aria-label="{{ 'Breadcrumb' | t }}">
+        <a href="{{ routes.root_url }}">{{ 'Home' | t }}</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ collection.title | default: 'All Products' | escape }}</span>
+      </nav>
+      <h1 class="heading-display collection-hero__title">{{ collection.title | default: 'All Products' | escape }}</h1>
+      {%- if collection.description != blank -%}
+        <div class="collection-hero__desc">{{ collection.description }}</div>
+      {%- endif -%}
+    </div>
+  </header>
+
+  <div class="container collection-body">
+    <collection-facets class="collection-facets">
+      <div class="collection-toolbar">
+        <div class="collection-toolbar__left">
+          <button
+            type="button"
+            class="button button--filter button--sm collection-toolbar__filter-btn"
+            data-drawer-open="ListingFilters"
+            aria-controls="ListingFilters"
+          >
+            <span class="icon icon--xs" aria-hidden="true">{% icon 'filter' %}</span>
+            <span>{{ 'Filters' | t }}</span>
+          </button>
+
+          {%- if section.settings.enable_price_filter -%}
+            <div class="filter-popover" data-filter-popover>
+              <button
+                type="button"
+                class="button button--filter button--sm"
+                data-filter-toggle
+                aria-expanded="false"
+                aria-controls="PricePopover-{{ section.id }}"
+              >
+                <span>{{ 'Price' | t }}</span>
+                <span class="icon icon--xs" aria-hidden="true">{% icon 'chevron-down' %}</span>
+              </button>
+
+              <div id="PricePopover-{{ section.id }}" class="filter-popover__panel" data-filter-panel hidden>
+                <form class="filter-popover__form" data-price-filter-form>
+                  <div class="filter-popover__inputs">
+                    <label class="sr-only" for="PriceMin-{{ section.id }}">{{ 'Min price' | t }}</label>
+                    <input
+                      id="PriceMin-{{ section.id }}"
+                      type="number"
+                      min="0"
+                      placeholder="{{ 'Min price' | t }}"
+                      value="{{ pf.min_value.value }}"
+                      class="field__input"
+                      data-price-min
+                    >
+                    <span class="filter-popover__dash">-</span>
+                    <label class="sr-only" for="PriceMax-{{ section.id }}">{{ 'Max price' | t }}</label>
+                    <input
+                      id="PriceMax-{{ section.id }}"
+                      type="number"
+                      min="0"
+                      placeholder="{{ 'Max price' | t }}"
+                      value="{{ pf.max_value.value }}"
+                      class="field__input"
+                      data-price-max
+                    >
+                  </div>
+                  <div class="filter-popover__actions">
+                    <button type="submit" class="button button--sm">{{ 'Apply filters' | t }}</button>
+                    <a href="{{ collection.url | default: routes.all_products_collection_url }}" class="button button--ghost button--sm">{{ 'Reset' | t }}</a>
+                  </div>
+                </form>
+              </div>
+            </div>
+          {%- endif -%}
+
+          <span class="collection-toolbar__count">
+            {{ collection.products_count | default: collection.products.size }} {{ 'items' | t }}
+          </span>
+        </div>
+
+        {%- if section.settings.enable_sorting -%}
+          <div class="collection-toolbar__sort">
+            <label for="CollectionSort" class="sr-only">{{ 'Sort by' | t }}</label>
+            <select id="CollectionSort" name="sort_by" class="text-xs" data-sort-select>
+              <option value="featured" {% if collection.sort_by == 'featured' or collection.sort_by == blank %}selected{% endif %}>{{ 'Featured' | t }}</option>
+              <option value="best-selling" {% if collection.sort_by == 'best-selling' %}selected{% endif %}>{{ 'Best selling' | t }}</option>
+              <option value="price-ascending" {% if collection.sort_by == 'price-ascending' %}selected{% endif %}>{{ 'Price: Low to High' | t }}</option>
+              <option value="price-descending" {% if collection.sort_by == 'price-descending' %}selected{% endif %}>{{ 'Price: High to Low' | t }}</option>
+              <option value="created-descending" {% if collection.sort_by == 'created-descending' %}selected{% endif %}>{{ 'Newest' | t }}</option>
+            </select>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <aside id="ListingFilters" class="filter-drawer" data-overlay aria-hidden="true" aria-label="{{ 'Filters' | t }}">
+        <div class="filter-drawer__panel" data-overlay-panel>
+          <div class="filter-drawer__head">
+            <h2 class="eyebrow filter-drawer__title">{{ 'Filters' | t }}</h2>
+            <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">
+              <span class="icon icon--md" aria-hidden="true">{% icon 'x' %}</span>
+            </button>
+          </div>
+
+          <div class="filter-drawer__body">
+            {%- if has_price_filter or section.settings.enable_price_filter -%}
+              <div class="filter-drawer__group">
+                <h3 class="eyebrow filter-drawer__group-title">{{ 'Price range' | t }}</h3>
+                <form class="filter-drawer__price-form" data-price-filter-form>
+                  <div class="filter-popover__inputs">
+                    <label class="sr-only" for="DrawerPriceMin-{{ section.id }}">{{ 'Min price' | t }}</label>
+                    <input
+                      id="DrawerPriceMin-{{ section.id }}"
+                      type="number"
+                      min="0"
+                      placeholder="{{ 'Min price' | t }}"
+                      value="{{ pf.min_value.value }}"
+                      class="field__input"
+                      data-price-min
+                    >
+                    <span class="filter-popover__dash">-</span>
+                    <label class="sr-only" for="DrawerPriceMax-{{ section.id }}">{{ 'Max price' | t }}</label>
+                    <input
+                      id="DrawerPriceMax-{{ section.id }}"
+                      type="number"
+                      min="0"
+                      placeholder="{{ 'Max price' | t }}"
+                      value="{{ pf.max_value.value }}"
+                      class="field__input"
+                      data-price-max
+                    >
+                  </div>
+                  <button type="submit" class="button button--full">{{ 'Apply filters' | t }}</button>
+                </form>
+              </div>
+            {%- endif -%}
+
+            <div class="filter-drawer__group">
+              <h3 class="eyebrow filter-drawer__group-title">{{ 'Categories' | t }}</h3>
+              <ul class="filter-drawer__links">
+                <li><a href="{{ routes.all_products_collection_url }}" class="filter-drawer__link{% if collection.handle == 'all' %} filter-drawer__link--active{% endif %}">{{ 'All Gear' | t }}</a></li>
+                <li><a href="/collections/backpacks" class="filter-drawer__link{% if collection.handle == 'backpacks' %} filter-drawer__link--active{% endif %}">{{ 'Backpacks' | t }}</a></li>
+                <li><a href="/collections/luggage" class="filter-drawer__link{% if collection.handle == 'luggage' %} filter-drawer__link--active{% endif %}">{{ 'Luggage' | t }}</a></li>
+                <li><a href="/collections/slings" class="filter-drawer__link{% if collection.handle == 'slings' %} filter-drawer__link--active{% endif %}">{{ 'Slings' | t }}</a></li>
+                <li><a href="/collections/straps" class="filter-drawer__link{% if collection.handle == 'straps' %} filter-drawer__link--active{% endif %}">{{ 'Straps' | t }}</a></li>
+                <li><a href="/collections/tripods" class="filter-drawer__link{% if collection.handle == 'tripods' %} filter-drawer__link--active{% endif %}">{{ 'Tripods' | t }}</a></li>
+                <li><a href="/collections/mobile" class="filter-drawer__link{% if collection.handle == 'mobile' %} filter-drawer__link--active{% endif %}">{{ 'Mobile' | t }}</a></li>
+                <li><a href="/collections/pouches" class="filter-drawer__link{% if collection.handle == 'pouches' %} filter-drawer__link--active{% endif %}">{{ 'Pouches' | t }}</a></li>
+              </ul>
+            </div>
+
+            <div class="filter-drawer__footer">
+              <a href="{{ collection.url | default: routes.all_products_collection_url }}" class="button button--outline button--full">{{ 'Reset' | t }}</a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </collection-facets>
+
+    {%- paginate collection.products by 12 -%}
+      {%- if collection.products.size > 0 -%}
+        <div class="collection-grid" data-paginated-grid>
+          {%- for prod in collection.products -%}
+            <div class="collection-grid__item">
+              {% render 'product-card', product: prod, show_quick_view: true, show_quick_add: false %}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {% render 'pagination', paginate: paginate %}
+      {%- else -%}
+        <div class="collection-empty">
+          <p class="collection-empty__title">{{ 'No products found in this collection.' | t }}</p>
+          <p class="collection-empty__text">{{ 'Try adjusting filters or browse our complete carry gear lineup.' | t }}</p>
+          <div class="collection-empty__actions">
+            <a href="{{ collection.url | default: routes.all_products_collection_url }}" class="button button--outline">{{ 'Reset filters' | t }}</a>
+            <a href="{{ routes.all_products_collection_url }}" class="button">{{ 'Browse all products' | t }}</a>
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

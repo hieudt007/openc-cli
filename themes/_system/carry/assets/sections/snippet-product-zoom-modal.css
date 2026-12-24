@@ -1,0 +1,106 @@
+/* Product Zoom Modal — White studio full-screen lightbox matching Peak Design PDP zoom */
+.zoom-modal {
+  align-items: center;
+  justify-content: center;
+  background: var(--token-bg);
+}
+
+.zoom-modal__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: var(--token-bg);
+}
+
+.zoom-modal__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-hairline) solid var(--token-border);
+}
+
+.zoom-modal__counter {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--token-text-secondary);
+}
+
+.zoom-modal__top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.zoom-modal__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-4);
+}
+
+.zoom-modal__swiper {
+  width: 100%;
+  height: 100%;
+}
+
+.zoom-modal__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--z-sticky);
+}
+
+.zoom-modal__nav--prev {
+  left: var(--space-4);
+}
+
+.zoom-modal__nav--next {
+  right: var(--space-4);
+}
+
+.zoom-modal__thumbs {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-hairline) solid var(--token-border);
+  overflow-x: auto;
+}
+
+[data-zoom-thumb] {
+  flex: 0 0 auto;
+  width: var(--space-14);
+  height: var(--space-14);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--token-surface);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: var(--opacity-muted);
+  transition: opacity var(--duration-fast) var(--ease-default);
+}
+
+[data-zoom-thumb]:hover {
+  opacity: var(--opacity-hover);
+}
+
+[data-zoom-thumb][aria-current="true"] {
+  opacity: 1;
+  outline: var(--border-thick) solid var(--token-border-strong);
+  outline-offset: calc(var(--border-thick) * -1);
+}
+
+[data-zoom-thumb] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

@@ -1,0 +1,209 @@
+{{ 'sections/main-article.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign author_initial = article.author | slice: 0, 1 | upcase
+  assign cat_limit = 3
+-%}
+<article
+  class="article-page"
+  data-section-id="{{ section.id }}"
+  data-reveal=""
+  data-reveal-override=""
+  data-banner=""
+  data-banner-media=""
+  data-banner-hover-override=""
+  data-button-hover-override=""
+>
+  <div class="container">
+    <nav class="article-page__crumbs" aria-label="{{ 'Breadcrumb' | t }}">
+      <a href="{{ routes.root_url }}">{{ 'Home' | t }}</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ blog.url | default: routes.blogs_url }}">{{ blog.title | default: 'Journal' | escape }}</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ article.title | escape }}</span>
+    </nav>
+
+    <div class="article-page__blocks">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'category' -%}
+            {%- if article.categories.size > 0 -%}
+              <div class="article-page__cats" {{ block.shopify_attributes }}>
+                {%- if block.settings.label != blank -%}
+                  <span class="eyebrow">{{ block.settings.label | escape }}</span>
+                {%- endif -%}
+                {%- for cat in article.categories limit: cat_limit -%}
+                  <span class="badge badge--muted">{{ cat.title | default: cat | escape }}</span>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+          {%- when 'title' -%}
+            <header class="article-page__header" {{ block.shopify_attributes }}>
+              {%- if block.settings.show_categories and article.categories.size > 0 -%}
+                <div class="article-page__cats">
+                  {%- for cat in article.categories limit: cat_limit -%}
+                    <span class="badge badge--muted">{{ cat.title | default: cat | escape }}</span>
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+              <h1 class="heading-display article-page__title">{{ article.title | escape }}</h1>
+              <div class="article-page__byline">
+                {%- if block.settings.show_author and article.author != blank -%}
+                  <span>{{ article.author | escape }}</span>
+                {%- endif -%}
+                {%- if block.settings.show_date or section.settings.show_date -%}
+                  {%- if article.published_at != blank -%}
+                    <span>{{ article.published_at | date: '%b %d, %Y' }}</span>
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+            </header>
+
+          {%- when 'featured_image' -%}
+            {%- if article.image -%}
+              <div class="article-page__hero" {{ block.shopify_attributes }}>
+                <img src="{{ article.image | image_url: width: 1440 }}" alt="{{ article.image.alt | default: article.title | escape }}" loading="eager" class="article-page__hero-img">
+              </div>
+            {%- endif -%}
+
+          {%- when 'excerpt' -%}
+            {%- if article.excerpt != blank -%}
+              <p class="article-page__excerpt" {{ block.shopify_attributes }}>{{ article.excerpt | strip_html | escape }}</p>
+            {%- endif -%}
+
+          {%- when 'content' -%}
+            <div class="article-page__prose" {{ block.shopify_attributes }}>
+              {{ article.content }}
+            </div>
+
+          {%- when 'faq' -%}
+            {%- assign art_faq = article.metafields.custom.faq.value | default: article.metafields.custom.faq -%}
+            {%- if art_faq != blank -%}
+              <div class="article-page__faq" {{ block.shopify_attributes }}>
+                {%- for qa in art_faq -%}
+                  <details class="article-page__faq-row">
+                    <summary>{{ qa.question | default: qa.heading | escape }}</summary>
+                    <p>{{ qa.answer | default: qa.content | escape }}</p>
+                  </details>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+          {%- when 'author' -%}
+            {%- if article.author != blank -%}
+              <div class="article-page__author" {{ block.shopify_attributes }}>
+                <span class="article-page__avatar">{{ author_initial | default: 'C' }}</span>
+                <div>
+                  <span class="eyebrow">{{ block.settings.label | default: 'Written by' | escape }}</span>
+                  <p class="article-page__author-name">{{ article.author | escape }}</p>
+                </div>
+              </div>
+            {%- endif -%}
+
+          {%- when 'tags' -%}
+            {%- if article.tags.size > 0 -%}
+              <div class="article-page__tags" {{ block.shopify_attributes }}>
+                {%- for tag in article.tags -%}
+                  <span class="article-page__tag">{{ tag | escape }}</span>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+          {%- when 'share' -%}
+            <div class="article-page__share" {{ block.shopify_attributes }}>
+              <button
+                type="button"
+                class="button button--outline button--sm"
+                data-share-trigger
+                data-share-title="{{ article.title | escape }}"
+                data-share-url="{{ request.path | escape }}"
+              >
+                <span class="icon icon--xs" aria-hidden="true">{% icon 'share' %}</span>
+                <span>{{ block.settings.share_label | default: 'Share article' | escape }}</span>
+              </button>
+            </div>
+
+          {%- when 'prev_next' -%}
+            {%- if blog.previous_article or blog.next_article -%}
+              <nav class="article-page__nav" {{ block.shopify_attributes }}>
+                {%- if blog.previous_article -%}
+                  <a href="{{ blog.previous_article.url }}" class="button button--outline button--sm">
+                    <span class="icon icon--xs" aria-hidden="true">{% icon 'arrow-left' %}</span>
+                    <span>{{ 'Previous' | t }}</span>
+                  </a>
+                {%- endif -%}
+                {%- if blog.next_article -%}
+                  <a href="{{ blog.next_article.url }}" class="button button--outline button--sm">
+                    <span>{{ 'Next' | t }}</span>
+                    <span class="icon icon--xs" aria-hidden="true">{% icon 'arrow-right' %}</span>
+                  </a>
+                {%- endif -%}
+              </nav>
+            {%- endif -%}
+
+          {%- when 'comments' -%}
+            {%- if blog.comments_enabled -%}
+              <section id="comments" class="article-page__comments" {{ block.shopify_attributes }}>
+                <h2 class="eyebrow">{{ article.comments_count }} {{ 'comments' | t }}</h2>
+                {%- for comment in article.comments -%}
+                  <div class="article-page__comment">
+                    <strong>{{ comment.author | escape }}</strong>
+                    <div>{{ comment.content }}</div>
+                  </div>
+                {%- endfor -%}
+                {%- if form.posted_successfully -%}
+                  <p>{{ 'Comment submitted.' | t }}</p>
+                {%- endif -%}
+              </section>
+            {%- endif -%}
+
+          {%- when 'custom_liquid' -%}
+            <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Blog article",
+  "tag": "section",
+  "settings": [{ "type": "checkbox", "id": "show_date", "label": "Show publish date (fallback)", "default": true }],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "Title & metadata",
+      "settings": [
+        { "type": "checkbox", "id": "show_categories", "label": "Show category badges", "default": true },
+        { "type": "checkbox", "id": "show_date", "label": "Show publish date", "default": true },
+        { "type": "checkbox", "id": "show_author", "label": "Show author", "default": true }
+      ]
+    },
+    { "type": "category", "name": "Categories", "settings": [{ "type": "text", "id": "label", "label": "Label" }] },
+    {
+      "type": "author",
+      "name": "Author",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Written by" },
+        { "type": "checkbox", "id": "show_date", "label": "Show date", "default": false }
+      ]
+    },
+    { "type": "featured_image", "name": "Featured image", "settings": [] },
+    { "type": "excerpt", "name": "Excerpt", "settings": [] },
+    { "type": "content", "name": "Article content", "settings": [] },
+    { "type": "faq", "name": "FAQ", "settings": [] },
+    { "type": "tags", "name": "Tags", "settings": [] },
+    { "type": "share", "name": "Share", "settings": [{ "type": "text", "id": "share_label", "label": "Label", "default": "Share article" }] },
+    { "type": "prev_next", "name": "Previous / Next", "settings": [] },
+    { "type": "comments", "name": "Comments", "settings": [] },
+    { "type": "custom_liquid", "name": "Custom Liquid", "settings": [{ "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }] }
+  ],
+  "presets": [
+    {
+      "name": "Blog article",
+      "blocks": [{ "type": "title" }, { "type": "featured_image" }, { "type": "excerpt" }, { "type": "content" }, { "type": "share" }, { "type": "prev_next" }]
+    }
+  ]
+}
+{% endschema %}

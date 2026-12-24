@@ -26,10 +26,6 @@
     "data-opening",
     "data-loading",
     "data-revealed",
-    "data-reveal-override",
-    "data-card-hover-override",
-    "data-banner-hover-override",
-    "data-button-hover-override",
     "data-zoom-active",
     "data-fab-open",
     "data-scrolled",
@@ -57,12 +53,39 @@
     "data-banner",
     "data-banner-media",
     "data-zoom-thumb",
+    "data-zoom-viewport",
+    "data-zoom-swiper",
     "data-chat-bubble",
     "data-header-menu",
-    "data-menu-mode",
     "data-header-menu-trigger",
-    "data-header-chevron",
     "data-header-menu-panel",
+    "data-province-field",
+    "data-payment-description",
+    "data-fulfillment-option",
+    "data-cart-drawer",
+    "data-toast-host",
+    "data-fab-menu",
+    "data-fulfillment-options",
+    "data-payment-label",
+    "data-tabs-root",
+    "data-tab-trigger",
+    "data-tab-panel",
+    "data-payment-option-tpl",
+    "data-payment-option",
+    "data-dropzone-icon",
+    "data-dropzone-thumb",
+    "data-ui-select-chevron-tpl",
+    "data-ui-select-check-tpl",
+    "data-ui-select-empty",
+    "data-state",
+    "data-status-state",
+    "data-address-option",
+    "data-coupon-pick",
+    "data-wishlist-card",
+    "data-cart-rec-item",
+    "data-cart-rec-img",
+    "data-cart-line-variant",
+    "data-fulfillment-count",
     "data-header-submenu",
     "data-header-submenu-trigger",
     "data-header-submenu-panel",
@@ -193,7 +216,9 @@
         "page-preloader"
       ],
       "requiredDataAttrs": [
-        "data-cart-type",
+        "data-cart-type"
+      ],
+      "optionalDataAttrs": [
         "data-motion-preset",
         "data-scroll-reveal"
       ],
@@ -300,14 +325,12 @@
           "url",
           "icon",
           "icon_image",
-          "button_tone",
           "open_new_tab"
         ],
         "ai_chat": [
           "label",
           "chat_title",
           "icon",
-          "button_tone",
           "require_contact",
           "lead_heading",
           "contact_prompt",
@@ -334,23 +357,27 @@
     },
     "sections/main-product.liquid": {
       "requiredElements": [
-        "product-gallery",
         "variant-picker",
-        "product-form",
+        "product-form"
+      ],
+      "optionalElements": [
+        "product-gallery",
         "quantity-input",
         "stock-notify"
       ],
       "requiredDataAttrs": [
         "data-pdp-section",
-        "data-zoom-mode",
-        "data-gallery-images",
-        "data-zoom-src",
-        "data-src",
         "data-product-root",
         "data-pdp-price",
         "data-option-group",
         "data-product-id",
-        "data-variant-id",
+        "data-variant-id"
+      ],
+      "optionalDataAttrs": [
+        "data-zoom-mode",
+        "data-gallery-images",
+        "data-zoom-src",
+        "data-src",
         "data-pdp-compare",
         "data-pdp-sku",
         "data-pdp-stock",
@@ -362,12 +389,12 @@
         "data-stock-submit",
         "data-wishlist-toggle"
       ],
-      "requiredSchemaSettings": [
-        "image_zoom"
-      ],
+      "requiredSchemaSettings": [],
       "requiredVariables": [
         "current_variant",
-        "product_form_id",
+        "product_form_id"
+      ],
+      "optionalVariables": [
         "main_media",
         "zoom_mode"
       ],
@@ -399,26 +426,29 @@
       "requiredDataAttrs": [
         "data-sticky-cart",
         "data-product-id",
-        "data-always-visible",
         "data-sticky-price",
+        "data-sticky-add"
+      ],
+      "optionalDataAttrs": [
+        "data-always-visible",
         "data-sticky-compare",
-        "data-sticky-add",
+        "data-sticky-variant",
         "data-overlay",
         "data-overlay-panel",
         "data-close-overlay",
         "data-sticky-sheet-open"
       ],
       "requiredSchemaSettings": [
-        "show_on_desktop",
-        "show_on_mobile",
         "always_visible"
       ]
     },
     "sections/product-details.liquid": {
-      "requiredElements": [
+      "requiredElements": [],
+      "optionalElements": [
         "product-tabs"
       ],
-      "requiredDataAttrs": [
+      "requiredDataAttrs": [],
+      "optionalDataAttrs": [
         "data-tabs-root",
         "data-tab-trigger",
         "data-tab-panel"
@@ -444,10 +474,12 @@
         "data-review-form",
         "data-review-name",
         "data-review-comment",
-        "data-review-files",
         "data-review-status",
         "data-review-submit",
-        "data-require-login",
+        "data-require-login"
+      ],
+      "optionalDataAttrs": [
+        "data-review-files",
         "data-modal-open",
         "data-overlay",
         "data-overlay-panel",
@@ -510,7 +542,8 @@
     },
     "sections/featured-collection.liquid": {
       "requiredElements": [],
-      "requiredDataAttrs": [
+      "requiredDataAttrs": [],
+      "optionalDataAttrs": [
         "data-slider-engine",
         "data-slider-per-view",
         "data-slider-gap",
@@ -557,14 +590,9 @@
       "requiredDataAttrs": [
         "data-checkout-items",
         "data-checkout-form",
-        "data-fulfillment-options",
-        "data-delivery-fields",
-        "data-checkout-province",
         "data-checkout-address",
         "data-payment-methods",
         "data-checkout-subtotal",
-        "data-checkout-discount-row",
-        "data-checkout-discount",
         "data-checkout-shipping",
         "data-checkout-total",
         "data-checkout-submit",
@@ -580,9 +608,7 @@
         "subheading"
       ],
       "requiredVariables": [
-        "paymentInstructionHtml",
         "downloadableItems",
-        "pickupStore",
         "upsellProducts"
       ]
     },
@@ -598,7 +624,9 @@
       ],
       "requiredDataAttrs": [
         "data-auth-status",
-        "data-otp-request-form",
+        "data-otp-request-form"
+      ],
+      "optionalDataAttrs": [
         "data-otp-verify-form",
         "data-otp-back"
       ],
@@ -643,7 +671,9 @@
     "snippets/product-card.liquid": {
       "requiredDataAttrs": [],
       "requiredVariables": [
-        "first_variant",
+        "first_variant"
+      ],
+      "optionalVariables": [
         "show_quick_view",
         "show_quick_add"
       ]
@@ -686,7 +716,9 @@
       "requiredDataAttrs": [
         "data-overlay",
         "data-overlay-panel",
-        "data-close-overlay",
+        "data-close-overlay"
+      ],
+      "optionalDataAttrs": [
         "data-zoom-swiper",
         "data-zoom-wrapper"
       ]

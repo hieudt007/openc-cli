@@ -8,14 +8,9 @@
   Liquid variables (6): product.featured_image, product.price, product.title, product.url, product.vendor, routes.search_url
   Local assigns in source (1): q_text
   Content settings (3): empty_text[text], show_price[checkbox], show_vendor[checkbox]
-  data-* hooks (5): data-card-hover-override, data-card-media, data-product-card, data-reveal, data-reveal-override
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
+  W3C/ARIA: use semantic result list (<ul>/<li>), alt text on product.featured_image, and role="status" aria-live="polite" on empty/count summary.
 {% endcomment %}
-<div data-contract-section="predictive-search" data-card-hover-override="" data-card-media="" data-product-card="" data-reveal="" data-reveal-override="">
+<div data-contract-section="predictive-search">
   {%- if section.settings.empty_text -%}<span data-contract-setting="empty_text"></span>{%- endif -%}
   {%- if section.settings.show_price -%}<span data-contract-setting="show_price"></span>{%- endif -%}
   {%- if section.settings.show_vendor -%}<span data-contract-setting="show_vendor"></span>{%- endif -%}
@@ -30,6 +25,7 @@
 {% schema %}
 {
   "name": "Predictive search",
+  "tag": "div",
   "settings": [
     {
       "type": "text",

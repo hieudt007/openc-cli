@@ -1,0 +1,53 @@
+/* Announcement Bar — Peak Design black 3-zone utility bar */
+.announcement-bar {
+  background: var(--token-surface-dark);
+  color: var(--token-text-inverse);
+  font-family: var(--token-font-condensed);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+.announcement-bar__inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  min-height: var(--announcement-height);
+  padding-block: var(--space-1);
+}
+
+.announcement-bar__side {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--token-text-inverse);
+}
+
+.announcement-bar__side:hover,
+.announcement-bar__link:hover {
+  text-decoration: underline;
+}
+
+.announcement-bar__center {
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .announcement-bar__inner {
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--space-4);
+  }
+
+  .announcement-bar__side {
+    display: inline-flex;
+  }
+
+  .announcement-bar__side--left {
+    justify-self: start;
+  }
+
+  .announcement-bar__side--right {
+    justify-self: end;
+  }
+}

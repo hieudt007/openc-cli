@@ -1,0 +1,62 @@
+{{ 'sections/store-finder.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign store_img = section.settings.image | default: collections.all.products[18].featured_image | default: collections.all.products.first.featured_image
+-%}
+<section class="store-finder" data-section-id="{{ section.id }}" data-reveal="fade">
+  <div class="container">
+    <div class="store-finder__card">
+      <div class="store-finder__panel">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="eyebrow store-finder__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h2 class="heading-display store-finder__heading">
+          {{ section.settings.heading_prefix | default: 'Feel the' | escape }}
+          <em class="store-finder__em">{{ section.settings.heading_italic | default: 'difference' | escape }}</em>
+          {{ section.settings.heading_suffix | default: 'in person.' | escape }}
+        </h2>
+        {%- if section.settings.text != blank -%}
+          <p class="store-finder__text">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
+        <form action="{{ routes.search_url }}" method="get" class="store-finder__form">
+          <label for="StoreFinderInput-{{ section.id }}" class="sr-only">{{ 'Enter your location' | t }}</label>
+          <input
+            id="StoreFinderInput-{{ section.id }}"
+            type="text"
+            name="q"
+            placeholder="{{ section.settings.placeholder | default: 'Enter your location' | escape }}"
+            class="field__input store-finder__input"
+          >
+        </form>
+      </div>
+
+      <div class="store-finder__media">
+        {%- if store_img -%}
+          <img src="{{ store_img | image_url: width: 1000 }}" alt="{{ section.settings.heading_prefix | escape }}" loading="eager" class="store-finder__img">
+        {%- else -%}
+          <span class="store-finder__placeholder icon" aria-hidden="true">{% icon 'map-pin' %}</span>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Find a retailer",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Find a retailer" },
+    { "type": "text", "id": "heading_prefix", "label": "Heading start", "default": "Feel the" },
+    { "type": "text", "id": "heading_italic", "label": "Italic word", "default": "difference" },
+    { "type": "text", "id": "heading_suffix", "label": "Heading end", "default": "in person." },
+    { "type": "textarea", "id": "text", "label": "Description", "default": "Get hands-on with thoughtfully designed gear at a retailer near you." },
+    { "type": "text", "id": "placeholder", "label": "Location placeholder", "default": "Enter your location" },
+    { "type": "image_picker", "id": "image", "label": "Store interior photo" }
+  ],
+  "presets": [
+    {
+      "name": "Find a retailer"
+    }
+  ]
+}
+{% endschema %}

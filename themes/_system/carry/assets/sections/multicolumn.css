@@ -1,0 +1,100 @@
+/* Multicolumn — Peak Design 3-column story cards with landscape media & bottom overlay */
+.story-columns {
+  padding-block: var(--space-10);
+}
+
+.story-columns__head {
+  margin-bottom: var(--space-6);
+}
+
+.story-columns__sub {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--token-text-secondary);
+}
+
+.story-columns__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .story-columns__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.story-card {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--aspect-landscape);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--token-surface);
+}
+
+.story-card__media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.story-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-medium) var(--ease-default);
+}
+
+.story-card:hover .story-card__img {
+  transform: scale(1.04);
+}
+
+.story-card__icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--token-text-secondary);
+}
+
+.story-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--token-tile-scrim);
+}
+
+.story-card__overlay {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--token-text-inverse);
+}
+
+.story-card__title {
+  font-size: var(--font-size-base);
+  color: var(--token-text-inverse);
+}
+
+.story-card__text {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--token-text-inverse);
+  opacity: var(--opacity-muted);
+}
+
+.story-card__cta {
+  display: inline-block;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  text-decoration: underline;
+}
+
+.story-card__arrow {
+  flex-shrink: 0;
+}

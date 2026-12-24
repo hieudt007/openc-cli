@@ -1,0 +1,67 @@
+{{ 'sections/pdp-design-features.css' | asset_url | stylesheet_tag }}
+<section class="pdp-features" data-section-id="{{ section.id }}" data-reveal="fade">
+  <div class="container">
+    <h2 class="section-heading-rule pdp-features__heading">{{ section.settings.heading | default: 'Design Features' | escape }}</h2>
+
+    <div class="pdp-features__grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign tile_img = block.settings.image | default: product.images[forloop.index0] | default: product.featured_image | default: collections.all.products[forloop.index0].featured_image
+        -%}
+        <div class="pdp-feature-tile{% if forloop.index == 4 %} pdp-feature-tile--wide{% endif %}" data-banner data-hover="true" {{ block.shopify_attributes }}>
+          <div class="pdp-feature-tile__media" data-banner-media>
+            {%- if tile_img -%}
+              <img src="{{ tile_img | image_url: width: 1000 }}" alt="{{ block.settings.title | escape }}" loading="eager" class="pdp-feature-tile__img">
+            {%- else -%}
+              <span class="pdp-feature-tile__placeholder icon" aria-hidden="true">{% icon 'image' %}</span>
+            {%- endif -%}
+            <span class="pdp-feature-tile__scrim" aria-hidden="true"></span>
+          </div>
+
+          <div class="pdp-feature-tile__caption">
+            <h3 class="heading-tech pdp-feature-tile__title">{{ block.settings.title | default: 'Feature' | escape }}</h3>
+            {%- if block.settings.link != blank -%}
+              <a href="{{ block.settings.link }}" class="icon-button icon-button--outline pdp-feature-tile__btn" aria-label="{{ block.settings.title | escape }}">
+                <span class="icon icon--xs" aria-hidden="true">{% icon 'chevron-right' %}</span>
+              </a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PDP Design Features",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Design Features" }
+  ],
+  "blocks": [
+    {
+      "type": "feature_tile",
+      "name": "Feature tile",
+      "limit": 5,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Feature image" },
+        { "type": "text", "id": "title", "label": "Caption", "default": "Modular organization" },
+        { "type": "url", "id": "link", "label": "Optional detail link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PDP Design Features",
+      "blocks": [
+        { "type": "feature_tile", "settings": { "title": "On-the-fly weatherproof access" } },
+        { "type": "feature_tile", "settings": { "title": "Everyday gear ready to launch" } },
+        { "type": "feature_tile", "settings": { "title": "Expandable main compartment" } },
+        { "type": "feature_tile", "settings": { "title": "360-degree grab handles & luggage pass-through" } },
+        { "type": "feature_tile", "settings": { "title": "Ergonomic carry for any load" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

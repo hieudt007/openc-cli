@@ -1,0 +1,81 @@
+/* Minimal Header for Checkout & Focused Account Pages */
+.header-minimal {
+  border-bottom: var(--border-hairline) solid var(--token-border);
+  background: var(--token-bg);
+}
+
+.header-minimal__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--header-height);
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .header-minimal__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+.header-minimal__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--token-text-secondary);
+  justify-self: start;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.header-minimal__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--token-font-condensed);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  justify-self: center;
+  white-space: nowrap;
+}
+
+.header-minimal__right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+}
+
+.header-minimal__cart {
+  position: relative;
+}
+
+.header-minimal__count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: var(--space-4);
+  height: var(--space-4);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--token-text);
+  color: var(--token-text-inverse);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-minimal__secure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--token-text-secondary);
+}

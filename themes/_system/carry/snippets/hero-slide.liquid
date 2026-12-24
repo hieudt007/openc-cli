@@ -1,0 +1,57 @@
+{{ 'sections/snippet-hero-slide.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign slide_img = block.settings.image | default: collections.first.featured_image | default: collections.all.products.first.featured_image
+  assign slide_mobile_img = block.settings.mobile_image | default: slide_img
+  assign primary_href = block.settings.primary_link | default: routes.all_products_collection_url
+  assign secondary_href = block.settings.secondary_link | default: routes.collections_url
+-%}
+<div class="hero-split" data-banner data-hover="true">
+  <div class="hero-split__media" data-banner-media>
+    {%- if slide_img -%}
+      <picture>
+        {%- if slide_mobile_img -%}
+          <source media="(max-width: 767px)" srcset="{{ slide_mobile_img | image_url: width: 900 }}">
+        {%- endif -%}
+        <img
+          src="{{ slide_img | image_url: width: 1440 }}"
+          alt="{{ block.settings.heading | default: collections.first.title | escape }}"
+          loading="eager"
+          class="hero-split__img"
+        >
+      </picture>
+    {%- else -%}
+      <div class="hero-split__placeholder icon" aria-hidden="true">{% icon 'image' %}</div>
+    {%- endif -%}
+  </div>
+
+  <div class="hero-split__panel">
+    <div class="hero-split__copy">
+      {%- if block.settings.eyebrow != blank -%}
+        <p class="eyebrow hero-split__eyebrow">{{ block.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if block.settings.heading != blank -%}
+        <h2 class="heading-display hero-split__heading">{{ block.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      {%- if block.settings.subheading != blank -%}
+        <p class="hero-split__sub">{{ block.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      <div class="hero-split__actions">
+        {%- if block.settings.primary_label != blank -%}
+          <a href="{{ primary_href }}" class="button button--white button--lg hero-split__btn">
+            <span>{{ block.settings.primary_label | escape }}</span>
+            <span class="icon icon--xs" aria-hidden="true">{% icon 'arrow-right' %}</span>
+          </a>
+        {%- endif -%}
+
+        {%- if block.settings.secondary_label != blank -%}
+          <a href="{{ secondary_href }}" class="button button--outline-inverse button--lg hero-split__btn">
+            <span>{{ block.settings.secondary_label | escape }}</span>
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>

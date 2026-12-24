@@ -1,3 +1,8 @@
-{% comment %} Icon snippet placeholder: replace with the free icon set
-  chosen for the reference site (record source + license in design DNA). {% endcomment %}
-<svg aria-hidden="true" focusable="false"><use href="#icon-{{ name }}"></use></svg>
+{% comment %}
+  Icon snippet placeholder: render the theme's cohesive SVG icon set via
+  `{% icon name %}` from `assets/icons/<name>.svg` matching the reference site's
+  stroke width and visual style (record source + license in design_dna.md).
+{% endcomment %}
+{%- if name != blank -%}
+  {% icon name %}
+{%- endif -%}

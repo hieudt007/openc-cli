@@ -5,18 +5,12 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (7): block.shopify_attributes, block.type, product.featured_image, product.images, routes.all_products_collection_url, section.blocks, section.id
-  Local assigns in source (0): -
+  Liquid variables (3): routes.all_products_collection_url, section.blocks, section.id
   Content settings (6): image[image_picker], eyebrow[text], heading[text], text[richtext], button_label[text], button_link[url]
   Block custom_liquid (1): custom_liquid[liquid]
-  data-* hooks (5): data-banner, data-banner-media, data-hover, data-reveal, data-reveal-override
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
+  W3C/ARIA: img[alt], semantic heading level, <a href> for link controls.
 {% endcomment %}
-<div data-contract-section="image-with-text" data-banner="" data-banner-media="" data-hover="" data-reveal="" data-reveal-override="">
+<div data-contract-section="image-with-text">
   {%- if section.settings.image -%}<span data-contract-setting="image"></span>{%- endif -%}
   {%- if section.settings.eyebrow -%}<span data-contract-setting="eyebrow"></span>{%- endif -%}
   {%- if section.settings.heading -%}<span data-contract-setting="heading"></span>{%- endif -%}
@@ -28,10 +22,6 @@
       {%- if block.settings.custom_liquid -%}<span data-contract-block-setting="custom_liquid"></span>{%- endif -%}
     </div>
   {%- endfor -%}
-  {%- assign _contract_0 = block.shopify_attributes -%}
-  {%- assign _contract_1 = block.type -%}
-  {%- assign _contract_2 = product.featured_image -%}
-  {%- assign _contract_3 = product.images -%}
   {%- assign _contract_4 = routes.all_products_collection_url -%}
   {%- assign _contract_5 = section.blocks -%}
   {%- assign _contract_6 = section.id -%}

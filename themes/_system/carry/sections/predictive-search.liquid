@@ -1,0 +1,60 @@
+{{ 'sections/predictive-search.css' | asset_url | stylesheet_tag }}
+{%- assign q_text = predictive_search.terms | default: search.terms -%}
+<div class="predictive-results" data-reveal="" data-reveal-override="" data-card-hover-override="">
+  {%- if predictive_search.resources.products.size > 0 -%}
+    <div class="predictive-results__grid">
+      {%- for product in predictive_search.resources.products limit: 6 -%}
+        <a href="{{ product.url }}" class="predictive-results__item" data-product-card>
+          <div class="predictive-results__thumb" data-card-media>
+            {%- if product.featured_image -%}
+              <img src="{{ product.featured_image | image_url: width: 240 }}" alt="{{ product.title | escape }}" loading="lazy">
+            {%- else -%}
+              <span class="icon icon--sm" aria-hidden="true">{% icon 'image' %}</span>
+            {%- endif -%}
+          </div>
+          <div class="predictive-results__info">
+            <span class="predictive-results__title">{{ product.title | escape }}</span>
+            {%- if section.settings.show_vendor and product.vendor != blank -%}
+              <span class="predictive-results__vendor">{{ product.vendor | escape }}</span>
+            {%- endif -%}
+            {%- if section.settings.show_price -%}
+              <span class="price">{{ product.price | money }}</span>
+            {%- endif -%}
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+    <div class="predictive-results__footer">
+      <a href="{{ routes.search_url }}?q={{ q_text | url_encode }}" class="button button--outline button--sm">
+        {{ 'View all' | t }}
+      </a>
+    </div>
+  {%- else -%}
+    <div class="predictive-results__empty-wrap">
+      <p class="predictive-results__empty">{{ section.settings.empty_text | default: 'No matching products found.' | escape }}</p>
+      <p class="predictive-results__hint">{{ 'Try searching for backpacks, slings, or travel gear.' | t }}</p>
+      <div class="predictive-results__empty-links">
+        <a href="/collections/backpacks" class="button button--outline button--sm">{{ 'Backpacks' | t }}</a>
+        <a href="/collections/luggage" class="button button--outline button--sm">{{ 'Luggage' | t }}</a>
+        <a href="{{ routes.all_products_collection_url }}" class="button button--sm">{{ 'Browse all gear' | t }}</a>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Predictive search",
+  "settings": [
+    { "type": "text", "id": "empty_text", "label": "Empty state text", "default": "No matching products found." },
+    { "type": "checkbox", "id": "show_price", "label": "Show product price in results", "default": true },
+    { "type": "checkbox", "id": "show_vendor", "label": "Show vendor in results", "default": false }
+  ],
+  "presets": [
+    {
+      "name": "Predictive search",
+      "settings": { "empty_text": "No matching products found.", "show_price": true, "show_vendor": false }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,66 @@
+{{ 'sections/main-customer-account.css' | asset_url | stylesheet_tag }}
+<div
+  class="account-page"
+  data-reveal=""
+  data-reveal-override=""
+  data-button-hover-override=""
+>
+  <div class="container">
+    <div class="account-page__head">
+      <div>
+        <h1 class="heading-display account-page__title">{{ section.settings.heading | default: 'My account' | escape }}</h1>
+        <p class="account-page__profile">
+          {{ customer.name | escape }} &middot; {{ customer.email | escape }}{% if customer.phone != blank %} &middot; {{ customer.phone | escape }}{% endif %}
+        </p>
+      </div>
+      <button type="button" class="button button--outline button--sm" data-customer-logout>
+        {{ 'Sign out' | t }}
+      </button>
+    </div>
+
+    <div class="account-page__grid">
+      <section class="account-page__section">
+        <h2 class="eyebrow account-page__sub">{{ 'Order history' | t }}</h2>
+        {%- if customer.orders.size > 0 -%}
+          <div class="account-orders">
+            {%- for order in customer.orders -%}
+              <a href="{{ order.customer_url | default: '#' }}" class="account-order-row">
+                <div>
+                  <strong>{{ order.name | default: order.order_number | escape }}</strong>
+                  <p class="account-order-row__meta">{{ order.created_at | date: '%b %d, %Y' }}</p>
+                </div>
+                <div class="account-order-row__right">
+                  <span>{{ order.financial_status_label | escape }}</span>
+                  <strong>{{ order.total_price | money }}</strong>
+                </div>
+              </a>
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <div class="account-empty">
+            <p>{{ 'You have not placed any orders yet.' | t }}</p>
+            <a href="{{ routes.all_products_collection_url }}" class="button button--sm">{{ 'Start shopping' | t }}</a>
+          </div>
+        {%- endif -%}
+      </section>
+
+      <section class="account-page__section" data-account-wishlist>
+        <h2 class="eyebrow account-page__sub">{{ 'Saved gear' | t }}</h2>
+        <div class="account-wishlist__items" data-account-wishlist-items hidden></div>
+        <div class="account-empty" data-account-wishlist-empty hidden>
+          <p>{{ 'No saved products yet.' | t }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="button button--outline button--sm">{{ 'Explore gear' | t }}</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer account",
+  "tag": "section",
+  "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "My account" }],
+  "presets": [{ "name": "Customer account", "settings": { "heading": "My account" } }]
+}
+{% endschema %}

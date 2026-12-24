@@ -15,7 +15,8 @@
   API endpoints (0): -
   Locale keys (0): -
   Snippets rendered by source (0): -
-  Language switcher (check enforces it): a select with data-locale-select and name="locale_code", inside the localization form (form tag 'localization'), with a hidden return_to input set to request.path.
+  Language switcher: when using <select data-locale-select name="locale_code"> inside {% form 'localization' %}, include hidden return_to=request.path and <label for="MobileDrawerLocale">/aria-label.
+  W3C/ARIA: #MobileNavDrawer[data-overlay] carries role="dialog" aria-modal="true" aria-hidden="true" aria-label; <button type="button" aria-label="..."> on [data-close-overlay]; <nav aria-label="..."> and aria-expanded on submenus.
 {% endcomment %}
 <div data-contract-section="header-drawer" data-close-overlay="" data-overlay="" data-overlay-panel="">
   {%- assign _contract_0 = localization.available_languages -%}

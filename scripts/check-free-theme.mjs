@@ -47,7 +47,7 @@ for (const [label, dir] of [["theme", themeDir], ["base", baseDir]]) {
   }
 }
 
-const CODE_EXT = new Set([".liquid", ".css"]);
+const CODE_EXT = new Set([".liquid", ".css", ".svg"]);
 // JS plugin core shipped with skeleton: kept verbatim, hooks only.
 const PLUGIN_CORE = /^(base-core|customer-chat|plugin-.*|marked\.min|swiper-bundle\.min)\.(js|css)$/;
 const FRAME_FILES = ["layout/theme.liquid", "snippets/meta-tags.liquid", "snippets/theme-variables.liquid"];
@@ -100,9 +100,22 @@ for (const p of themeFiles.filter((f) => f.endsWith(".liquid"))) {
       failures.push(`presentation setting "${m[1]}" in ${relative(themeDir, p)}`);
     }
   }
-  // Gate 3: raw rating object render.
+    // Gate 3: raw rating object render.
   if (/metafields\.reviews\.rating(?!\s*\|\s*default)/.test(src) && !/metafields\.reviews\.rating\.value/.test(src)) {
     failures.push(`raw rating object rendered in ${relative(themeDir, p)} (prints [OBJECT OBJECT]; use avg_rating)`);
+  }
+}
+// Gate 3b: every {% icon 'name' %} used in Liquid must have a matching assets/icons/<name>.svg in this theme.
+{
+  const iconsDir = join(themeDir, "assets", "icons");
+  const cleanLiquid = (s) => s.replace(/\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}/g, "").replace(/\{%-?\s*schema\s*-?%\}[\s\S]*?\{%-?\s*endschema\s*-?%\}/g, "");
+  for (const p of walk(themeDir).filter((f) => f.endsWith(".liquid"))) {
+    const src = cleanLiquid(readFileSync(p, "utf8"));
+    for (const m of src.matchAll(/\{%-?\s*icon\s+['"]([a-zA-Z0-9_-]+)['"]/g)) {
+      if (!existsSync(join(iconsDir, `${m[1]}.svg`))) {
+        failures.push(`missing icon asset: assets/icons/${m[1]}.svg referenced in ${relative(themeDir, p)}`);
+      }
+    }
   }
 }
 console.log(`settings gate: ${settingCount} setting ids scanned`);

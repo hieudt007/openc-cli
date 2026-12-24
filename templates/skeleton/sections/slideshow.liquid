@@ -5,19 +5,18 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (7): autoplay_ms, block.shopify_attributes, loop_enabled, routes.all_products_collection_url, section.blocks, section.blocks.size, slider_engine
-  Local assigns in source (0): -
+  Liquid variables (6): autoplay_ms, loop_enabled, routes.all_products_collection_url, section.blocks, section.blocks.size, slider_engine
   Content settings (4): slider_engine[select], loop[checkbox], show_dots[checkbox], enable_autoplay[checkbox]
   Block slide (5): image[image_picker], heading[text], subtitle[text], button_label[text], button_link[url]
-  data-* hooks (10): data-banner, data-banner-media, data-hover, data-reveal, data-reveal-override, data-slider-engine, data-slider-gap, data-slider-loop, data-slider-per-view, data-slider-track
+  data-* hooks (5): data-slider-engine, data-slider-gap, data-slider-loop, data-slider-per-view, data-slider-track
   Optional hooks (core skips what is absent): data-slider-autoplay, data-slider-next, data-slider-pagination, data-slider-prev
   Custom elements (1): ui-slider
-  IDs to emit (0): -
-  API endpoints (0): -
-  Locale keys (0): -
-  Snippets rendered by source (0): -
+  W3C/ARIA: <ui-slider role="region" aria-roledescription="carousel" aria-label="...">, alt on images, single <h1> per page.
 {% endcomment %}
-<div data-contract-section="slideshow" data-banner="" data-banner-media="" data-hover="" data-reveal="" data-reveal-override="" data-slider-engine="" data-slider-gap="" data-slider-loop="" data-slider-per-view="" data-slider-track="">
+<div data-contract-section="slideshow">
+  <ui-slider data-slider-engine="" data-slider-gap="" data-slider-loop="" data-slider-per-view="">
+    <div data-slider-track=""></div>
+  </ui-slider>
   {%- if section.settings.slider_engine -%}<span data-contract-setting="slider_engine"></span>{%- endif -%}
   {%- if section.settings.loop -%}<span data-contract-setting="loop"></span>{%- endif -%}
   {%- if section.settings.show_dots -%}<span data-contract-setting="show_dots"></span>{%- endif -%}
@@ -32,7 +31,6 @@
     </div>
   {%- endfor -%}
   {%- assign _contract_0 = autoplay_ms -%}
-  {%- assign _contract_1 = block.shopify_attributes -%}
   {%- assign _contract_2 = loop_enabled -%}
   {%- assign _contract_3 = routes.all_products_collection_url -%}
   {%- assign _contract_4 = section.blocks -%}

@@ -1,0 +1,82 @@
+{{ 'sections/image-with-text.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign feat_img = section.settings.image | default: product.featured_image | default: product.images.first | default: collections.all.products[9].featured_image | default: collections.all.products.first.featured_image
+  assign feat_link = section.settings.button_link | default: routes.all_products_collection_url
+-%}
+<section class="featured-story" data-section-id="{{ section.id }}" data-banner data-hover="true" data-reveal="fade" data-reveal-override="">
+  <div class="container">
+    <div class="featured-story__card">
+      <div class="featured-story__media" data-banner-media>
+        {%- if feat_img -%}
+          <img src="{{ feat_img | image_url: width: 1200 }}" alt="{{ section.settings.heading | escape }}" loading="eager" class="featured-story__img">
+        {%- else -%}
+          <span class="featured-story__placeholder icon" aria-hidden="true">{% icon 'image' %}</span>
+        {%- endif -%}
+      </div>
+
+      <div class="featured-story__panel">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="eyebrow featured-story__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="heading-display featured-story__heading">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.text != blank -%}
+          <div class="featured-story__body">{{ section.settings.text }}</div>
+        {%- endif -%}
+
+        {%- for block in section.blocks -%}
+          <div class="featured-story__custom" {{ block.shopify_attributes }}>
+            {%- if block.type == 'custom_liquid' -%}
+              {{ block.settings.custom_liquid }}
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+
+        {%- if section.settings.button_label != blank -%}
+          <div class="featured-story__actions">
+            <a href="{{ feat_link }}" class="button button--white">
+              <span>{{ section.settings.button_label | escape }}</span>
+              <span class="icon icon--xs" aria-hidden="true">{% icon 'arrow-right' %}</span>
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Image with text",
+  "tag": "section",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "eyebrow", "label": "Badge", "default": "Featured" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "At the expense of nobody." },
+    { "type": "richtext", "id": "text", "label": "Content", "default": "<p>Every bag is Fair Trade certified and built with recycled shells so durability never costs the makers.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Read our mission" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with text",
+      "settings": {
+        "eyebrow": "Featured",
+        "heading": "At the expense of nobody.",
+        "text": "<p>All of our bags are Fair Trade certified and built with recycled materials engineered to outlast trends.</p>",
+        "button_label": "Read our mission"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,113 @@
+/* Collections List Page — Peak Design stacked wide visual bands */
+.collections-page {
+  padding-block: var(--space-8) var(--space-14);
+}
+
+.collections-page__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-8);
+}
+
+.collections-page__crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--token-text-secondary);
+}
+
+.collections-page__title {
+  font-size: var(--font-size-4xl);
+}
+
+.collections-page__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+}
+
+@media (min-width: 900px) {
+  .collections-page__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+.collection-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.collection-band__media {
+  position: relative;
+  aspect-ratio: var(--aspect-video);
+  background: var(--token-surface);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.collection-band__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-normal) var(--ease-default);
+}
+
+.collection-band:hover .collection-band__img {
+  transform: scale(1.03);
+}
+
+.collection-band__placeholder {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--token-text-secondary);
+}
+
+.collection-band__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.collection-band__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.collection-band__title {
+  font-family: var(--token-font-body);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.collection-band__desc {
+  font-size: var(--font-size-xs);
+  color: var(--token-text-secondary);
+}
+
+.collection-band__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--token-font-condensed);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  white-space: nowrap;
+}
+
+.collections-page__empty {
+  padding-block: var(--space-14);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}

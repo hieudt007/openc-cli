@@ -1,0 +1,26 @@
+{{ 'sections/snippet-footer-minimal.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign footer_minimal_menu = minimal_menu
+  if footer_minimal_menu == blank or footer_minimal_menu.links == blank
+    assign footer_minimal_menu = linklists[minimal_menu] | default: linklists['footer']
+  endif
+-%}
+<footer class="footer-minimal" data-footer-minimal data-footer-variant="{{ footer_variant | default: 'minimal' | escape }}" data-layout-mode="{{ layout_mode | default: 'focused' | escape }}">
+  <div class="container footer-minimal__inner">
+    <p class="footer-minimal__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name | default: 'CARRY' | escape }}. {{ 'All rights reserved.' | t }}</p>
+
+    {%- if footer_minimal_menu and footer_minimal_menu.links.size > 0 -%}
+      <ul class="footer-minimal__links">
+        {%- for link in footer_minimal_menu.links -%}
+          <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <ul class="footer-minimal__links">
+        <li><a href="{{ routes.all_products_collection_url }}">{{ 'All products' | t }}</a></li>
+        <li><a href="{{ routes.search_url }}">{{ 'Search' | t }}</a></li>
+        <li><a href="{{ routes.root_url }}">{{ 'Home' | t }}</a></li>
+      </ul>
+    {%- endif -%}
+  </div>
+</footer>

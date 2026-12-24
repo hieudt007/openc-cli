@@ -1,0 +1,29 @@
+{{ 'sections/snippet-header-minimal.css' | asset_url | stylesheet_tag }}
+<header class="header-minimal" data-header-minimal data-header-variant="{{ header_variant | default: 'minimal' | escape }}" data-layout-mode="{{ layout_mode | default: 'focused' | escape }}">
+  <div class="container header-minimal__inner">
+    <a href="{{ routes.root_url }}" class="header-minimal__back">
+      <span class="icon icon--sm" aria-hidden="true">{% icon 'arrow-left' %}</span>
+      <span>{{ 'Back to store' | t }}</span>
+    </a>
+
+    <a href="{{ routes.root_url }}" class="header-minimal__logo">
+      <span class="icon icon--md" aria-hidden="true">{% icon 'package' %}</span>
+      <span>{{ shop.name | default: 'CARRY' | escape }}</span>
+    </a>
+
+    <div class="header-minimal__right">
+      {%- if is_focused_layout != true or request.page_type == 'product' -%}
+        <a href="{{ routes.cart_url }}" class="icon-button header-minimal__cart" data-drawer-open="CartDrawer" aria-label="{{ 'Cart' | t }}">
+          <span class="icon icon--md" aria-hidden="true">{% icon 'shopping-cart' %}</span>
+          <span class="header-minimal__count{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-count>{{ cart.item_count }}</span>
+        </a>
+      {%- else -%}
+        <span class="header-minimal__secure">
+          <span class="icon icon--xs" aria-hidden="true">{% icon 'lock' %}</span>
+          <span>{{ 'Secure' | t }}</span>
+        </span>
+      {%- endif -%}
+    </div>
+  </div>
+</header>
+{%- if request.page_type == 'none' -%}<span class="hidden" data-api-ref="/cart"></span>{%- endif -%}

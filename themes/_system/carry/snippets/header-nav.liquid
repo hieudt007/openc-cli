@@ -1,0 +1,72 @@
+{{ 'sections/snippet-header-nav.css' | asset_url | stylesheet_tag }}
+<nav class="header-nav" aria-label="{{ 'Main navigation' | t }}" data-menu-mode="mega">
+  <ul class="header-nav__list">
+    {%- for link in menu_obj.links -%}
+      {%- assign has_children = false -%}
+      {%- if link.links and link.links.size > 0 -%}
+        {%- assign has_children = true -%}
+      {%- endif -%}
+      <li
+        class="header-nav__item"
+        {% if has_children %}data-header-menu data-header-submenu{% endif %}
+      >
+        <a
+          href="{{ link.url }}"
+          class="header-nav__link{% if link.active %} header-nav__link--active{% endif %}"
+          {% if has_children %}
+            data-header-menu-trigger
+            data-header-submenu-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          {% endif %}
+        >
+          <span>{{ link.title | escape }}</span>
+          {%- if has_children -%}
+            <span class="icon icon--xs header-nav__chevron" data-header-chevron aria-hidden="true">{% icon 'chevron-down' %}</span>
+          {%- endif -%}
+        </a>
+
+        {%- if has_children -%}
+          <div class="header-mega" data-header-menu-panel data-header-submenu-panel>
+            <div class="container header-mega__inner">
+              <div class="header-mega__grid">
+                {%- for child in link.links -%}
+                  {%- assign child_handle = child.url | split: '/collections/' | last | split: '?' | first -%}
+                  {%- assign child_col = collections[child_handle] -%}
+                  <a href="{{ child.url }}" class="header-mega__card">
+                    <div class="header-mega__thumb">
+                      {%- if child_col and child_col.featured_image -%}
+                        <img src="{{ child_col.featured_image | image_url: width: 360 }}" alt="{{ child.title | escape }}" loading="lazy">
+                      {%- elsif child_col and child_col.products.first.featured_image -%}
+                        <img src="{{ child_col.products.first.featured_image | image_url: width: 360 }}" alt="{{ child.title | escape }}" loading="lazy">
+                      {%- else -%}
+                        <span class="icon icon--md" aria-hidden="true">{% icon 'package' %}</span>
+                      {%- endif -%}
+                    </div>
+                    <span class="header-mega__title">{{ child.title | escape }}</span>
+                  </a>
+                {%- endfor -%}
+
+                <a href="{{ link.url }}" class="header-mega__card header-mega__card--all">
+                  <div class="header-mega__thumb">
+                    <span class="icon icon--md" aria-hidden="true">{% icon 'arrow-right' %}</span>
+                  </div>
+                  <span class="header-mega__title">{{ 'Shop All' | t }} {{ link.title | escape }}</span>
+                </a>
+              </div>
+
+              <div class="header-mega__footer">
+                <a href="/collections/all" class="header-mega__sublink">
+                  <span>{{ 'Browse all products' | t }}</span>
+                  <span class="icon icon--xs" aria-hidden="true">{% icon 'arrow-right' %}</span>
+                </a>
+                <a href="/pages/warranty" class="header-mega__sublink">{{ 'Lifetime Warranty' | t }}</a>
+                <a href="/pages/faq" class="header-mega__sublink">{{ 'Support Center' | t }}</a>
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</nav>

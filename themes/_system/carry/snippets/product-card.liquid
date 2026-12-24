@@ -1,0 +1,80 @@
+{{ 'sections/snippet-product-card.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign first_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign card_price = first_variant.price | default: product.price
+  assign card_compare = first_variant.compare_at_price | default: product.compare_at_price
+  assign card_rating = product.metafields.reviews.rating.value.rating | default: product.avgRating
+  assign card_rev_count = product.metafields.reviews.rating_count | default: product.reviewCount | default: 0
+  assign second_image = product.images[1]
+  assign variant_count = product.variants.size | default: 0
+-%}
+<article class="product-card" data-product-card data-hover="true">
+  <div class="product-card__media-box">
+    <a href="{{ product.url }}" class="product-card__media-link" data-card-media>
+      <div class="product-card__badges">
+        {%- unless product.available -%}
+          <span class="badge badge--muted">{{ 'Out of stock' | t }}</span>
+        {%- elsif product.isFlashSale or card_compare > card_price -%}
+          <span class="badge badge--sale">{{ 'Sale' | t }}</span>
+        {%- endunless -%}
+      </div>
+
+      {%- if product.featured_image -%}
+        <img
+          src="{{ product.featured_image | image_url: width: 720 }}"
+          alt="{{ product.title | escape }}"
+          loading="eager"
+          class="product-card__img product-card__img--primary{% if second_image %} product-card__img--has-secondary{% endif %}"
+        >
+        {%- if second_image -%}
+          <img
+            src="{{ second_image | image_url: width: 720 }}"
+            alt="{{ product.title | escape }}"
+            loading="lazy"
+            data-media-secondary
+            class="product-card__img product-card__img--secondary"
+          >
+        {%- endif -%}
+      {%- else -%}
+        <span class="product-card__placeholder icon" aria-hidden="true">{% icon 'image' %}</span>
+      {%- endif -%}
+    </a>
+
+    {%- if show_quick_view or show_quick_add -%}
+      <div class="product-card__quick" data-card-quick>
+        {%- if show_quick_view -%}
+          <button type="button" class="button button--white button--sm" data-quick-view-trigger data-quick-view-url="{{ product.url }}?section_id=quick-view">
+            {{ 'Quick view' | t }}
+          </button>
+        {%- endif -%}
+        {%- if show_quick_add and product.available and first_variant -%}
+          <button type="button" class="button button--sm" data-quick-add="{{ first_variant.id }}">
+            {{ 'Quick add' | t }}
+          </button>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="product-card__body">
+    <a href="{{ product.url }}" class="product-card__title">{{ product.title | escape }}</a>
+    {%- if product.vendor != blank and product.vendor != shop.name -%}
+      <span class="product-card__meta">{{ product.vendor | escape }}</span>
+    {%- endif -%}
+    {%- if card_rating and card_rev_count > 0 -%}
+      <div class="product-card__rating" data-card-rating>
+        <span class="icon icon--xs" aria-hidden="true">{% icon 'star-filled' %}</span>
+        <span>{{ card_rating | round: 1 }} ({{ card_rev_count }})</span>
+      </div>
+    {%- endif -%}
+    <div class="product-card__price-row">
+      <span class="price">{{ card_price | money }}</span>
+      {%- if card_compare > card_price -%}
+        <span class="price price--compare">{{ card_compare | money }}</span>
+      {%- endif -%}
+    </div>
+    {%- if variant_count > 1 -%}
+      <span class="product-card__colors">{{ variant_count }} {{ 'Options' | t }}</span>
+    {%- endif -%}
+  </div>
+</article>

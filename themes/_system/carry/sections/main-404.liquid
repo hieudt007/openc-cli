@@ -1,0 +1,33 @@
+{{ 'sections/main-404.css' | asset_url | stylesheet_tag }}
+<section class="not-found-page" data-reveal="fade" data-reveal-override="" data-button-hover-override="">
+  <div class="container">
+    <div class="not-found-page__box">
+      <p class="eyebrow">404</p>
+      <h1 class="heading-display not-found-page__title">{{ section.settings.heading | default: 'Page not found' | escape }}</h1>
+      {%- if section.settings.subheading != blank -%}
+        <p class="not-found-page__sub">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+      <div class="not-found-page__actions">
+        <a href="{{ routes.all_products_collection_url }}" class="button button--lg">{{ 'Shop all gear' | t }}</a>
+        <a href="{{ routes.root_url }}" class="button button--outline button--lg">{{ 'Back to home' | t }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "404 Not found",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Page not found" },
+    { "type": "text", "id": "subheading", "label": "Message", "default": "The page you are looking for might have been moved or no longer exists." }
+  ],
+  "presets": [
+    {
+      "name": "404 Not found",
+      "settings": { "heading": "Page not found", "subheading": "The page you are looking for might have been moved or no longer exists." }
+    }
+  ]
+}
+{% endschema %}

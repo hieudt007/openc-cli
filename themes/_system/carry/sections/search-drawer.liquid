@@ -1,0 +1,54 @@
+{{ 'sections/search-drawer.css' | asset_url | stylesheet_tag }}
+<aside
+  id="SearchModal"
+  class="search-drawer"
+  data-overlay
+  aria-hidden="true"
+  aria-label="{{ 'Search' | t }}"
+  data-button-hover-override=""
+>
+  <div class="search-drawer__panel" data-overlay-panel>
+    <div class="container search-drawer__inner">
+      <predictive-search class="search-drawer__box">
+        <form action="{{ routes.search_url }}" method="get" class="search-drawer__form">
+          <div class="field-group search-drawer__field">
+            <span class="icon icon--sm search-drawer__icon" aria-hidden="true">{% icon 'search' %}</span>
+            <label for="SearchModalInput" class="sr-only">{{ 'Search' | t }}</label>
+            <input
+              id="SearchModalInput"
+              type="search"
+              name="q"
+              placeholder="{{ section.settings.placeholder | default: 'Search products...' | escape }}"
+              autocomplete="off"
+              class="field-group__input"
+            >
+          </div>
+          <button type="submit" class="button button--md">{{ 'Search' | t }}</button>
+          <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">
+            <span class="icon icon--md" aria-hidden="true">{% icon 'x' %}</span>
+          </button>
+        </form>
+        <div class="search-drawer__results" data-predictive-results></div>
+      </predictive-search>
+    </div>
+  </div>
+</aside>
+
+{% schema %}
+{
+  "name": "Search drawer",
+  "tag": "aside",
+  "settings": [
+    { "type": "text", "id": "placeholder", "label": "Search input placeholder", "default": "Search products..." }
+  ],
+  "enabled_on": {
+    "groups": ["custom.overlay"]
+  },
+  "presets": [
+    {
+      "name": "Search drawer",
+      "settings": { "placeholder": "Search products..." }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,27 @@
+<section class="section-shell page-narrow">
+  <article-unlock class="editorial-article" data-slug="{{ slug | escape }}">
+    <header class="editorial-article__header">
+      <p class="eyebrow">{{ 'Protected article' | t }}</p>
+      <h1 class="heading-section">{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+      <p class="body-muted">{{ 'This article is password protected. Enter the password to continue reading.' | t }}</p>
+    </header>
+
+    <form class="stack-form" data-unlock-form>
+      <div class="field">
+        <label class="field__label" for="UnlockPassword">{{ 'Password' | t }}</label>
+        <input
+          id="UnlockPassword"
+          type="password"
+          name="password"
+          required
+          autocomplete="current-password"
+          placeholder="{{ 'Enter article password' | t }}"
+          class="field__input"
+          data-unlock-input
+        >
+      </div>
+      <p class="form-error" data-unlock-error role="alert" hidden></p>
+      <button type="submit" class="button button--full" data-unlock-submit>{{ 'Unlock article' | t }}</button>
+    </form>
+  </article-unlock>
+</section>

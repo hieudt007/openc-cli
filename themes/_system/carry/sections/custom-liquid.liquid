@@ -1,0 +1,19 @@
+{{ 'sections/custom-liquid.css' | asset_url | stylesheet_tag }}
+<section class="custom-liquid-band" data-reveal="fade" data-reveal-override="">
+  <div class="container">
+    {{ section.settings.custom_liquid }}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Custom Liquid",
+  "tag": "section",
+  "settings": [
+    { "type": "liquid", "id": "custom_liquid", "label": "Liquid code" }
+  ],
+  "presets": [
+    { "name": "Custom Liquid", "settings": {} }
+  ]
+}
+{% endschema %}

@@ -19,7 +19,7 @@ export const PRESENTATION_TYPES = new Set([
 ]);
 
 const PRESENTATION_ID_RE =
-  /(^|_)(color|colors|scheme|layout|motion|reveal|hover|alignment|align|columns|column|spacing|padding|margin|font|radius|ratio|position|display|style|width|height|size|sticky_header_type|menu_type|image_position|text_position|overlay_opacity|animation|effect|variant_style|card_style|button_style)(_|$)/;
+  /(^|_)(color|colors|scheme|layout|motion|reveal|hover|alignment|align|columns|column|spacing|padding|margin|font|radius|ratio|position|display|style|width|height|size|sticky_header_type|menu_type|image_position|text_position|overlay_opacity|animation|effect|variant_style|card_style|button_style|button_tone|show_on_desktop|show_on_mobile)(_|$)/;
 
 export function isPresentationSetting(s) {
   if (!s || !s.id) return true;
@@ -41,6 +41,16 @@ const ROOTS = [
   "content_for_header", "gift_card", "order", "checkout", "form",
   "current_tags", "current_page", "handle", "metaobjects",
 ];
+
+const NON_CONTRACT_HOOKS = new Set([
+  "data-reveal", "data-reveal-override", "data-reveal-group", "data-stagger",
+  "data-card-hover-override", "data-banner-hover-override", "data-button-hover-override",
+  "data-motion-preset", "data-scroll-reveal", "data-reveal-style",
+  "data-card-hover", "data-banner-hover", "data-button-hover",
+  "data-header-logo", "data-header-minimal", "data-footer-minimal",
+  "data-logo-position", "data-menu-type", "data-header-chevron",
+  "data-appearance", "data-banner", "data-banner-media", "data-hover", "data-media-secondary",
+]);
 
 const uniq = (a) => [...new Set(a)].sort();
 
@@ -77,7 +87,7 @@ export function chromeContractExtra(file) {
         renders: ["header-minimal"],
         notes: [
           MINIMAL_CHROME_NOTE,
-          "This section is the STANDARD header only (inside header-group with announcement-bar). Do not duplicate minimal DOM here; code snippets/header-minimal.liquid (data-header-minimal, data-cart-count, data-drawer-open) for focused pages.",
+          "This section is the STANDARD header only (inside header-group with announcement-bar). Do not duplicate minimal DOM here; code snippets/header-minimal.liquid (optional data-cart-count, data-drawer-open) for focused pages matching the reference.",
         ],
         bodyLines: [
           "  {%- if header_variant == 'minimal' -%}{% render 'header-minimal' %}{%- endif -%}",
@@ -89,7 +99,7 @@ export function chromeContractExtra(file) {
         renders: ["footer-minimal"],
         notes: [
           MINIMAL_CHROME_NOTE,
-          "This section is the STANDARD footer only (inside footer-group). Minimal pages render snippets/footer-minimal.liquid (data-footer-minimal) with minimal_menu: section.settings.minimal_menu; do not duplicate minimal DOM here.",
+          "This section is the STANDARD footer only (inside footer-group). Minimal pages render snippets/footer-minimal.liquid with minimal_menu: section.settings.minimal_menu; do not duplicate minimal DOM here.",
         ],
         bodyLines: [
           "  {%- if footer_variant == 'minimal' -%}{% render 'footer-minimal', minimal_menu: section.settings.minimal_menu %}{%- endif -%}",
@@ -100,7 +110,7 @@ export function chromeContractExtra(file) {
         variables: ["header_variant", "is_focused_layout", "layout_mode"],
         notes: [
           MINIMAL_CHROME_NOTE,
-          "Rendered by layout INSTEAD of header-group when header_variant == 'minimal': back link, centered logo (shop.name), cart/secure affordance. Keep data-header-minimal, data-cart-count, data-drawer-open hooks.",
+          "Minimal chrome rendered inside a <header> landmark when header_variant == 'minimal'. Reference site is priority #1: logo placement, back link, cart icon, or secure indicator follow the reference.",
         ],
       };
     case "footer-minimal.liquid":
@@ -108,26 +118,18 @@ export function chromeContractExtra(file) {
         variables: ["footer_variant", "is_focused_layout", "layout_mode", "minimal_menu", "footer_minimal_menu"],
         notes: [
           MINIMAL_CHROME_NOTE,
-          "Rendered by layout INSTEAD of footer-group when footer_variant == 'minimal', with minimal_menu param (link_list handle or menu object; fall back to linklists['footer']). Keep data-footer-minimal hook.",
+          "Rendered inside a <footer> landmark INSTEAD of footer-group when footer_variant == 'minimal', with minimal_menu param (link_list handle or menu object; fall back to linklists['footer']).",
         ],
       };
     case "main-checkout.liquid":
       return {
-        hooks: ["data-sheet-select"],
-        apis: ["GET /api/address-autocomplete?input=", "GET /api/cart", "GET /api/cart/fulfillment-methods?country=", "GET /api/provinces?country=", "GET /api/cart/payment-methods", "GET /api/cart/coupons", "GET /api/cart/shipping-preview?fulfillmentMethod=&province=&subtotal=", "POST /api/cart/apply-coupon", "POST /cart/checkout", "POST /api/cart/clear"],
+        variables: ["payment_methods", "fulfillment_methods", "pickup_stores", "provinces", "methodConfig"],
+        apis: ["GET /api/address-autocomplete?input=", "GET /api/cart", "GET /api/provinces?country=", "GET /api/cart/coupons", "GET /api/cart/shipping-preview?fulfillmentMethod=&province=&subtotal=", "POST /api/cart/apply-coupon", "POST /cart/checkout", "POST /api/cart/clear"],
         notes: [
-          "GET /api/address-autocomplete?input= -> {predictions:[{description, compound?:{province}}]}; called from 2 characters, 260ms debounce",
-          "GET /api/cart -> {items[], items_subtotal_price, total_price, total_discount, coupon_code}",
-          "GET /api/provinces?country= -> {provinces:[string]}; fetched when the country field changes. Empty or Vietnam -> VN list; other countries -> [] and the province field is hidden",
-          "GET /api/cart/fulfillment-methods?country= -> {methods:[\"delivery\"|\"pickup\"], provinces:[string], stores:[{id,name,address}]}",
-          "GET /api/cart/payment-methods -> {methods:[{method,title,...}]}",
-          "GET /api/cart/coupons -> {coupons:[{code,discountType,discountValue,minOrderTotal}]}",
-          "GET /api/cart/shipping-preview?fulfillmentMethod=&province=&subtotal= -> {shippingFee}",
-          "POST /api/cart/apply-coupon -> body {code, subtotal}; returns {ok, discountAmount?, error?}",
-          "POST /cart/checkout -> returns {redirectUrl?, orderId?}",
-          "POST /api/cart/clear -> called after a successful checkout",
-          "Known gap: the web-base backend returns fulfillment `methods` as objects ({method, enabled}) and sends no provinces/stores. The shapes above are what plugin-checkout.js reads (and what theme preview returns).",
-          "data-sheet-select on a <select>: phones (<=56.25rem) open it as the searchable bottom sheet #SelectSheet (select-sheet.js; data-picksheet-title, data-picksheet-search, data-picksheet-list, data-picksheet-empty).",
+          "Render fulfillment/payment/store/province options via SSR Liquid drops (`payment_methods`, `fulfillment_methods`, `pickup_stores`, `provinces`, `methodConfig`); plugin-checkout.js only falls back to API when SSR options are empty.",
+          "Dynamic APIs: address-autocomplete, provinces by country, shipping-preview, apply-coupon, POST /cart/checkout.",
+          "data-fulfillment-options / data-pickup-fields / data-checkout-store are optional: if reference has delivery-only, omit pickup UI and emit hidden input name=\"fulfillmentMethod\" value=\"delivery\".",
+          "WAI-ARIA: use role=\"combobox\" + aria-autocomplete=\"list\" + aria-controls + aria-expanded on [data-checkout-address], role=\"listbox\" on [data-address-suggestions], role=\"alert\" on [data-checkout-error].",
         ],
       };
     default:
@@ -155,7 +157,9 @@ export function parseSection(file) {
     vars.push(full);
   }
   const hooks = [];
-  for (const m of body.matchAll(/\b(data-[a-zA-Z0-9-]+)/g)) hooks.push(m[1]);
+  for (const m of body.matchAll(/\b(data-[a-zA-Z0-9-]+)/g)) {
+    if (!NON_CONTRACT_HOOKS.has(m[1])) hooks.push(m[1]);
+  }
   const elements = [];
   for (const m of body.matchAll(/<([a-z][a-z0-9]*-[a-z0-9-]+)[\s>]/g)) elements.push(m[1]);
   const ids = [];
@@ -198,7 +202,6 @@ export function parseSection(file) {
 function cleanSchema(schema, fallbackName) {
   const out = { name: schema?.name || fallbackName };
   if (schema?.tag) out.tag = schema.tag;
-  if (schema?.class) out.class = schema.class;
   out.settings = contentSettings(schema?.settings);
   const blocks = (schema?.blocks || [])
     .filter((b) => b && b.type && b.type !== "@app")
@@ -224,8 +227,8 @@ export function renderContractSection(parsed, extra = {}) {
   };
   lines.push("{% comment %}");
   lines.push(`  CONTRACT-HEADER SECTION: ${parsed.file} (${schema.name})`);
-  lines.push("  DOM/CSS intentionally absent. Code them from the reference site.");
-  lines.push("  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.");
+  lines.push("  DOM/CSS intentionally absent. Code them from the reference site (priority #1).");
+  lines.push("  Style via design tokens + data-* hooks — never lock CSS class names or layout order.");
   lines.push("  Design tokens: global config/settings_schema.json only. No per-section");
   lines.push("  color/motion/layout schema; effects live in code per reference.");
   lines.push("  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.");

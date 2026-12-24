@@ -1,0 +1,60 @@
+{{ 'sections/main-customer-order.css' | asset_url | stylesheet_tag }}
+<div class="order-detail" data-reveal="" data-reveal-override="" data-button-hover-override="">
+  <div class="container">
+    <div class="order-detail__head">
+      <a href="{{ routes.account_url }}" class="order-detail__back">
+        <span class="icon icon--xs" aria-hidden="true">{% icon 'arrow-left' %}</span>
+        <span>{{ 'Back to account' | t }}</span>
+      </a>
+      <h1 class="heading-display order-detail__title">{{ section.settings.heading | default: 'Order' | escape }} {{ order.name | default: order.order_number | escape }}</h1>
+      <p class="order-detail__meta">
+        {{ order.created_at | date: '%b %d, %Y' }} &middot; {{ order.financial_status | escape }} &middot; {{ order.fulfillment_status | escape }}
+      </p>
+    </div>
+
+    <div class="order-detail__grid">
+      <div class="order-detail__lines">
+        {%- for line in order.line_items -%}
+          <div class="order-detail__line">
+            <span>{{ line.title | escape }} &times; {{ line.quantity }}</span>
+            <span>{{ line.final_line_price | money }}</span>
+          </div>
+        {%- endfor -%}
+        <div class="order-detail__totals">
+          <div class="order-detail__row"><span>{{ 'Subtotal' | t }}</span><span>{{ order.subtotal_price | money }}</span></div>
+          {%- if order.total_discounts > 0 -%}
+            <div class="order-detail__row"><span>{{ 'Discount' | t }}</span><span>-{{ order.total_discounts | money }}</span></div>
+          {%- endif -%}
+          <div class="order-detail__row"><span>{{ 'Shipping' | t }}</span><span>{{ order.total_shipping_price | money }}</span></div>
+          <div class="order-detail__row order-detail__row--total"><span>{{ 'Total' | t }}</span><span>{{ order.total_price | money }}</span></div>
+        </div>
+      </div>
+
+      <aside class="order-detail__aside">
+        {%- if order.shipping_address -%}
+          <div class="order-detail__box">
+            <h2 class="eyebrow">{{ 'Shipping address' | t }}</h2>
+            <p>{{ order.shipping_address.name | escape }}</p>
+            <p>{{ order.shipping_address.phone | escape }}</p>
+            <p>{{ order.shipping_address.address1 | escape }} {{ order.shipping_address.province | escape }}</p>
+          </div>
+        {%- endif -%}
+        {%- if order.payment_method != blank -%}
+          <div class="order-detail__box">
+            <h2 class="eyebrow">{{ 'Payment method' | t }}</h2>
+            <p>{{ order.payment_method | escape }}</p>
+          </div>
+        {%- endif -%}
+      </aside>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer order",
+  "tag": "section",
+  "settings": [{ "type": "text", "id": "heading", "label": "Title prefix", "default": "Order" }],
+  "presets": [{ "name": "Customer order", "settings": { "heading": "Order" } }]
+}
+{% endschema %}

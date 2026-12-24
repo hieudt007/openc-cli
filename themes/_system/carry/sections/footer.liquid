@@ -1,0 +1,353 @@
+{{ 'sections/footer.css' | asset_url | stylesheet_tag }}
+{%- if footer_variant == 'minimal' -%}
+  {% render 'footer-minimal', minimal_menu: section.settings.minimal_menu %}
+{%- elsif is_focused_layout != true and layout_mode != 'focused' -%}
+  <div class="site-footer" data-section-id="{{ section.id }}" data-reveal="" data-reveal-override="" data-button-hover-override="">
+    <div class="container site-footer__inner">
+      <div class="site-footer__stores">
+        <p class="eyebrow site-footer__stores-title">{{ 'Visit a Store' | t }}</p>
+        <p class="site-footer__stores-list">SF &nbsp;|&nbsp; LA &nbsp;|&nbsp; NY &nbsp;|&nbsp; PDX &nbsp;|&nbsp; BLDR &nbsp;|&nbsp; TK &nbsp;|&nbsp; CZ</p>
+      </div>
+
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'newsletter' -%}
+          <div class="site-footer__newsletter" {{ block.shopify_attributes }}>
+            <h3 class="eyebrow site-footer__nl-heading">{{ block.settings.heading | default: 'Subscribe to Newsletter' | escape }}</h3>
+            {%- if block.settings.text != blank -%}
+              <p class="site-footer__nl-sub">{{ block.settings.text | escape }}</p>
+            {%- endif -%}
+            <storefront-form>
+              <form action="/contact" method="post" class="site-footer__nl-form" data-form-status>
+                <input type="hidden" name="form_type" value="customer">
+                <label for="FooterNewsletter-{{ section.id }}" class="sr-only">{{ 'Email address' | t }}</label>
+                <input
+                  id="FooterNewsletter-{{ section.id }}"
+                  type="email"
+                  name="contact[email]"
+                  required
+                  placeholder="{{ 'Your email' | t }}"
+                  class="field__input site-footer__nl-input"
+                >
+                <button type="submit" class="button button--md">{{ 'Sign me up' | t }}</button>
+                <p class="site-footer__nl-msg hidden" data-success-msg>{{ 'Thank you for subscribing.' | t }}</p>
+              </form>
+            </storefront-form>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+
+      <div class="site-footer__columns">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'brand' -%}
+              <div class="site-footer__brand-col" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}
+                  <h3 class="eyebrow site-footer__col-heading">{{ block.settings.heading | escape }}</h3>
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <p class="site-footer__brand-text">{{ block.settings.text | escape }}</p>
+                {%- endif -%}
+                {%- if block.settings.phone != blank -%}
+                  <p class="site-footer__brand-meta">{{ block.settings.phone | escape }}</p>
+                {%- endif -%}
+                {%- if block.settings.address != blank -%}
+                  <p class="site-footer__brand-meta">{{ block.settings.address | escape }}</p>
+                {%- endif -%}
+              </div>
+
+            {%- when 'link_list' -%}
+              {%- assign col_title = block.settings.heading | default: 'Information' -%}
+              {%- assign footer_menu = block.settings.menu -%}
+              {%- if footer_menu == blank or footer_menu.links == blank -%}
+                {%- assign footer_menu = linklists[block.settings.menu] -%}
+              {%- endif -%}
+              <div class="site-footer__col" {{ block.shopify_attributes }}>
+                <details class="footer-col__details">
+                  <summary class="footer-col__summary">
+                    <span class="eyebrow">{{ col_title | escape }}</span>
+                    <span class="icon icon--xs footer-col__chevron" aria-hidden="true">{% icon 'chevron-down' %}</span>
+                  </summary>
+                  {%- if footer_menu and footer_menu.links.size > 0 -%}
+                    <ul class="footer-col__list">
+                      {%- for link in footer_menu.links -%}
+                        <li>
+                          <a href="{{ link.url }}" class="footer-col__link">{{ link.title | escape }}</a>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- endif -%}
+                </details>
+              </div>
+
+            {%- when 'custom_liquid' -%}
+              <div class="site-footer__custom" {{ block.shopify_attributes }}>
+                {{ block.settings.custom_liquid }}
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="site-footer__mid-bar">
+        <div class="site-footer__socials">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'social_links' -%}
+              <div class="site-footer__social-row" {{ block.shopify_attributes }}>
+                {%- if block.settings.instagram_url != blank -%}
+                  <a href="{{ block.settings.instagram_url }}" class="icon-button" aria-label="Instagram" target="_blank" rel="noopener">
+                    <span class="icon icon--sm" aria-hidden="true">{% icon 'instagram' %}</span>
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.facebook_url != blank -%}
+                  <a href="{{ block.settings.facebook_url }}" class="icon-button" aria-label="Facebook" target="_blank" rel="noopener">
+                    <span class="icon icon--sm" aria-hidden="true">{% icon 'facebook' %}</span>
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.youtube_url != blank -%}
+                  <a href="{{ block.settings.youtube_url }}" class="icon-button" aria-label="YouTube" target="_blank" rel="noopener">
+                    <span class="icon icon--sm" aria-hidden="true">{% icon 'youtube' %}</span>
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.tiktok_url != blank -%}
+                  <a href="{{ block.settings.tiktok_url }}" class="icon-button" aria-label="TikTok" target="_blank" rel="noopener">
+                    <span class="icon icon--sm" aria-hidden="true">{% icon 'tiktok' %}</span>
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.linkedin_url != blank -%}
+                  <a href="{{ block.settings.linkedin_url }}" class="icon-button" aria-label="LinkedIn" target="_blank" rel="noopener">
+                    <span class="icon icon--sm" aria-hidden="true">{% icon 'linkedin' %}</span>
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.x_url != blank -%}
+                  <a href="{{ block.settings.x_url }}" class="icon-button" aria-label="X" target="_blank" rel="noopener">
+                    <span class="icon icon--sm" aria-hidden="true">{% icon 'x' %}</span>
+                  </a>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- if section.settings.show_locale_selector and localization.available_languages.size > 0 -%}
+          <div class="site-footer__locale">
+            {% form 'localization' %}
+              <input type="hidden" name="return_to" value="{{ request.path | escape }}">
+              <label for="FooterLocale-{{ section.id }}" class="sr-only">{{ 'Language' | t }}</label>
+              <select id="FooterLocale-{{ section.id }}" name="locale_code" data-locale-select>
+                {%- for lang in localization.available_languages -%}
+                  <option value="{{ lang.iso_code | escape }}" {% if lang.iso_code == localization.language.iso_code %}selected{% endif %}>
+                    {{ lang.endonym_name | default: lang.iso_code | escape }}
+                  </option>
+                {%- endfor -%}
+              </select>
+            {% endform %}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="site-footer__bottom">
+        <div class="site-footer__legal">
+          <a href="/pages/privacy">{{ 'Privacy Policy' | t }}</a>
+          <a href="/pages/terms">{{ 'Terms of Use' | t }}</a>
+          {%- if section.settings.show_cookie_preferences -%}
+            <button type="button" class="site-footer__cookie-btn" data-cookie-consent-reopen>
+              {{ section.settings.cookie_preferences_label | default: 'Cookie preferences' | escape }}
+            </button>
+          {%- endif -%}
+        </div>
+
+        <div class="site-footer__copy">
+          <span>&copy; {{ 'now' | date: '%Y' }} {{ section.settings.copyright_name | default: shop.name | escape }} | {{ 'All rights reserved.' | t }}</span>
+          {%- if section.settings.contact_email != blank -%}
+            <span>{{ section.settings.contact_email | escape }}</span>
+          {%- endif -%}
+          {%- if section.settings.business_license != blank -%}
+            <span>{{ section.settings.business_license | escape }}</span>
+          {%- endif -%}
+        </div>
+
+        <div class="site-footer__trust">
+          <span class="site-footer__trust-item">
+            <span class="icon icon--sm" aria-hidden="true">{% icon 'shield-check' %}</span>
+            <span>{{ 'Lifetime Warranty' | t }}</span>
+          </span>
+          <span class="site-footer__trust-item">
+            <span class="icon icon--sm" aria-hidden="true">{% icon 'globe' %}</span>
+            <span>{{ 'Climate Certified' | t }}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Footer",
+  "tag": "footer",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "minimal_menu",
+      "label": "Minimal footer menu",
+      "default": "footer",
+      "info": "Shown when this template uses Minimal footer mode (Landing, Checkout, Login)."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_locale_selector",
+      "label": "Show language selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cookie_preferences",
+      "label": "Show cookie preferences link",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cookie_preferences_label",
+      "label": "Cookie preferences label",
+      "default": "Cookie preferences"
+    },
+    {
+      "type": "text",
+      "id": "copyright_name",
+      "label": "Company / Copyright name",
+      "info": "Leave blank to use store name."
+    },
+    {
+      "type": "text",
+      "id": "contact_email",
+      "label": "Contact email"
+    },
+    {
+      "type": "text",
+      "id": "business_license",
+      "label": "Tax ID / Business registration"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "brand",
+      "name": "Brand info",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Title",
+          "default": "Carry Goods"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Description"
+        },
+        {
+          "type": "text",
+          "id": "phone",
+          "label": "Contact phone"
+        },
+        {
+          "type": "textarea",
+          "id": "address",
+          "label": "Store address"
+        }
+      ]
+    },
+    {
+      "type": "link_list",
+      "name": "Menu column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Quick links"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu"
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Subscribe to Newsletter"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Description",
+          "default": "Be the first to know about new products, events, and sales."
+        }
+      ]
+    },
+    {
+      "type": "social_links",
+      "name": "Social links",
+      "settings": [
+        {
+          "type": "url",
+          "id": "facebook_url",
+          "label": "Facebook"
+        },
+        {
+          "type": "url",
+          "id": "instagram_url",
+          "label": "Instagram"
+        },
+        {
+          "type": "url",
+          "id": "tiktok_url",
+          "label": "TikTok"
+        },
+        {
+          "type": "url",
+          "id": "youtube_url",
+          "label": "YouTube"
+        },
+        {
+          "type": "url",
+          "id": "linkedin_url",
+          "label": "LinkedIn"
+        },
+        {
+          "type": "url",
+          "id": "x_url",
+          "label": "X (Twitter)"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer",
+      "settings": {
+        "minimal_menu": "footer",
+        "show_locale_selector": true,
+        "show_cookie_preferences": true,
+        "cookie_preferences_label": "Cookie preferences"
+      }
+    }
+  ]
+}
+{% endschema %}

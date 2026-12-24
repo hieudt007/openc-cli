@@ -1,0 +1,109 @@
+/* Hero Slide — Peak Design 50/50 split: #1d363b slate-teal left panel + full-bleed studio photo right; mobile stacks photo top / copy bottom */
+.hero-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--token-hero-slate);
+  color: var(--token-text-inverse);
+}
+
+.hero-split__media {
+  position: relative;
+  aspect-ratio: var(--aspect-landscape);
+  background: var(--token-surface);
+  overflow: hidden;
+}
+
+.hero-split__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-split__placeholder {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--token-text-secondary);
+}
+
+.hero-split__panel {
+  display: flex;
+  align-items: center;
+  padding: var(--space-6) var(--space-4) calc(var(--space-32) + var(--space-10));
+}
+
+.hero-split__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--max-w-narrow);
+}
+
+.hero-split__eyebrow {
+  color: var(--token-text-inverse);
+}
+
+.hero-split__heading {
+  font-size: var(--font-size-3xl);
+  color: var(--token-text-inverse);
+}
+
+.hero-split__sub {
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--token-text-inverse);
+  opacity: var(--opacity-muted);
+}
+
+.hero-split__actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.hero-split__btn {
+  flex: 1;
+}
+
+@media (min-width: 768px) {
+  .hero-split {
+    grid-template-columns: 1fr 1fr;
+    min-height: calc(var(--space-32) * 4);
+    max-height: calc(var(--space-32) * 4.5);
+  }
+
+  .hero-split__panel {
+    order: 1;
+    padding: var(--space-12) var(--space-10);
+  }
+
+  .hero-split__media {
+    order: 2;
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
+  .hero-split__heading {
+    font-size: var(--font-size-5xl);
+  }
+
+  .hero-split__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .hero-split__btn {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 1200px) {
+  .hero-split__panel {
+    padding-inline: var(--space-14);
+  }
+}

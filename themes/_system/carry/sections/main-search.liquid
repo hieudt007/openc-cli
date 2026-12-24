@@ -1,0 +1,105 @@
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign sf = search.filters.first
+  assign has_search_price_filter = false
+  if sf
+    assign has_search_price_filter = true
+  endif
+-%}
+<div
+  class="search-page"
+  data-section-id="{{ section.id }}"
+  data-reveal=""
+  data-reveal-override=""
+  data-card-hover-override=""
+  data-button-hover-override=""
+>
+  <div class="container">
+    <header class="search-page__head">
+      <h1 class="heading-display search-page__title">{{ 'Search' | t }}</h1>
+      <form action="{{ routes.search_url }}" method="get" class="search-page__form">
+        <div class="field-group search-page__field">
+          <span class="icon icon--sm" aria-hidden="true">{% icon 'search' %}</span>
+          <label for="SearchPageInput-{{ section.id }}" class="sr-only">{{ 'Search products...' | t }}</label>
+          <input
+            id="SearchPageInput-{{ section.id }}"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ 'Search products...' | t }}"
+            class="field-group__input"
+          >
+        </div>
+        <button type="submit" class="button button--md">{{ 'Search' | t }}</button>
+      </form>
+    </header>
+
+    <collection-facets class="search-page__facets">
+      <div class="search-page__toolbar">
+        {%- if search.results.size > 0 -%}
+        <div class="filter-popover" data-filter-popover>
+          <button type="button" class="button button--filter button--sm" data-filter-toggle aria-expanded="false" aria-controls="SearchPricePopover-{{ section.id }}">
+            <span>{{ 'Price' | t }}</span>
+            <span class="icon icon--xs" aria-hidden="true">{% icon 'chevron-down' %}</span>
+          </button>
+          <div id="SearchPricePopover-{{ section.id }}" class="filter-popover__panel" data-filter-panel hidden>
+            <form class="filter-popover__form" data-price-filter-form>
+              <div class="filter-popover__inputs">
+                <input type="number" min="0" placeholder="{{ 'Min price' | t }}" value="{{ sf.min_value.value }}" class="field__input" data-price-min>
+                <input type="number" min="0" placeholder="{{ 'Max price' | t }}" value="{{ sf.max_value.value }}" class="field__input" data-price-max>
+              </div>
+              <button type="submit" class="button button--sm">{{ 'Apply filters' | t }}</button>
+            </form>
+          </div>
+        </div>
+        {%- endif -%}
+
+        <span class="search-page__count">
+          {%- if search.performed -%}
+            {{ search.results_count | default: search.results.size }} {{ 'results' | t }}
+          {%- else -%}
+            {{ pages.size }} {{ 'pages indexed' | t }}
+          {%- endif -%}
+        </span>
+      </div>
+    </collection-facets>
+
+    {%- paginate search.results by 12 -%}
+      {%- if search.results.size > 0 -%}
+        <div class="search-page__grid" data-paginated-grid>
+          {%- for item in search.results -%}
+            <div class="search-page__item">
+              {% render 'product-card', product: item, show_quick_view: true, show_quick_add: false %}
+            </div>
+          {%- endfor -%}
+        </div>
+        {% render 'pagination', paginate: paginate %}
+      {%- else -%}
+        <div class="search-page__empty">
+          <p class="search-page__empty-title">{{ 'No matching products found.' | t }}</p>
+          <p class="search-page__empty-text">{{ 'Try searching for backpacks, slings, or travel gear.' | t }}</p>
+          <div class="search-page__empty-actions">
+            <a href="/collections/backpacks" class="button button--outline button--sm">{{ 'Backpacks' | t }}</a>
+            <a href="/collections/luggage" class="button button--outline button--sm">{{ 'Luggage' | t }}</a>
+            <a href="{{ routes.all_products_collection_url }}" class="button button--sm">{{ 'Browse all gear' | t }}</a>
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+{%- assign _keep_spf = has_search_price_filter -%}
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

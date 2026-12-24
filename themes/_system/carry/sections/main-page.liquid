@@ -1,0 +1,22 @@
+{{ 'sections/main-page.css' | asset_url | stylesheet_tag }}
+<section class="editorial-page" data-reveal="fade" data-reveal-override="">
+  <div class="container">
+    <div class="editorial-page__inner">
+      {%- if section.settings.show_title -%}
+        <h1 class="heading-display editorial-page__title">{{ page.title | escape }}</h1>
+      {%- endif -%}
+      <div class="editorial-page__prose">
+        {{ page.content }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Page content",
+  "tag": "section",
+  "settings": [{ "type": "checkbox", "id": "show_title", "label": "Show page title", "default": true }],
+  "presets": [{ "name": "Page content", "settings": { "show_title": true } }]
+}
+{% endschema %}

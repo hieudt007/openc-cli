@@ -1,0 +1,119 @@
+/* Sticky Add to Cart Bar + Mobile Variant Sheet */
+.sticky-cart {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-header);
+  background: var(--token-bg);
+  border-top: var(--border-hairline) solid var(--token-border);
+  padding-block: var(--space-3);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(100%);
+  transition: transform var(--duration-normal) var(--ease-drawer), opacity var(--duration-fast) var(--ease-default), visibility var(--duration-normal);
+}
+
+.sticky-cart[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+@media (min-width: 768px) {
+  .sticky-cart--hide-desktop {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .sticky-cart--hide-mobile {
+    display: none;
+  }
+}
+
+.sticky-cart__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.sticky-cart__product {
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .sticky-cart__product {
+    display: flex;
+  }
+}
+
+.sticky-cart__img {
+  width: var(--space-10);
+  height: var(--space-10);
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.sticky-cart__meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.sticky-cart__title {
+  font-size: var(--font-size-xs);
+}
+
+.sticky-cart__rating {
+  font-size: var(--font-size-xs);
+  color: var(--token-text-secondary);
+}
+
+.sticky-cart__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .sticky-cart__actions {
+    width: auto;
+  }
+}
+
+.sticky-cart__prices {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.sticky-sheet {
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sticky-sheet__panel {
+  width: 100%;
+  background: var(--token-bg);
+  padding: var(--space-5) var(--space-4);
+}
+
+.sticky-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.sticky-sheet__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

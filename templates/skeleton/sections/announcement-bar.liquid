@@ -14,8 +14,9 @@
   API endpoints (0): -
   Locale keys (0): -
   Snippets rendered by source (0): -
+  W3C/ARIA: emits <aside aria-label="..."> (outside header/main); ensure accessible link text when link is set.
 {% endcomment %}
-<div data-contract-section="announcement-bar" data-reveal="" data-reveal-override="">
+<div data-contract-section="announcement-bar">
   {%- if section.settings.text -%}<span data-contract-setting="text"></span>{%- endif -%}
   {%- if section.settings.link -%}<span data-contract-setting="link"></span>{%- endif -%}
 </div>
@@ -23,7 +24,7 @@
 {% schema %}
 {
   "name": "Announcement bar",
-  "tag": "div",
+  "tag": "aside",
   "settings": [
     {
       "type": "text",

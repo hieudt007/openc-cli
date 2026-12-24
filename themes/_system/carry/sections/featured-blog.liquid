@@ -1,0 +1,63 @@
+{{ 'sections/featured-blog.css' | asset_url | stylesheet_tag }}
+{%- assign feat_blog = blogs[section.settings.blog] | default: blogs.news -%}
+<section
+  class="featured-blog"
+  data-reveal=""
+  data-reveal-group=""
+  data-reveal-override=""
+  data-stagger=""
+  data-button-hover-override=""
+>
+  <div class="container">
+    <div class="featured-blog__head">
+      <div>
+        <h2 class="section-heading-rule">{{ section.settings.heading | default: 'Editorial notes' | escape }}</h2>
+        {%- if section.settings.subheading != blank -%}
+          <p class="featured-blog__sub">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.show_view_all -%}
+        <a href="{{ feat_blog.url | default: '/blogs/news' }}" class="button button--outline button--sm">{{ 'View all' | t }}</a>
+      {%- endif -%}
+    </div>
+
+    <div class="featured-blog__grid">
+      {%- for article in feat_blog.articles limit: 3 -%}
+        <a href="{{ article.url }}" class="featured-blog__card" data-product-card data-hover="true">
+          <div class="featured-blog__media" data-card-media>
+            {%- if article.image -%}
+              <img src="{{ article.image | image_url: width: 640 }}" alt="{{ article.title | escape }}" loading="lazy" class="featured-blog__img">
+            {%- else -%}
+              <span class="featured-blog__placeholder icon" aria-hidden="true">{% icon 'image' %}</span>
+            {%- endif -%}
+          </div>
+          <div class="featured-blog__body">
+            <h3 class="heading-tech">{{ article.title | escape }}</h3>
+            {%- if article.excerpt != blank -%}
+              <p class="featured-blog__excerpt">{{ article.excerpt | strip_html | truncate: 100 | escape }}</p>
+            {%- endif -%}
+            {%- if article.published_at != blank -%}
+              <span class="featured-blog__date">{{ article.published_at | date: '%b %d, %Y' }}</span>
+            {%- endif -%}
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Featured blog",
+  "tag": "section",
+  "settings": [
+    { "type": "blog", "id": "blog", "label": "Blog" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Editorial notes" },
+    { "type": "text", "id": "subheading", "label": "Subheading" },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show read all button", "default": true }
+  ],
+  "presets": [
+    { "name": "Featured blog", "settings": { "heading": "Editorial notes", "show_view_all": true } }
+  ]
+}
+{% endschema %}

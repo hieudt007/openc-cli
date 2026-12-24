@@ -1,0 +1,94 @@
+{{ 'sections/snippet-header-drawer.css' | asset_url | stylesheet_tag }}
+<aside
+  id="MobileNavDrawer"
+  class="mobile-drawer"
+  data-overlay
+  aria-hidden="true"
+  aria-label="{{ 'Menu' | t }}"
+>
+  <div class="mobile-drawer__panel" data-overlay-panel>
+    <div class="mobile-drawer__top">
+      <button
+        type="button"
+        class="icon-button"
+        data-close-overlay
+        aria-label="{{ 'Close' | t }}"
+      >
+        <span class="icon icon--md" aria-hidden="true">{% icon 'x' %}</span>
+      </button>
+      <span class="mobile-drawer__brand">{{ shop.name | escape }}</span>
+      <a href="{{ routes.account_url }}" class="icon-button" aria-label="{{ 'Account' | t }}">
+        <span class="icon icon--md" aria-hidden="true">{% icon 'user' %}</span>
+      </a>
+    </div>
+
+    <div class="mobile-drawer__body">
+      <ul class="mobile-drawer__nav">
+        {%- for link in menu_obj.links -%}
+          {%- assign has_children = false -%}
+          {%- if link.links and link.links.size > 0 -%}
+            {%- assign has_children = true -%}
+          {%- endif -%}
+          <li class="mobile-drawer__item">
+            {%- if has_children -%}
+              <details class="mobile-drawer__accordion">
+                <summary class="mobile-drawer__summary">
+                  <span>{{ link.title | escape }}</span>
+                  <span class="icon icon--sm mobile-drawer__chevron" aria-hidden="true">{% icon 'chevron-right' %}</span>
+                </summary>
+                <div class="mobile-drawer__sublist">
+                  {%- for child in link.links -%}
+                    {%- assign child_handle = child.url | split: '/collections/' | last | split: '?' | first -%}
+                    {%- assign child_col = collections[child_handle] -%}
+                    <a href="{{ child.url }}" class="mobile-drawer__subcard">
+                      <span class="mobile-drawer__subthumb">
+                        {%- if child_col and child_col.featured_image -%}
+                          <img src="{{ child_col.featured_image | image_url: width: 160 }}" alt="{{ child.title | escape }}" loading="lazy">
+                        {%- elsif child_col and child_col.products.first.featured_image -%}
+                          <img src="{{ child_col.products.first.featured_image | image_url: width: 160 }}" alt="{{ child.title | escape }}" loading="lazy">
+                        {%- else -%}
+                          <span class="icon icon--sm" aria-hidden="true">{% icon 'package' %}</span>
+                        {%- endif -%}
+                      </span>
+                      <span class="mobile-drawer__sublabel">{{ child.title | escape }}</span>
+                    </a>
+                  {%- endfor -%}
+                  <a href="{{ link.url }}" class="mobile-drawer__subcard">
+                    <span class="mobile-drawer__subthumb">
+                      <span class="icon icon--sm" aria-hidden="true">{% icon 'arrow-right' %}</span>
+                    </span>
+                    <span class="mobile-drawer__sublabel">{{ 'Shop All' | t }} {{ link.title | escape }}</span>
+                  </a>
+                </div>
+              </details>
+            {%- else -%}
+              <a href="{{ link.url }}" class="mobile-drawer__link">{{ link.title | escape }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      <div class="mobile-drawer__utility">
+        <a href="/pages/faq" class="mobile-drawer__util-link">{{ 'Support' | t }}</a>
+        <a href="/pages/about-us" class="mobile-drawer__util-link">{{ 'Our Mission' | t }}</a>
+        <a href="/blogs/news" class="mobile-drawer__util-link">{{ 'Field Notes' | t }}</a>
+      </div>
+
+      {%- if localization.available_languages.size > 1 -%}
+        <div class="mobile-drawer__locale">
+          {% form 'localization' %}
+            <input type="hidden" name="return_to" value="{{ request.path | escape }}">
+            <label for="MobileDrawerLocale" class="sr-only">{{ 'Language' | t }}</label>
+            <select id="MobileDrawerLocale" name="locale_code" data-locale-select>
+              {%- for lang in localization.available_languages -%}
+                <option value="{{ lang.iso_code | escape }}" {% if lang.iso_code == localization.language.iso_code %}selected{% endif %}>
+                  {{ lang.endonym_name | default: lang.iso_code | escape }}
+                </option>
+              {%- endfor -%}
+            </select>
+          {% endform %}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</aside>

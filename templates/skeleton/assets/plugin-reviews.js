@@ -19,17 +19,20 @@
       const submitBtn = el.querySelector('[data-review-submit]');
 
       if (toggleBtn && formWrap) {
-        toggleBtn.addEventListener('click', () => {
-          const isHidden = formWrap.hasAttribute('hidden');
-          if (isHidden) {
-            formWrap.removeAttribute('hidden');
-            toggleBtn.setAttribute('aria-expanded', 'true');
-            nameEl?.focus?.();
-          } else {
-            formWrap.setAttribute('hidden', '');
-            toggleBtn.setAttribute('aria-expanded', 'false');
-          }
-        });
+        const isModalToggle = toggleBtn.hasAttribute('data-modal-open') || Boolean(formWrap.closest('[data-overlay]'));
+        if (!isModalToggle) {
+          toggleBtn.addEventListener('click', () => {
+            const isHidden = formWrap.hasAttribute('hidden');
+            if (isHidden) {
+              formWrap.removeAttribute('hidden');
+              toggleBtn.setAttribute('aria-expanded', 'true');
+              nameEl?.focus?.();
+            } else {
+              formWrap.setAttribute('hidden', '');
+              toggleBtn.setAttribute('aria-expanded', 'false');
+            }
+          });
+        }
       }
 
       if (!form || !productId) return;
@@ -42,7 +45,9 @@
           return;
         }
         statusEl.textContent = msg;
-        statusEl.className = isErr ? 'text-xs text-danger' : 'text-xs text-success';
+        statusEl.setAttribute('role', isErr ? 'alert' : 'status');
+        statusEl.setAttribute('aria-live', isErr ? 'assertive' : 'polite');
+        statusEl.setAttribute('data-status-state', isErr ? 'error' : 'success');
         statusEl.removeAttribute('hidden');
       };
 
@@ -114,11 +119,19 @@
     if (!host || host._signedIn) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    signedIn().then((ok) => {
-      if (!ok) return toLogin();
-      host._signedIn = true;
-      trigger.click();
-    });
+    if (host._checkingAuth) return;
+    host._checkingAuth = true;
+    trigger.setAttribute('aria-busy', 'true');
+    signedIn()
+      .then((ok) => {
+        if (!ok) return toLogin();
+        host._signedIn = true;
+        trigger.click();
+      })
+      .finally(() => {
+        host._checkingAuth = false;
+        trigger.removeAttribute('aria-busy');
+      });
   }, true);
 
   document.addEventListener('click', (e) => {

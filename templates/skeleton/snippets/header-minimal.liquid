@@ -1,23 +1,12 @@
 {% comment %}
   CONTRACT-HEADER SECTION: header-minimal.liquid (header-minimal)
-  DOM/CSS intentionally absent. Code them from the reference site.
-  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
-  Design tokens: global config/settings_schema.json only. No per-section
-  color/motion/layout schema; effects live in code per reference.
-  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing. Layout owns the switch (header_variant/footer_variant/is_focused_layout/layout_mode globals): "minimal" renders the minimal snippet instead of the section group, "none" renders nothing, otherwise the full group.
-  Rendered by layout INSTEAD of header-group when header_variant == 'minimal': back link, centered logo (shop.name), cart/secure affordance. Keep data-header-minimal, data-cart-count, data-drawer-open hooks.
+  DOM/CSS intentionally absent. Code them from the reference site (priority #1).
+  Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing.
   Liquid variables (8): cart.item_count, header_variant, is_focused_layout, layout_mode, request.page_type, routes.cart_url, routes.root_url, shop.name
-  Local assigns in source (0): -
-  Content settings (0): -
-  data-* hooks (2): data-cart-count, data-drawer-open
-  Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (1): /cart
-  Locale keys (0): -
-  Snippets rendered by source (0): -
+  data-* hooks (0 required; optional: data-cart-count, data-drawer-open)
+  W3C/ARIA: wrap minimal chrome in <header> landmark, provide img[alt] on logo, and aria-label on icon-only back/cart controls.
 {% endcomment %}
-<div data-contract-section="header-minimal" data-cart-count="" data-drawer-open="">
+<header data-contract-section="header-minimal" data-cart-count="" data-drawer-open="">
   {%- assign _contract_0 = cart.item_count -%}
   {%- assign _contract_1 = header_variant -%}
   {%- assign _contract_2 = is_focused_layout -%}
@@ -26,4 +15,4 @@
   {%- assign _contract_5 = routes.cart_url -%}
   {%- assign _contract_6 = routes.root_url -%}
   {%- assign _contract_7 = shop.name -%}
-</div>
+</header>

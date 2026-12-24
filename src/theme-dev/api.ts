@@ -376,23 +376,79 @@ export function listMockOrders(): AnyRecord[] {
 }
 
 /** Fake checkout data: flat delivery fee, payment methods, provinces, pickup stores. */
-const MOCK_DELIVERY_FEE = 30000;
-const MOCK_PAYMENT_METHODS = [
-  { method: "cod", title: "Cash on Delivery", icon: null },
-  { method: "bank_transfer", title: "Bank Transfer", icon: null },
+export const MOCK_DELIVERY_FEE = 30000;
+export const MOCK_PAYMENT_METHODS = [
+  { method: "cod", title: "Cash on Delivery", description: "Pay when your order arrives.", icon: null },
+  { method: "bank_transfer", title: "Bank Transfer (VietQR)", description: "Scan QR code or transfer using order reference.", icon: null },
 ];
 function mockProvinces(country: string | null): string[] {
   const name = (country ?? "").trim().toLowerCase();
   return ["", "vn", "vietnam", "viet nam", "việt nam"].includes(name) ? MOCK_PROVINCES : [];
 }
 
-const MOCK_PROVINCES = [
+export const MOCK_PROVINCES = [
   "Ho Chi Minh City", "Ha Noi", "Da Nang", "Can Tho", "Hai Phong",
   "Binh Duong", "Dong Nai", "Khanh Hoa", "Lam Dong", "Quang Ninh",
 ];
-const MOCK_PICKUP_STORES = [
-  { id: "store-1", name: "Terrain Gear Shop — Flagship", address: "123 Demo Street, District 1, Ho Chi Minh City" },
+export const MOCK_PICKUP_STORES = [
+  { id: "store-1", name: "Flagship Showroom", address: "123 Demo Street, District 1, Ho Chi Minh City" },
 ];
+
+function buildMockQrSvgDataUri(seed: string): string {
+  // Deterministic crisp finder-grid QR pattern SVG for local offline preview (no network needed).
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const size = 21;
+  const cells: string[] = [];
+  const inFinder = (r: number, c: number) =>
+    (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      let dark = false;
+      if (inFinder(r, c)) {
+        const lr = r < 7 ? r : r - (size - 7);
+        const lc = c < 7 ? c : c - (size - 7);
+        dark = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+      } else {
+        dark = (((h >>> ((r * 3 + c) % 24)) ^ (r * 7 + c * 13)) & 1) === 1;
+      }
+      if (dark) cells.push(`<rect x="${c + 2}" y="${r + 2}" width="1" height="1"/>`);
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-rendering="crispEdges"><rect width="25" height="25" fill="#ffffff"/><g fill="#111111">${cells.join("")}</g></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+export function buildMockPaymentInstructions(orderCode: string, paymentMethod: string, amount: number): {
+  structured: AnyRecord | null;
+  html: string;
+} {
+  const method = String(paymentMethod || "cod").trim().toLowerCase();
+  if (method !== "bank_transfer") {
+    return { structured: null, html: "" };
+  }
+  const bankName = "Techcombank";
+  const accountNumber = "190388886666";
+  const accountName = "OPENC DEMO STORE";
+  const transferContent = orderCode || "ORDER";
+  const qrUrl = buildMockQrSvgDataUri(`${bankName}:${accountNumber}:${transferContent}:${amount}`);
+  const structured: AnyRecord = {
+    method: "bank_transfer",
+    is_bank_transfer: true,
+    bank_name: bankName,
+    account_number: accountNumber,
+    account_name: accountName,
+    transfer_content: transferContent,
+    amount,
+    qr_url: qrUrl,
+  };
+  const formattedAmt = `${Math.round(Number(amount || 0)).toLocaleString("vi-VN")} ₫`;
+  const html = `<div data-payment-qr-box><img src="${qrUrl}" alt="Payment QR" width="180" height="180"><p><strong>${bankName}</strong> · ${accountNumber} · ${accountName}</p><p>Amount: <strong>${formattedAmt}</strong> · Note: <code>${transferContent}</code></p></div>`;
+  return { structured, html };
+}
 
 function isValidEmail(value: unknown): value is string {
   return typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
@@ -1244,16 +1300,25 @@ export async function handleMockApi(
       }
       const shippingFee = fulfillmentMethod === "delivery" ? MOCK_DELIVERY_FEE : 0;
       const orderCode = makeMockOrderCode();
+      const paymentMethod = String(body.paymentMethod ?? "cod");
+      const totalPrice = subtotal + shippingFee;
+      const payInfo = buildMockPaymentInstructions(orderCode, paymentMethod, totalPrice);
+      const pickedStore = fulfillmentMethod === "pickup"
+        ? (MOCK_PICKUP_STORES.find((s) => s.id === String(body.storeId ?? "")) ?? MOCK_PICKUP_STORES[0] ?? null)
+        : null;
       const order: AnyRecord = {
         orderId: orderCode, order_code: orderCode, name: orderCode, order_number: orderCode,
         customer_name: customerName, customerName, customer_phone: customerPhone, customerPhone,
         customer_email: typeof body.customerEmail === "string" ? body.customerEmail : null,
-        fulfillmentMethod, paymentMethod: String(body.paymentMethod ?? "cod"),
+        fulfillmentMethod, paymentMethod, payment_method: paymentMethod,
+        payment_instructions: payInfo.structured,
+        paymentInstructionHtml: payInfo.html,
+        pickupStore: pickedStore,
         note: typeof body.note === "string" ? body.note : null,
         couponCode: typeof body.couponCode === "string" ? body.couponCode : null,
         line_items: lines, items: lines,
         subtotal_price: subtotal, total_discounts: 0, total_shipping_price: shippingFee,
-        total_price: subtotal + shippingFee,
+        total_price: totalPrice,
         financial_status: "pending",
         shipping_address: fulfillmentMethod === "delivery" ? {
           name: customerName, phone: customerPhone,

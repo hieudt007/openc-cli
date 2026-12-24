@@ -1,0 +1,87 @@
+{{ 'sections/related-posts.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign post_source = blog.articles
+  if section.settings.blog != blank and blogs[section.settings.blog].articles.size > 0
+    assign post_source = blogs[section.settings.blog].articles
+  endif
+  assign rendered_count = 0
+-%}
+{%- if post_source.size > 0 -%}
+  <section
+    class="related-posts"
+    data-reveal=""
+    data-reveal-group=""
+    data-reveal-override=""
+    data-stagger=""
+    data-card-hover-override=""
+    data-button-hover-override=""
+  >
+    <div class="container">
+      <div class="related-posts__head">
+        <h2 class="section-heading-rule">{{ section.settings.heading | default: 'Related articles' | escape }}</h2>
+        {%- if section.settings.show_view_all -%}
+          <a href="{{ blog.url | default: routes.blogs_url }}" class="button button--outline button--sm">
+            {{ 'View all' | t }}
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="related-posts__grid">
+        {%- for post in post_source -%}
+          {%- if post.id != article.id and rendered_count < 3 -%}
+            {%- assign rendered_count = rendered_count | plus: 1 -%}
+            <a href="{{ post.url }}" class="related-post-card" data-product-card data-hover="true">
+              {%- if section.settings.show_image -%}
+                <div class="related-post-card__media" data-card-media>
+                  {%- if post.image -%}
+                    <img src="{{ post.image | image_url: width: 640 }}" alt="{{ post.title | escape }}" loading="lazy" class="related-post-card__img">
+                  {%- else -%}
+                    <span class="related-post-card__placeholder icon" aria-hidden="true">{% icon 'image' %}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+              <div class="related-post-card__body">
+                <h3 class="heading-tech related-post-card__title">{{ post.title | escape }}</h3>
+                {%- if section.settings.show_excerpt and post.excerpt != blank -%}
+                  <p class="related-post-card__excerpt">{{ post.excerpt | strip_html | truncate: 90 | escape }}</p>
+                {%- endif -%}
+                {%- if section.settings.show_date or section.settings.show_author -%}
+                  <div class="related-post-card__meta">
+                    {%- if section.settings.show_author and post.author != blank -%}
+                      <span>{{ post.author | escape }}</span>
+                    {%- endif -%}
+                    {%- if section.settings.show_date and post.published_at != blank -%}
+                      <span>{{ post.published_at | date: '%b %d, %Y' }}</span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Related articles",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Related articles" },
+    { "type": "blog", "id": "blog", "label": "Fallback blog category" },
+    { "type": "checkbox", "id": "show_image", "label": "Show featured image", "default": true },
+    { "type": "checkbox", "id": "show_date", "label": "Show publish date", "default": true },
+    { "type": "checkbox", "id": "show_author", "label": "Show author", "default": false },
+    { "type": "checkbox", "id": "show_excerpt", "label": "Show excerpt", "default": true },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show View all button", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "Related articles",
+      "settings": { "heading": "Related articles", "show_image": true, "show_date": true, "show_author": false, "show_excerpt": true, "show_view_all": true }
+    }
+  ]
+}
+{% endschema %}

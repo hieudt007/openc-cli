@@ -1,0 +1,53 @@
+/* Quick View Modal Shell */
+.qv-modal {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.qv-modal__panel {
+  position: relative;
+  width: 100%;
+  max-width: var(--modal-width-lg);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--space-6);
+  background: var(--token-bg);
+  border-radius: var(--radius-md);
+  transform: translateY(var(--space-4));
+}
+
+.qv-modal[data-open="true"] .qv-modal__panel {
+  transform: translateY(0);
+}
+
+.qv-modal__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: var(--z-sticky);
+}
+
+.qv-modal__skeleton {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .qv-modal__skeleton {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.qv-modal__skel-box {
+  aspect-ratio: var(--aspect-square);
+  background: var(--token-surface);
+  border-radius: var(--radius-sm);
+}
+
+.qv-modal__skel-lines {
+  min-height: calc(var(--space-32) * 2);
+  background: var(--token-surface);
+  border-radius: var(--radius-sm);
+}

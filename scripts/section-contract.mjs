@@ -115,14 +115,6 @@ function contractOf(file) {
   const ids = [];
   for (const m of body.matchAll(/\bid="([^"]+)"/g)) ids.push(m[1]);
 
-  // Classes that look like JS/E2E anchors (js-*, *-trigger, drawer/modal ids in class form)
-  const classes = [];
-  for (const m of body.matchAll(/\bclass="([^"{]+)"/g)) {
-    for (const c of m[1].split(/\s+/)) {
-      if (/^(js-|is-|has-)/.test(c) || /(trigger|drawer|modal|overlay|popup)$/.test(c)) classes.push(c);
-    }
-  }
-
   // API endpoints: fetch/action/href to /api, /cart, /search/suggest, /contact...
   const apis = [];
   for (const m of body.matchAll(/["'`](\/(?:api|cart|search|contact|account|checkout|products|collections)[^"'` ]*)["'`]/g)) {
@@ -160,7 +152,6 @@ function contractOf(file) {
     hooks: uniqSorted(hooks),
     customElements: uniqSorted(elements),
     ids: uniqSorted(ids),
-    anchorClasses: uniqSorted(classes),
     apiEndpoints: uniqSorted(apis),
     localeKeys: uniqSorted(locales),
     renders: uniqSorted(renders),
@@ -212,11 +203,10 @@ for (const r of results) {
   line("data-* hooks", r.hooks);
   line("Custom elements", r.customElements);
   line("IDs", r.ids);
-  line("Anchor classes", r.anchorClasses);
   line("API endpoints", r.apiEndpoints);
   line("Locale keys", r.localeKeys);
-  line("Renders", r.renders);
-  line("Icons", r.icons);
+  line("Renders (info only)", r.renders);
+  line("Icons (info only — match reference icon style)", r.icons);
   line("Forms", r.forms);
-  console.log("Keep: variables + hooks + custom elements + ids + API + locale keys. Free: DOM, classes, layout, section name.");
+  console.log("Keep: variables + data-* hooks + custom elements + ids + API + locale keys. Free: DOM, CSS classes, layout, icons.");
 }
