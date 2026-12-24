@@ -1,0 +1,146 @@
+{{ 'sections/shop-the-look.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  SECTION: shop-the-look.liquid (Shop the look)
+  Content settings only. JS: none (CSS only); data-quick-add handled by plugin-commerce.js.
+{% endcomment %}
+<div class="look section-pad" data-reveal-override="">
+  <div class="container stack">
+    <header class="stack stack--micro">
+      {%- if section.settings.kicker != blank -%}<p class="eyebrow">{{ section.settings.kicker | escape }}</p>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="h2">{{ section.settings.heading | escape | replace: '&lt;em&gt;', '<em>' | replace: '&lt;/em&gt;', '</em>' }}</h2>{%- endif -%}
+    </header>
+    <div class="look__grid">
+      <div class="look__row">
+        {%- assign look_no = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'look' and look_no < 6 -%}
+            {%- assign look_no = look_no | plus: 1 -%}
+            {%- assign look_id = block.id -%}
+            {%- assign cover = block.settings.image -%}
+            {%- if cover == blank -%}
+              {%- assign seen = false -%}
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'look' -%}
+                  {%- assign seen = false -%}
+                  {%- if block.id == look_id -%}{%- assign seen = true -%}{%- endif -%}
+                {%- elsif seen and cover == blank -%}
+                  {%- assign piece = block.settings.product -%}
+                  {%- if piece.title == nil -%}{%- assign piece = all_products[block.settings.product] -%}{%- endif -%}
+                  {%- assign cover = piece.featured_image -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+            <input class="sr-only look__radio" type="radio" name="look-{{ section.id }}" id="look-{{ section.id }}-{{ look_no }}"{% if look_no == 1 %} checked{% endif %}>
+            <label class="look__card" for="look-{{ section.id }}-{{ look_no }}" {{ block.shopify_attributes }}>
+              <span class="look__media">{%- if cover -%}<img class="{% if block.settings.image %}look__img--cover{% endif %}" src="{{ cover | image_url: width: 600 }}" alt="" loading="lazy" width="600" height="800">{%- endif -%}</span>
+              <span>{{ block.settings.title | escape }}</span>
+            </label>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      <div class="look__panels">
+        {%- assign look_no = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'look' and look_no < 6 -%}
+            {%- assign look_no = look_no | plus: 1 -%}
+            {%- assign look_id = block.id -%}
+            {%- assign total = 0 -%}
+            {%- assign mine = false -%}
+            <div class="look__panel stack stack--component">
+              <p class="h3">{{ block.settings.title | escape }}</p>
+              <ul class="stack stack--component">
+                {%- for block in section.blocks -%}
+                  {%- if block.type == 'look' -%}
+                    {%- assign mine = false -%}
+                    {%- if block.id == look_id -%}{%- assign mine = true -%}{%- endif -%}
+                  {%- elsif mine -%}
+                    {%- assign piece = block.settings.product -%}
+                    {%- if piece.title == nil -%}{%- assign piece = all_products[block.settings.product] -%}{%- endif -%}
+                    {%- if piece.title -%}
+                      {%- assign total = total | plus: piece.price -%}
+                      {%- assign variant = piece.selected_or_first_available_variant | default: piece.variants.first -%}
+                      <li class="look__piece" {{ block.shopify_attributes }}>
+                        <a class="look__thumb" href="{{ piece.url | escape }}" aria-label="{{ piece.title | escape }}">{%- if piece.featured_image -%}<img src="{{ piece.featured_image | image_url: width: 160 }}" alt="" loading="lazy" width="80" height="80">{%- endif -%}</a>
+                        <span class="look__info"><a href="{{ piece.url | escape }}">{{ piece.title | escape }}</a><span class="tabular-nums">{{ piece.price | money }}</span></span>
+                        {%- if piece.available != false -%}
+                          <button type="button" class="icon-button icon-button--outline" data-quick-add="{{ variant.id | default: piece.id }}" aria-label="{{ 'Add to cart' | t }}: {{ piece.title | escape }}"><span class="icon">{{ 'plus' | icon }}</span></button>
+                        {%- else -%}
+                          <span class="badge">{{ 'Sold out' | t }}</span>
+                        {%- endif -%}
+                      </li>
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+              <p class="look__total"><span>{{ 'Complete the look' | t }}</span><span class="tabular-nums">{{ total | money }}</span></p>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Shop the look",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Styled together"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop the <em>look</em>"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Look",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Everyday look"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Look image"
+        }
+      ]
+    },
+    {
+      "type": "piece",
+      "name": "Piece (belongs to the look above)",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop the look",
+      "blocks": [
+        {
+          "type": "look"
+        },
+        {
+          "type": "piece"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

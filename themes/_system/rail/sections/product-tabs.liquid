@@ -1,0 +1,82 @@
+{{ 'sections/product-tabs.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  SECTION: product-tabs.liquid (Product tabs)
+  Content settings only. JS: none (CSS only).
+{% endcomment %}
+<div class="ptabs section-pad" data-reveal-override="">
+  <div class="container stack">
+    <header class="stack stack--micro ptabs__head">
+      {%- if section.settings.kicker != blank -%}<p class="eyebrow">{{ section.settings.kicker | escape }}</p>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="h2">{{ section.settings.heading | escape | replace: '&lt;em&gt;', '<em>' | replace: '&lt;/em&gt;', '</em>' }}</h2>{%- endif -%}
+    </header>
+    <div class="ptabs__tabs">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign col = block.settings.collection
+          if col.products == nil
+            assign col = collections[block.settings.collection] | default: collections.all
+          endif
+        -%}
+        <input class="sr-only ptabs__radio" type="radio" name="ptabs-{{ section.id }}" id="ptab-{{ section.id }}-{{ forloop.index }}"{% if forloop.first %} checked{% endif %}>
+        <label class="choice-card ptabs__label" for="ptab-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}><span>{{ block.settings.title | default: col.title | escape }}</span></label>
+        <div class="ptabs__panel">
+          <div class="grid-4">
+            {%- for product in col.products limit: 4 -%}
+              {% render 'product-card', product: product, show_quick_view: false %}
+            {%- endfor -%}
+          </div>
+          <a class="link-line" href="{{ col.url | default: routes.all_products_collection_url | escape }}">{{ 'View all' | t }}</a>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product tabs",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Most loved"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Our <em>bestsellers</em>"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Tab title"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product tabs",
+      "blocks": [
+        {
+          "type": "tab"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

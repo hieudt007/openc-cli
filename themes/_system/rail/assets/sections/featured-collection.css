@@ -1,0 +1,8 @@
+.featured__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--gap-component); }
+.featured__slider { display: block; min-width: 0; }
+.featured__track { display: flex; }
+ui-slider[data-slider-engine="native"] .featured__track { gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.featured__item { flex: 0 0 75%; min-width: 0; scroll-snap-align: start; }
+@media (min-width: 640px) { .featured__item { flex-basis: calc((100% - var(--space-4)) / 2); } }
+@media (min-width: 1024px) { .featured__item { flex-basis: calc((100% - 3 * var(--space-4)) / 4); } }
+.featured__controls { display: flex; justify-content: flex-end; gap: var(--gap-micro); margin-top: var(--gap-block); }

@@ -1,0 +1,12 @@
+.collections-page { padding-block: var(--space-10) var(--gap-section); }
+.collections-page__crumbs { font-size: var(--font-size-xs); }
+.collection-tile__media { display: block; aspect-ratio: var(--aspect-4-5); overflow: hidden; border-radius: var(--radius-media); background: var(--color-surface); }
+.collection-tile__media img { width: 100%; height: 100%; object-fit: contain; padding: var(--space-4); transition: transform var(--duration-base) var(--ease-out); }
+.collection-tile:hover img { transform: scale(1.04); }
+.collection-tile__info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.collection-tile__info > * { white-space: nowrap; }
+.collection-tile__info > .h3 { font-size: var(--font-size-lg); }
+@media (max-width: 599px) {
+  .collection-tile__info { flex-direction: column; align-items: flex-start; }
+  .grid-3 > .collection-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

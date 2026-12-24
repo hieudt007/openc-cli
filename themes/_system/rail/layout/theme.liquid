@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+<head>
+  {% render 'meta-tags' %}
+  {% render 'theme-variables' %}
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+  {{ 'tokens.css' | asset_url | stylesheet_tag }}
+  {{ 'base.css' | asset_url | stylesheet_tag }}
+  {{ content_for_header }}
+</head>
+{%- comment -%}
+  Chrome variant contract: template JSON header_variant/footer_variant
+  = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing.
+  Layout owns the switch: "minimal" renders snippets/header-minimal /
+  footer-minimal INSTEAD of the section group, "none" renders nothing,
+  otherwise the full header-group/footer-group. Globals injected by the
+  renderer: header_variant, footer_variant, is_focused_layout, layout_mode.
+{%- endcomment -%}
+{%- liquid
+  if header_variant != blank
+    assign current_header_variant = header_variant
+  elsif is_focused_layout
+    assign current_header_variant = 'minimal'
+  else
+    assign current_header_variant = 'standard'
+  endif
+  if footer_variant != blank
+    assign current_footer_variant = footer_variant
+  elsif is_focused_layout
+    assign current_footer_variant = 'minimal'
+  else
+    assign current_footer_variant = 'standard'
+  endif
+-%}
+<body data-cart-type="page" data-preloader="" data-motion-preset="" data-scroll-reveal=""
+  data-reveal-style="" data-card-hover="" data-banner-hover="" data-button-hover=""
+  data-currency-code="{{ cart.currency.iso_code }}" data-currency-symbol=""
+  data-currency-rate="1" data-variant=""
+  data-header-variant="{{ current_header_variant | escape }}"
+  data-footer-variant="{{ current_footer_variant | escape }}"
+  data-layout-mode="{{ layout_mode | default: 'full' | escape }}">
+  <page-preloader hidden></page-preloader>
+  {%- case current_header_variant -%}
+    {%- when 'none' -%}
+    {%- when 'minimal' -%}
+      {% render 'header-minimal' %}
+    {%- else -%}
+      {% sections 'header-group' %}
+  {%- endcase -%}
+  <main id="MainContent">{{ content_for_layout }}</main>
+  {%- case current_footer_variant -%}
+    {%- when 'none' -%}
+    {%- when 'minimal' -%}
+      {% render 'footer-minimal' %}
+    {%- else -%}
+      {% sections 'footer-group' %}
+  {%- endcase -%}
+  {%- if current_header_variant != 'minimal' and current_header_variant != 'none' and is_focused_layout != true -%}
+    {% sections 'overlay-group' %}
+  {%- elsif request.page_type == 'product' -%}
+    {% section 'cart-drawer' %}
+  {%- endif -%}
+  {% render 'quick-view-modal' %}
+  <script src="{{ 'plugin-preloader.js' | asset_url }}" defer></script>
+  <script src="{{ 'base-core.js' | asset_url }}" defer></script>
+  <script src="{{ 'plugin-ui.js' | asset_url }}" defer></script>
+  <script src="{{ 'plugin-reveal.js' | asset_url }}" defer></script>
+  <script src="{{ 'plugin-cart.js' | asset_url }}" defer></script>
+  <script src="{{ 'swiper-bundle.min.js' | asset_url }}" defer></script>
+  <script src="{{ 'plugin-slider.js' | asset_url }}" defer></script>
+  <script src="{{ 'plugin-commerce.js' | asset_url }}" defer></script>
+  <script src="{{ 'plugin-reviews.js' | asset_url }}" defer></script>
+  <script src="{{ 'plugin-engagement.js' | asset_url }}" defer></script>
+  <script src="{{ 'customer-chat.js' | asset_url }}" defer></script>
+  <script src="{{ 'plugin-account.js' | asset_url }}" defer></script>
+  <script src="{{ 'plugin-checkout.js' | asset_url }}" defer></script>
+  <script src="{{ 'theme-custom.js' | asset_url }}" defer></script>
+</body>
+</html>

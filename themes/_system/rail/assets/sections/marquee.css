@@ -1,0 +1,6 @@
+.marquee { overflow: hidden; background: var(--color-accent); color: var(--color-accent-fg); }
+.marquee__inner { display: flex; width: max-content; animation: marquee-run calc(var(--duration-base) * 130) linear infinite; }
+.marquee:hover .marquee__inner { animation-play-state: paused; }
+.marquee__group { display: flex; }
+.marquee__item { display: flex; align-items: center; gap: var(--space-10); padding: var(--space-4) 0 var(--space-4) var(--space-10); white-space: nowrap; font-size: var(--font-size-md); }
+@keyframes marquee-run { to { transform: translateX(-50%); } }

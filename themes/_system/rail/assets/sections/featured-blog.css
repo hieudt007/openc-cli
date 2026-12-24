@@ -1,0 +1,7 @@
+.journal__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--gap-component); }
+.journal__list { display: grid; gap: var(--space-10) var(--space-4); }
+@media (min-width: 900px) { .journal__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.journal__media { position: relative; display: block; aspect-ratio: var(--aspect-landscape, 4 / 3); overflow: hidden; border-radius: var(--radius-media); background: var(--color-surface); }
+.journal__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform var(--duration-base) var(--ease-out); }
+.journal__media .journal__img--cover { object-fit: cover; }
+.journal__card:hover img { transform: scale(1.04); }

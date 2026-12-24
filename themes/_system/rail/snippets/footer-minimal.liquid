@@ -1,0 +1,44 @@
+{{ 'sections/snippet-footer-minimal.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: footer-minimal.liquid (footer-minimal)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing. Layout owns the switch (header_variant/footer_variant/is_focused_layout/layout_mode globals): "minimal" renders the minimal snippet instead of the section group, "none" renders nothing, otherwise the full group.
+  Rendered by layout INSTEAD of footer-group when footer_variant == 'minimal', with minimal_menu param (link_list handle or menu object; fall back to linklists['footer']). Keep data-footer-minimal hook.
+  Liquid variables (9): footer_minimal_menu, footer_variant, is_focused_layout, layout_mode, minimal_menu, routes.all_products_collection_url, routes.root_url, routes.search_url, shop.name
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (0): -
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (2): /collections/all, /search
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- liquid
+  assign menu = minimal_menu | default: footer_minimal_menu
+  if menu.links == blank and menu != blank
+    assign menu = linklists[menu]
+  endif
+  if menu.links == blank
+    assign menu = linklists['footer']
+  endif
+  if menu.links == blank
+    assign menu = linklists['footer-menu']
+  endif
+-%}
+<footer class="minimal-footer" data-contract-section="footer-minimal" data-footer-minimal data-variant="{{ footer_variant | escape }}" data-focused="{{ is_focused_layout }}" data-layout-mode="{{ layout_mode | default: 'focused' | escape }}">
+  <div class="minimal-footer__bar container">
+    <p>&copy; {{ 'now' | date: '%Y' }} <a href="{{ routes.root_url }}">{{ shop.name | escape }}</a></p>
+    <ul class="minimal-footer__links">
+      {%- for link in menu.links -%}
+        <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
+      {%- endfor -%}
+      <li><a href="{{ routes.all_products_collection_url | default: '/collections/all' }}">{{ 'All products' | t }}</a></li>
+      <li><a href="{{ routes.search_url | default: '/search' }}">{{ 'Search' | t }}</a></li>
+    </ul>
+  </div>
+</footer>

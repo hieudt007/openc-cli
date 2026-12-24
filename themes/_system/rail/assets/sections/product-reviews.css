@@ -1,0 +1,36 @@
+.reviews__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-4); }
+.reviews__stars { display: inline-flex; gap: var(--gap-hair); color: var(--color-accent); }
+.reviews__stars .icon { width: var(--size-15); height: var(--size-15); }
+.reviews__stars svg { fill: currentColor; }
+.reviews__star--off { opacity: var(--opacity-22); }
+.reviews__card { padding: var(--space-6); border-radius: var(--radius-media); background: var(--color-surface); min-width: 0; overflow-wrap: anywhere; }
+.reviews__media { width: var(--size-72); height: var(--size-72); object-fit: cover; border-radius: var(--radius-field); }
+.reviews__author { font-weight: var(--font-weight-medium); margin-top: auto; }
+@media (max-width: 599px) { .reviews__list { grid-template-columns: minmax(0, 1fr); } }
+.review-modal { position: fixed; inset: 0; z-index: var(--z-overlay); display: flex; align-items: flex-end; justify-content: center; visibility: hidden; opacity: 0; transition: opacity var(--duration-base), visibility var(--duration-base); }
+.review-modal[data-open="true"] { visibility: visible; opacity: 1; }
+.review-modal__scrim { position: absolute; inset: 0; background: var(--overlay-backdrop-bg); }
+.review-modal__panel { position: relative; width: 100%; max-width: var(--size-520); max-height: 90vh; overflow-y: auto; padding: var(--space-6); background: var(--color-bg); border-radius: var(--radius-media) var(--radius-media) 0 0; }
+.review-modal [data-review-form-wrap][hidden] { display: block !important; }
+.review-modal__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); }
+@media (min-width: 750px) { .review-modal { align-items: center; } .review-modal__panel { border-radius: var(--radius-media); } }
+.review-form__progress { width: 100%; height: var(--size-4); border: 0; border-radius: var(--radius-pill); background: var(--color-surface); appearance: none; overflow: hidden; }
+.review-form__progress::-webkit-progress-bar { background: var(--color-surface); }
+.review-form__progress::-webkit-progress-value { background: var(--color-accent); }
+.review-form__progress::-moz-progress-bar { background: var(--color-accent); }
+.review-form__rating { margin: 0; padding: 0; border: 0; text-align: center; }
+.review-form__stars { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-3); color: var(--color-accent); }
+.review-form__stars label { cursor: pointer; padding: var(--space-1); }
+.review-form__stars .icon { width: var(--size-36); height: var(--size-36); }
+.review-form__stars input:checked + label svg, .review-form__stars label:has(~ input:checked) svg { fill: currentColor; }
+.review-form__stars input:focus-visible + label { outline: var(--stroke-2) solid var(--color-accent); }
+.review-form__done { align-items: center; text-align: center; }
+.review-form__done .icon { width: var(--size-40); height: var(--size-40); color: var(--color-accent); }
+.review-form__error, .review-form [data-review-status].text-danger { color: var(--color-sale); }
+.review-form__actions { display: flex; justify-content: space-between; gap: var(--gap-component); }
+.review-form__actions .button:not([data-review-back]) { margin-left: auto; }
+.review-form .file-dropzone__area { display: flex; flex-direction: column; align-items: center; gap: var(--gap-micro); padding: var(--space-4); border: var(--stroke-1) dashed var(--color-border); border-radius: var(--radius-field); cursor: pointer; text-align: center; }
+.review-form .file-dropzone__area[data-dragover] { border-color: var(--color-accent); }
+.review-form .file-dropzone__previews { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.review-form .file-dropzone__thumb { width: var(--size-56); height: var(--size-56); overflow: hidden; border-radius: var(--radius-field); background: var(--color-surface); font-size: var(--font-size-xs); }
+.review-form .file-dropzone__thumb img { width: 100%; height: 100%; object-fit: cover; }

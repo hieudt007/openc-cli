@@ -1,0 +1,91 @@
+{{ 'sections/featured-blog.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: featured-blog.liquid (Featured blog)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (5): article.excerpt, article.image, article.published_at, article.title, article.url
+  Local assigns in source (0): -
+  Content settings (4): blog[blog], heading[text], subheading[text], show_view_all[checkbox]
+  data-* hooks (8): data-button-hover-override, data-card-media, data-hover, data-product-card, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- liquid
+  assign feed = blogs[section.settings.blog]
+  if feed.articles == nil
+    assign feed = section.settings.blog
+  endif
+  if feed.articles == nil
+    assign feed = blogs.news
+  endif
+-%}
+<div class="journal section-pad" data-reveal-override="" data-button-hover-override="">
+  <div class="container stack">
+    <header class="journal__head">
+      <div class="stack stack--micro">
+        {%- if section.settings.heading != blank -%}<h2 class="h2">{{ section.settings.heading | escape | replace: '&lt;em&gt;', '<em>' | replace: '&lt;/em&gt;', '</em>' }}</h2>{%- endif -%}
+        {%- if section.settings.subheading != blank -%}<p class="text-secondary">{{ section.settings.subheading | escape }}</p>{%- endif -%}
+      </div>
+      {%- if section.settings.show_view_all -%}<a class="link-line" href="{{ feed.url | default: '/blogs' | escape }}">{{ 'Read all' | t }}</a>{%- endif -%}
+    </header>
+    <ul class="journal__list" data-reveal-group data-stagger="60">
+      {%- for article in feed.articles limit: 3 -%}
+        {%- assign cover = article.image | default: collections.all.products[forloop.index0].featured_image -%}
+        <li data-reveal="">
+          <a class="journal__card stack stack--component" data-product-card data-hover="" href="{{ article.url | escape }}">
+            <span class="journal__media" data-card-media>{%- if cover -%}<img class="{% if article.image %}journal__img--cover{% endif %}" src="{{ cover | image_url: width: 700 }}" alt="" loading="lazy" width="700" height="525">{%- endif -%}</span>
+            {%- if article.published_at -%}<span class="eyebrow text-secondary">{{ article.published_at | date: '%d/%m/%Y' }}</span>{%- endif -%}
+            <span class="h3">{{ article.title | escape }}</span>
+            {%- if article.excerpt != blank -%}<span class="text-secondary">{{ article.excerpt | strip_html | truncate: 120 | escape }}</span>{%- endif -%}
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured blog",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Editorial notes"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show read all button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured blog",
+      "settings": {
+        "heading": "Editorial notes",
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

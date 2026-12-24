@@ -1,0 +1,25 @@
+.catalog-hero { background: var(--color-accent); color: var(--color-accent-fg); padding-block: calc(var(--space-20) + var(--space-14)) var(--space-10); }
+.catalog-hero__crumbs { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--font-size-xs); }
+.catalog-hero__crumbs [aria-current] { opacity: var(--opacity-70); }
+.catalog-hero__text { max-width: 56ch; }
+.catalog-hero__chips { display: flex; gap: var(--gap-micro); overflow-x: auto; scrollbar-width: none; padding-block: var(--space-1); }
+.catalog-chip { display: inline-flex; align-items: center; min-height: var(--control-sm); padding-inline: var(--space-4); border: var(--stroke-1) solid currentColor; border-radius: var(--radius-pill); white-space: nowrap; transition: background var(--duration-base) var(--ease-out); }
+.catalog-chip[aria-current="page"] { background: var(--color-accent-fg); border-color: var(--color-accent-fg); color: var(--color-accent); }
+.catalog-body { padding-block: var(--space-6) var(--gap-section); }
+.catalog-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--gap-component); padding-bottom: var(--space-4); margin-bottom: var(--space-4); border-bottom: var(--border-hairline); }
+.catalog-toolbar__count { margin-left: var(--space-2); }
+.catalog-filter { position: relative; }
+.catalog-filter__panel { position: absolute; top: calc(100% + var(--space-2)); left: 0; z-index: var(--z-5); width: min(var(--size-320), calc(100vw - var(--space-8))); padding: var(--space-4); border: var(--border-hairline); border-radius: var(--radius-media); background: var(--color-bg); box-shadow: var(--shadow-float); }
+.catalog-filter__range { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-micro); }
+.catalog-sort { display: flex; align-items: center; gap: var(--gap-component); margin-left: auto; }
+.catalog-sort__select { width: auto !important; min-height: var(--control-sm) !important; border-radius: var(--radius-pill) !important; }
+.catalog-empty { padding-block: var(--space-14); text-align: center; align-items: center; }
+body[data-header-variant="standard"] .catalog-hero { padding-top: var(--space-10); }
+.catalog-empty { align-items: center; text-align: center; }
+.catalog-empty .link-line { align-self: center; }
+@media (max-width: 599px) {
+  .catalog-toolbar { flex-wrap: nowrap; }
+  .catalog-toolbar__count { display: none; }
+  .catalog-sort > label, .catalog-sort > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.catalog-filter__panel { box-shadow: none; }

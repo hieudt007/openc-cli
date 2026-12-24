@@ -1,0 +1,17 @@
+.account__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--gap-component); margin-bottom: var(--gap-block); }
+.account__layout { display: grid; gap: var(--space-8); }
+.account__card { align-self: start; padding: var(--space-6); border-radius: var(--radius-media); background: var(--color-surface); overflow-wrap: anywhere; }
+.account__orders { margin-top: var(--space-4); border-top: var(--border-hairline); }
+.account__order { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding-block: var(--space-4); border-bottom: var(--border-hairline); }
+.account__order small { display: block; color: var(--color-text-secondary); }
+.account__empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-component); margin-top: var(--space-4); padding: var(--space-6); border-radius: var(--radius-media); background: var(--color-surface); }
+.account__wishlist { display: grid; gap: var(--gap-micro); margin-top: var(--space-4); }
+.account__wishlist > a { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-field); background: var(--color-surface); }
+.account__wishlist img, .account__wishlist > a > div:first-child:empty { flex: none; width: var(--size-56); height: var(--size-70); object-fit: contain; }
+@media (min-width: 900px) {
+  .account__layout { grid-template-columns: 300px minmax(0, 1fr); }
+  .account__wishlist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.account__layout h2 { margin-bottom: var(--space-3); }
+.account__empty { padding: 0; background: none; margin-top: 0; }
+.account__orders, .account__wishlist { margin-top: 0; }

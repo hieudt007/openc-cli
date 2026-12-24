@@ -1,0 +1,57 @@
+.fab__dock { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: calc(var(--z-overlay) - 10); display: flex; flex-direction: column; align-items: flex-end; gap: var(--gap-component); }
+.fab__menu { display: none; flex-direction: column; gap: var(--gap-micro); }
+.fab__dock[data-fab-open] .fab__menu { display: flex; }
+.fab__button { display: inline-flex; align-items: center; justify-content: center; width: var(--control-lg); height: var(--control-lg); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-fg); box-shadow: var(--shadow-float); }
+.fab__button--surface { background: var(--color-bg); color: var(--color-text); border: var(--border-hairline); }
+/* No success/info tokens in the theme: the two channel tones map to ink and soft surface. */
+.fab__button--success { background: var(--color-text); color: var(--color-bg); }
+.fab__button--info { background: var(--color-surface); color: var(--color-accent); }
+.fab__button .icon { width: var(--size-22); height: var(--size-22); }
+
+.chat { position: fixed; inset: 0; z-index: var(--z-overlay); visibility: hidden; pointer-events: none; color: var(--color-text); }
+.chat[data-opening], .chat[data-open] { visibility: visible; }
+.chat__panel { position: absolute; inset: 0; display: flex; flex-direction: column; width: 100%; height: 100dvh; background: var(--color-bg); pointer-events: auto; transform: translateY(100%); transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base); }
+.chat[data-open] .chat__panel { transform: none; }
+@media (min-width: 900px) {
+  .chat__panel { inset: auto var(--space-6) var(--offset-96) auto; width: var(--size-384); height: min(var(--size-620), calc(100dvh - var(--size-140))); border: var(--border-hairline); border-radius: var(--radius-media); box-shadow: var(--shadow-float); overflow: hidden; opacity: 0; transform: translateY(var(--space-4)); }
+  .chat[data-open] .chat__panel { opacity: 1; }
+}
+.chat__head { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-bottom: var(--border-hairline); }
+.chat__scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4); }
+.chat__hero, .chat__lead { display: flex; flex-direction: column; gap: var(--gap-component); }
+.chat__messages { display: flex; flex-direction: column; gap: var(--gap-component); }
+.chat__error { color: var(--color-sale); font-size: var(--font-size-xs); }
+.chat__skip { font-size: var(--font-size-xs); text-decoration: underline; }
+.chat__footer { padding: var(--space-3); border-top: var(--border-hairline); }
+.chat__preview { display: flex; align-items: flex-start; gap: var(--gap-micro); margin-bottom: var(--space-2); }
+.chat__preview img { width: var(--size-64); height: var(--size-64); object-fit: cover; border-radius: var(--radius-field); }
+.chat__form { display: flex; align-items: flex-end; gap: var(--gap-micro); }
+.chat__form textarea.chat__input { flex: 1; min-width: 0; min-height: var(--control-sm); resize: none; padding: var(--space-2) var(--space-3); font-size: var(--font-size-md); }
+
+/* Nodes built by customer-chat.js */
+.customer-chat__msg { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.customer-chat__msg--user { align-items: flex-end; }
+.customer-chat__bubble { max-width: 88%; padding: var(--space-2) var(--space-4); border-radius: var(--radius-media); background: var(--color-surface); overflow-wrap: anywhere; }
+.customer-chat__msg--user .customer-chat__bubble { background: var(--color-accent); color: var(--color-accent-fg); }
+.customer-chat__images img { max-width: var(--size-180); border-radius: var(--radius-field); }
+.customer-chat__actions { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); }
+.customer-chat__action-btn { display: inline-flex; padding: var(--space-1); }
+.customer-chat__msg[data-feedback="like"] [data-chat-action="like"], .customer-chat__msg[data-feedback="dislike"] [data-chat-action="dislike"] { color: var(--color-accent); }
+.customer-chat__action-time { font-size: var(--font-size-xs); }
+.customer-chat__typing { display: inline-flex; gap: var(--space-1); }
+.customer-chat__typing span { width: var(--size-6); height: var(--size-6); border-radius: var(--radius-pill); background: currentColor; animation: chat-typing var(--duration-1s) infinite alternate; }
+.customer-chat__typing span:nth-child(2) { animation-delay: var(--duration-0-2s); }
+.customer-chat__typing span:nth-child(3) { animation-delay: var(--duration-0-4s); }
+@keyframes chat-typing { to { opacity: var(--opacity-20); } }
+.chat .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.customer-chat__products-carousel { display: flex; gap: var(--gap-micro); overflow-x: auto; padding-block: var(--space-2); }
+.customer-chat__product-card { flex: 0 0 160px; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border-radius: var(--radius-field); background: var(--color-bg); color: var(--color-text); }
+.customer-chat__card-media img { width: 100%; aspect-ratio: var(--aspect-4-5); object-fit: contain; }
+.customer-chat__card-title { font-weight: var(--font-weight-medium); }
+.customer-chat__card-in-cart, .customer-chat__card-meta { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.fab__dock { position: static; align-items: center; padding-block: var(--space-4); background: var(--color-accent); }
+.fab__dock .fab__button { box-shadow: none; background: transparent; color: var(--color-accent-fg); border: var(--stroke-1) solid color-mix(in srgb, currentColor 30%, transparent); }
+.chat__form textarea.chat__input { min-height: var(--control-md); line-height: 1.5; padding-block: calc((var(--control-md) - var(--field-line)) / 2 - 1px); }
+@media (min-width: 750px) { .chat__panel { box-shadow: none; } }
+.fab__dock { align-items: flex-start; padding-inline: var(--page-gutter); padding-top: 0; }
+@media (min-width: 750px) { .fab__dock { align-items: flex-end; padding-inline: var(--space-6); } }

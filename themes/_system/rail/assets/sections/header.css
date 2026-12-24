@@ -1,0 +1,29 @@
+:root { --header-height: var(--size-64); }
+html.overflow-hidden { overflow: hidden; }
+#os-section-header { position: relative; z-index: var(--z-header); }
+#os-section-header:has(> [data-sticky-header="always"]) { position: sticky; top: 0; }
+/* The hero slides up under a transparent header; it reads --header-height for its own top padding. */
+#os-section-header:has(> .site-header--transparent) { margin-bottom: calc(-1 * var(--header-height)); }
+#os-section-header:has([data-overlay][data-open="true"]) { z-index: var(--z-overlay); }
+.site-header { background: var(--color-bg); color: var(--color-text); transition: background var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out); }
+.site-header--line .site-header__bar::after { content: ""; position: absolute; inset: auto 0 0; border-bottom: var(--border-hairline); }
+.site-header--transparent:not([data-scrolled]) { background: transparent; color: var(--color-accent-fg); }
+.site-header--transparent:not([data-scrolled]) .site-header__bar::after { display: none; }
+.site-header__bar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--gap-micro); height: var(--header-height); max-width: none; }
+.site-header__side { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.site-header__side--end { justify-content: flex-end; }
+.site-header__brand { margin: 0; font: inherit; text-align: center; }
+.site-header__logo { display: inline-block; font-family: var(--font-heading-family); font-size: var(--font-size-fixed-1_75); line-height: 1; letter-spacing: var(--tracking-tight); white-space: nowrap; }
+.site-header__logo img { max-height: var(--size-40); width: auto; max-width: var(--size-150); }
+.site-header__search-end { display: none; }
+@media (min-width: 900px) {
+  :root { --header-height: var(--size-96); }
+  .site-header__logo { font-size: var(--font-size-fixed-2_5); }
+  .site-header__logo img { max-height: var(--size-56); max-width: var(--size-200); }
+}
+@media (min-width: 1100px) {
+  .site-header__toggle, .site-header__search-start { display: none; }
+  .site-header__search-end { display: inline-flex; }
+}
+.site-header .icon-button > svg { width: var(--size-20); height: var(--size-20); }
+.site-header--transparent:not([data-scrolled]) .count-badge { background: var(--color-accent-fg); color: var(--color-accent); }

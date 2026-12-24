@@ -1,0 +1,9 @@
+.quick-view { display: grid; gap: var(--space-6); }
+.quick-view__main { aspect-ratio: var(--aspect-4-5); border-radius: var(--radius-media); background: var(--color-surface); overflow: hidden; }
+.quick-view__main img { width: 100%; height: 100%; object-fit: contain; padding: var(--space-4); }
+.quick-view__thumb { width: var(--size-56); height: var(--size-70); overflow: hidden; border-radius: var(--radius-field); background: var(--color-surface); border: var(--stroke-1) solid transparent; }
+.quick-view__thumb[aria-current="true"] { border-color: var(--color-text); }
+.quick-view__thumb img { width: 100%; height: 100%; object-fit: contain; }
+.quick-view__stock [data-stock-state="out"] { color: var(--color-sale); }
+.quick-view__qty, .quick-view__more { align-self: flex-start; }
+@media (min-width: 750px) { .quick-view { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

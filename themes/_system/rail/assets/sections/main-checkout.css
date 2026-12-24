@@ -1,0 +1,44 @@
+.checkout__title { margin-bottom: var(--gap-block); }
+.checkout__empty { display: flex; flex-direction: column; align-items: center; gap: var(--gap-block); padding-block: var(--space-14); border-radius: var(--radius-media); background: var(--color-surface); }
+.checkout__flow { display: flex; flex-direction: column; gap: var(--space-8); }
+.checkout__summary { display: flex; flex-direction: column; gap: var(--gap-component); padding: var(--space-4); border-radius: var(--radius-media); background: var(--color-surface); }
+.checkout__items { display: flex; flex-direction: column; gap: var(--gap-component); }
+.checkout__item { display: flex; align-items: center; gap: var(--space-3); }
+.checkout__thumb { position: relative; flex: none; width: var(--size-64); height: var(--size-80); border-radius: var(--radius-field); background: var(--color-bg); }
+.checkout__thumb img { width: 100%; height: 100%; object-fit: contain; }
+.checkout__qty { position: absolute; top: calc(var(--space-2) * -1); right: calc(var(--space-2) * -1); min-width: var(--size-20); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-fg); font-size: var(--font-size-xs); text-align: center; }
+.checkout__name { flex: 1; min-width: 0; }
+.checkout__name small { display: block; color: var(--color-text-secondary); }
+.checkout__coupon { display: flex; gap: var(--gap-micro); }
+.checkout__coupon input { flex: 1; min-width: 0; }
+.checkout__codes [data-coupon-pick] { border: var(--border-hairline); cursor: pointer; }
+.checkout__totals { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding-top: var(--space-3); border-top: var(--border-hairline); }
+.checkout__totals div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.checkout__totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.checkout__grand { font-size: var(--font-size-lg); font-weight: var(--font-weight-medium); }
+.checkout__form { display: flex; flex-direction: column; gap: var(--space-10); min-width: 0; }
+.checkout__group, .checkout__sub { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-component); margin: 0; padding: 0; border: 0; min-width: 0; }
+.checkout__group legend { margin-bottom: var(--space-4); }
+.checkout__options { display: grid; gap: var(--gap-micro); }
+.checkout__option input, .checkout__payments input { accent-color: var(--color-accent); }
+.checkout__payments { display: flex; flex-direction: column; gap: var(--gap-micro); }
+.checkout__payments img { width: var(--size-24); height: var(--size-24); object-fit: contain; }
+.checkout__address { position: relative; }
+.checkout__address-box { position: relative; }
+.checkout__clear { position: absolute; top: var(--space-1); right: var(--space-1); }
+.checkout__suggestions { position: absolute; top: 100%; left: 0; right: 0; z-index: var(--z-5); max-height: var(--size-320); overflow-y: auto; border: var(--border-hairline); border-radius: var(--radius-field); background: var(--color-bg); box-shadow: var(--shadow-float); }
+.checkout__suggestions button { display: flex; gap: var(--gap-micro); width: 100%; padding: var(--space-3) var(--space-4); text-align: left; }
+.checkout__suggestions button:hover, .checkout__suggestions button[data-selected] { background: var(--color-surface); }
+.checkout__suggestions button > div { min-width: 0; }
+.checkout__suggestions button > div > div + div { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.checkout__error { color: var(--color-sale); }
+[data-checkout-coupon-status] { font-size: var(--font-size-xs); }
+[data-checkout-submit][data-loading] { opacity: var(--opacity-60); cursor: progress; }
+@media (min-width: 900px) {
+  .checkout__flow { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: var(--space-14); align-items: start; }
+  .checkout__form { grid-column: 1; grid-row: 1; }
+  .checkout__summary { grid-column: 2; grid-row: 1; position: sticky; top: var(--space-6); padding: var(--space-6); }
+  .checkout__group, .checkout__sub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .checkout__group legend, .checkout__wide { grid-column: 1 / -1; }
+}
+.checkout__clear svg { width: var(--size-14); height: var(--size-14); stroke-width: 1.5; }

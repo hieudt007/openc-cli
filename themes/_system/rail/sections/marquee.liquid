@@ -1,0 +1,56 @@
+{{ 'sections/marquee.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  SECTION: marquee.liquid (Promise marquee)
+  Content settings only. JS: none (CSS only).
+{% endcomment %}
+<div class="marquee">
+  <div class="marquee__inner">
+    {%- for copy in (1..2) -%}
+      <ul class="marquee__group"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+        {%- for repeat in (1..2) -%}
+          {%- for block in section.blocks -%}
+            <li class="marquee__item"{% if copy == 1 and repeat == 1 %} {{ block.shopify_attributes }}{% endif %}{% if repeat == 2 %} aria-hidden="true"{% endif %}><span>{{ block.settings.text | escape }}</span><span aria-hidden="true">*</span></li>
+          {%- endfor -%}
+        {%- endfor -%}
+      </ul>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Promise marquee",
+  "tag": "section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "promise",
+      "name": "Promise",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Free shipping on larger orders"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promise marquee",
+      "blocks": [
+        {
+          "type": "promise"
+        },
+        {
+          "type": "promise"
+        },
+        {
+          "type": "promise"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

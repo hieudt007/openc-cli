@@ -1,0 +1,8 @@
+.qv-modal { position: fixed; inset: 0; z-index: var(--z-overlay); display: flex; align-items: flex-end; justify-content: center; visibility: hidden; opacity: 0; transition: opacity var(--duration-base), visibility var(--duration-base); }
+.qv-modal[data-open="true"] { visibility: visible; opacity: 1; }
+.qv-modal__scrim { position: absolute; inset: 0; background: var(--overlay-backdrop-bg); }
+.qv-modal__panel { position: relative; width: 100%; max-width: var(--size-880); max-height: 90vh; overflow-y: auto; padding: var(--space-14) var(--space-4) var(--space-4); background: var(--color-bg); border-radius: var(--radius-media) var(--radius-media) 0 0; }
+.qv-modal__close { position: absolute; top: var(--space-3); right: var(--space-3); }
+.qv-modal__skeleton { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+.qv-modal__skeleton span { aspect-ratio: var(--aspect-4-5); border-radius: var(--radius-media); background: var(--color-surface); }
+@media (min-width: 750px) { .qv-modal { align-items: center; } .qv-modal__panel { border-radius: var(--radius-media); padding: var(--space-14) var(--space-6) var(--space-6); } }

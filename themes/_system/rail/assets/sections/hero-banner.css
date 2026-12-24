@@ -1,0 +1,9 @@
+.hero { background: var(--color-accent); color: var(--color-accent-fg); }
+.hero__slider { display: block; position: relative; }
+.hero__track { display: flex; }
+ui-slider[data-slider-engine="native"] .hero__track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.hero__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.hero--light .hero-slide__scrim { background: color-mix(in srgb, var(--overlay-backdrop-bg) 50%, transparent); }
+.hero--dark .hero-slide__scrim { background: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.hero__controls { position: absolute; z-index: var(--z-10, 2); left: 0; right: 0; bottom: var(--space-6); display: flex; justify-content: flex-end; align-items: center; gap: var(--gap-micro); margin-inline: auto; }
+.hero__dots { display: flex; gap: var(--gap-micro); margin-right: auto; --swiper-pagination-color: var(--color-accent-fg); --swiper-pagination-bullet-inactive-color: var(--color-accent-fg); }

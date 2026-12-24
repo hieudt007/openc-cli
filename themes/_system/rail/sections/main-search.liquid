@@ -1,0 +1,96 @@
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-search.liquid (Search results)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (8): pages.size, routes.all_products_collection_url, routes.search_url, search.performed, search.results, search.results_count, search.terms, section.id
+  Local assigns in source (2): has_search_price_filter, sf
+  Content settings (0): -
+  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{%- liquid
+  assign sf = search.filters.first
+  assign price_filter = sf
+  assign has_search_price_filter = false
+  if search.performed and search.results_count > 0
+    assign has_search_price_filter = true
+  endif
+-%}
+<div class="catalog catalog--search" data-section-type="main-search" data-button-hover-override="" data-card-hover-override="" data-reveal-override="">
+  <header class="catalog-hero" data-header-overlay>
+    <div class="container stack stack--component">
+      <nav class="catalog-hero__crumbs" aria-label="{{ 'Breadcrumb' | t }}">
+        <a href="{{ routes.root_url | escape }}">{{ 'Home' | t }}</a>
+        <span aria-hidden="true">/</span><span aria-current="page">{{ 'Search' | t }}</span>
+      </nav>
+      <h1 class="h1">{% if search.performed %}{{ 'Results for' | t }} <em>{{ search.terms | escape }}</em>{% else %}{{ 'Search' | t }}{% endif %}</h1>
+      <form class="catalog-search" action="{{ routes.search_url | escape }}" method="get" role="search">
+        <label class="sr-only" for="SearchPageInput-{{ section.id }}">{{ 'Search' | t }}</label>
+        <input id="SearchPageInput-{{ section.id }}" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'Search products' | t }}">
+        <button type="submit" class="button button--light">{% icon 'search' %}<span>{{ 'Search' | t }}</span></button>
+      </form>
+    </div>
+  </header>
+  <div class="container catalog-body" data-reveal="">
+    {%- if search.performed and search.results_count > 0 -%}
+      <collection-facets id="SearchFacets-{{ section.id }}">
+      <div class="catalog-toolbar">
+        <div class="cluster">
+          {%- if has_search_price_filter -%}
+            <div class="catalog-filter" data-filter-popover>
+              <button type="button" class="button button--outline button--sm catalog-toolbar__pill" data-filter-toggle aria-expanded="false">{% icon 'filter' %}{{ 'Filters' | t }}</button>
+              <div class="catalog-filter__panel" data-filter-panel hidden>
+                <form class="stack stack--component" action="{{ routes.search_url | escape }}" method="get" data-price-filter-form>
+                  <p class="eyebrow">{{ 'Price' | t }}</p>
+                  <input type="hidden" name="q" value="{{ search.terms | escape }}">
+                  <div class="catalog-filter__range">
+                    <label class="field"><span class="field__label">{{ 'From' | t }}</span><input class="field__input" type="number" min="0" name="filter.v.price.gte" value="{{ price_filter.min_value.value | escape }}" data-price-min></label>
+                    <label class="field"><span class="field__label">{{ 'To' | t }}</span><input class="field__input" type="number" min="0" name="filter.v.price.lte" value="{{ price_filter.max_value.value | escape }}" data-price-max></label>
+                  </div>
+                  <button type="submit" class="button button--full">{{ 'Apply' | t }}</button>
+                </form>
+              </div>
+            </div>
+          {%- endif -%}
+          <p class="catalog-toolbar__count text-secondary">{{ search.results_count }} {{ 'products' | t }}</p>
+        </div>
+      </div>
+      </collection-facets>
+      <div class="grid-4 catalog-grid" data-paginated-grid>
+        {%- for result in search.results -%}
+          {% render 'product-card', product: result, show_quick_view: false %}
+        {%- endfor -%}
+      </div>
+      {% render 'pagination', paginate: paginate %}
+    {%- else -%}
+      <div class="catalog-empty stack stack--component">
+        <p>{% if search.performed %}{{ 'No results. Try a different word.' | t }}{% else %}{{ 'Type a word to start searching.' | t }}{% endif %}</p>
+        <a class="link-line" href="{{ routes.all_products_collection_url | escape }}">{{ 'View all products' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}
