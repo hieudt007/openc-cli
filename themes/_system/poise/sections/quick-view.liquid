@@ -77,21 +77,22 @@
       <div class="choices__list">
         {%- for value in option.values -%}
           {%- liquid
+            assign opt_val = value.value | default: value.name | default: value
             assign in_stock = false
             for variant in product.variants
-              if variant.options[option_index] == value and variant.available
+              if variant.options[option_index] == opt_val and variant.available
                 assign in_stock = true
               endif
             endfor
             assign opt_id = product_form_id | append: '-' | append: option_index | append: '-' | append: forloop.index
-            assign tone = value | downcase | remove: ' '
+            assign tone = opt_val | downcase | remove: ' '
           -%}
           <span class="choices__item">
-            <input class="sr-only" type="radio" id="{{ opt_id | escape }}" name="{{ product_form_id | escape }}-{{ option_index }}" value="{{ value | escape }}">
+            <input class="sr-only" type="radio" id="{{ opt_id | escape }}" name="{{ product_form_id | escape }}-{{ option_index }}" value="{{ opt_val | escape }}">
             {%- if is_colour -%}
-              <label class="choices__dot" for="{{ opt_id | escape }}" title="{{ value | escape }}" style="--swatch: {{ tone | escape }}"{% unless in_stock %} data-soldout{% endunless %}><span class="sr-only">{{ value | escape }}</span></label>
+              <label class="choices__dot" for="{{ opt_id | escape }}" title="{{ opt_val | escape }}" style="--swatch: {{ tone | escape }}"{% unless in_stock %} data-soldout{% endunless %}><span class="sr-only">{{ opt_val | escape }}</span></label>
             {%- else -%}
-              <label class="choices__pill" for="{{ opt_id | escape }}"{% unless in_stock %} data-soldout title="{{ 'Sold out' | t }}"{% endunless %}>{{ value | escape }}</label>
+              <label class="choices__pill" for="{{ opt_id | escape }}"{% unless in_stock %} data-soldout title="{{ 'Sold out' | t }}"{% endunless %}>{{ opt_val | escape }}</label>
             {%- endif -%}
           </span>
         {%- endfor -%}

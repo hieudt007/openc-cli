@@ -284,14 +284,15 @@
       <legend class="variant-options__legend">{{ option.name | escape }}</legend>
       <div class="cluster">
         {%- for value in option.values -%}
+          {%- assign opt_val = value.value | default: value.name | default: value -%}
           {%- assign in_stock = false -%}
           {%- for variant in product.variants -%}
-            {%- if variant.options[option_index] == value and variant.available -%}{%- assign in_stock = true -%}{%- endif -%}
+            {%- if variant.options[option_index] == opt_val and variant.available -%}{%- assign in_stock = true -%}{%- endif -%}
           {%- endfor -%}
           {%- assign opt_id = product_form_id | append: '-' | append: option_index | append: '-' | append: forloop.index -%}
           <span class="variant-options__item">
-            <input class="sr-only" type="radio" id="{{ opt_id | escape }}" name="{{ product_form_id | escape }}-{{ option_index }}" value="{{ value | escape }}">
-            <label class="choice-card" for="{{ opt_id | escape }}"{% unless in_stock %} data-soldout title="{{ 'Sold out' | t }}"{% endunless %}>{{ value | escape }}</label>
+            <input class="sr-only" type="radio" id="{{ opt_id | escape }}" name="{{ product_form_id | escape }}-{{ option_index }}" value="{{ opt_val | escape }}">
+            <label class="choice-card" for="{{ opt_id | escape }}"{% unless in_stock %} data-soldout title="{{ 'Sold out' | t }}"{% endunless %}>{{ opt_val | escape }}</label>
           </span>
         {%- endfor -%}
       </div>
