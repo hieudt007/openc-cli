@@ -10,6 +10,9 @@ description: Tiêu chuẩn và quy tắc bắt buộc khi thiết kế, xây d�
 
 Quy chuẩn kỹ thuật khi xây dựng và tùy biến theme Storefront trong thư mục theme `<theme-dir>` (truyền cho `openc` bằng slug hoặc đường dẫn), preview bằng openc-cli trên Web-Base Liquid engine.
 
+> [!CAUTION]
+> **One Truth Logic:** `openc-cli` là nơi phát triển theme duy nhất. Mọi chỉnh sửa, fix bug, i18n, gói `demo/` hay rehash đều làm ở `openc-cli` trước rồi sync một chiều sang `web-base` qua `node scripts/sync-system-themes.mjs <slug>` — không bao giờ sửa theme trực tiếp bên `web-base`.
+
 ---
 
 ## 1. Zero Copy-Paste — Chỉ Học Contract & Design DNA

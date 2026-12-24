@@ -284,12 +284,18 @@ export function packDemoZip(demoDir: string, outFile: string): void {
   zip.writeZip(outFile);
 }
 
-/** Hash of every content/i18n/media byte; importer re-imports only when this changes. */
+const DEMO_TEXT_EXT = /\.(json|txt|md|csv|svg)$/i;
+
+/** Hash of every content/i18n/media byte (LF-normalized for text); importer re-imports only when this changes. */
 export function computeDemoHash(demoDir: string): string {
   const parts: Array<string | Buffer> = [];
   for (const rel of walkFiles(demoDir).sort()) {
     if (rel === "manifest.json" || rel.endsWith(".todo.json")) continue;
-    parts.push(rel, fs.readFileSync(path.join(demoDir, rel)));
+    const raw = fs.readFileSync(path.join(demoDir, rel));
+    parts.push(
+      rel,
+      DEMO_TEXT_EXT.test(rel) ? Buffer.from(raw.toString("utf8").replace(/\r\n/g, "\n"), "utf8") : raw
+    );
   }
   return hashPackageParts(parts);
 }
