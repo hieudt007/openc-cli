@@ -37,7 +37,7 @@ Viết thẳng HTML semantic + CSS thuần ngay từ đầu (không dùng Tailwi
 3. **Tầng 3 — `assets/sections/<name>.css` (CSS riêng từng Section, nạp theo từng section, KHÔNG bundle):**
    - Mỗi section/snippet chỉ viết phần layout, grid, responsive, hover và styling đặc thù vào `assets/sections/<name>.css` (hoặc `snippet-<name>.css`), tuyệt đối dùng `display: flex; flex-direction: column; gap: var(--gap-*)` thay cho `:where(... > :not(:last-child))`, thêm `& > legend { margin-bottom: var(--space-*); }` cho `<fieldset>` có `gap`, và không đặt `flex: 1` ngoài `@media` trên input xếp dọc mobile.
    - **Cấm viết inline `style="..."` tĩnh**, **cấm Magic Numbers** (cổng kiểm CSS `validateThemeCss.ts` đã port sang openc-cli `scripts/`, chạy qua `openc check` / `openc build --check`), dòng đầu mỗi section/snippet nạp CSS cặp của nó (`{{ 'sections/<name>.css' | asset_url | stylesheet_tag }}`; thiếu thì tự chèn tay (script `inject-section-css-links.mjs` đã port sang openc-cli `scripts/`: `node scripts/inject-section-css-links.mjs <theme-dir>`)). Thành phần dùng chung (button/icon-button/badge/field/stepper) chỉ định nghĩa kiểu dáng ở `base.css` qua modifier class, CSS section không được vẽ lại — kiểm bằng `openc build <theme-dir> --check` (cổng contracts + shared-styles `scripts/validateThemeSharedStyles.mjs`, chạy qua `openc check`).
-   - *(Ghi chú: Với theme nền `openc` kế thừa cũ vẫn còn Tailwind, không giữ Tailwind trong các theme redesign mới — xem chi tiết 5 giai đoạn tại `theme-redesign`).*
+   - *(Ghi chú: Với theme nền `openc` kế thừa cũ vẫn còn Tailwind, không giữ Tailwind trong các theme redesign mới — xem chi tiết tại `theme-redesign`).*
 
 ---
 

@@ -95,7 +95,7 @@ function checkPageProgress(dir, pageGroup) {
   return failures.length === 0;
 }
 
-let ok = true;
+let ok = runStep("0. Reference screenshots", "scripts/check-reference.mjs", [themeDir, "--always"]);
 if (group) {
   ok = runStep("1. Section contracts", "scripts/section-contract.mjs", [themeDir]) && ok;
   ok = runStep(`2. Section evidence (${group})`, "scripts/check-section-evidence.mjs", [themeDir, "--group", group]) && ok;

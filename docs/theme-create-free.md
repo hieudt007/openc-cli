@@ -196,9 +196,10 @@ tử nào, trình bày ra sao là tự do, miễn ngữ nghĩa đúng.
 
 ### 5.2. Thẻ sản phẩm và quick view
 
-- `data-product-card`, `data-card-media`, `data-card-quick`,
-  `data-quick-view-trigger`, `data-quick-view-url`, `data-quick-add`,
-  `data-card-rating`.
+- Bắt buộc: `data-product-card`, `data-card-media`.
+- Tuỳ chọn, chỉ thêm khi thiết kế có (mẫu tham chiếu không có nút thì không
+  thêm): `data-card-quick`, `data-quick-view-trigger`, `data-quick-view-url`,
+  `data-quick-add`, `data-card-rating`.
 - Quick view: `data-quick-view-body` trong modal, hooks variant/quantity
   như PDP.
 
