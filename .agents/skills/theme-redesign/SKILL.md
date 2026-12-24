@@ -1,91 +1,129 @@
 ---
 name: theme-redesign
-description: Quy trình redesign/tạo theme từ templates/skeleton theo URL tham chiếu và Refero (5 bước thẳng hàng, 4 script chính).
+description: Quy trình từng bước dựng theme mới trong openc-cli giống một site có sẵn hoặc một design trên Refero — chụp mẫu, fork templates/skeleton, seed dữ liệu, code từng trang có cổng so ảnh, giám khảo chấm, đóng gói demo, user nghiệm thu rồi phát hành. Chạy liền một mạch, chỉ dừng để user nghiệm thu.
 ---
 
-# Theme Redesign (Fork Skeleton)
+# Theme Redesign
 
-> **Chỉ có 2 luồng dựng theme:**
-> - **Clone nguyên DOM website gốc** → dùng [theme-clone](../theme-clone/SKILL.md).
-> - **Redesign (fork `templates/skeleton` dựng sẵn khung nền + contract header)** → dùng **skill này** (cho cả có URL tham chiếu lẫn chỉ có Refero/style).
+**Mục đích:** code lại giao diện cho giống một mẫu có sẵn. Không tự sáng tác khi đã có mẫu.
 
-## 4 script chính
-1. `node scripts/create-skeleton-theme.mjs <slug>` — fork `templates/skeleton` vào `themes/_system/<slug>`.
-2. `node scripts/compare-theme.mjs` — so 2 ảnh/URL (`Ref | Build | EdgeDiff`) + đo DOM & trạng thái ẩn (`<= 7%`).
-3. `node scripts/check-theme.mjs themes/_system/<slug> [--group <page>]` — kiểm tra hợp đồng, hash skeleton, settings nội dung, design DNA, evidence, page-progress.
-4. `node scripts/test-theme-w3c-e2e.mjs` — chạy E2E 11/11.
+`openc-cli` là nơi duy nhất tạo và sửa theme. `web-base` chỉ nhận một chiều ở Bước 8.
 
----
+## Nguồn mẫu, theo thứ tự ưu tiên
 
-## Quy trình 5 bước
+1. **Site có sẵn** (URL user đưa). Bám site này.
+2. **Ảnh thiết kế user đưa.**
+3. **Design trên Refero** (skill `refero-design`): khi không có hai nguồn trên. Chọn một design làm mẫu chính, không trộn trung bình nhiều mẫu.
 
-### Bước 1 — Brief & Fork Skeleton
-- **Brief ngắn**: bán gì, cho ai, cảm giác muốn đạt, tên theme (không `&`/`and`/`và`, không tên thương hiệu nguồn).
-- **Fork skeleton trước để có thư mục theme + `.cache/`**:
-  ```bash
-  node scripts/create-skeleton-theme.mjs <slug>
-  ```
-  *(Cấm fork/copy DOM từ theme mẫu; mọi file khảo sát `.cache/*` từ bước 2 đều lưu vào `themes/_system/<slug>/.cache/`.)*
+Refero chỉ bù vào chỗ nguồn ưu tiên cao hơn không có.
 
-### Bước 2 — Khóa Reference & Chốt Token / Icon
-- **Có URL tham chiếu**: URL là nguồn bố cục/DOM/CSS chính (mở trình duyệt thật desktop `1440` + mobile `390`, chụp **full-page** lưu `.cache/reference/` — nếu site gốc chặn bot thì lưu HTML `Webpage, Complete` qua browser thật rồi chạy local server + Puppeteer `fullPage: true` — và tương tác các trạng thái ẩn). Dùng [refero-design](../refero-design/SKILL.md) (`refero_search_styles`, `refero_search_screens`/`sections`, bắt buộc xem ảnh thật) để chốt gu thị giác và bổ trợ section thiếu.
-- **Không có URL**: `refero-design` là nguồn chính (styles → screens/sections → flows, xem ảnh thật).
-- **Khảo sát trạng thái ẩn bằng tương tác thật** (không suy từ ảnh tĩnh): mega/mobile menu, cart drawer/entry, search overlay, filter/sort, quick view, toast, và **`pdp-image-zoom`** (trigger, layout, controls, dots/thumbnail, pan/pinch/tap, close — lưu ảnh zoom mở desktop + mobile vào `.cache/reference/`).
-- **Ghi `themes/_system/<slug>/.cache/design_dna.md`**: URL gốc + ngày xem, full UUID + link ảnh Refero, bảng đối chiếu section ← reference, benchmark đo (tỉ lệ, font, spacing, gutter, số cột, card ratio, button/icon size), motion (trigger/duration/easing/reduced-motion), danh sách section đặc thù bắt buộc tạo mới.
-- **Ghi `themes/_system/<slug>/.cache/page-progress.md`** trước khi code (mỗi section/trạng thái ẩn 1 dòng):
-  `| Page | Order | Reference section/component | Skeleton contract | State | Reference evidence | Theme evidence | Status |`
-- **Chốt token & primitive**: khai **1 bộ design token duy nhất** trong `config/settings_schema.json` + `assets/tokens.css` (màu, font subset vietnamese, thang chữ, spacing, radius, shadow); primitive dùng chung viết 1 lần ở `assets/base.css`.
-- **Phân cấp button**: mặc định pill nhỏ ~32px (Shop, tile, filter, quick view, hotspot); chỉ nút chính ~56–60px (Add to Bag, Buy now, Checkout, Login).
-- **Icon**: chọn 1 bộ nét mảnh đồng bộ có license rõ ràng (Iconoir MIT 1.5px, Phosphor Light, Lucide) để ở `assets/icons/`.
-- **Tiếng Anh là ngôn ngữ gốc (bắt buộc)**: toàn bộ text hiển thị trong Liquid/JS, `locales/en.default.json`, `settings_schema.json`, `templates/*.json` và nội dung gốc `demo/` phải viết **tiếng Anh**; tiếng Việt chỉ nằm ở overlay `locales/vi.json` và `demo/` overlay `vi` (cấm hardcode tiếng Việt trong section/snippet/JS). Xem [theme-demo-package](../theme-demo-package/SKILL.md) và [theme-multilingual](../theme-multilingual/SKILL.md).
+## Rule chung
 
-### Bước 3 — Build theo trang (Index trước, 1 subagent = 1 trang)
-1. **Index + shared components trước theo kiểu cuốn chiếu từng section**:
-   - Dựng `Announcement + Header` → reload local preview → chụp ảnh build (`0..buildH`) so với phần `0..buildH` của ảnh full-page gốc (`compare-theme.mjs --ref .cache/reference/home-desktop.png --build ...`) cả desktop & mobile → đạt mới thêm `Hero` → so tiếp `0..buildH` → cứ thế cuốn chiếu đến `Footer` để section trước không bao giờ bị lệch khi thêm section sau.
-   - Nghiệm thu xong index (`check-theme.mjs --group home`) mới giao các trang còn lại.
-2. **Các trang còn lại chạy song song** (`collection`, `product`, `cart`, `checkout`, `blog/article`, `page`, `account/login`, `search`...), đúng **1 subagent = 1 trang**, mỗi agent browser/port/evidence riêng. *(Trên Linux có `bwrap`, nhốt builder bằng `prepare-isolated-theme.mjs` + `run-isolated.mjs`.)*
-   - **Xong trang nào chấm thẩm mỹ ngay trang đó, FAIL thì chưa được sang trang khác:**
-     ```bash
-     node scripts/capture-theme-states.mjs themes/_system/<slug> --url http://localhost:3100 --page <page> --mask-media
-     ```
-     gọi agent `theme-aesthetic-judge` (đường dẫn theme + tên trang), rồi `node scripts/check-theme.mjs themes/_system/<slug> --group <page>`. Index cũng vậy (`--page home`).
-3. **Luật code**:
-   - Đọc contract header ở đầu mỗi file `sections/*.liquid` / `snippets/*.liquid` trước khi sửa; giữ đủ biến Liquid, `data-*` hook, custom element, API.
-   - Giữ nguyên bộ **JS plugin core** đi kèm skeleton (`base-core.js`, `plugin-*.js`); chỉ gắn đúng hook.
-   - **CSS riêng từng section**: `assets/sections/<section-name>.css`, nạp ở đầu section đó (cấm gom CSS theo nhóm trang).
-   - **Settings chỉ chứa nội dung** (cấm `color_scheme`, `layout`, `columns`, `reveal`, `hover`, `spacing`, `padding`, `margin`...).
-   - Section đặc thù site gốc có mà skeleton chưa có → tạo section mới có `presets`, đặt đúng vị trí trong `templates/*.json`.
+- Thiếu mẫu hoặc phong cách thì hỏi. Ngoài ra tự quyết và ghi vào `.cache/progress.json`.
+- Trang chỉ có những gì mẫu có. Không tự thêm nút, badge, hiệu ứng. Section mẫu không dùng tới vẫn phải chạy được, không xoá.
+- Fork `templates/skeleton`. Không sửa skeleton, JS core, không chép markup hay CSS từ theme khác hoặc từ DOM site mẫu.
+- Hook, biến, setting của section nào đọc ở `section-contracts.json` và comment đầu file đó. Rule CSS/Liquid chung: [references/css-rules.md](references/css-rules.md).
+- File làm việc nằm trong `<theme-dir>/.cache/`. Mở phiên mới thì đọc `progress.json` và làm tiếp.
+- Cổng trượt thì sửa rồi chạy lại, tối đa 3 vòng mỗi trang. Vẫn trượt thì ghi vào `progress.json`, báo ở Bước 7, không nói là đạt.
+- Không commit, push, sync, deploy trước khi user duyệt.
 
-### Bước 4 — So & Sửa 1:1 (`compare-theme.mjs`)
-- So ảnh full-page cuốn chiếu (`Ref | Build | EdgeDiff` + tách section & cột `extractStructuralSections` trên `0..commonH`, bỏ qua nội dung ảnh/chữ):
-  ```bash
-  node scripts/compare-theme.mjs --ref themes/_system/<slug>/.cache/reference/home-desktop.png --build themes/_system/<slug>/.cache/evidence/home/desktop.png --out themes/_system/<slug>/.cache/evidence/home
-  node scripts/compare-theme.mjs --ref-url <url_goc> --build-url <url_preview> --hide-demo --viewport desktop
-  ```
-- Đo DOM thật + test trạng thái ẩn + chụp evidence vào `.cache/evidence/`:
-  ```bash
-  node scripts/compare-theme.mjs --theme themes/_system/<slug> --url http://localhost:3100 --strict
-  ```
-- Ghi đủ từng section + trạng thái ẩn (kể cả `pdp-image-zoom`) vào `.cache/compare-progress.md`:
-  `| Section/component | Group | Reference image | Desktop evidence | Mobile evidence | Measurements | Max deviation % | Status |`
-  *(Ít nhất 3 số đo gồm `spacing=`, ảnh local tồn tại, lệch `<= 7%`, không `pending`.)*
-- Tự soi screenshot cùng [ui-review-critic](../ui-review-critic/SKILL.md) (chống `[OBJECT OBJECT]`/`undefined`/`NaN`, CTA chìm, đóng hộp thừa).
+## Bước 1. Khởi tạo
 
-### Bước 5 — Giám khảo thẩm mỹ độc lập (bắt buộc)
-Lượt này chấm lại toàn bộ sau khi từng trang đã qua ở bước 3 (sửa chrome/CSS chung có thể làm hỏng trang đã đạt). So ảnh chỉ trả lời "giống hay không". Đẹp hay xấu do agent [theme-aesthetic-judge](../theme-aesthetic-judge/SKILL.md) quyết định:
+1. Đặt slug: một từ, không chứa `&`, `and`, `và`, không lấy tên hay thương hiệu của mẫu, không trùng trong `themes/_system/`.
+2. `node scripts/create-skeleton-theme.mjs <slug>`
+3. Tạo `.cache/progress.json`.
+
+**Cổng:** `openc check themes/_system/<slug>` đạt.
+
+## Bước 2. Thu thập mẫu
+
+Bắt buộc có ảnh desktop và mobile của: index, collection, product, cart, search, blog, article, page. Chụp thêm checkout, account, mọi phần ẩn (menu, drawer, popup...), trạng thái rỗng và chuyển động nếu mẫu có.
+
+- **Site:** `node scripts/capture-reference.mjs <theme-dir> --url <site mẫu>`. Xem từng ảnh trong `.cache/ref/`. Ảnh mở sai thì chạy lại với `--open tên=/đường-dẫn::selector`; trang không tìm thấy thì `--page product=/đường-dẫn`. Site hỏi mật khẩu thì báo user tự gõ trong cửa sổ Chrome. Không tự viết script chụp khác.
+- **Ảnh thiết kế:** chép vào `.cache/ref/<trang>/`, manifest ghi `"source": "images"`.
+- **Refero:** lưu lựa chọn và lý do, manifest ghi `{"source": "prompt"}`. Tra thêm offline: `openc ui search "<phong cách>" --json`.
+
+Ghi `.cache/design_dna.md`: màu, font và thang chữ, bo góc và viền, khoảng cách, bố cục header/hero/card/PDP/collection, thứ tự section, chuyển động.
+
+**Cổng:** `node scripts/check-reference.mjs <theme-dir> --always` đạt. Thiếu ảnh thì dừng, hỏi user; chỉ bỏ trang khi user đồng ý và ghi `"waived"` vào `.cache/ref/manifest.json`.
+
+## Bước 3. Seed dữ liệu
+
 ```bash
-node scripts/capture-theme-states.mjs themes/_system/<slug> --url http://localhost:3100 --mask-media
+node scripts/fetch-dummy-data.mjs <slug> --category <nhóm> --limit <n>
+openc serve themes/_system/<slug> --data themes/_system/<slug>/.cache/dummy --port 3100
+openc serve themes/_system/<slug> --data themes/_system/<slug>/.cache/empty --port 3101
 ```
-- Gọi agent mới (context sạch), chỉ đưa đường dẫn theme; không kể đã sửa gì, không gợi ý kết quả.
-- Người build **cấm** viết hoặc sửa `verdict.json`. FAIL thì sửa theme, chụp lại, chấm lại; chụp lại làm verdict cũ hết hiệu lực.
-- Script chụp mọi giao diện ẩn theo cả **rỗng** (khách mới) và **có dữ liệu** (giỏ có hàng, wishlist, đã xem): drawer/trang giỏ, checkout, account, search, overlay, popup, chat, filter/sort, size, zoom, hover. Theme có thêm giao diện ẩn mới thì thêm 1 dòng vào `states` trong script.
-- State `MISSED` (theme có nhưng không chụp được) làm cổng FAIL; `absent` là theme không có giao diện đó, phải đối chiếu lại với reference.
 
-### Bước 6 — Chốt cổng cứng & Duyệt ảnh
+Script chỉ sinh sản phẩm, danh mục, review. Tự viết phần còn lại trong `demo/content/`: bài viết, trang tĩnh, menu, tên shop, ảnh hero/banner, bản tiếng Việt, taxonomy riêng nếu trang chi tiết cần. Chỉnh cho khớp mẫu: số sản phẩm mỗi lưới, tỉ lệ ảnh, độ dài tên, hết hàng, giảm giá.
+
+Khai `theme_info` trong `config/settings_schema.json`: `theme_name`, `theme_category` (Automotive, Beauty, Education, Electronics, Fashion, Food & Grocery, Footwear, Furniture & Decor, Jewelry, Sports & Outdoors, Travel), `theme_version`, `theme_author`, `theme_description` riêng của theme. Hook pre-commit chặn nếu thiếu.
+
+**Cổng:** mọi link menu và footer mở được, không lưới nào trống.
+
+## Bước 4. Nền dùng chung
+
+Làm trước mọi trang, không chia việc:
+
+1. Màu, font, bo góc, kiểu nút trong `config/`, `layout/theme.liquid`, `snippets/theme-variables.liquid`.
+2. Thang đo trong `assets/tokens.css`, control dùng chung trong `assets/base.css`.
+3. `snippets/product-card.liquid` và CSS của nó, đúng như thẻ mẫu.
+4. Header và footer.
+
+**Cổng:** `openc check` đạt, header/footer/card so ảnh khớp mẫu.
+
+## Bước 5. Code từng trang
+
+Thứ tự: index → collection → product → cart → checkout → còn lại. Mỗi trang:
+
+1. Liệt kê section của trang vào `progress.json`.
+2. Code theo ảnh mẫu của đúng trang đó.
+3. Chạy cổng:
+
 ```bash
-node scripts/check-theme.mjs themes/_system/<slug>
-node bin/openc.mjs check themes/_system/<slug>
-THEME_E2E_URL=http://localhost:3100 THEME_E2E_PRODUCT=<handle> THEME_E2E_SEARCH=<tu-khoa> node scripts/test-theme-w3c-e2e.mjs
+openc check themes/_system/<slug>
+node scripts/compare-theme.mjs --theme themes/_system/<slug> --url http://localhost:3100 --group <trang>
+node scripts/compare-theme.mjs --ref <ảnh mẫu> --build <ảnh build>
 ```
-- Yêu cầu: `check-theme.mjs` PASS (0 file giống skeleton, 0 setting trình bày, đủ contract + DNA + evidence + page-progress), `openc check` 7/7, E2E 11/11.
-- Gửi ảnh full-page desktop + mobile cho người dùng duyệt **trước khi push/deploy**.
+
+4. **Gửi giám khảo độc lập** (mục dưới).
+
+**Cổng:** so ảnh (bố cục, không xét chữ và ảnh sản phẩm) và giám khảo đều đạt mới sang trang sau.
+
+Chia subagent chỉ trong một trang: mỗi agent sở hữu riêng cặp `.liquid` + `.css`, không đè nhau. Prompt đưa slug, ảnh mẫu của trang, `design_dna.md`, `section-contracts.json`, [references/css-rules.md](references/css-rules.md).
+
+## Giám khảo độc lập
+
+Bắt buộc sau mỗi trang (Bước 5) và toàn theme (Bước 6). Người viết theme **không được tự chấm**.
+
+1. Chụp: `node scripts/capture-theme-states.mjs themes/_system/<slug> --url http://localhost:3100 --page <trang>` (toàn theme thì bỏ `--page`).
+2. **Mở agent mới, context sạch** (subagent không fork, hoặc phiên mới; công cụ nào cũng được). Prompt: "Đọc `../theme-aesthetic-judge/SKILL.md` (ghi đường dẫn thật của file) và làm đúng phần luật giám khảo cho theme `<đường dẫn>`, trang `<trang>`." Không đưa code, không giải thích ý đồ. Agent xem ảnh và ghi `verdict.json`. Luật chấm: [theme-aesthetic-judge](../theme-aesthetic-judge/SKILL.md).
+3. `node scripts/check-theme.mjs themes/_system/<slug> --group <trang>` (toàn theme thì bỏ `--group`).
+4. FAIL thì sửa, chụp lại, gửi **agent mới** chấm. Không tự sửa `verdict.json`.
+
+Công cụ không có subagent thì dừng, báo user; không tự chấm thay.
+
+## Bước 6. Toàn theme
+
+```bash
+openc check themes/_system/<slug>
+openc build themes/_system/<slug> --check
+THEME_E2E_URL=http://localhost:3100 node scripts/test-theme-w3c-e2e.mjs
+```
+
+So lại mọi trang ở desktop, mobile, trạng thái rỗng, phần ẩn; gửi giám khảo độc lập chấm lại toàn bộ. Chụp `node scripts/capture-theme-screenshots.mjs <slug>`.
+
+Preview openc-cli không có route tài khoản và checkout chỉ là giỏ mock: hai phần này kiểm trên web-base thật.
+
+**Cổng:** mọi lệnh đạt (case E2E cần account/checkout được phép fail trên mock), giám khảo pass.
+
+## Bước 7. Đóng gói demo và nghiệm thu
+
+1. Theo skill `theme-demo-package`, đến khi `npx tsx scripts/theme-demo.ts validate <slug>` đạt.
+2. Gửi user: ảnh so sánh từng trang, verdict, việc còn nợ, link chạy thử. **Chờ user duyệt.**
+
+## Bước 8. Phát hành
+
+1. Commit và push openc-cli.
+2. `node scripts/sync-system-themes.mjs <slug> --dry-run`, rồi chạy thật. Commit và push `web-base` chỉ phần theme đó.
+3. Deploy theo quy trình web-base với `THEME_DEMO_AUTO_IMPORT=1`, mở tenant `<slug>-theme-demo` để xác nhận.
