@@ -1,0 +1,11 @@
+{%- comment -%} One switch: language + currency together (form localization). {%- endcomment -%}
+<details class="dd">
+  <summary>{% render 'icon', name: 'globe' %}<span>{{ localization.language.endonym_name | capitalize }}{% if localization.language.currency %} ({{ localization.language.currency.symbol }}){% endif %}</span>{% render 'icon', name: 'chevron-down' %}</summary>
+  <div class="dd__panel dd__panel--r">
+    {%- for language in localization.available_languages -%}
+    <button type="button" class="caption-large" data-value="{{ language.iso_code }}" data-locale-value="{{ language.iso_code }}">{{ language.endonym_name | capitalize }}{% if language.currency %} ({{ language.currency.symbol }}){% endif %}{% if language.iso_code == localization.language.iso_code %}{% render 'icon', name: 'check' %}{% endif %}</button>
+    {%- endfor -%}
+  </div>
+</details>
+<input type="hidden" name="locale_code" value="{{ localization.language.iso_code }}">
+<input type="hidden" name="return_to" value="{{ request.path }}">

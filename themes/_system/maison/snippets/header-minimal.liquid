@@ -1,0 +1,7 @@
+{{ 'sections/snippet-header-minimal.css' | asset_url | stylesheet_tag }}
+<header class="hmin" data-header-minimal data-header-variant="{{ header_variant | default: 'minimal' }}">
+  <div class="wrap hmin__row">
+    <a class="hmin__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">{{ shop.name | upcase }}</a>
+    <a class="icon-btn" href="{{ routes.cart_url }}" data-drawer-open="CartDrawer" aria-label="Cart">{% render 'icon', name: 'bag' %}<span class="count-badge" data-cart-count>{{ cart.item_count }}</span></a>
+  </div>
+</header>

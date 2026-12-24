@@ -1,0 +1,103 @@
+{{ 'sections/main-products-list.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-products-list.liquid (Products list)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (5): collection.filters.first, collection.sort_by, collections.all, routes.root_url, section.id
+  Local assigns in source (3): has_price_filter, list_col, pf
+  Content settings (3): heading[text], enable_sorting[checkbox], enable_price_filter[checkbox]
+  data-* hooks (9): data-button-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (1): ProductsListSort
+  API endpoints (1): /products
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+<section class="wrap plist" data-reveal-group data-stagger data-button-hover-override data-card-hover-override data-reveal-override>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">{{ section.settings.heading | default: 'All products' }}</span></nav>
+  <h1 class="plist__h">{{ section.settings.heading | default: 'All products' }}</h1>
+  <div class="coll__layout">
+    <aside class="coll__side">
+      <collection-facets class="facets" data-filter-popover>
+        <div class="facets__bar">
+          <button class="btn facets__toggle" type="button" data-filter-toggle aria-expanded="false">{% render 'icon', name: 'filter' %} Filter</button>
+          {%- if section.settings.enable_sorting -%}
+          <label class="sort"><span>Sort by</span>
+            <select id="ProductsListSort" class="input" data-sort-select>
+              <option value="manual">Recommended</option>
+              <option value="price-ascending">Price, low to high</option>
+              <option value="price-descending">Price, high to low</option>
+              <option value="title-ascending">Alphabetically, A-Z</option>
+            </select>
+          </label>
+          {%- endif -%}
+        </div>
+        <div class="facets__panel" data-filter-panel>
+          <p class="facets__h">Filter by</p>
+          {%- if section.settings.enable_price_filter -%}
+          <details class="facet" open>
+            <summary>Price<span class="acc__icon">{% render 'icon', name: 'plus' %}</span></summary>
+            <form class="facet__price" data-price-filter-form>
+              <input class="input" type="number" min="0" placeholder="From" data-price-min aria-label="Minimum price">
+              <span aria-hidden="true">–</span>
+              <input class="input" type="number" min="0" placeholder="To" data-price-max aria-label="Maximum price">
+              <button class="btn" type="submit">Apply</button>
+            </form>
+          </details>
+          {%- endif -%}
+          <details class="facet" open>
+            <summary>Availability<span class="acc__icon">{% render 'icon', name: 'plus' %}</span></summary>
+            <div class="facet__vals"><label class="check"><input type="checkbox"> In stock</label></div>
+          </details>
+        </div>
+      </collection-facets>
+    </aside>
+    <div>
+      <div class="pgrid" data-paginated-grid>
+        {%- for product in collections.all.products -%}{% render 'product-card', product: product %}{%- endfor -%}
+      </div>
+      {% render 'pagination', paginate: collections.all.paginate %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Products list",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "All products"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Products list",
+      "settings": {
+        "heading": "All products",
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

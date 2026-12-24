@@ -1,0 +1,46 @@
+{{ 'sections/snippet-header-drawer.css' | asset_url | stylesheet_tag }}
+<div id="MobileNavDrawer" data-overlay aria-hidden="true">
+  <aside class="drawer-l mnav" data-overlay-panel role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="ov-head">
+      <span class="mnav__logo">{{ shop.name | upcase }}</span>
+      <button class="icon-btn" type="button" data-close-overlay aria-label="Close menu">{% render 'icon', name: 'close' %}</button>
+    </div>
+    <form class="mnav__search" action="/search" method="get" role="search">
+      <label class="visually-hidden" for="MobileSearch">Search</label>
+      <input id="MobileSearch" class="input" type="search" name="q" placeholder="Search for rugs, furniture, and more">
+      <button class="btn btn--solid" type="submit" aria-label="Search">{% render 'icon', name: 'search' %}</button>
+    </form>
+    <nav class="mnav__list" aria-label="Mobile">
+      {%- for link in menu.links -%}
+        {%- if link.links.size > 0 -%}
+        <details class="mnav__group">
+          <summary>{{ link.title }}<span class="mnav__chev">{% render 'icon', name: 'chevron-down' %}</span></summary>
+          <ul>
+            <li><a href="{{ link.url }}">Shop all {{ link.title }}</a></li>
+            {%- for child in link.links -%}<li><a href="{{ child.url }}">{{ child.title }}</a></li>{%- endfor -%}
+          </ul>
+        </details>
+        {%- else -%}
+        <a class="mnav__link{% if link.title == 'Sale' %} mnav__link--sale{% endif %}" href="{{ link.url }}">{{ link.title }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </nav>
+    <div class="mnav__foot">
+      <a class="mnav__account" href="{{ routes.account_url }}">{% render 'icon', name: 'user' %} Account</a>
+      {%- if localization.available_languages.size > 1 -%}
+      <form method="post" action="/localization" id="MobileDrawerLocale">
+        <input type="hidden" name="locale_code" value="{{ localization.language.iso_code }}">
+        <input type="hidden" name="return_to" value="{{ request.path }}">
+        <details class="dd">
+          <summary>{% render 'icon', name: 'globe' %}<span>{{ localization.language.endonym_name | capitalize }}{% if localization.language.currency %} ({{ localization.language.currency.symbol }}){% endif %}</span>{% render 'icon', name: 'chevron-down' %}</summary>
+          <div class="dd__panel">
+            {%- for language in localization.available_languages -%}
+            <button type="button" data-locale-value="{{ language.iso_code }}">{{ language.endonym_name | capitalize }}{% if language.currency %} ({{ language.currency.symbol }}){% endif %}</button>
+            {%- endfor -%}
+          </div>
+        </details>
+      </form>
+      {%- endif -%}
+    </div>
+  </aside>
+</div>

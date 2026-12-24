@@ -1,0 +1,48 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: product-card.liquid (product-card)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (18): first_variant, product.available, product.avgRating, product.compare_at_price, product.featured_image, product.images, product.isFlashSale, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviewCount, product.selected_or_first_available_variant, product.title, product.url, product.variants.first, product.vendor, show_quick_add, show_quick_view
+  Local assigns in source (2): card_rating, card_rev_count
+  Content settings (0): -
+  data-* hooks (2): data-hover, data-media-secondary
+  Optional hooks (core skips what is absent): data-card-quick, data-quick-add, data-quick-view-trigger, data-quick-view-url
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Card content (not optional):
+    - The card shows exactly what the reference card shows, nothing more.
+    - Quick view and quick add exist ONLY if the reference card has them; same for rating, vendor, second
+      image on hover and badges. Settings show_quick_view / show_quick_add stay false otherwise.
+{% endcomment %}
+{%- assign is_available = product.available -%}{%- if is_available == nil -%}{%- assign is_available = product.selected_or_first_available_variant.available -%}{%- endif -%}{%- if is_available == nil -%}{%- assign is_available = true -%}{%- endif -%}
+{%- liquid
+  assign first_variant = product.selected_or_first_available_variant | default: product.variants.first
+-%}
+<article class="pcard" data-product-card data-hover>
+  <a class="pcard__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+    {%- if product.featured_image -%}
+      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.featured_image.alt | default: product.title | escape }}" loading="lazy"
+        {% if product.images.size > 1 %}data-media-secondary="{{ product.images[1] | image_url: width: 800 }}"{% endif %}>
+    {%- endif -%}
+  </a>
+  <div class="pcard__info">
+    {%- if product.vendor != blank -%}<p class="pcard__vendor">{{ product.vendor }}</p>{%- endif -%}
+    <h3 class="pcard__title"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+    {%- if product.reviewCount > 0 or product.metafields.reviews.rating_count > 0 -%}
+    <p class="stars">{% render 'icon', name: 'star' %}<span>{{ product.avgRating }} ({{ product.reviewCount | default: product.metafields.reviews.rating_count }})</span></p>
+    {%- endif -%}
+    <p class="pcard__price">
+      {%- if product.compare_at_price > product.price -%}<span class="sale">{{ product.price | money }}</span><s>{{ product.compare_at_price | money }}</s>
+      {%- else -%}<span>{{ product.price | money }}</span>{%- endif -%}
+    </p>
+    {%- unless is_available -%}<p class="pcard__meta">Sold out</p>{%- endunless -%}
+  </div>
+  {%- if show_quick_add -%}<span hidden data-quick-add data-variant-id="{{ first_variant.id }}"></span>{%- endif -%}
+  {%- if show_quick_view -%}<button hidden type="button" data-quick-view-trigger data-quick-view-url="{{ product.url }}?section_id=quick-view" aria-label="Quick view {{ product.title | escape }}"></button>{%- endif -%}
+</article>

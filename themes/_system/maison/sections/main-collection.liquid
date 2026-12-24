@@ -1,0 +1,128 @@
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-collection.liquid (Collection product grid)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (11): collection.description, collection.filters.first, collection.products, collection.products.size, collection.products_count, collection.sort_by, collection.title, collection.url, routes.all_products_collection_url, routes.root_url, section.id
+  Local assigns in source (2): has_price_filter, pf
+  Content settings (2): enable_sorting[checkbox], enable_price_filter[checkbox]
+  data-* hooks (10): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (1): CollectionSort
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+<section class="coll" data-reveal-group data-stagger data-button-hover-override data-card-hover-override data-reveal-override>
+  <div class="coll__hero">
+    <div class="coll__hero-media">{% if collection.image %}<img src="{{ collection.image | image_url: width: 1600 }}" alt="{{ collection.title | escape }}">{% endif %}</div>
+    <div class="coll__hero-panel">
+      <h1>{{ collection.title }}</h1>
+      {%- if collection.description != blank -%}<div class="rte">{{ collection.description }}</div>{%- endif -%}
+    </div>
+  </div>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">{{ collection.title }}</span></nav>
+    <div class="coll__layout">
+      <aside class="coll__side">
+<collection-facets class="facets" data-filter-popover>
+  <div class="facets__bar">
+    <button class="btn facets__toggle" type="button" data-filter-toggle aria-expanded="false">{% render 'icon', name: 'filter' %} Filter</button>
+    
+  </div>
+  <div class="facets__panel" data-filter-panel hidden>
+    <p class="facets__h">Filter by</p>
+    {%- for filter in collection.filters -%}
+      {%- if filter.type == 'price_range' and section.settings.enable_price_filter -%}
+      <details class="facet" open>
+        <summary>{{ filter.label }}<span class="acc__icon">{% render 'icon', name: 'plus' %}</span></summary>
+        <form class="facet__price" data-price-filter-form>
+          <label><span class="visually-hidden">Minimum price</span><input class="input" type="number" min="0" placeholder="From" data-price-min value="{{ filter.min_value.value }}"></label>
+          <span aria-hidden="true">–</span>
+          <label><span class="visually-hidden">Maximum price</span><input class="input" type="number" min="0" placeholder="To" data-price-max value="{{ filter.max_value.value }}"></label>
+          <button class="btn" type="submit">Apply</button>
+        </form>
+      </details>
+      {%- elsif filter.values.size > 0 -%}
+      <details class="facet" {% if forloop.first %}open{% endif %}>
+        <summary>{{ filter.label }}<span class="acc__icon">{% render 'icon', name: 'plus' %}</span></summary>
+        <div class="facet__vals">
+          {%- for value in filter.values -%}
+          <label class="check"><input type="checkbox" {% if value.active %}checked{% endif %} onchange="window.location.href='{{ value.url_to_add | default: value.url }}'"> {{ value.label }} <span class="facet__count">({{ value.count }})</span></label>
+          {%- endfor -%}
+        </div>
+      </details>
+      {%- endif -%}
+    {%- else -%}
+      <details class="facet" open>
+        <summary>Availability<span class="acc__icon">{% render 'icon', name: 'plus' %}</span></summary>
+        <div class="facet__vals"><label class="check"><input type="checkbox"> In stock</label></div>
+      </details>
+    {%- endfor -%}
+  </div>
+</collection-facets>
+</aside>
+      <div class="coll__main">
+        <div class="coll__toolbar">
+          {%- if section.settings.enable_sorting -%}
+    <label class="sort"><span>Sort by</span>
+      <select id="CollectionSort" class="input" data-sort-select>
+        <option value="manual" {% if collection.sort_by == 'manual' %}selected{% endif %}>Recommended</option>
+        <option value="best-selling" {% if collection.sort_by == 'best-selling' %}selected{% endif %}>Best selling</option>
+        <option value="title-ascending" {% if collection.sort_by == 'title-ascending' %}selected{% endif %}>Alphabetically, A-Z</option>
+        <option value="title-descending" {% if collection.sort_by == 'title-descending' %}selected{% endif %}>Alphabetically, Z-A</option>
+        <option value="price-ascending" {% if collection.sort_by == 'price-ascending' %}selected{% endif %}>Price, low to high</option>
+        <option value="price-descending" {% if collection.sort_by == 'price-descending' %}selected{% endif %}>Price, high to low</option>
+        <option value="created-descending" {% if collection.sort_by == 'created-descending' %}selected{% endif %}>Newest</option>
+      </select>
+    </label>
+    {%- endif -%}<p class="coll__count">Showing {{ collection.products.size }} of {{ collection.products_count }} results</p>
+        </div>
+        {%- paginate collection.products by 12 -%}
+        {%- if collection.products.size > 0 -%}
+        <div class="pgrid coll__grid" data-paginated-grid>
+          {%- for product in collection.products -%}{% render 'product-card', product: product %}{%- endfor -%}
+        </div>
+        {% render 'pagination', paginate: paginate %}
+        {%- else -%}
+        <div class="empty"><h2>Nothing here yet</h2><p>This collection is being restocked. Browse the full catalog in the meantime.</p><a class="btn btn--solid" href="{{ routes.all_products_collection_url }}">Shop all products</a></div>
+        {%- endif -%}
+        {%- endpaginate -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

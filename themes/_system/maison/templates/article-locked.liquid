@@ -1,0 +1,14 @@
+<section class="wrap" style="max-width:640px;padding:100px 24px 120px">
+  <article-unlock data-slug="{{ slug | escape }}" style="display:grid;gap:22px;text-align:center;justify-items:center">
+    <p class="eyebrow">Protected article</p>
+    <h1 style="font-size:clamp(34px,4.4vw,52px)">{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+    <p style="color:var(--token-text-secondary)">This article is password protected. Enter the password to continue reading.</p>
+    <form data-unlock-form style="width:100%;max-width:420px;display:grid;gap:14px;text-align:left">
+      <label class="field"><span>Password</span>
+        <input id="UnlockPassword" class="input" type="password" name="password" required autocomplete="current-password" placeholder="Enter article password" data-unlock-input>
+      </label>
+      <p class="form-error" data-unlock-error role="alert" hidden></p>
+      <button class="btn btn--solid btn--main" type="submit" data-unlock-submit>Unlock article</button>
+    </form>
+  </article-unlock>
+</section>
