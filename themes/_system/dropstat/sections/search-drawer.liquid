@@ -1,0 +1,76 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: search-drawer.liquid (Search drawer)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (1): routes.search_url
+  Local assigns in source (0): -
+  Content settings (1): placeholder[text]
+  data-* hooks (7): data-button-hover-override, data-close-overlay, data-overlay, data-overlay-panel, data-predictive-results, data-reveal, data-reveal-override
+  Custom elements (1): predictive-search
+  IDs to emit (1): SearchModal
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/search-drawer.css' | asset_url | stylesheet_tag }}
+
+<div id="SearchModal" class="ds-overlay ds-search-overlay" data-overlay aria-hidden="true" role="dialog" aria-modal="true"
+  aria-label="{{ 'Search' | t }}" data-reveal data-reveal-override="none" data-button-hover-override>
+  <div class="ds-search-panel" data-overlay-panel>
+    <div class="ds-wrap">
+      <div class="ds-search-panel__head">
+        <p class="ds-eyebrow">{{ 'Search' | t }}</p>
+        <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close search' | t }}">{% render 'icon', name: 'close' %}</button>
+      </div>
+      <predictive-search class="ds-search-panel__box">
+        <form class="ds-search-panel__form" action="{{ routes.search_url }}" method="get" role="search">
+          <label class="sr-only" for="SearchModalInput">{{ 'Search products' | t }}</label>
+          {% render 'icon', name: 'search' %}
+          <input id="SearchModalInput" type="search" name="q" placeholder="{{ section.settings.placeholder }}" autocomplete="off">
+          <button type="submit" class="button button--small">{{ 'Search' | t }}</button>
+        </form>
+        <div class="ds-search-panel__results" data-predictive-results>
+          <p class="ds-search-panel__hint">{{ 'Popular right now' | t }}</p>
+          <div class="ds-search-panel__chips">
+            <a class="ds-chip" href="{{ routes.search_url }}?q=hoodie">Hoodie</a>
+            <a class="ds-chip" href="{{ routes.search_url }}?q=cargo">Cargo</a>
+            <a class="ds-chip" href="{{ routes.search_url }}?q=sneaker">Sneaker</a>
+            <a class="ds-chip" href="{{ routes.search_url }}?q=denim">Denim</a>
+          </div>
+        </div>
+      </predictive-search>
+    </div>
+  </div>
+</div>
+
+
+{% schema %}
+{
+  "name": "Search drawer",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Search input placeholder",
+      "default": "Search products..."
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Search drawer",
+      "settings": {
+        "placeholder": "Search products..."
+      }
+    }
+  ]
+}
+{% endschema %}

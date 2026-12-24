@@ -1,0 +1,112 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-search.liquid (Search results)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (8): pages.size, routes.all_products_collection_url, routes.search_url, search.performed, search.results, search.results_count, search.terms, section.id
+  Local assigns in source (2): has_search_price_filter, sf
+  Content settings (0): -
+  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+
+<div class="ds-collection" data-reveal data-card-hover-override data-button-hover-override>
+  <div class="ds-wrap">
+    <div class="ds-collection__head">
+      <p class="ds-eyebrow">{{ 'Search' | t }}</p>
+      <h1 class="ds-collection__title">
+        {%- if search.performed -%}{{ 'Results for' | t }} “{{ search.terms }}”
+        {%- else -%}{{ 'Search the drop' | t }}{%- endif -%}
+      </h1>
+    </div>
+    <form class="ds-searchpage__form" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="sr-only" for="SearchPageInput-{{ section.id }}">{{ 'Search products' | t }}</label>
+      <input id="SearchPageInput-{{ section.id }}" class="field__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'Search hoodies, cargo, sneakers...' | t }}">
+      <button type="submit" class="button button--small">{{ 'Search' | t }}</button>
+    </form>
+    {%- if search.performed and search.results_count > 0 -%}
+      <div class="ds-collection__toolbar">
+        <p class="ds-collection__count">{{ search.results_count }} {{ 'results' | t }}</p>
+        <collection-facets class="ds-facets">
+          <div class="filter-popover ds-filter" data-filter-popover>
+            <button type="button" class="button button--small button--outline" data-filter-toggle aria-expanded="false">{% render 'icon', name: 'sliders' %} {{ 'Filters' | t }}</button>
+            <div class="ds-filter__panel" data-filter-panel hidden>
+            <div class="ds-filter__head">
+              <h3>{{ 'Filters' | t }}</h3>
+              <button type="button" class="icon-button" data-filter-close aria-label="{{ 'Close filters' | t }}">{% render 'icon', name: 'close' %}</button>
+            </div>
+              <form method="get" action="{{ routes.search_url }}" data-price-filter-form>
+                <input type="hidden" name="q" value="{{ search.terms | escape }}">
+                <fieldset class="ds-filter__group">
+                  <legend>{{ 'Availability' | t }}</legend>
+                  <label class="ds-check"><input type="checkbox" name="filter.v.availability" value="1"> {{ 'In stock only' | t }}</label>
+                </fieldset>
+                <fieldset class="ds-filter__group">
+                  <legend>{{ 'Price' | t }}</legend>
+                  <div class="ds-filter__price">
+                    <label class="field"><span class="field__label">{{ 'From' | t }}</span><input class="field__input" type="number" min="0" name="filter.v.price.gte" data-price-min placeholder="0"></label>
+                    <label class="field"><span class="field__label">{{ 'To' | t }}</span><input class="field__input" type="number" min="0" name="filter.v.price.lte" data-price-max placeholder="Any"></label>
+                  </div>
+                </fieldset>
+                <div class="ds-filter__actions">
+                  <button type="submit" class="button button--small">{{ 'Apply filters' | t }}</button>
+                  <a class="ds-link" href="{{ routes.search_url }}?q={{ search.terms | url_encode }}">{{ 'Clear all' | t }}</a>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="ds-sort">
+            <label class="sr-only" for="SearchSort-{{ section.id }}">{{ 'Sort by' | t }}</label>
+            <select id="SearchSort-{{ section.id }}" data-sort-select>
+              <option value="manual">{{ 'Featured' | t }}</option>
+              <option value="price-ascending">{{ 'Price, low to high' | t }}</option>
+              <option value="price-descending">{{ 'Price, high to low' | t }}</option>
+              <option value="title-ascending">{{ 'Alphabetically, A-Z' | t }}</option>
+            </select>
+          </div>
+        </collection-facets>
+      </div>
+      {%- paginate search.results by 12 -%}
+        <div class="ds-grid-cards" data-paginated-grid id="SearchGrid-{{ section.id }}">
+          {%- for item in search.results -%}
+            <div data-reveal data-reveal-override="rise">
+              {% render 'product-card', product: item, show_quick_view: true %}
+            </div>
+          {%- endfor -%}
+        </div>
+        {% render 'pagination', paginate: paginate %}
+      {%- endpaginate -%}
+    {%- elsif search.performed -%}
+      <div class="ds-empty">
+        <span class="ds-empty__icon">{% render 'icon', name: 'search' %}</span>
+        <h2>{{ 'Nothing matched that search' | t }}</h2>
+        <p>{{ 'Try a shorter word, or browse the current drop instead.' | t }}</p>
+        <a class="button button--small" href="{{ routes.all_products_collection_url }}">{{ 'Browse the drop' | t }}</a>
+      </div>
+    {%- endif -%}
+    <span class="sr-only">{{ pages.size }}</span>
+  </div>
+</div>
+
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

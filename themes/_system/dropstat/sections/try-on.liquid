@@ -1,0 +1,107 @@
+<!--
+  dropstat section: try-on
+  New section built for the drop-store reference; content-only settings.
+-->
+{{ 'sections/try-on.css' | asset_url | stylesheet_tag }}
+<div class="ds-section ds-tryon" data-reveal data-tryon>
+  <div class="ds-wrap ds-tryon__grid">
+    <div class="ds-tryon__stage">
+      {%- if section.settings.image != blank -%}
+        <img src="{{ section.settings.image }}" alt="{{ section.settings.heading | escape }}" loading="lazy" width="1000" height="1250" data-tryon-img>
+      {%- endif -%}
+      <span class="ds-tryon__badge" data-tryon-badge>{{ 'Regular' | t }}</span>
+    </div>
+    <div class="ds-tryon__panel">
+      {%- if section.settings.eyebrow != blank -%}<p class="ds-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      <h2 class="ds-title">{{ section.settings.heading }}</h2>
+      {%- if section.settings.text != blank -%}<p class="ds-sub">{{ section.settings.text }}</p>{%- endif -%}
+      <div class="ds-tryon__presets" role="tablist" aria-label="{{ section.settings.heading | escape }}">
+        {%- for block in section.blocks -%}
+          <button type="button" class="ds-tryon__preset" role="tab" data-tryon-preset
+            data-tryon-label="{{ block.settings.label | escape }}" data-tryon-detail="{{ block.settings.detail | escape }}"
+            data-tryon-hint="{{ block.settings.hint_text | escape }}" data-tryon-scale="{{ forloop.index }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" {{ block.shopify_attributes }}>
+            <span>{{ block.settings.label }}</span>
+            <small>{{ block.settings.detail }}</small>
+          </button>
+        {%- endfor -%}
+      </div>
+      <p class="ds-tryon__hint" data-tryon-hint-text></p>
+      <a class="button button--small" href="{{ routes.all_products_collection_url }}">{{ 'Shop the drop' | t }}</a>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Try-on presets",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Fit lab"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Try the fit presets"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Pick a preset to preview how the drop fits. Real measurements live in the size guide on every product."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "preset",
+      "name": "Preset",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Regular"
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "Detail",
+          "default": "True to size, clean drape"
+        },
+        {
+          "type": "text",
+          "id": "hint_text",
+          "label": "Size hint",
+          "default": "Take your usual size"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Try-on presets",
+      "blocks": [
+        {
+          "type": "preset"
+        },
+        {
+          "type": "preset"
+        },
+        {
+          "type": "preset"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

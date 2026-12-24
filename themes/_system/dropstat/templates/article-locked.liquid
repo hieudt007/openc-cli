@@ -1,0 +1,16 @@
+<div class="ds-locked">
+  <article-unlock class="ds-locked__card" data-slug="{{ slug | escape }}">
+    <span class="badge badge--accent">{% render 'icon', name: 'lock' %} {{ 'Protected article' | t }}</span>
+    <h1>{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+    <p>{{ 'This article is password protected. Enter the password to continue reading.' | t }}</p>
+    <form class="ds-locked__form" data-unlock-form>
+      <div class="field">
+        <label class="field__label" for="UnlockPassword">{{ 'Password' | t }}</label>
+        <input class="field__input" id="UnlockPassword" type="password" name="password" required
+          autocomplete="current-password" placeholder="{{ 'Enter article password' | t }}" data-unlock-input>
+      </div>
+      <p class="ds-form-error" data-unlock-error role="alert" hidden></p>
+      <button type="submit" class="button button--full" data-unlock-submit>{{ 'Unlock article' | t }}</button>
+    </form>
+  </article-unlock>
+</div>

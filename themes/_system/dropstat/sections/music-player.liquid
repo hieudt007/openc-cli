@@ -1,0 +1,42 @@
+<!--
+  dropstat section: music-player
+  New section built for the drop-store reference; content-only settings.
+-->
+{{ 'sections/music-player.css' | asset_url | stylesheet_tag }}
+<div class="ds-music" data-music-player>
+  <button type="button" class="ds-music__btn" data-music-toggle aria-pressed="false" aria-label="{{ 'Play music' | t }}">
+    <span data-music-icon-play>{% render 'icon', name: 'play' %}</span>
+    <span data-music-icon-pause hidden>{% render 'icon', name: 'pause' %}</span>
+  </button>
+  <div class="ds-music__meta">
+    <span class="ds-music__title">{{ section.settings.track_title }}</span>
+    <span class="ds-music__artist">{{ section.settings.track_artist }}</span>
+  </div>
+  <span class="ds-music__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+</div>
+
+{% schema %}
+{
+  "name": "Music player",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "track_title",
+      "label": "Track title",
+      "default": "Drop room loop"
+    },
+    {
+      "type": "text",
+      "id": "track_artist",
+      "label": "Track artist",
+      "default": "STATIQ radio"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Music player"
+    }
+  ]
+}
+{% endschema %}

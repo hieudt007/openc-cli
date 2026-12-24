@@ -1,0 +1,12 @@
+.ds-rail__bleed { padding-left: var(--gutter); overflow: hidden; }
+.ds-rail__slider { display: block; overflow: hidden; }
+.ds-rail__track { display: flex; }
+.ds-rail__slide { flex: 0 0 22%; padding-right: var(--space-4); display: grid; gap: var(--space-3); }
+.ds-rail__media { display: block; border-radius: var(--radius-md); overflow: hidden; aspect-ratio: var(--aspect-product); background: var(--color-surface); }
+.ds-rail__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-slow) var(--ease-out-expo); }
+.ds-rail__slide:hover .ds-rail__media img { transform: scale(1.04); }
+.ds-rail__label { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
+@media (max-width: 1024px) { .ds-rail__slide { flex-basis: 33%; } }
+@media (max-width: 760px) { .ds-rail__slide { flex-basis: 68%; padding-right: var(--space-3); } }
+
+.ds-rail__slide { padding-right: 0; }

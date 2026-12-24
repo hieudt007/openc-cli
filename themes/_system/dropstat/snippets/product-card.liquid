@@ -1,0 +1,84 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: product-card.liquid (product-card)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (18): first_variant, product.available, product.avgRating, product.compare_at_price, product.featured_image, product.images, product.isFlashSale, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviewCount, product.selected_or_first_available_variant, product.title, product.url, product.variants.first, product.vendor, show_quick_add, show_quick_view
+  Local assigns in source (2): card_rating, card_rev_count
+  Content settings (0): -
+  data-* hooks (2): data-hover, data-media-secondary
+  Optional hooks (core skips what is absent): data-card-quick, data-quick-add, data-quick-view-trigger, data-quick-view-url
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Card content (not optional):
+    - The card shows exactly what the reference card shows, nothing more.
+    - Quick view and quick add exist ONLY if the reference card has them; same for rating, vendor, second
+      image on hover and badges. Settings show_quick_view / show_quick_add stay false otherwise.
+{% endcomment %}
+{{ 'sections/snippet-product-card.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign first_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign card_rating = product.metafields.reviews.rating.value | default: product.avgRating
+  assign card_rev_count = product.metafields.reviews.rating_count | default: product.reviewCount
+  assign card_title = product.title
+  if request.locale.iso_code == 'en' and product.name_en != blank
+    assign card_title = product.name_en
+  endif
+  assign second_image = product.images[1]
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+-%}
+<article class="ds-card" data-product-card data-hover>
+  <div class="ds-card__media">
+    <a class="ds-card__link" href="{{ product.url }}" aria-label="{{ card_title | escape }}">
+      {%- if product.featured_image -%}
+        <img class="ds-card__img" src="{{ product.featured_image }}" alt="{{ card_title | escape }}" loading="lazy" width="900" height="1200">
+      {%- endif -%}
+      {%- if second_image -%}
+        <img class="ds-card__img ds-card__img--second" data-media-secondary src="{{ second_image }}" alt="" loading="lazy" width="900" height="1200" aria-hidden="true">
+      {%- endif -%}
+    </a>
+    <div class="ds-card__badges">
+      {%- if product.isFlashSale -%}<span class="badge">{{ 'Drop' | t }}</span>{%- endif -%}
+      {%- if on_sale -%}<span class="badge badge--ink">{{ 'Sale' | t }}</span>{%- endif -%}
+      {%- unless product.available -%}<span class="badge badge--paper">{{ 'Sold out' | t }}</span>{%- endunless -%}
+    </div>
+    {%- if show_quick_view != false -%}
+      <button type="button" class="ds-card__quick" data-card-quick data-quick-view-trigger data-quick-view-url="{{ product.url }}" aria-label="{{ 'Quick view' | t }} {{ card_title | escape }}">{% render 'icon', name: 'eye' %}</button>
+    {%- endif -%}
+    {%- if product.available and first_variant -%}
+      <button type="button" class="ds-card__add" data-quick-add="{{ first_variant.id }}" aria-label="{{ 'Quick add' | t }} {{ card_title | escape }}"><span>{{ 'Quick add' | t }}</span>{% render 'icon', name: 'plus' %}</button>
+    {%- endif -%}
+    <button type="button" class="ds-card__heart" data-wishlist-toggle data-product-id="{{ product.id }}" aria-pressed="false" aria-label="{{ 'Save to favorites' | t }}">{% render 'icon', name: 'heart' %}</button>
+  </div>
+  <div class="ds-card__info">
+    <div class="ds-card__row">
+      <h3 class="ds-card__title"><a href="{{ product.url }}">{{ card_title }}</a></h3>
+      <p class="ds-card__price">
+        {%- if on_sale -%}<span class="ds-compare">{{ product.compare_at_price | money }}</span> {% endif -%}
+        <span class="ds-price">{{ product.price | money }}</span>
+      </p>
+    </div>
+    <div class="ds-card__meta">
+      {%- if product.vendor != blank -%}<span>{{ product.vendor }}</span>{%- endif -%}
+      {%- if card_rev_count > 0 -%}<span class="ds-card__rating">{% render 'icon', name: 'star-filled' %} {{ card_rating }} ({{ card_rev_count }})</span>{%- endif -%}
+    </div>
+    {%- assign color_option = product.options_with_values | where: 'name', 'Color' | first -%}
+    {%- if color_option -%}
+      <ul class="ds-card__swatches" aria-label="{{ 'Colors' | t }}">
+        {%- for value in color_option.values -%}
+          <li><span class="ds-swatch" data-swatch="{{ value | handleize }}" title="{{ value | escape }}"></span></li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    {%- if show_quick_add -%}<span class="sr-only" data-quick-add-disabled></span>{%- endif -%}
+  </div>
+</article>

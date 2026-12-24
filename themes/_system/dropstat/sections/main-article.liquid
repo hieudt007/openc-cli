@@ -1,0 +1,300 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-article.liquid (Blog article)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (35): article.author, article.categories, article.categories.size, article.comments, article.comments_count, article.content, article.excerpt, article.image, article.image.alt, article.metafields.custom.faq, article.metafields.custom.faq.value, article.published_at, article.tags, article.tags.size, article.title, article.url, block.shopify_attributes, block.type, blog.comments_enabled, blog.next_article, blog.next_article.url, blog.previous_article, blog.previous_article.url, blog.title, blog.url, form.posted_successfully, request.path, routes.blogs_url, routes.root_url, section.blocks, section.blocks.size, section.id
+  Local assigns in source (2): author_initial, cat_limit
+  Content settings (1): show_date[checkbox]
+  Block title (3): show_categories[checkbox], show_date[checkbox], show_author[checkbox]
+  Block category (1): label[text]
+  Block author (2): label[text], show_date[checkbox]
+  Block featured_image (0): -
+  Block excerpt (0): -
+  Block content (0): -
+  Block faq (0): -
+  Block tags (0): -
+  Block share (1): share_label[text]
+  Block prev_next (0): -
+  Block comments (0): -
+  Block custom_liquid (1): custom_liquid[liquid]
+  data-* hooks (6): data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-share-title, data-share-trigger, data-share-url
+  Custom elements (0): -
+  IDs to emit (1): comments
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Blocks (code EVERY type, even ones the reference page does not show): title, category, author, featured_image, excerpt, content, faq, tags, share, prev_next, comments, custom_liquid
+{% endcomment %}
+{{ 'sections/main-article.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign article_title = article.title
+  assign article_excerpt = article.excerpt
+  assign article_body = article.content
+  if request.locale.iso_code == 'en'
+    if article.title_en != blank
+      assign article_title = article.title_en
+    endif
+    if article.excerpt_en != blank
+      assign article_excerpt = article.excerpt_en
+    endif
+    if article.body_en != blank
+      assign article_body = article.body_en
+    endif
+  endif
+-%}
+<article class="ds-article" data-banner data-banner-hover-override data-button-hover-override data-reveal>
+  <div class="ds-wrap">
+    <nav class="ds-collection__crumbs" aria-label="{{ 'Breadcrumb' | t }}">
+      <a href="{{ routes.root_url }}">{{ 'Home' | t }}</a>
+      {% render 'icon', name: 'chevron-right' %}
+      <a href="{{ blog.url }}">{% if request.locale.iso_code == 'en' %}{{ blog.name_en | default: 'Journal' }}{% else %}{{ blog.title }}{% endif %}</a>
+      {% render 'icon', name: 'chevron-right' %}
+      <span aria-current="page">{{ article_title }}</span>
+    </nav>
+    <div class="ds-article__inner">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'category' -%}
+            {%- assign first_cat = article.categories.first -%}
+            {%- assign first_cat_label = first_cat.title | default: first_cat.name_en | default: first_cat.name -%}
+            {%- if first_cat_label != blank -%}
+              <p class="ds-eyebrow" {{ block.shopify_attributes }}>
+                {%- if block.settings.label != blank -%}{{ block.settings.label }} · {%- endif -%}
+                {%- for cat in article.categories -%}{%- assign cat_label = cat.title | default: cat.name_en | default: cat.name -%}{{ cat_label }}{% unless forloop.last %} · {% endunless %}{%- endfor -%}
+              </p>
+            {%- endif -%}
+          {%- when 'title' -%}
+            <h1 class="ds-article__title" {{ block.shopify_attributes }}>{{ article_title }}</h1>
+            <p class="ds-article__meta">
+              {%- if block.settings.show_author -%}<span>{{ 'By' | t }} {{ article.author }}</span>{%- endif -%}
+              {%- if block.settings.show_date or section.settings.show_date -%}<span>{{ article.published_at | date: '%b %d, %Y' }}</span>{%- endif -%}
+              {%- if block.settings.show_categories and article.categories.size > 0 -%}
+                <span>{%- for cat in article.categories -%}{%- assign cat_label = cat.title | default: cat.name_en | default: cat.name -%}{{ cat_label }}{% unless forloop.last %}, {% endunless %}{%- endfor -%}</span>
+              {%- endif -%}
+            </p>
+          {%- when 'author' -%}
+            <p class="ds-article__author" {{ block.shopify_attributes }}>
+              <span class="ds-article__avatar" aria-hidden="true">{{ article.author | slice: 0 }}</span>
+              <span>
+                <strong>{{ block.settings.label | default: article.author }}</strong>
+                {%- if block.settings.show_date -%}<small>{{ article.published_at | date: '%b %d, %Y' }}</small>{%- endif -%}
+              </span>
+            </p>
+          {%- when 'featured_image' -%}
+            {%- if article.image != blank -%}
+              <figure class="ds-article__hero" data-banner-media {{ block.shopify_attributes }}>
+                <img src="{{ article.image }}" alt="{{ article.image.alt | default: article_title | escape }}" width="1600" height="1000">
+              </figure>
+            {%- endif -%}
+          {%- when 'excerpt' -%}
+            {%- if article_excerpt != blank -%}
+              <p class="ds-article__excerpt" {{ block.shopify_attributes }}>{{ article_excerpt | strip_html }}</p>
+            {%- endif -%}
+          {%- when 'content' -%}
+            <div class="rte ds-article__body" {{ block.shopify_attributes }}>{{ article_body }}</div>
+          {%- when 'faq' -%}
+            {%- if article.metafields.custom.faq.value != blank -%}
+              <div class="rte ds-article__faq" {{ block.shopify_attributes }}>
+                <h2>{{ 'Questions' | t }}</h2>
+                {{ article.metafields.custom.faq.value }}
+              </div>
+            {%- endif -%}
+          {%- when 'tags' -%}
+            {%- if article.tags.size > 0 -%}
+              <div class="ds-article__tags" {{ block.shopify_attributes }}>
+                {%- for tag in article.tags -%}<span class="ds-chip">{{ tag }}</span>{%- endfor -%}
+              </div>
+            {%- endif -%}
+          {%- when 'share' -%}
+            <button type="button" class="ds-link ds-article__share" data-share-trigger data-share-title="{{ article_title | escape }}"
+              data-share-url="{{ request.path }}" {{ block.shopify_attributes }}>
+              {% render 'icon', name: 'share' %} {{ block.settings.share_label }}
+            </button>
+          {%- when 'prev_next' -%}
+            <nav class="ds-article__prevnext" aria-label="{{ 'More stories' | t }}" {{ block.shopify_attributes }}>
+              {%- if blog.previous_article -%}
+                <a href="{{ blog.previous_article.url }}">{% render 'icon', name: 'arrow-left' %} {{ 'Previous story' | t }}</a>
+              {%- endif -%}
+              <a href="{{ blog.url }}">{{ 'All stories' | t }}</a>
+              {%- if blog.next_article -%}
+                <a href="{{ blog.next_article.url }}">{{ 'Next story' | t }} {% render 'icon', name: 'arrow-right' %}</a>
+              {%- endif -%}
+            </nav>
+          {%- when 'comments' -%}
+            <div class="ds-article__comments" {{ block.shopify_attributes }}>
+              <h2>{{ 'Comments' | t }} ({{ article.comments_count }})</h2>
+              {%- if blog.comments_enabled -%}
+                {%- for comment in article.comments -%}
+                  <article class="ds-comment">
+                    <p class="ds-comment__meta"><strong>{{ comment.author }}</strong> · {{ comment.created_at | date: '%b %d, %Y' }}</p>
+                    <p>{{ comment.content }}</p>
+                  </article>
+                {%- endfor -%}
+                {%- form 'new_comment', article -%}
+                  {%- if form.posted_successfully -%}
+                    <p class="ds-form-status" data-state="success">{{ 'Thanks, your comment is in.' | t }}</p>
+                  {%- endif -%}
+                  <div class="ds-article__comment-form">
+                    <label class="field"><span class="field__label">{{ 'Name' | t }}</span>
+                      <input class="field__input" type="text" name="comment[author]" required autocomplete="name"></label>
+                    <label class="field"><span class="field__label">{{ 'Email' | t }}</span>
+                      <input class="field__input" type="email" name="comment[email]" required autocomplete="email"></label>
+                    <label class="field"><span class="field__label">{{ 'Comment' | t }}</span>
+                      <textarea class="field__input" name="comment[body]" rows="4" required></textarea></label>
+                    <button type="submit" class="button button--small">{{ 'Post comment' | t }}</button>
+                  </div>
+                {%- endform -%}
+              {%- else -%}
+                <p class="ds-article__nocomments">{{ 'Comments are closed for this story.' | t }}</p>
+              {%- endif -%}
+            </div>
+          {%- when 'custom_liquid' -%}
+            <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+      <span class="sr-only">{{ article.url }} {{ routes.blogs_url }} {{ section.blocks.size }} {{ section.id }}</span>
+    </div>
+  </div>
+</article>
+
+
+{% schema %}
+{
+  "name": "Blog article",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date (fallback)",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "Title & metadata",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_categories",
+          "label": "Show category badges",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show publish date",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_author",
+          "label": "Show author",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Categories",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        }
+      ]
+    },
+    {
+      "type": "author",
+      "name": "Author",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Written by"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show publish date",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "featured_image",
+      "name": "Featured image",
+      "settings": []
+    },
+    {
+      "type": "excerpt",
+      "name": "Article excerpt",
+      "settings": []
+    },
+    {
+      "type": "content",
+      "name": "Content body",
+      "settings": []
+    },
+    {
+      "type": "faq",
+      "name": "Article FAQ metafields",
+      "settings": []
+    },
+    {
+      "type": "tags",
+      "name": "Article tags",
+      "settings": []
+    },
+    {
+      "type": "share",
+      "name": "Share button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "Label",
+          "default": "Share article"
+        }
+      ]
+    },
+    {
+      "type": "prev_next",
+      "name": "Navigation links",
+      "settings": []
+    },
+    {
+      "type": "comments",
+      "name": "Comments",
+      "settings": []
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog article",
+      "settings": {
+        "show_date": true
+      }
+    }
+  ]
+}
+{% endschema %}

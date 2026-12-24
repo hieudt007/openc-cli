@@ -1,0 +1,20 @@
+
+{%- liquid
+  assign heading_family = settings.token_font_heading | default: 'oswald_n6' | split: '_' | first | replace: '-', ' ' | capitalize
+  assign body_family = settings.token_font_body | default: 'inter_n4' | split: '_' | first | replace: '-', ' ' | capitalize
+-%}
+<style>
+  :root {
+    --token-bg: {{ settings.token_color_background | default: '#f6f6f4' }};
+    --token-surface: {{ settings.token_color_surface | default: '#ececea' }};
+    --token-text: {{ settings.token_color_text | default: '#0d0d0d' }};
+    --token-text-secondary: {{ settings.token_color_text_secondary | default: '#5f5f5c' }};
+    --token-accent: {{ settings.token_color_accent | default: '#c8f31d' }};
+    --token-accent-fg: {{ settings.token_color_accent_fg | default: '#0d0d0d' }};
+    --token-border: {{ settings.token_color_border | default: '#dededa' }};
+    --token-font-heading: "{{ heading_family }}", "Arial Narrow", sans-serif;
+    --token-font-body: "{{ body_family }}", system-ui, sans-serif;
+    --token-radius: {{ settings.token_radius | default: 4 }}px;
+    --token-space: {{ settings.token_spacing | default: 16 }}px;
+  }
+</style>

@@ -1,0 +1,82 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: contact-form.liquid (Contact form)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (2): heading[text], subheading[text]
+  data-* hooks (5): data-button-hover-override, data-form-status, data-reveal, data-reveal-override, data-success-msg
+  Custom elements (1): storefront-form
+  IDs to emit (4): ContactBody, ContactEmail, ContactName, ContactPhone
+  API endpoints (1): /contact
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/contact-form.css' | asset_url | stylesheet_tag }}
+
+<div class="ds-section ds-contact" data-reveal data-button-hover-override>
+  <div class="ds-wrap ds-contact__grid">
+    <div class="ds-head__main">
+      <p class="ds-eyebrow">{{ 'Contact' | t }}</p>
+      <h2 class="ds-title">{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading != blank -%}<p class="ds-sub">{{ section.settings.subheading }}</p>{%- endif -%}
+      <div class="ds-contact__meta">
+        <p>{% render 'icon', name: 'mail' %} <a class="ds-link" href="mailto:hello@dropstat.example">hello@dropstat.example</a></p>
+        <p>{% render 'icon', name: 'clock' %} {{ 'Mon to Sat, 9:00 to 18:00' | t }}</p>
+        <p>{% render 'icon', name: 'map-pin' %} {{ 'Studio visits by appointment' | t }}</p>
+      </div>
+    </div>
+    <storefront-form>
+      <form class="ds-contact__form" action="/contact" method="post"
+        data-success-msg="{{ 'Message sent. We reply within one business day.' | t }}">
+        <input type="hidden" name="contact[tags]" value="contact">
+        <div class="ds-contact__row">
+          <label class="field"><span class="field__label">{{ 'Name' | t }}</span>
+            <input id="ContactName" class="field__input" type="text" name="contact[name]" placeholder="{{ 'Your name' | t }}" required autocomplete="name"></label>
+          <label class="field"><span class="field__label">{{ 'Email' | t }}</span>
+            <input id="ContactEmail" class="field__input" type="email" name="contact[email]" placeholder="{{ 'Email address' | t }}" required autocomplete="email"></label>
+        </div>
+        <label class="field"><span class="field__label">{{ 'Phone' | t }}</span>
+          <input id="ContactPhone" class="field__input" type="tel" name="contact[phone]" placeholder="{{ 'Phone number' | t }}" autocomplete="tel"></label>
+        <label class="field"><span class="field__label">{{ 'Message' | t }}</span>
+          <textarea id="ContactBody" class="field__input" name="contact[body]" rows="6" placeholder="{{ 'Order code, sizing question, anything.' | t }}" required></textarea></label>
+        <button type="submit" class="button">{{ 'Send message' | t }} {% render 'icon', name: 'arrow-right' %}</button>
+        <p class="ds-form-status hidden" data-form-status role="status"></p>
+      </form>
+    </storefront-form>
+  </div>
+</div>
+
+
+{% schema %}
+{
+  "name": "Contact form",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact us"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Have a question? Send us a message and our team will respond promptly."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact form",
+      "settings": {
+        "heading": "Contact us",
+        "subheading": "Have a question? Send us a message and our team will respond promptly."
+      }
+    }
+  ]
+}
+{% endschema %}

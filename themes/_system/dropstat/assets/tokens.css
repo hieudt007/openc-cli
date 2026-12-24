@@ -1,0 +1,152 @@
+/* dropstat design tokens. Colour/font values are overridden by
+   snippets/theme-variables.liquid from config/settings_schema.json.
+   Every other stylesheet consumes var(--*) only. */
+:root {
+  --token-bg: #f6f6f4;
+  --token-surface: #ececea;
+  --token-text: #0d0d0d;
+  --token-text-secondary: #5f5f5c;
+  --token-accent: #c8f31d;
+  --token-accent-fg: #0d0d0d;
+  --token-border: #dededa;
+  --token-font-heading: "Oswald", "Arial Narrow", sans-serif;
+  --token-font-body: "Inter", system-ui, sans-serif;
+  --token-radius: 4px;
+  --token-space: 16px;
+
+  --color-bg: var(--token-bg);
+  --color-surface: var(--token-surface);
+  --color-text: var(--token-text);
+  --color-muted: var(--token-text-secondary);
+  --color-accent: var(--token-accent);
+  --color-accent-fg: var(--token-accent-fg);
+  --color-border: var(--token-border);
+  --color-ink: #0d0d0d;
+  --color-paper: #ffffff;
+  --color-danger: #c81e1e;
+  --color-success: #177245;
+  --color-overlay: rgba(13, 13, 13, 0.52);
+  --color-overlay-soft: rgba(13, 13, 13, 0.32);
+  --color-glass: rgba(246, 246, 244, 0.82);
+  --color-glass-dark: rgba(13, 13, 13, 0.72);
+
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-9: 2.25rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-28: 7rem;
+  --space-32: 8rem;
+  --gutter: 2.5rem;
+  --section-space: 6rem;
+
+  --font-size-2xs: 0.6875rem;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-base: 0.9375rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --font-size-3xl: 2.25rem;
+  --font-size-4xl: 3rem;
+  --font-size-5xl: 4rem;
+  --font-size-6xl: 5.5rem;
+  --font-size-display: clamp(3.5rem, 9vw, 7rem);
+  --font-size-hero: clamp(3.25rem, 8vw, 6.5rem);
+  --font-size-statement: clamp(2.5rem, 6.5vw, 5.5rem);
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(13, 13, 13, 0.08);
+  --shadow-md: 0 12px 32px rgba(13, 13, 13, 0.14);
+  --shadow-lg: 0 24px 64px rgba(13, 13, 13, 0.22);
+  --shadow-card: 0 2px 10px rgba(13, 13, 13, 0.08);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink);
+
+  --duration-instant: 80ms;
+  --duration-fast: 160ms;
+  --duration-normal: 280ms;
+  --duration-medium: 400ms;
+  --duration-slow: 600ms;
+  --ease-default: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-panel: 280;
+
+  --z-dropdown: 40;
+  --z-sticky: 60;
+  --z-drawer: 90;
+  --z-modal: 100;
+  --z-toast: 120;
+
+  --header-height: 4rem;
+  --announcement-height: 2.25rem;
+  --drawer-width: 26.25rem;
+  --modal-width-sm: 30rem;
+  --modal-width-md: 44rem;
+  --modal-width-lg: 62rem;
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+  --target-touch: 2.75rem;
+  --btn-height-sm: 2.25rem;
+  --btn-height: 2.75rem;
+  --btn-height-lg: 3.5rem;
+  --input-height: 3.25rem;
+  --max-w-md: 28rem;
+  --max-w-lg: 32rem;
+  --max-w-xl: 36rem;
+  --max-w-2xl: 42rem;
+  --max-w-3xl: 48rem;
+  --z-2: 2;
+  --z-3: 3;
+  --font-size-giant: clamp(4.5rem, 14vw, 13rem);
+}
+@media (max-width: 760px) {
+  :root {
+    --gutter: 1rem;
+    --section-space: 3.5rem;
+    --header-height: 3.5rem;
+  }
+}
+:root {
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+  --tracking-wider: 0.12em;
+  --tracking-caps: 0.16em;
+  --opacity-subtle: 0.08;
+  --opacity-muted: 0.55;
+  --opacity-disabled: 0.4;
+  --opacity-secondary: 0.72;
+  --opacity-strong: 0.92;
+  --opacity-hover: 0.82;
+  --aspect-square: 1 / 1;
+  --aspect-video: 16 / 9;
+  --aspect-portrait: 3 / 4;
+  --aspect-product: 3 / 4;
+  --aspect-wide: 21 / 10;
+  --border-hairline: 1px;
+  --border-emphasis: 2px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}

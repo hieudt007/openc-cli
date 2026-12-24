@@ -1,0 +1,24 @@
+
+.ds-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky); background: var(--color-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: var(--border-hairline) solid var(--color-border); transform: translateY(110%); visibility: hidden; transition: transform var(--duration-medium) var(--ease-smooth), visibility var(--duration-instant) var(--ease-smooth) var(--duration-medium); }
+.ds-sticky[data-visible="true"] { transform: none; visibility: visible; transition: transform var(--duration-medium) var(--ease-smooth); }
+.ds-sticky[data-show-desktop="false"] { display: none; }
+.ds-sticky__inner { max-width: 100rem; margin-inline: auto; padding: var(--space-3) var(--gutter); display: flex; align-items: center; gap: var(--space-4); }
+.ds-sticky__img { width: 2.75rem; height: 3.5rem; object-fit: cover; border-radius: var(--radius-sm); }
+.ds-sticky__meta { display: grid; gap: 0; min-width: 0; flex: 1; }
+.ds-sticky__name { font-weight: var(--font-weight-semibold); font-size: var(--font-size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-sticky__price { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); display: flex; gap: var(--space-2); }
+.ds-sticky__compare { color: var(--color-muted); text-decoration: line-through; font-weight: var(--font-weight-medium); }
+.ds-sticky__rating { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); color: var(--color-muted); }
+.ds-sticky__rating svg { width: var(--space-3); height: var(--space-3); }
+.ds-sticky__variants { display: flex; gap: var(--space-2); }
+.ds-sticky__size { min-width: var(--target-touch); min-height: var(--target-touch); padding-inline: var(--space-3); border: var(--border-hairline) solid var(--color-border); border-radius: var(--radius-full); background: var(--color-paper); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
+.ds-sticky__size[aria-pressed="true"] { background: var(--color-ink); color: var(--color-accent); border-color: var(--color-ink); }
+.ds-sticky-sheet__body { padding: var(--space-6); display: grid; gap: var(--space-5); }
+.ds-sticky-sheet__name { font-weight: var(--font-weight-semibold); }
+.ds-sticky-sheet__sizes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 760px) {
+  .ds-sticky[data-show-desktop="false"] { display: block; }
+  .ds-sticky[data-show-mobile="false"] { display: none; }
+  .ds-sticky__img, .ds-sticky__variants { display: none; }
+  .ds-sticky__add { flex: 1; }
+}

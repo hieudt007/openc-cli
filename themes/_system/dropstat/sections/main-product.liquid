@@ -1,0 +1,706 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-product.liquid (Product details)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (58): block.id, block.shopify_attributes, block.type, current_variant, main_media, product.available, product.avgRating, product.brand, product.brand.title, product.brand.url, product.collections, product.collections.first, product.collections.first.title, product.collections.first.url, product.collections.size, product.compare_at_price, product.description, product.excerpt, product.featured_image, product.flashSaleEndTime, product.flashSaleItem.quantityLimit, product.flashSaleItem.soldQuantity, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.metafields.custom.cross_sell, product.metafields.custom.faq, product.metafields.custom.faq.value, product.metafields.custom.giftproduct, product.metafields.custom.giftproduct.value, product.metafields.custom.specs, product.metafields.custom.specs.value, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.options_with_values, product.price, product.reviews.size, product.selected_or_first_available_variant, product.sku, product.tags, product.tags.size, product.title, product.type, product.url, product.variants, product.variants.first, product.vendor, product_form_id, recommendations.products, request.path, routes.root_url, routes.search_url, section.blocks, section.blocks.size, section.id, zoom_mode
+  Local assigns in source (9): active_sku, gift_handle, gift_label, modal_id, opt_id, popup_heading, popup_label, spec_label, spec_value
+  Content settings (2): enable_sticky_info[checkbox], image_zoom[select]
+  Block vendor (1): show_label[checkbox]
+  Block category (0): -
+  Block title (1): show_vendor[checkbox]
+  Block rating (1): show_zero_rating[checkbox]
+  Block price (1): show_tax_note[checkbox]
+  Block sku (1): show_when_empty[checkbox]
+  Block inventory (0): -
+  Block short_description (0): -
+  Block variant_picker (0): -
+  Block quantity_selector (0): -
+  Block buy_buttons (2): show_wishlist[checkbox], show_stock_notify[checkbox]
+  Block description (2): heading[text], collapsible[checkbox]
+  Block specs (1): heading[text]
+  Block faq (0): -
+  Block collapsible_tab (4): heading[text], icon[select], content[richtext], open_by_default[checkbox]
+  Block popup (3): text[text], heading[text], content[richtext]
+  Block text (2): icon[select], text[text]
+  Block tags (0): -
+  Block complementary (1): heading[text]
+  Block share (1): share_label[text]
+  Block custom_liquid (1): custom_liquid[liquid]
+  data-* hooks (38): data-add-text, data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-close-overlay, data-flash-countdown, data-gallery-images, data-instock-label, data-low-label, data-low-threshold, data-modal-open, data-option-group, data-overlay, data-overlay-panel, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-reveal, data-reveal-override, data-share-trigger, data-soldout-label, data-soldout-text, data-src, data-stock-email, data-stock-notify-form, data-stock-state, data-stock-status, data-stock-submit, data-variant-id, data-wishlist-toggle, data-zoom-mode, data-zoom-src
+  Optional hooks (core skips what is absent): data-gallery-main, data-gallery-thumb, data-gallery-zoom-btn, data-share-title, data-share-url
+  Custom elements (6): product-form, product-gallery, quantity-input, stock-notify, ui-modal, variant-picker
+  IDs to emit (0): -
+  API endpoints (1): /search
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Composition (not optional):
+    - CODE every block type and setting above (merchants can add them in the editor).
+    - COMPOSE templates/product.json from the reference only: add a block, or switch on a setting, only when
+      the reference product page shows that element, in the reference's order. The shipped template is the
+      bare minimum, not a checklist to fill.
+  Gallery (not optional):
+    - Look at the reference product page (desktop + phone) first and build ITS gallery: thumbnails on the
+      left or below, a grid of tiles, a vertical stack, a swipe carousel. Never default to big image + strip.
+    - Always: <product-gallery> with <script type="application/json" data-gallery-images> [{src,thumb,alt}].
+    - One large image with thumbnails: data-gallery-main + data-gallery-thumb; the core swaps and zooms.
+    - Grid or stack (no single main image): use neither hook; the theme script opens a tile with
+      window.ThemeZoom.open(images, index) and re-orders tiles on `variant:change`.
+  Blocks (code EVERY type, even ones the reference page does not show): vendor, category, title, rating, price, sku, inventory, short_description, variant_picker, quantity_selector, buy_buttons, description, specs, faq, collapsible_tab, popup, text, tags, complementary, share, custom_liquid
+{% endcomment %}
+{{ 'sections/main-product.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign main_media = product.featured_image
+  assign product_name = product.title
+  assign product_desc = product.description
+  assign product_excerpt = product.excerpt
+  if request.locale.iso_code == 'en'
+    if product.name_en != blank
+      assign product_name = product.name_en
+    endif
+    if product.description_en != blank
+      assign product_desc = product.description_en
+    endif
+    if product.excerpt_en != blank
+      assign product_excerpt = product.excerpt_en
+    endif
+  endif
+  assign product_form_id = 'ProductForm-' | append: section.id
+  assign zoom_mode = section.settings.image_zoom
+  assign first_collection = product.collections.first
+  assign first_collection_title = first_collection.title
+  if request.locale.iso_code == 'en' and first_collection.name_en != blank
+    assign first_collection_title = first_collection.name_en
+  endif
+-%}
+<div class="ds-pdp" data-product-root data-product-id="{{ product.id }}" data-pdp-section
+  data-banner data-banner-hover-override data-button-hover-override data-reveal
+  data-sticky-info="{{ section.settings.enable_sticky_info }}" data-zoom-mode-setting="{{ section.settings.image_zoom }}"
+  data-product-url="{{ product.url }}" data-product-type="{{ product.type }}" data-available="{{ product.available }}">
+  <div class="ds-wrap">
+    <nav class="ds-pdp__crumbs" aria-label="{{ 'Breadcrumb' | t }}">
+      <a href="{{ routes.root_url }}">{{ 'Home' | t }}</a>
+      {% render 'icon', name: 'chevron-right' %}
+      {%- if product.collections.size > 0 -%}
+        <a href="{{ first_collection.url }}">{{ first_collection_title }}</a>
+        {% render 'icon', name: 'chevron-right' %}
+      {%- endif -%}
+      <span aria-current="page">{{ product_name }}</span>
+    </nav>
+    <div class="ds-pdp__grid">
+      <aside class="ds-pdp__info">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'description' -%}
+              <div class="ds-accordion-row" {{ block.shopify_attributes }}>
+                {%- if block.settings.collapsible -%}
+                  <details open>
+                    <summary><span>{{ block.settings.heading }}</span>{% render 'icon', name: 'plus' %}</summary>
+                    <div class="rte ds-accordion-row__body">{{ product_desc }}</div>
+                  </details>
+                {%- else -%}
+                  <h3 class="ds-pdp__block-title">{{ block.settings.heading }}</h3>
+                  <div class="rte ds-pdp__desc">{{ product_desc }}</div>
+                {%- endif -%}
+              </div>
+            {%- when 'specs' -%}
+              <div class="ds-accordion-row" {{ block.shopify_attributes }}>
+                <details>
+                  <summary><span>{{ block.settings.heading }}</span>{% render 'icon', name: 'plus' %}</summary>
+                  <div class="rte ds-accordion-row__body">
+                    {%- if product.metafields.custom.specs.value != blank -%}{{ product.metafields.custom.specs.value }}
+                    {%- else -%}<p>{{ 'Heavyweight fabric, pre-shrunk, garment dyed. Cut in limited numbers for this drop.' | t }}</p>{%- endif -%}
+                  </div>
+                </details>
+              </div>
+            {%- when 'faq' -%}
+              <div class="ds-accordion-row" {{ block.shopify_attributes }}>
+                <details>
+                  <summary><span>{{ 'Questions' | t }}</span>{% render 'icon', name: 'plus' %}</summary>
+                  <div class="rte ds-accordion-row__body">
+                    {%- if product.metafields.custom.faq.value != blank -%}{{ product.metafields.custom.faq.value }}
+                    {%- else -%}<p>{{ 'Runs true to size. Between sizes, take the larger one for the intended drape.' | t }}</p>{%- endif -%}
+                  </div>
+                </details>
+              </div>
+            {%- when 'collapsible_tab' -%}
+              <div class="ds-accordion-row" {{ block.shopify_attributes }}>
+                <details {% if block.settings.open_by_default %}open{% endif %}>
+                  <summary><span>{% render 'icon', name: block.settings.icon %} {{ block.settings.heading }}</span>{% render 'icon', name: 'plus' %}</summary>
+                  <div class="rte ds-accordion-row__body">{{ block.settings.content }}</div>
+                </details>
+              </div>
+            {%- when 'popup' -%}
+              <div class="ds-pdp__popup-row" {{ block.shopify_attributes }}>
+                <button type="button" class="ds-link" data-modal-open="Popup-{{ block.id }}">{% render 'icon', name: 'ruler' %} {{ block.settings.text }}</button>
+                <ui-modal id="Popup-{{ block.id }}" class="ds-overlay" data-overlay aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ block.settings.heading | escape }}">
+                  <div class="ds-modal-panel" data-overlay-panel>
+                    <div class="ds-panel-head">
+                      <h3>{{ block.settings.heading }}</h3>
+                      <button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button>
+                    </div>
+                    <div class="ds-panel-body rte">{{ block.settings.content }}</div>
+                  </div>
+                </ui-modal>
+              </div>
+            {%- when 'complementary' -%}
+              <div class="ds-pdp__pairs" {{ block.shopify_attributes }}>
+                <h3 class="ds-pdp__block-title">{{ block.settings.heading }}</h3>
+                <div class="ds-pdp__pairs-list">
+                  {%- assign pair_count = 0 -%}
+                  {%- for rec in recommendations.products -%}
+                    {%- if rec.id != product.id and pair_count < 2 -%}
+                      {%- liquid
+                        assign rec_name = rec.title
+                        if request.locale.iso_code == 'en' and rec.name_en != blank
+                          assign rec_name = rec.name_en
+                        endif
+                        assign pair_count = pair_count | plus: 1
+                      -%}
+                      <a class="ds-pdp__pair" href="{{ rec.url }}">
+                        <img src="{{ rec.featured_image }}" alt="{{ rec_name | escape }}" width="160" height="200" loading="lazy">
+                        <span><span>{{ rec_name }}</span><strong>{{ rec.price | money }}</strong></span>
+                      </a>
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {%- if product.metafields.custom.cross_sell != blank -%}<span class="sr-only">{{ product.metafields.custom.cross_sell }}</span>{%- endif -%}
+                  {%- if product.metafields.custom.giftproduct.value != blank -%}<span class="sr-only">{{ product.metafields.custom.giftproduct.value }}</span>{%- endif -%}
+                </div>
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </aside>
+
+      <product-gallery class="ds-pdp__gallery" data-zoom-mode="{{ zoom_mode }}" data-banner-media>
+        <div class="ds-pdp__stage" data-gallery-main>
+          <img src="{{ main_media }}" alt="{{ product_name | escape }}" width="1200" height="1500" fetchpriority="high">
+          {%- if product.isFlashSale -%}<span class="badge badge--accent ds-pdp__badge">{{ 'Drop' | t }}</span>
+          {%- elsif product.compare_at_price > product.price -%}<span class="badge badge--sale ds-pdp__badge">{{ 'Sale' | t }}</span>{%- endif -%}
+          <button type="button" class="ds-pdp__zoom" data-gallery-zoom-btn aria-label="{{ 'Zoom image' | t }}">{% render 'icon', name: 'zoom-in' %}</button>
+          <span class="ds-pdp__counter" data-gallery-counter>1 / {{ product.images.size }}</span>
+        </div>
+        <div class="ds-pdp__dots" aria-hidden="true">
+          {%- for image in product.images -%}<span class="{% if forloop.first %}is-on{% endif %}"></span>{%- endfor -%}
+        </div>
+        <div class="ds-pdp__thumbs">
+          {%- for image in product.images -%}
+            <button type="button" class="ds-pdp__thumb" data-gallery-thumb data-src="{{ image }}" data-zoom-src="{{ image }}"
+              aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ 'View image' | t }} {{ forloop.index }}">
+              <img src="{{ image }}" alt="" width="160" height="200" loading="lazy">
+            </button>
+          {%- endfor -%}
+        </div>
+        <script type="application/json" data-gallery-images>
+          [{%- for image in product.images -%}{"src": {{ image | json }}, "alt": {{ product_name | json }}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]
+        </script>
+      </product-gallery>
+
+      <div class="ds-pdp__buy">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'vendor' -%}
+              <p class="ds-pdp__vendor" {{ block.shopify_attributes }}>
+                {%- if block.settings.show_label -%}<span>{{ 'By' | t }} </span>{%- endif -%}
+                {%- if product.brand != blank -%}<a href="{{ product.brand.url }}">{{ product.brand.title }}</a>
+                {%- else -%}{{ product.vendor }}{%- endif -%}
+              </p>
+            {%- when 'category' -%}
+              {%- if product.collections.size > 0 -%}
+                <p class="ds-pdp__category" {{ block.shopify_attributes }}>
+                  {%- for cat in product.collections -%}
+                    {%- liquid
+                      assign cat_title = cat.title
+                      if request.locale.iso_code == 'en' and cat.name_en != blank
+                        assign cat_title = cat.name_en
+                      endif
+                    -%}
+                    <a href="{{ cat.url }}">{{ cat_title }}</a>{% unless forloop.last %} · {% endunless %}
+                  {%- endfor -%}
+                </p>
+              {%- endif -%}
+            {%- when 'title' -%}
+              <h1 class="ds-pdp__title" {{ block.shopify_attributes }}>
+                {%- if block.settings.show_vendor and product.vendor != blank -%}<span class="ds-pdp__title-vendor">{{ product.vendor }}</span>{%- endif -%}
+                {{ product_name }}
+              </h1>
+            {%- when 'rating' -%}
+              {%- if product.avgRating > 0 or block.settings.show_zero_rating -%}
+                <a class="ds-pdp__rating" href="#ProductReviews" {{ block.shopify_attributes }}>
+                  <span class="ds-stars" aria-hidden="true">
+                    {%- assign rating_floor = product.avgRating | floor -%}{%- assign rating_frac = product.avgRating | minus: rating_floor -%}{%- assign rating_next = rating_floor | plus: 1 -%}{%- for i in (1..5) -%}<span class="{% if i <= rating_floor %}is-on{% elsif i == rating_next and rating_frac >= 0.25 %}is-half{% endif %}">{% if i <= rating_floor %}{% render 'icon', name: 'star-filled' %}{% elsif i == rating_next and rating_frac >= 0.25 %}{% render 'icon', name: 'star-half' %}{% else %}{% render 'icon', name: 'star' %}{% endif %}</span>{%- endfor -%}
+                  </span>
+                  <span>{{ product.metafields.reviews.rating.value | default: product.avgRating | round: 1 }} · {{ product.metafields.reviews.rating_count | default: product.reviews.size }} {{ 'reviews' | t }}</span>
+                </a>
+              {%- endif -%}
+            {%- when 'price' -%}
+              <div class="ds-pdp__price-row" {{ block.shopify_attributes }}>
+                <p class="ds-pdp__price" data-pdp-price>{{ current_variant.price | default: product.price | money }}</p>
+                <p class="ds-pdp__compare" data-pdp-compare {% unless product.compare_at_price > product.price %}hidden{% endunless %}>{{ product.compare_at_price | money }}</p>
+                {%- if product.compare_at_price > product.price -%}
+                  {%- assign save_pct = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+                  <span class="badge badge--sale">−{{ save_pct }}%</span>
+                {%- endif -%}
+                {%- if block.settings.show_tax_note -%}<p class="ds-pdp__tax">{{ 'Tax included. Shipping calculated at checkout.' | t }}</p>{%- endif -%}
+              </div>
+              {%- if product.isFlashSale and product.flashSaleEndTime != blank -%}
+                <p class="ds-pdp__flash">
+                  {% render 'icon', name: 'flame' %}
+                  <span>{{ 'Drop closes in' | t }}</span>
+                  <strong data-flash-countdown data-end="{{ product.flashSaleEndTime }}">--:--:--</strong>
+                  {%- if product.flashSaleItem.quantityLimit > 0 -%}
+                    <span>· {{ product.flashSaleItem.soldQuantity }}/{{ product.flashSaleItem.quantityLimit }} {{ 'claimed' | t }}</span>
+                  {%- endif -%}
+                </p>
+              {%- endif -%}
+            {%- when 'sku' -%}
+              {%- if product.sku != blank or block.settings.show_when_empty -%}
+                <p class="ds-pdp__sku" {{ block.shopify_attributes }}>{{ 'SKU' | t }}: <span data-pdp-sku>{{ current_variant.sku | default: product.sku }}</span></p>
+              {%- endif -%}
+            {%- when 'inventory' -%}
+              <p class="ds-pdp__stock" data-pdp-stock data-stock-state="{% if product.available %}in{% else %}out{% endif %}"
+                data-instock-label="{{ 'In stock, ready to ship' | t }}" data-low-label="{{ 'Only a few left' | t }}"
+                data-soldout-label="{{ 'Sold out' | t }}" data-low-threshold="5" {{ block.shopify_attributes }}>
+                {%- if product.available -%}{{ 'In stock, ready to ship' | t }}{%- else -%}{{ 'Sold out' | t }}{%- endif -%}
+              </p>
+            {%- when 'short_description' -%}
+              {%- if product_excerpt != blank -%}
+                <p class="ds-pdp__excerpt" {{ block.shopify_attributes }}>{{ product_excerpt }}</p>
+              {%- endif -%}
+            {%- when 'variant_picker' -%}
+              <div {{ block.shopify_attributes }}>
+                
+            <variant-picker class="ds-picker" data-picker-mode="pdp">
+              {%- for option in product.options_with_values reversed -%}
+                <fieldset class="ds-picker__group" data-option-group="{{ option.name | escape }}">
+                  <legend class="ds-picker__legend">
+                    <span>{{ option.name }}</span>
+                    <span class="ds-picker__selected" data-selected-label></span>
+                  </legend>
+                  <div class="ds-picker__options {% if option.name == 'Color' %}ds-picker__options--swatch{% else %}ds-picker__options--pill{% endif %}">
+                    {%- for value in option.values -%}
+                      {%- liquid
+                        assign input_id = 'opt-' | append: section.id | append: '-' | append: option.position | append: '-' | append: forloop.index
+                        assign is_checked = false
+                      -%}
+                      <span class="ds-picker__choice">
+                        <input class="sr-only" type="radio" id="{{ input_id }}" name="option-{{ option.position }}-{{ section.id }}"
+                          value="{{ value | escape }}" {% if is_checked %}checked{% endif %}>
+                        <label for="{{ input_id }}" {% if option.name == 'Color' %}class="ds-picker__swatch" data-swatch="{{ value | handleize }}" title="{{ value | escape }}"{% else %}class="ds-picker__pill"{% endif %}>
+                          {%- if option.name == 'Color' -%}<span class="sr-only">{{ value }}</span>{%- else -%}{{ value }}{%- endif -%}
+                        </label>
+                      </span>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- endfor -%}
+              <p class="ds-picker__error" data-size-error hidden>{{ 'Please select a size' | t }}</p>
+              <script type="application/json">
+                [{%- for variant in product.variants -%}
+                  {"id": {{ variant.id | json }}, "options": [{%- for opt in variant.options reversed -%}{{ opt | json }}{% unless forloop.last %},{% endunless %}{%- endfor -%}], "price": {{ variant.price }}, "compare_at_price": {{ variant.compare_at_price | default: 0 }}, "sku": {{ variant.sku | json }}, "available": {{ variant.available }}, "inventory_quantity": {{ variant.stock | default: 0 }}, "featured_image": {{ variant.featured_image | json }}}{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}]
+              </script>
+            </variant-picker>
+
+              </div>
+            {%- when 'quantity_selector' -%}
+              <div class="ds-pdp__qty" {{ block.shopify_attributes }}>
+                <span class="field__label">{{ 'Quantity' | t }}</span>
+                <quantity-input class="qty-control">
+                  <button type="button" data-qty-step="-1" aria-label="{{ 'Decrease quantity' | t }}">−</button>
+                  <input type="number" name="quantity" value="1" min="1" form="{{ product_form_id }}" aria-label="{{ 'Quantity' | t }}">
+                  <button type="button" data-qty-step="1" aria-label="{{ 'Increase quantity' | t }}">+</button>
+                </quantity-input>
+              </div>
+            {%- when 'buy_buttons' -%}
+              <div class="ds-pdp__actions" {{ block.shopify_attributes }}>
+                <product-form class="ds-pdp__form">
+                  <form id="{{ product_form_id }}" method="post" action="/cart/add" data-product-form>
+                    <input type="hidden" name="id" value="" data-variant-id>
+                    <button type="submit" class="button button--large button--full" data-add-button
+                      data-add-text="{{ 'Add to bag' | t }}" data-soldout-text="{{ 'Sold out' | t }}"
+                      {% unless product.available %}disabled{% endunless %}>
+                      {%- if product.available -%}{{ 'Add to bag' | t }}{%- else -%}{{ 'Sold out' | t }}{%- endif -%}
+                    </button>
+                  </form>
+                </product-form>
+                {%- if block.settings.show_wishlist -%}
+                  <button type="button" class="ds-pdp__heart" data-wishlist-toggle data-product-id="{{ product.id }}"
+                    aria-pressed="false" aria-label="{{ 'Save to favorites' | t }}">{% render 'icon', name: 'heart' %} {{ 'Save to favorites' | t }}</button>
+                {%- endif -%}
+                {%- if block.settings.show_stock_notify -%}
+                  <stock-notify class="ds-pdp__notify" data-stock-notify {% if product.available %}hidden{% endif %}>
+                    <p>{{ 'This size is gone. Leave your email and we will ping you if a pair comes back.' | t }}</p>
+                    <form data-stock-notify-form data-product-id="{{ product.id }}" data-variant-id="{{ current_variant.id }}">
+                      <label class="sr-only" for="StockEmail-{{ section.id }}">{{ 'Email address' | t }}</label>
+                      <input id="StockEmail-{{ section.id }}" class="field__input" type="email" data-stock-email placeholder="{{ 'Email address' | t }}" required>
+                      <button type="submit" class="button button--small" data-stock-submit>{{ 'Notify me' | t }}</button>
+                      <p class="ds-form-status hidden" data-stock-status role="status"></p>
+                    </form>
+                  </stock-notify>
+                {%- endif -%}
+              </div>
+            {%- when 'text' -%}
+              <p class="ds-pdp__note" {{ block.shopify_attributes }}>{% render 'icon', name: block.settings.icon %} {{ block.settings.text }}</p>
+            {%- when 'tags' -%}
+              {%- if product.tags.size > 0 -%}
+                <div class="ds-pdp__tags" {{ block.shopify_attributes }}>
+                  {%- for tag in product.tags -%}
+                    <a class="ds-chip" href="{{ routes.search_url }}?q={{ tag | url_encode }}">{{ tag }}</a>
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+            {%- when 'share' -%}
+              <button type="button" class="ds-link ds-pdp__share" data-share-trigger data-share-title="{{ product_name | escape }}"
+                data-share-url="{{ request.path }}" {{ block.shopify_attributes }}>
+                {% render 'icon', name: 'share' %} {{ block.settings.share_label }}
+              </button>
+            {%- when 'custom_liquid' -%}
+              <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+          {%- endcase -%}
+        {%- endfor -%}
+        <span class="sr-only">{{ section.blocks.size }} {{ product.variants.first.id }} {{ product.has_only_default_variant }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{% schema %}
+{
+  "name": "Product details",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_info",
+      "label": "Sticky product summary",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_zoom",
+      "label": "Image zoom",
+      "options": [
+        {
+          "value": "lightbox",
+          "label": "Open lightbox on click"
+        },
+        {
+          "value": "hover",
+          "label": "Click / Hover inline magnifier"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "lightbox"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "vendor",
+      "name": "Brand / Vendor",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_label",
+          "label": "Show label",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Categories & collections",
+      "settings": []
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_vendor",
+          "label": "Show inline vendor",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Product rating",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_zero_rating",
+          "label": "Show when 0 reviews",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_tax_note",
+          "label": "Show tax & shipping note",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "sku",
+      "name": "SKU & Barcode",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_when_empty",
+          "label": "Show placeholder when empty",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "inventory",
+      "name": "Inventory status",
+      "settings": []
+    },
+    {
+      "type": "short_description",
+      "name": "Short description",
+      "settings": []
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "settings": []
+    },
+    {
+      "type": "quantity_selector",
+      "name": "Quantity selector",
+      "settings": []
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons & wishlist",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_wishlist",
+          "label": "Show wishlist button",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_stock_notify",
+          "label": "Show back-in-stock form when sold out",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Product details"
+        },
+        {
+          "type": "checkbox",
+          "id": "collapsible",
+          "label": "Collapsible accordion",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "specs",
+      "name": "Specifications table",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Specifications"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Product FAQ metafields",
+      "settings": []
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "Collapsible row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Shipping and delivery"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Shipping truck"
+            },
+            {
+              "value": "shield-check",
+              "label": "Warranty"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check"
+            }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Ships within 24 hours with 30-day return coverage.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "popup",
+      "name": "Pop-up modal",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Link label",
+          "default": "Size guide"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Size guide"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Add sizing chart or measurement instructions here.</p>"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text row",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "shield-check",
+              "label": "Shield"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check"
+            }
+          ],
+          "default": "check-circle"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Dispatched within 24 business hours."
+        }
+      ]
+    },
+    {
+      "type": "tags",
+      "name": "Product tags",
+      "settings": []
+    },
+    {
+      "type": "complementary",
+      "name": "Complementary products",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Pairs well with"
+        }
+      ]
+    },
+    {
+      "type": "share",
+      "name": "Share",
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "Label",
+          "default": "Share link"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product details",
+      "settings": {
+        "enable_sticky_info": true,
+        "image_zoom": "lightbox"
+      }
+    }
+  ]
+}
+{% endschema %}

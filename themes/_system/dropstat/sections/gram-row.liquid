@@ -1,0 +1,96 @@
+<!--
+  dropstat section: gram-row
+  New section built for the drop-store reference; content-only settings.
+-->
+{{ 'sections/gram-row.css' | asset_url | stylesheet_tag }}
+<div class="ds-section--tight ds-gram" data-reveal>
+  <div class="ds-wrap">
+    <div class="ds-head">
+      <div class="ds-head__main">
+        <h2 class="ds-title">{{ section.settings.heading }}</h2>
+        {%- if section.settings.subheading != blank -%}<p class="ds-sub">{{ section.settings.subheading }}</p>{%- endif -%}
+      </div>
+      {%- if section.settings.link != blank -%}
+        <a class="button button--small button--outline" href="{{ section.settings.link }}" target="_blank" rel="noopener">{% render 'icon', name: 'instagram' %} {{ 'Follow' | t }}</a>
+      {%- endif -%}
+    </div>
+    <div class="ds-gram__grid" data-reveal-group data-stagger="50">
+      {%- for block in section.blocks -%}
+        <figure class="ds-gram__tile" data-reveal data-reveal-override="rise" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank -%}<img src="{{ block.settings.image }}" alt="{{ block.settings.caption | escape }}" loading="lazy" width="720" height="720">{%- endif -%}
+          <figcaption>{% render 'icon', name: 'instagram' %}<span>{{ block.settings.caption }}</span></figcaption>
+        </figure>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Gram row",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "@statiq on the street"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Tag us to get featured in the next drop recap."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Profile link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption",
+          "default": "Drop 03, worn in Saigon"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Gram row",
+      "blocks": [
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

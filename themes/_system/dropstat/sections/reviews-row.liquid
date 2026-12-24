@@ -1,0 +1,133 @@
+<!--
+  dropstat section: reviews-row
+  New section built for the drop-store reference; content-only settings.
+-->
+{{ 'sections/reviews-row.css' | asset_url | stylesheet_tag }}
+<div class="ds-section ds-reviews-row" data-reveal>
+  <div class="ds-wrap">
+    <div class="ds-head">
+      <div class="ds-head__main">
+        {%- if section.settings.eyebrow != blank -%}<p class="ds-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+        <h2 class="ds-title">{{ section.settings.heading }}</h2>
+      </div>
+      <div class="ds-slider-nav">
+        <button type="button" data-slider-prev aria-label="{{ 'Previous reviews' | t }}">{% render 'icon', name: 'arrow-left' %}</button>
+        <button type="button" data-slider-next aria-label="{{ 'Next reviews' | t }}">{% render 'icon', name: 'arrow-right' %}</button>
+      </div>
+    </div>
+    <ui-slider class="ds-reviews-row__slider" data-slider-engine="swiper" data-slider-per-view="3" data-slider-gap="16">
+      <div class="ds-reviews-row__track" data-slider-track>
+        {%- for block in section.blocks -%}
+          <article class="ds-reviews-row__card" {{ block.shopify_attributes }}>
+            {%- if block.settings.image != blank -%}
+              <div class="ds-reviews-row__media"><img src="{{ block.settings.image }}" alt="{{ block.settings.author | escape }}" loading="lazy" width="720" height="720"></div>
+            {%- endif -%}
+            <div class="ds-reviews-row__body">
+              <p class="ds-stars" aria-label="{{ block.settings.rating }} {{ 'out of 5 stars' | t }}">
+                {%- assign rating_num = block.settings.rating | plus: 0 -%}{%- for i in (1..5) -%}<span class="{% if i <= rating_num %}is-on{% endif %}">{% if i <= rating_num %}{% render 'icon', name: 'star-filled' %}{% else %}{% render 'icon', name: 'star' %}{% endif %}</span>{%- endfor -%}
+              </p>
+              <blockquote>{{ block.settings.quote }}</blockquote>
+              <p class="ds-reviews-row__meta"><strong>{{ block.settings.author }}</strong>{% if block.settings.detail != blank %} · {{ block.settings.detail }}{% endif %}</p>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    </ui-slider>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Reviews row",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "From the floor"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Worn and rated"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author",
+          "default": "Minh T."
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "Detail",
+          "default": "Hoodie, size M"
+        },
+        {
+          "type": "select",
+          "id": "rating",
+          "label": "Rating",
+          "default": "5",
+          "options": [
+            {
+              "value": "5",
+              "label": "5 stars"
+            },
+            {
+              "value": "4",
+              "label": "4 stars"
+            },
+            {
+              "value": "3",
+              "label": "3 stars"
+            },
+            {
+              "value": "2",
+              "label": "2 stars"
+            },
+            {
+              "value": "1",
+              "label": "1 stars"
+            }
+          ]
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "Heavyweight without the bulk. The fit is exactly as pictured."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Reviews row",
+      "blocks": [
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

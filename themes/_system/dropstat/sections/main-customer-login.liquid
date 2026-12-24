@@ -1,0 +1,81 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-customer-login.liquid (Customer login)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (1): shop.turnstileSiteKey
+  Local assigns in source (0): -
+  Content settings (2): heading[text], subheading[text]
+  data-* hooks (12): data-appearance, data-auth-status, data-auth-turnstile, data-button-hover-override, data-layout-mode, data-otp-back, data-otp-request-form, data-otp-sent-msg, data-otp-verify-form, data-reveal, data-reveal-override, data-sitekey
+  Custom elements (1): customer-login
+  IDs to emit (2): LoginIdentifier, LoginOtpCode
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/main-customer-login.css' | asset_url | stylesheet_tag }}
+
+<customer-login class="ds-login" data-layout-mode="{{ layout_mode }}" data-appearance="card"
+  data-reveal data-button-hover-override>
+  <div class="ds-wrap ds-login__inner">
+    <div class="ds-login__card">
+      <p class="ds-eyebrow">{{ 'Account' | t }}</p>
+      <h1 class="ds-login__title">{{ section.settings.heading }}</h1>
+      {%- if section.settings.subheading != blank -%}<p class="ds-login__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+      <form class="ds-login__form" data-otp-request-form>
+        <label class="field">
+          <span class="field__label">{{ 'Phone or email' | t }}</span>
+          <input class="field__input" type="text" name="identifier" placeholder="{{ 'Phone number or email' | t }}" required autocomplete="username">
+        </label>
+        {%- if shop.turnstileSiteKey != blank -%}
+          <div data-auth-turnstile data-sitekey="{{ shop.turnstileSiteKey }}"></div>
+        {%- endif -%}
+        <button type="submit" class="button button--large button--full">{{ 'Send code' | t }}</button>
+      </form>
+      <form class="ds-login__form" data-otp-verify-form hidden>
+        <p class="ds-login__sent" data-otp-sent-msg>{{ 'We sent a 6-digit code. It expires in 5 minutes.' | t }}</p>
+        <label class="field">
+          <span class="field__label">{{ 'Verification code' | t }}</span>
+          <input class="field__input ds-login__code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" required>
+        </label>
+        <button type="submit" class="button button--large button--full">{{ 'Verify and sign in' | t }}</button>
+        <button type="button" class="ds-link" data-otp-back>{{ 'Use a different phone or email' | t }}</button>
+      </form>
+      <p class="ds-form-status hidden" data-auth-status role="status"></p>
+      <p class="ds-login__fine">{{ 'Orders and favorites follow your account.' | t }}</p>
+    </div>
+  </div>
+</customer-login>
+
+
+{% schema %}
+{
+  "name": "Customer login",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome back"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Enter your email or phone number to sign in."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer login",
+      "settings": {
+        "heading": "Welcome back",
+        "subheading": "Enter your email or phone number to sign in."
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,171 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-collection.liquid (Collection product grid)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (11): collection.description, collection.filters.first, collection.products, collection.products.size, collection.products_count, collection.sort_by, collection.title, collection.url, routes.all_products_collection_url, routes.root_url, section.id
+  Local assigns in source (2): has_price_filter, pf
+  Content settings (2): enable_sorting[checkbox], enable_price_filter[checkbox]
+  data-* hooks (10): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (1): CollectionSort
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign collection_title = collection.title
+  assign collection_desc = collection.description
+  if request.locale.iso_code == 'en'
+    if collection.name_en != blank
+      assign collection_title = collection.name_en
+    endif
+    if collection.body_en != blank
+      assign collection_desc = collection.body_en
+    elsif collection.excerpt_en != blank
+      assign collection_desc = collection.excerpt_en
+    endif
+  endif
+-%}
+<div class="ds-collection" data-reveal data-card-hover-override data-button-hover-override>
+  <div class="ds-wrap">
+    <nav class="ds-collection__crumbs" aria-label="{{ 'Breadcrumb' | t }}">
+      <a href="{{ routes.root_url }}">{{ 'Home' | t }}</a>
+      {% render 'icon', name: 'chevron-right' %}
+      <a href="{{ routes.all_products_collection_url }}">{{ 'Shop' | t }}</a>
+      {% render 'icon', name: 'chevron-right' %}
+      <span aria-current="page">{{ collection_title }}</span>
+    </nav>
+    <div class="ds-collection__head">
+      <h1 class="ds-collection__title">{{ collection_title }} <sup>{{ collection.products_count }}</sup></h1>
+      {%- if collection_desc != blank -%}<div class="rte ds-collection__desc">{{ collection_desc }}</div>{%- endif -%}
+    </div>
+    <div class="ds-collection__chips">
+      <a class="ds-chip" href="{{ routes.all_products_collection_url }}" {% if collection.url == routes.all_products_collection_url %}aria-current="page"{% endif %}>{{ 'All pieces' | t }}</a>
+      {%- for cat in collections -%}
+        {%- if cat.products_count > 0 -%}
+          {%- liquid
+            assign chip_title = cat.title
+            if request.locale.iso_code == 'en' and cat.name_en != blank
+              assign chip_title = cat.name_en
+            endif
+          -%}
+          <a class="ds-chip" href="{{ cat.url }}" {% if cat.url == collection.url %}aria-current="page"{% endif %}>{{ chip_title }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    <div class="ds-collection__toolbar">
+      <p class="ds-collection__count">{{ collection.products_count }} {{ 'pieces' | t }}</p>
+      
+      <collection-facets class="ds-facets">
+        <div class="filter-popover ds-filter" data-filter-popover>
+          <button type="button" class="button button--small button--outline" data-filter-toggle aria-expanded="false">
+            {% render 'icon', name: 'sliders' %} {{ 'Filters' | t }}
+          </button>
+          <div class="ds-filter__panel" data-filter-panel hidden>
+            <div class="ds-filter__head">
+              <h3>{{ 'Filters' | t }}</h3>
+              <button type="button" class="icon-button" data-filter-close aria-label="{{ 'Close filters' | t }}">{% render 'icon', name: 'close' %}</button>
+            </div>
+            <form method="get" action="{{ collection.url }}" data-price-filter-form>
+              <fieldset class="ds-filter__group">
+                <legend>{{ 'Availability' | t }}</legend>
+                <label class="ds-check"><input type="checkbox" name="filter.v.availability" value="1"> {{ 'In stock only' | t }}</label>
+              </fieldset>
+              {%- if section.settings.enable_price_filter -%}
+                <fieldset class="ds-filter__group">
+                  <legend>{{ 'Price' | t }}</legend>
+                  <div class="ds-filter__price">
+                    <label class="field"><span class="field__label">{{ 'From' | t }}</span>
+                      <input class="field__input" type="number" min="0" inputmode="numeric" name="filter.v.price.gte" data-price-min placeholder="0"></label>
+                    <label class="field"><span class="field__label">{{ 'To' | t }}</span>
+                      <input class="field__input" type="number" min="0" inputmode="numeric" name="filter.v.price.lte" data-price-max placeholder="Any"></label>
+                  </div>
+                </fieldset>
+              {%- endif -%}
+              <div class="ds-filter__actions">
+                <button type="submit" class="button button--small">{{ 'Apply filters' | t }}</button>
+                <a class="ds-link" href="{{ collection.url }}">{{ 'Clear all' | t }}</a>
+              </div>
+            </form>
+          </div>
+        </div>
+        {%- if section.settings.enable_sorting -%}
+          <div class="ds-sort">
+            <label class="sr-only" for="CollectionSort">{{ 'Sort by' | t }}</label>
+            <select id="CollectionSort" data-sort-select>
+              <option value="manual" {% if collection.sort_by == 'manual' %}selected{% endif %}>{{ 'Featured' | t }}</option>
+              <option value="best-selling" {% if collection.sort_by == 'best-selling' %}selected{% endif %}>{{ 'Best selling' | t }}</option>
+              <option value="title-ascending" {% if collection.sort_by == 'title-ascending' %}selected{% endif %}>{{ 'Alphabetically, A-Z' | t }}</option>
+              <option value="title-descending" {% if collection.sort_by == 'title-descending' %}selected{% endif %}>{{ 'Alphabetically, Z-A' | t }}</option>
+              <option value="price-ascending" {% if collection.sort_by == 'price-ascending' %}selected{% endif %}>{{ 'Price, low to high' | t }}</option>
+              <option value="price-descending" {% if collection.sort_by == 'price-descending' %}selected{% endif %}>{{ 'Price, high to low' | t }}</option>
+              <option value="created-descending" {% if collection.sort_by == 'created-descending' %}selected{% endif %}>{{ 'Newest first' | t }}</option>
+            </select>
+          </div>
+        {%- endif -%}
+        <div class="ds-viewtoggle" role="group" aria-label="{{ 'View' | t }}">
+          <button type="button" data-view-toggle="grid" aria-pressed="true" aria-label="{{ 'Grid view' | t }}">{% render 'icon', name: 'grid' %}</button>
+          <button type="button" data-view-toggle="list" aria-pressed="false" aria-label="{{ 'List view' | t }}">{% render 'icon', name: 'list' %}</button>
+        </div>
+      </collection-facets>
+
+    </div>
+    {%- paginate collection.products by 12 -%}
+      {%- if collection.products.size > 0 -%}
+        <div class="ds-grid-cards" data-paginated-grid data-reveal-group data-stagger="50" id="CollectionGrid-{{ section.id }}">
+          {%- for product in collection.products -%}
+            <div data-reveal data-reveal-override="rise">
+              {% render 'product-card', product: product, show_quick_view: true %}
+            </div>
+          {%- endfor -%}
+        </div>
+        {% render 'pagination', paginate: paginate %}
+      {%- else -%}
+        <div class="ds-empty">
+          <span class="ds-empty__icon">{% render 'icon', name: 'search' %}</span>
+          <h2>{{ 'No pieces match those filters' | t }}</h2>
+          <p>{{ 'Loosen the filters or browse the full drop instead.' | t }}</p>
+          <a class="button button--small" href="{{ collection.url }}">{{ 'Clear filters' | t }}</a>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+    <span class="sr-only">{{ collection.filters.first.label }}</span>
+  </div>
+</div>
+
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}
