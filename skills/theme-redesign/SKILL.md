@@ -119,6 +119,14 @@ openc serve themes/_system/<slug> --data themes/_system/<slug>/.cache/empty --po
 
 Taxonomy: theme đọc `product.taxonomies['<slug>']` và `article.taxonomies['<slug>']` (mỗi mục có `title`, `handle`, `url`). Route `/<slug>/<mục>` dùng `templates/<slug>.json`, không có thì sản phẩm dùng `collection`, bài viết dùng `category` rồi `blog`; theme bắt buộc có `collection.json` và `blog.json`. Liquid không liệt kê được mọi mục của taxonomy riêng, lưới ở trang chủ vẫn dùng collection hoặc menu.
 
+**Khai báo theme (hook pre-commit chặn nếu thiếu).** Trong `config/settings_schema.json`, nhóm `theme_info` phải có `theme_name`, `theme_category`, `theme_version`, `theme_author`, `theme_description` (viết riêng cho theme, không giữ câu của skeleton). `theme_category` chọn một trong: Automotive, Beauty, Education, Electronics, Fashion, Food & Grocery, Footwear, Furniture & Decor, Jewelry, Sports & Outdoors, Travel. Slug là tên folder. Trang chủ xong thì chụp `screenshot.png` (full page, web-base hiện ở trang chọn theme) và commit cùng theme:
+
+```bash
+node scripts/capture-theme-screenshots.mjs <slug>
+```
+
+Chụp lại khi trang chủ đổi.
+
 Cổng GĐ 2: mở từng link trong menu và footer, không link nào 404, không lưới nào trống.
 
 ---
