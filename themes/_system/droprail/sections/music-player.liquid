@@ -1,0 +1,765 @@
+{% comment %}
+  DROPRAIL new section: music-player (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/music-player.css' | asset_url | stylesheet_tag }}
+<div class="dr-music" data-music-player>
+  <button type="button" class="dr-music__toggle" data-music-toggle aria-expanded="false" aria-label="{{ section.settings.heading | default: 'Music player' }}">
+    <span class="dr-music__vinyl" data-music-vinyl aria-hidden="true"><span></span></span>
+  </button>
+  <div class="dr-music__panel" data-music-panel hidden>
+    <button type="button" class="dr-icon-btn dr-music__close" data-music-close aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button>
+    <div class="dr-music__head">
+      <span class="dr-eyebrow">{{ section.settings.eyebrow | default: 'Drop radio' }}</span>
+      <strong class="dr-music__now" data-music-now>{{ 'Pick a track' | t }}</strong>
+    </div>
+    <ul class="dr-music__list">
+      {%- for block in section.blocks -%}
+        <li>
+          <button type="button" class="dr-music__track" data-music-track
+            data-src="{{ block.settings.audio_url }}" data-title="{{ block.settings.title | escape }}"
+            {{ block.shopify_attributes }}>
+            <span class="dr-music__track-icon">{% render 'icon', name: 'play' %}</span>
+            <span class="dr-music__track-info">
+              <strong>{{ block.settings.title }}</strong>
+              {%- if block.settings.artist -%}<small>{{ block.settings.artist }}</small>{%- endif -%}
+            </span>
+            {%- if block.settings.duration -%}<span class="dr-music__track-time">{{ block.settings.duration }}</span>{%- endif -%}
+          </button>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <div class="dr-music__controls">
+      <button type="button" class="dr-icon-btn" data-music-prev aria-label="{{ 'Previous' | t }}">{% render 'icon', name: 'chevron-left' %}</button>
+      <button type="button" class="dr-music__play" data-music-play aria-label="{{ 'Play' | t }}">
+        <span data-music-play-icon>{% render 'icon', name: 'play' %}</span>
+        <span data-music-pause-icon hidden>{% render 'icon', name: 'pause' %}</span>
+      </button>
+      <button type="button" class="dr-icon-btn" data-music-next aria-label="{{ 'Next' | t }}">{% render 'icon', name: 'chevron-right' %}</button>
+    </div>
+  </div>
+  <audio data-music-audio preload="none"></audio>
+</div>
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  var audio = root.querySelector('[data-music-audio]');
+  var tracks = [...root.querySelectorAll('[data-music-track]')];
+  var toggle = root.querySelector('[data-music-toggle]');
+  var panel = root.querySelector('[data-music-panel]');
+  var now = root.querySelector('[data-music-now]');
+  var vinyl = root.querySelector('[data-music-vinyl]');
+  var playBtn = root.querySelector('[data-music-play]');
+  var idx = Number(sessionStorage.getItem('dr-music-idx') || 0);
+  if (!tracks.length) { root.remove(); return; }
+  if (idx >= tracks.length) idx = 0;
+  var save = function () {
+    sessionStorage.setItem('dr-music-idx', String(idx));
+    sessionStorage.setItem('dr-music-time', String(audio.currentTime || 0));
+    sessionStorage.setItem('dr-music-playing', audio.paused ? '0' : '1');
+  };
+  var sync = function () {
+    var playing = !audio.paused;
+    vinyl.classList.toggle('dr-music__vinyl--spin', playing);
+    playBtn.querySelector('[data-music-play-icon]').hidden = playing;
+    playBtn.querySelector('[data-music-pause-icon]').hidden = !playing;
+    tracks.forEach(function (t, i) { t.classList.toggle('dr-music__track--active', i === idx); });
+    now.textContent = tracks[idx].dataset.title || '';
+  };
+  var load = function (i, autoplay) {
+    idx = (i + tracks.length) % tracks.length;
+    if (audio.src !== tracks[idx].dataset.src) audio.src = tracks[idx].dataset.src;
+    if (autoplay) audio.play().catch(function () {});
+    sync(); save();
+  };
+  toggle.addEventListener('click', function () {
+    var open = panel.hidden;
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  var closeBtn = root.querySelector('[data-music-close]');
+  if (closeBtn) closeBtn.addEventListener('click', function () {
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.focus();
+  });
+  tracks.forEach(function (t, i) { t.addEventListener('click', function () { load(i, true); }); });
+  playBtn.addEventListener('click', function () {
+    if (!audio.src) { load(idx, true); return; }
+    audio.paused ? audio.play().catch(function () {}) : audio.pause();
+  });
+  root.querySelector('[data-music-prev]').addEventListener('click', function () { load(idx - 1, true); });
+  root.querySelector('[data-music-next]').addEventListener('click', function () { load(idx + 1, true); });
+  audio.addEventListener('ended', function () { load(idx + 1, true); });
+  audio.addEventListener('play', function () { sync(); save(); });
+  audio.addEventListener('pause', function () { sync(); save(); });
+  audio.addEventListener('timeupdate', function () {
+    if (Math.floor(audio.currentTime) % 5 === 0) save();
+  });
+  load(idx, false);
+  var savedTime = Number(sessionStorage.getItem('dr-music-time') || 0);
+  if (savedTime > 0) audio.addEventListener('loadedmetadata', function () { audio.currentTime = savedTime; }, { once: true });
+  if (sessionStorage.getItem('dr-music-playing') === '1') {
+    document.addEventListener('pointerdown', function resume() {
+      audio.play().catch(function () {});
+      document.removeEventListener('pointerdown', resume);
+    });
+  }
+  sync();
+})();
+</script>
+
+<script>
+/* DROPRAIL theme script: countdown, recently viewed, favorites,
+   variant guard, sticky size sheet, review steps, share, locale. */
+(function () {
+  if (window.__drTheme) return; window.__drTheme = true;
+
+  /* Drop countdown */
+  var tickCountdowns = function () {
+    document.querySelectorAll('[data-drop-countdown]').forEach(function (el) {
+      var end = Date.parse(el.getAttribute('data-drop-date') || '');
+      if (isNaN(end)) return;
+      var diff = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      var set = function (sel, v) { var n = el.querySelector(sel); if (n) n.textContent = pad(v); };
+      set('[data-count-days]', Math.floor(diff / 86400));
+      set('[data-count-hours]', Math.floor(diff % 86400 / 3600));
+      set('[data-count-mins]', Math.floor(diff % 3600 / 60));
+      set('[data-count-secs]', diff % 60);
+    });
+  };
+  tickCountdowns(); setInterval(tickCountdowns, 1000);
+
+  /* Locale selects post to /localization */
+  document.addEventListener('change', function (e) {
+    var sel = e.target.closest && e.target.closest('[data-locale-select]');
+    if (sel && sel.form) sel.form.submit();
+  });
+
+  /* Share */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-share-trigger]');
+    if (!btn) return;
+    var url = new URL(btn.getAttribute('data-share-url') || location.pathname, location.origin).href;
+    var title = btn.getAttribute('data-share-title') || document.title;
+    if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); }
+    else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function () { window.ThemeToast && ThemeToast.show('Link copied'); });
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    var close = e.target.closest('[data-filter-close]');
+    if (!close) return;
+    var panel = close.closest('[data-filter-panel]');
+    if (panel) panel.hidden = true;
+    var toggle = close.closest('[data-filter-popover]') && close.closest('[data-filter-popover]').querySelector('[data-filter-toggle]');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+  });
+
+  /* Touch card state (statiq spec): first tap on the card image reveals
+     the + disc (top-right) and heart (bottom-right) exactly like desktop
+     hover; second tap follows the link. Untouched cards stay clean, a
+     wishlisted heart stays put, and there is no quick-add bar. */
+  document.addEventListener('click', function (e) {
+    if (!window.matchMedia('(hover: none)').matches) return;
+    var mediaLink = e.target.closest && e.target.closest('.dr-card__media > a');
+    document.querySelectorAll('.dr-card--touched').forEach(function (c) {
+      if (!mediaLink || c !== mediaLink.closest('.dr-card')) c.classList.remove('dr-card--touched');
+    });
+    if (!mediaLink) return;
+    var card = mediaLink.closest('.dr-card');
+    if (card && !card.classList.contains('dr-card--touched') &&
+        card.querySelector('.dr-card__quick, .dr-card__wish')) {
+      e.preventDefault();
+      card.classList.add('dr-card--touched');
+    }
+  }, true);
+
+  /* Availability filter: active pill follows ?filter.v.availability= */
+  (function () {
+    var active = new URLSearchParams(location.search).get('filter.v.availability');
+    if (active === null) return;
+    document.querySelectorAll('[data-availability-value]').forEach(function (a) {
+      if (a.getAttribute('data-availability-value') !== active) return;
+      a.classList.add('dr-filter-value--active');
+      var url = new URL(location.href);
+      url.searchParams.delete('filter.v.availability');
+      a.setAttribute('href', url.pathname + url.search);
+    });
+  })();
+
+  /* Recommendation dedupe: a piece already shown on the rail (or in the
+     cart) never repeats in related / cross-sell rows below it. */
+  (function () {
+    var seen = {};
+    document.querySelectorAll('.dr-rail__piece, .dr-cartpage .cart-line__media').forEach(function (a) {
+      var href = a.getAttribute('href'); if (href) seen[href.split('?')[0]] = true;
+    });
+    try {
+      JSON.parse(localStorage.getItem('dr-recently-viewed') || '[]').forEach(function (x) {
+        if (x && x.url) seen[x.url] = true;
+      });
+    } catch (e) {}
+    document.querySelectorAll('.dr-related__grid, .dr-cartpage__cross-grid').forEach(function (grid) {
+      var kept = 0;
+      [...grid.children].forEach(function (card) {
+        if (!card.classList || !card.classList.contains('dr-card')) return;
+        var link = card.querySelector('a[href^="/products/"]');
+        var href = link ? link.getAttribute('href').split('?')[0] : null;
+        if ((href && seen[href]) || kept >= 4) { card.remove(); return; }
+        if (href) seen[href] = true;
+        kept++;
+      });
+      if (!kept) { var sec = grid.closest('[data-section-type], .dr-related, .dr-cartpage__cross'); if (sec) sec.hidden = true; }
+    });
+  })();
+
+  /* Recently viewed: record on PDP, render rows */
+  var RV_KEY = 'dr-recently-viewed';
+  var readRV = function () { try { return JSON.parse(localStorage.getItem(RV_KEY) || '[]'); } catch (e) { return []; } };
+  var pdp = document.querySelector('[data-pdp-section][data-product-id]');
+  if (pdp && location.pathname.indexOf('/products/') === 0) {
+    var titleEl = pdp.querySelector('h1');
+    var imgEl = pdp.querySelector('[data-gallery-main] img');
+    var priceEl = pdp.querySelector('[data-pdp-price]');
+    var entry = {
+      id: pdp.getAttribute('data-product-id'),
+      title: titleEl ? titleEl.textContent.trim() : document.title,
+      url: location.pathname,
+      image: imgEl ? imgEl.src : '',
+      price: priceEl ? priceEl.textContent.trim() : ''
+    };
+    var list = readRV().filter(function (x) { return x.id !== entry.id; });
+    list.unshift(entry);
+    try { localStorage.setItem(RV_KEY, JSON.stringify(list.slice(0, 12))); } catch (e) {}
+  }
+  document.querySelectorAll('[data-recently-viewed]').forEach(function (host) {
+    var currentId = pdp ? pdp.getAttribute('data-product-id') : null;
+    /* Never repeat a piece another section on this page already shows. */
+    var onPage = {};
+    document.querySelectorAll('main .dr-card a[href^="/products/"], main .dr-rail__piece, main .cart-line__media, main .dr-look__piece-title').forEach(function (a) {
+      if (host.contains(a)) return;
+      onPage[a.getAttribute('href').split('?')[0]] = true;
+    });
+    var seenRv = {};
+    var items = readRV().filter(function (x) {
+      if (x.id === currentId || onPage[x.url] || seenRv[x.url]) return false;
+      seenRv[x.url] = true; return true;
+    });
+    var track = host.querySelector('[data-rv-track]');
+    var empty = host.querySelector('[data-rv-empty]');
+    if (!track) return;
+    if (!readRV().length) { host.hidden = true; return; }
+    /* Reuse the server-rendered pool card for each viewed piece so the
+       review row, swatches and quick view match every other card. */
+    var pool = host.querySelector('[data-rv-pool]');
+    items.slice(0, 4).forEach(function (x) {
+      var node = pool ? pool.querySelector('[data-rv-url="' + x.url + '"]') : null;
+      if (node) { track.appendChild(node.querySelector('.dr-card') || node.firstElementChild || node); return; }
+      var card = document.createElement('article');
+      card.className = 'dr-card';
+      card.innerHTML = '<div class="dr-card__media"><a href="' + x.url + '">' +
+        (x.image ? '<img src="' + x.image + '" alt="" loading="lazy">' : '') +
+        '</a></div><div class="dr-card__info"><span class="dr-card__vendor">DROPRAIL</span><a class="dr-card__title" href="' + x.url + '">' +
+        x.title.replace(/</g, '&lt;') + '</a><span class="dr-card__rating"><span class="dr-card__norating">' +
+        (host.getAttribute('data-norating') || '') + '</span></span><span class="dr-card__price"><span>' + x.price + '</span></span></div>';
+      track.appendChild(card);
+    });
+    if (pool) pool.remove();
+    /* No placeholder fill: pieces the shopper never viewed do not belong
+       under "Recently viewed". Hide the rail when nothing real remains. */
+    if (!track.children.length) host.hidden = true;
+  });
+
+  /* Favorites page: filter server-rendered pool by wishlist ids */
+  document.querySelectorAll('[data-favorites]').forEach(function (host) {
+    var grid = host.querySelector('[data-favorites-grid]');
+    var empty = host.querySelector('[data-favorites-empty]');
+    var pool = host.querySelector('[data-favorites-pool]');
+    var ids = [];
+    try { ids = JSON.parse(localStorage.getItem('os_wishlist_v1') || '[]').map(String); } catch (e) {}
+    var found = 0;
+    if (pool && grid) {
+      ids.forEach(function (id) {
+        var node = pool.querySelector('[data-fav-id="' + id + '"]');
+        if (node) { grid.appendChild(node.querySelector('.dr-card') || node.firstElementChild || node); found++; }
+      });
+    }
+    if (!found && empty) empty.hidden = false;
+    var related = host.querySelector('[data-favorites-related]');
+    if (related) {
+      var kept = 0;
+      [...related.querySelectorAll(':scope > .dr-card')].forEach(function (card) {
+        var link = card.querySelector('a[href^="/products/"]');
+        var href = link ? link.getAttribute('href').split('?')[0] : null;
+        var toggle = card.querySelector('[data-wishlist-toggle]');
+        var cardId = toggle ? toggle.getAttribute('data-product-id') : null;
+        var saved = ids.some(function (id) { return id === cardId || (href && href === '/products/' + id); });
+        if (saved || kept >= 4) { card.remove(); return; }
+        kept++;
+      });
+      if (!kept) {
+        var head = related.previousElementSibling;
+        if (head && head.classList.contains('dr-head')) head.hidden = true;
+        related.hidden = true;
+      }
+    }
+  });
+
+  /* Account saved items: guest wishlist lives in localStorage, so render
+     the server pool when the account API has nothing for this visitor. */
+  document.querySelectorAll('[data-account-wishlist]').forEach(function (host) {
+    var grid = host.querySelector('[data-account-wishlist-items]');
+    var pool = host.querySelector('[data-account-wishlist-pool]');
+    var empty = host.querySelector('[data-account-wishlist-empty]');
+    if (!grid || !pool) return;
+    var ids = [];
+    try { ids = JSON.parse(localStorage.getItem('os_wishlist_v1') || '[]').map(String); } catch (e) {}
+    var found = 0;
+    ids.forEach(function (id) {
+      var node = pool.querySelector('[data-fav-id="' + id + '"]');
+      if (node) { grid.appendChild(node.querySelector('.dr-card') || node.firstElementChild || node); found++; }
+    });
+    if (found && empty) {
+      empty.hidden = true;
+      /* The account API resolves after this runs and may unhide the
+         empty state for guests; keep it hidden while cards are shown. */
+      new MutationObserver(function () { if (grid.children.length && !empty.hidden) empty.hidden = true; })
+        .observe(empty, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    pool.remove();
+  });
+
+  /* Variant guard: no size chosen -> red text, never add wrong variant */
+  var pickerComplete = function (root) {
+    var groups = root.querySelectorAll('[data-option-group]');
+    return [...groups].every(function (g) {
+      return g.querySelector('input[type="radio"]:checked') ||
+        g.querySelector('[data-colour-pill][aria-pressed="true"]');
+    });
+  };
+  /* Colour is a toggle pill defaulting to the current variant's colour
+     (black pill + named in the legend); size is the deliberate choice.
+     The hidden radio syncs to the pressed pill so core variant
+     resolution always sees the chosen colour. */
+  var ensureColour = function (root) {
+    root.querySelectorAll('.dr-picker__group--colour').forEach(function (g) {
+      var pressed = g.querySelector('[data-colour-pill][aria-pressed="true"]');
+      var radios = [...g.querySelectorAll('input[type="radio"]:not(:disabled)')];
+      var target = (pressed && radios.find(function (r) { return r.value === pressed.value; })) || radios[0];
+      if (target && !target.checked) {
+        target.checked = true;
+        target.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  };
+  document.addEventListener('click', function (e) {
+    var pill = e.target.closest && e.target.closest('[data-colour-pill]');
+    if (!pill) return;
+    var group = pill.closest('[data-option-group]');
+    if (!group) return;
+    group.querySelectorAll('[data-colour-pill]').forEach(function (p) {
+      p.setAttribute('aria-pressed', p === pill ? 'true' : 'false');
+    });
+    var label = group.querySelector('[data-option-selected]');
+    if (label) label.textContent = '— ' + pill.value;
+    var root = pill.closest('[data-product-root]') || document;
+    ensureColour(root);
+  });
+  var showVariantError = function (root) {
+    var err = root.querySelector('[data-variant-error]');
+    if (err) err.hidden = false;
+    var picker = root.querySelector('[data-variant-picker], variant-picker');
+    if (picker) {
+      var header = document.querySelector('.dr-header');
+      var offset = (header ? header.offsetHeight : 0) + 16;
+      var y = picker.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  };
+  document.addEventListener('change', function (e) {
+    var picker = e.target.closest && e.target.closest('variant-picker');
+    if (!picker) return;
+    var group = e.target.closest('[data-option-group]');
+    var label = group && group.querySelector('[data-option-selected]');
+    if (label && e.target.type === 'radio') label.textContent = '— ' + e.target.value;
+    var root = picker.closest('[data-product-root]') || document;
+    ensureColour(root);
+    if (pickerComplete(root)) {
+      var err = root.querySelector('[data-variant-error]');
+      if (err) err.hidden = true;
+    }
+  }, true);
+  document.addEventListener('submit', function (e) {
+    var form = e.target.closest && e.target.closest('product-form form');
+    if (!form) return;
+    var root = form.closest('[data-product-root]') || document;
+    ensureColour(root);
+    if (root.querySelector('[data-option-group]') && !pickerComplete(root)) {
+      e.preventDefault(); e.stopPropagation();
+      showVariantError(root);
+    }
+  }, true);
+  document.addEventListener('click', function (e) {
+    var buy = e.target.closest && e.target.closest('[data-buy-now]');
+    if (!buy) return;
+    var root = buy.closest('[data-product-root]') || document;
+    ensureColour(root);
+    if (root.querySelector('[data-option-group]') && !pickerComplete(root)) { showVariantError(root); return; }
+    var idInput = root.querySelector('product-form input[name="id"]');
+    if (idInput && window.ThemeCart) {
+      buy.disabled = true;
+      ThemeCart.add(idInput.value, 1, {}, { openDrawer: false })
+        .then(function () { location.href = '/checkout'; })
+        .catch(function () { buy.disabled = false; });
+    }
+  }, true);
+
+  /* Sticky bar: no variant chosen -> sheet on phone, scroll+error on desktop */
+  document.addEventListener('click', function (e) {
+    var add = e.target.closest && e.target.closest('[data-sticky-add]');
+    if (add) {
+      var root = document.querySelector('[data-pdp-section]');
+      if (root) ensureColour(root);
+      if (root && root.querySelector('[data-option-group]') && !pickerComplete(root)) {
+        e.preventDefault(); e.stopPropagation();
+        if (window.innerWidth < 750) {
+          var sheet = document.querySelector('[data-sticky-sheet]');
+          if (sheet && window.ThemeOverlay) { ThemeOverlay.open(sheet.id); return; }
+        }
+        showVariantError(root);
+      }
+      return;
+    }
+    var pick = e.target.closest && e.target.closest('[data-sticky-sheet-open]');
+    if (pick) {
+      var variantId = pick.getAttribute('data-sticky-sheet-open');
+      var title = pick.getAttribute('data-variant-title') || '';
+      var parts = title.split(' / ');
+      document.querySelectorAll('[data-pdp-section] [data-option-group]').forEach(function (group, gi) {
+        var radio = [...group.querySelectorAll('input[type="radio"]')].find(function (r) { return r.value === parts[gi]; });
+        if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
+      });
+      var idInput = document.querySelector('[data-pdp-section] product-form input[name="id"]');
+      if (idInput) idInput.value = variantId;
+      var sheetEl = pick.closest('[data-sticky-sheet]');
+      if (sheetEl && window.ThemeOverlay) ThemeOverlay.close(sheetEl.id);
+      var stickyAdd = document.querySelector('[data-sticky-add]');
+      if (stickyAdd) setTimeout(function () { stickyAdd.click(); }, 60);
+    }
+  }, true);
+
+  /* Review steps (theme owns steps; core owns upload + submit) */
+  document.querySelectorAll('product-reviews').forEach(function (host) {
+    var form = host.querySelector('[data-review-form]');
+    if (!form) return;
+    var steps = [...form.querySelectorAll('[data-review-step]')];
+    var progress = host.querySelector('[data-review-progress]');
+    var show = function (name) {
+      steps.forEach(function (s) { s.hidden = s.getAttribute('data-review-step') !== name; });
+      if (progress) progress.style.width = ({ '1': '25%', '2': '50%', '3': '75%', 'done': '100%' })[name] || '25%';
+    };
+    var valid = function (step, showErr) {
+      var name = step.getAttribute('data-review-step');
+      var ok = true;
+      if (name === '1') ok = Boolean(form.querySelector('input[name="rating"]:checked'));
+      if (name === '2') ok = Boolean((form.querySelector('[data-review-comment]') || {}).value?.trim());
+      if (name === '3') ok = Boolean((form.querySelector('[data-review-name]') || {}).value?.trim());
+      var err = step.querySelector('[data-review-error]');
+      if (err && showErr) err.hidden = ok;
+      if (err && ok) err.hidden = true;
+      return ok;
+    };
+    /* NEXT is disabled (not just guarded) until the step is valid:
+       no rating chosen, no NEXT. */
+    var syncNext = function () {
+      steps.forEach(function (step) {
+        var next = step.querySelector('[data-review-next]');
+        if (next) next.disabled = !valid(step, false);
+      });
+    };
+    form.addEventListener('change', syncNext);
+    form.addEventListener('input', syncNext);
+    form.addEventListener('click', function (e) {
+      var isNext = e.target.closest('[data-review-next]');
+      var isBack = e.target.closest('[data-review-back]');
+      if (!isNext && !isBack) return;
+      var step = steps.find(function (s) { return !s.hidden; });
+      if (!step) return;
+      var name = step.getAttribute('data-review-step');
+      if (isNext) {
+        e.preventDefault();
+        if (valid(step, true)) { show(String(Math.min(3, Number(name) + 1))); syncNext(); }
+      }
+      if (isBack) {
+        e.preventDefault();
+        show(String(Math.max(1, Number(name) - 1)));
+      }
+    }, true);
+    form.addEventListener('submit', function (e) {
+      var step3 = form.querySelector('[data-review-step="3"]');
+      if (step3 && !step3.hidden && !valid(step3, true)) { e.preventDefault(); e.stopPropagation(); return; }
+      setTimeout(function () { show('done'); }, 120);
+    }, true);
+    var toggle = host.querySelector('[data-review-toggle]');
+    if (toggle) toggle.addEventListener('click', function () {
+      show('1'); syncNext();
+      var wrap = host.querySelector('[data-review-form-wrap]');
+      setTimeout(function () { if (wrap) wrap.removeAttribute('hidden'); }, 0);
+    });
+    show('1'); syncNext();
+  });
+
+  /* Track order demo lookup */
+  document.querySelectorAll('[data-track-order]').forEach(function (host) {
+    var form = host.querySelector('[data-track-form]');
+    var result = host.querySelector('[data-track-result]');
+    if (!form || !result) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = (form.querySelector('[data-track-code]') || {}).value || '';
+      code = code.trim();
+      if (!code) return;
+      result.hidden = false;
+      var ph = result.querySelector('[data-track-placeholder]'); if (ph) ph.hidden = true;
+      var st = result.querySelector('[data-track-stages]'); if (st) st.hidden = false;
+      result.querySelector('[data-track-code-out]').textContent = code.toUpperCase();
+      var seed = [...code].reduce(function (a, c) { return a + c.charCodeAt(0); }, 0);
+      var stage = seed % 4;
+      result.querySelectorAll('[data-track-stage]').forEach(function (li, i) {
+        li.classList.toggle('dr-track__stage--done', i <= stage);
+        li.classList.toggle('dr-track__stage--current', i === stage);
+      });
+    });
+  });
+})();
+</script>
+
+{% render 'quick-view-modal' %}
+
+
+<script>
+/* Predictive search: core fetches /search/suggest, which this store answers
+   empty, while /search?q=...&section_id=predictive-search returns the real
+   hits. Fetch that directly, cache per query, and guard the results node so
+   a late empty core response can never overwrite real results (the HOODIE
+   "no results" bug). Empty state only shows after our own check confirms it. */
+(function () {
+  var cache = {};
+  document.addEventListener('input', function (e) {
+    var input = e.target.closest ? e.target.closest('predictive-search input[type="search"]') : null;
+    if (!input) return;
+    var root = input.closest('predictive-search');
+    var results = root && root.querySelector('[data-predictive-results]');
+    if (!results) return;
+    var q = input.value.trim();
+    if (q.length < 2) { results.innerHTML = ''; return; }
+    var apply = function (html) {
+      if (input.value.trim() !== q) return;
+      if (results.innerHTML !== html) results.innerHTML = html;
+    };
+    if (cache[q]) { apply(cache[q]); return; }
+    if (!results._drGuard) {
+      results._drGuard = new MutationObserver(function () {
+        var cur = input.value.trim();
+        if (cache[cur] && !results.querySelector('a[href*="/products/"]') &&
+            cache[cur].indexOf('/products/') !== -1) {
+          results.innerHTML = cache[cur];
+        }
+      });
+      results._drGuard.observe(results, { childList: true });
+    }
+    clearTimeout(input._drPsTimer);
+    input._drPsTimer = setTimeout(function () {
+      fetch('/search?q=' + encodeURIComponent(q) + '&section_id=predictive-search')
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (html) {
+          if (!html) return;
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var fresh = doc.querySelector('.dr-predictive');
+          if (!fresh) return;
+          var link = doc.querySelector('link[href*="predictive-search.css"]');
+          cache[q] = (link ? link.outerHTML : '') + fresh.outerHTML;
+          apply(cache[q]);
+        })
+        .catch(function () {});
+    }, 60);
+  });
+})();
+
+/* Reveal failsafe + idle floaters.
+   - Reveal: core marks below-fold [data-reveal] pending (opacity 0) and
+     reveals on intersection. A full-page capture resizes the viewport
+     without scrolling, which can strand whole sections invisible (white
+     PDP tail). Re-check on resize/scroll and a few timed passes.
+   - Floaters (music + chat) dim after idle so they stop covering content;
+     scroll, hover or focus brings them back. */
+(function () {
+  if (window.__drChrome) return; window.__drChrome = true;
+  var revealInView = function () {
+    document.querySelectorAll('[data-reveal="pending"]').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight + 160 && r.bottom > -160) el.setAttribute('data-reveal', 'visible');
+    });
+  };
+  var ticking = false;
+  var queue = function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () { ticking = false; revealInView(); });
+  };
+  window.addEventListener('resize', queue);
+  window.addEventListener('scroll', queue, { passive: true });
+  [400, 1200, 3000].forEach(function (ms) { setTimeout(revealInView, ms); });
+
+  var floaters = function () { return document.querySelectorAll('.dr-fab, .dr-music'); };
+  var idleTimer = null;
+  var wake = function () {
+    floaters().forEach(function (el) { el.classList.remove('is-dim'); });
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      floaters().forEach(function (el) {
+        if (!el.matches(':hover') && !el.contains(document.activeElement) &&
+            el.getAttribute('data-fab-open') !== 'true' &&
+            !(el.querySelector('[data-music-panel]') && !el.querySelector('[data-music-panel]').hidden)) {
+          el.classList.add('is-dim');
+        }
+      });
+    }, 700);
+  };
+  ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    window.addEventListener(ev, wake, { passive: true });
+  });
+  /* Launchers appear only after the first viewport and leave over the
+     footer, so they never cover copy at rest. */
+  var gateFloaters = function () {
+    document.documentElement.classList.toggle('dr-floaters-on', window.scrollY > window.innerHeight * 0.55);
+  };
+  window.addEventListener('scroll', gateFloaters, { passive: true });
+  window.addEventListener('resize', gateFloaters);
+  gateFloaters();
+  var footerEl = document.querySelector('.dr-footer');
+  if (footerEl && window.IntersectionObserver) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        floaters().forEach(function (el) { el.classList.toggle('is-over-footer', en.isIntersecting); });
+      });
+    }, { rootMargin: '0px 0px -72px 0px' }).observe(footerEl);
+  }
+  /* Footer link columns: open on desktop, closed accordions on phones. */
+  var syncFooterCols = function () {
+    document.querySelectorAll('.dr-footer__col').forEach(function (col) {
+      if (col.tagName === 'DETAILS') col.open = window.innerWidth >= 990;
+    });
+  };
+  window.addEventListener('resize', syncFooterCols);
+  syncFooterCols();
+  document.addEventListener('click', function (e) {
+    var music = e.target.closest && e.target.closest('.dr-music');
+    if (music && e.target === music) {
+      var panel = music.querySelector('[data-music-panel]');
+      if (panel && !panel.hidden) panel.hidden = true;
+    }
+  });
+  document.addEventListener('mouseover', function (e) {
+    if (e.target.closest && e.target.closest('.dr-fab, .dr-music')) wake();
+  });
+  wake();
+
+  /* Newsletter vs cookie banner: never stack both. If the popup auto-opens
+     while consent is undecided, close it and reopen after the decision. */
+  var nlModal = document.querySelector('[data-newsletter-modal]');
+  if (nlModal && window.MutationObserver) {
+    var nlDeferred = false;
+    new MutationObserver(function () {
+      var cookie = document.querySelector('.dr-cookie[data-open="true"]');
+      if (nlModal.getAttribute('data-open') === 'true' && cookie && window.ThemeOverlay) {
+        nlDeferred = true;
+        ThemeOverlay.close(nlModal.id);
+      }
+    }).observe(nlModal, { attributes: true, attributeFilter: ['data-open'] });
+    document.addEventListener('click', function (e) {
+      if (nlDeferred && e.target.closest && e.target.closest('[data-cookie-action]')) {
+        nlDeferred = false;
+        setTimeout(function () {
+          if (window.ThemeOverlay && !document.querySelector('[data-overlay][data-open="true"]')) {
+            ThemeOverlay.open(nlModal.id);
+          }
+        }, 900);
+      }
+    });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Music player",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Drop radio"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Music player"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "track",
+      "name": "Track",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "text",
+          "id": "artist",
+          "label": "Artist"
+        },
+        {
+          "type": "url",
+          "id": "audio_url",
+          "label": "Audio URL"
+        },
+        {
+          "type": "text",
+          "id": "duration",
+          "label": "Duration"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Music player",
+      "blocks": [
+        {
+          "type": "track",
+          "settings": {
+            "title": "Rail Yard Intro",
+            "artist": "DROPRAIL FM",
+            "duration": "0:42"
+          }
+        },
+        {
+          "type": "track",
+          "settings": {
+            "title": "Night Freight",
+            "artist": "DROPRAIL FM",
+            "duration": "1:08"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

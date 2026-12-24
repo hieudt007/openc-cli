@@ -33,7 +33,7 @@ const TILE = 1800;
 
 // A bordered box inside a bordered box. Form controls and buttons are not boxes.
 const boxInBox = () => {
-  const controls = "button,input,select,textarea,option,label,ui-select,ui-select *,a[class*=btn],[role=button]";
+  const controls = "button,input,select,textarea,option,label,ui-select,ui-select *,quantity-input,quantity-input *,a[class*=btn],[role=button]";
   const shown = (el) => { const r = el.getBoundingClientRect(); return r.width > 48 && r.height > 32 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
   const boxed = (el) => {
     const s = getComputedStyle(el);
@@ -61,6 +61,16 @@ const flattenMedia = async () => {
 };
 
 async function save(page, name, pageName, fullPage) {
+  // Let scroll-gated chrome (sticky bar, floaters) settle back to its
+  // top-of-page state before the shot; a mid-transition bar reads as a
+  // duplicate add-to-cart floating over the PDP.
+  if (fullPage) {
+    await page.evaluate(() => { scrollTo({ top: 0, behavior: "instant" }); window.dispatchEvent(new Event("scroll")); }).catch(() => {});
+    // A sticky add bar that only shows past the buy box must be gone at the
+    // top; wait for it to actually hide instead of guessing a delay.
+    await page.waitForFunction(() => !document.querySelector('[data-sticky-cart][data-visible="true"]'), { timeout: 3000 }).catch(() => {});
+    await wait(500);
+  }
   for (const pair of await page.evaluate(boxInBox)) nested.push({ shot: name, page: pageName, pair });
   if (maskMedia) {
     await page.evaluate(flattenMedia); // the next state reloads the page, so nothing to undo
@@ -68,10 +78,16 @@ async function save(page, name, pageName, fullPage) {
   }
   const buf = await page.screenshot({ fullPage });
   const { width, height } = await sharp(buf).metadata();
-  const parts = Math.ceil(height / TILE);
+  // A page a few px over a tile boundary would leave a thin strip shot
+  // (footer-black sliver judged as a broken capture); fold a short tail
+  // into the previous tile instead.
+  let parts = Math.ceil(height / TILE);
+  if (parts > 1 && height - (parts - 1) * TILE < 420) parts -= 1;
   for (let i = 0; i < parts; i++) {
     const file = parts > 1 ? `${name}-${i + 1}of${parts}.png` : `${name}.png`;
-    const tile = await sharp(buf).extract({ left: 0, top: i * TILE, width, height: Math.min(TILE, height - i * TILE) }).png().toBuffer();
+    const top = i * TILE;
+    const tileH = i === parts - 1 ? height - top : TILE;
+    const tile = await sharp(buf).extract({ left: 0, top, width, height: tileH }).png().toBuffer();
     writeFileSync(join(out, file), tile);
     shots.push({ file, page: pageName, sha256: createHash("sha256").update(tile).digest("hex") });
   }
@@ -125,14 +141,14 @@ const states = [
   { name: "chat", from: "home", data: "empty", on: BOTH, needs: "[data-chat-drawer]", steps: [click("[data-fab-toggle]?"), click("[data-chat-toggle]"), pause(3000)] },
   { name: "filters", from: "collection", data: "empty", on: BOTH, steps: [click('[data-drawer-open^="ListingFilters"], .filter-popover [data-filter-toggle]')] },
   // phones sort from inside the filter drawer
-  { name: "sort", from: "collection", data: "empty", on: DESKTOP, needs: ".a-list__sortbtn", steps: [click("[data-filter-toggle]")] },
-  { name: "quick-view", from: "collection", data: "empty", on: DESKTOP, needs: "[data-quick-view-trigger]", steps: [hover("[data-product-card]"), click("[data-quick-view-trigger]")] },
+  { name: "sort", from: "collection", data: "empty", on: DESKTOP, needs: "[data-sort-select]", steps: [click(".dr-sort ui-select > button, [data-sort-select]")] },
+  { name: "quick-view", from: "collection", data: "empty", on: DESKTOP, needs: "[data-quick-view-trigger]", steps: [hover("[data-product-card]"), hover("[data-quick-view-trigger]"), click("[data-quick-view-trigger]")] },
   { name: "card-hover", from: "collection", data: "empty", on: DESKTOP, steps: [hover("[data-product-card]")] },
   { name: "rail-hover", from: "product", data: "empty", on: DESKTOP, needs: "ui-slider", steps: [hover("ui-slider [data-slider-track]")] },
   { name: "size-select", from: "product", data: "empty", on: DESKTOP, needs: ".a-pdp", steps: [click(".a-pdp ui-select .ui-select__trigger")] },
   { name: "size-sheet", from: "product", data: "empty", on: MOBILE, needs: ".a-pdp", steps: [click(".a-pdp__sizetrigger")] },
-  { name: "size-missing", from: "product", data: "empty", on: DESKTOP, needs: ".a-pdp", steps: [click('form[action="/cart/add"] [type="submit"]')] },
-  { name: "size-guide", from: "product", data: "empty", on: BOTH, needs: ".a-pdp__popup-link", steps: [click(".a-pdp__popup-link button")] },
+  { name: "size-missing", from: "product", data: "empty", on: BOTH, needs: "[data-variant-error]", steps: [click('.dr-pdp__add, form[action="/cart/add"] [type="submit"]')] },
+  { name: "size-guide", from: "product", data: "empty", on: BOTH, needs: '[data-modal-open^="SizeGuide"], .a-pdp__popup-link', steps: [click('[data-modal-open^="SizeGuide"], .a-pdp__popup-link button')] },
   { name: "promo-popup", from: "product", data: "empty", on: BOTH, needs: ".a-pdp__promo", steps: [click(".a-pdp__promo button")] },
   { name: "policy-popup", from: "product", data: "empty", on: BOTH, needs: ".a-pdp__policy", steps: [click(".a-pdp__policy")] },
   // on touch screens the gallery has no zoom button; tapping the image opens it
@@ -178,6 +194,9 @@ async function run(page, step) {
   const optional = raw.endsWith("?"); // a step that only some layouts need
   const selector = optional ? raw.slice(0, -1) : raw;
   let element = await visibleElement(page, selector);
+  // A hover target may only become visible once hovered (card quick-view
+  // disc): hovering the hidden element is what reveals it, so take it as-is.
+  if (!element && action === "hover") element = await page.$(selector);
   if (!element && await page.$(selector)) element = await revealByScrolling(page, selector);
   if (!element) { if (optional) return; throw new Error(`no visible ${raw}`); }
   // Fixed controls are already in the viewport; scrollIntoView on one can
@@ -218,12 +237,48 @@ async function fill(page) {
   if (other) await open(page, other);
 }
 
+// Returning-visitor prep: a splash/enter gate, cookie banner or timed
+// newsletter must not swallow the click that opens the state being shot
+// (droprail: every home overlay shot came out as the hero because the
+// enter screen ate the first click). Dismiss like a shopper would —
+// click the gate's own dismiss/accept controls — except on the states
+// that exist to show those surfaces.
+async function prep(page, state) {
+  if (state.name === "first-visit") return;
+  const hadGate = await page.evaluate(() => {
+    const gate = document.querySelector("[data-enter-dismiss]");
+    if (gate) gate.click();
+    return Boolean(gate);
+  }).catch(() => false);
+  if (hadGate) await wait(800); // enter-screen leave transition
+  const hadCookie = await page.evaluate(() => {
+    const accept = document.querySelector('[data-cookie-action="accept"]');
+    if (accept && accept.offsetParent) accept.click();
+    return Boolean(accept);
+  }).catch(() => false);
+  if (hadCookie) await wait(300);
+  await page.evaluate(() => {
+    document.querySelectorAll("cookie-consent").forEach((e) => e.remove());
+  }).catch(() => {});
+  if (state.name !== "newsletter-popup") {
+    await page.evaluate(() => document.querySelectorAll("[data-newsletter-modal]").forEach((e) => e.remove())).catch(() => {});
+  }
+}
+
 for (const [vp, width, height, mobile] of [["desktop", 1440, 900, false], ["mobile", 390, 844, true]]) {
   const wanted = states.filter((s) => s.on.includes(vp) && paths[s.from] && (!only || s.from === only));
   for (const data of ["empty", "filled"]) {
     const context = await browser.createBrowserContext();
     const page = await context.newPage();
     await page.setViewport({ width, height, isMobile: mobile, hasTouch: mobile });
+    // Headless Chrome reports (hover: none); a desktop judge must see the
+    // hover-capable rendering (card quick-view/heart stay hidden until
+    // hover), and a phone must see the touch rendering.
+    // puppeteer-core's emulateMediaFeatures rejects hover/pointer; CDP accepts them.
+    const cdp = await page.createCDPSession().catch(() => null);
+    await cdp?.send("Emulation.setEmulatedMedia", { features: mobile
+      ? [{ name: "hover", value: "none" }, { name: "pointer", value: "coarse" }]
+      : [{ name: "hover", value: "hover" }, { name: "pointer", value: "fine" }] }).catch(() => {});
     if (data === "filled") await fill(page);
     for (const state of wanted.filter((s) => s.data === data)) {
       // empty states must not inherit what an earlier state left behind
@@ -231,9 +286,7 @@ for (const [vp, width, height, mobile] of [["desktop", 1440, 900, false], ["mobi
       try {
         await open(page, state.path || paths[state.from]);
         if (state.needs && !(await page.$(state.needs))) { skipped.push({ state: state.name, viewport: vp, page: state.from, absent: true, reason: `theme has no ${state.needs}` }); continue; }
-        if (!state.keepCookie) await page.evaluate(() => document.querySelectorAll("cookie-consent").forEach((e) => e.remove()));
-        // the timed newsletter popup must not cover whatever a slower state is opening
-        if (!state.keepCookie && state.name !== "newsletter-popup") await page.evaluate(() => document.querySelectorAll("[data-newsletter-modal]").forEach((e) => e.remove()));
+        await prep(page, state);
         if (state.full) {
           await page.evaluate(async () => {
             // "instant": a theme with smooth scrolling would otherwise never get down the page.

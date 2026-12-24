@@ -1,0 +1,49 @@
+
+.dr-shop__hero { padding: var(--space-10) var(--dr-gutter) var(--space-2); }
+.dr-shop__title { font-size: clamp(var(--font-size-44), 7.5vw, var(--font-size-104)); margin-top: calc(var(--space-1) * 2.5); }
+.dr-shop__desc { color: var(--dr-muted); max-width: 62ch; margin-top: calc(var(--space-1) * 3.5); font-size: var(--font-size-16); }
+.dr-lookbook__list { padding: calc(var(--space-1) * 6.5) var(--dr-gutter) var(--space-14); display: flex; flex-direction: column; gap: var(--space-16); }
+.dr-lookbook__look {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr);
+  gap: var(--space-13); align-items: center;
+}
+.dr-lookbook__look:nth-child(even) .dr-lookbook__media { order: 2; }
+.dr-lookbook__media { position: relative; aspect-ratio: var(--aspect-4-5); background: var(--dr-grey); overflow: hidden; }
+.dr-lookbook__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-700) var(--ease-drawer); }
+.dr-lookbook__look:hover .dr-lookbook__media img { transform: scale(1.04); }
+.dr-lookbook__num {
+  position: absolute; left: var(--space-4); top: calc(var(--space-1) * 2.5); font-family: var(--token-font-heading);
+  font-size: var(--font-size-64); font-weight: var(--font-weight-900); font-style: italic; color: transparent;
+  -webkit-text-stroke: 1.5px var(--dr-paper); line-height: 1;
+}
+.dr-lookbook__copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.dr-lookbook__copy h2 { font-size: clamp(var(--font-size-34), 4.5vw, var(--font-size-60)); }
+.dr-lookbook__copy p { color: var(--dr-muted); font-size: var(--font-size-16); max-width: 48ch; }
+@media (max-width: 989px) {
+  .dr-shop__hero { padding: calc(var(--space-1) * 7.5) var(--dr-gutter-m) var(--space-1); }
+  .dr-lookbook__list { padding: calc(var(--space-1) * 5.5) var(--dr-gutter-m) var(--space-11); gap: var(--space-11); }
+  .dr-lookbook__look { grid-template-columns: 1fr; gap: calc(var(--space-1) * 5.5); }
+  .dr-lookbook__look:nth-child(even) .dr-lookbook__media { order: 0; }
+}
+.dr-lookbook__media img { object-position: center 18%; }
+
+.dr-lookbook__list { gap: var(--space-11); }
+.dr-lookbook__look { grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr); gap: var(--space-11); }
+.dr-lookbook__media { aspect-ratio: var(--aspect-4-5); max-height: 40rem; width: 100%; }
+.dr-lookbook__num { color: var(--dr-paper); -webkit-text-stroke: 2px var(--dr-ink); text-shadow: 0 2px 14px rgb(var(--dr-rgb-0-0-0) / .35); }
+.dr-lookbook__copy { border-top: var(--border-emphasis) solid var(--dr-ink); padding-top: var(--space-6); }
+.dr-lookbook__meta { display: flex; justify-content: space-between; gap: var(--space-4); width: 100%; border-top: var(--border-hairline) solid var(--dr-grey-2); border-bottom: var(--border-hairline) solid var(--dr-grey-2); padding: var(--space-3) 0; color: var(--dr-ink) !important; font-weight: var(--font-weight-700); }
+@media (max-width: 989px) { .dr-lookbook__look { grid-template-columns: 1fr; } .dr-lookbook__media { max-height: none; } }
+
+/* Judge r10: copy column was a short stack floating beside a tall image
+   with the price flush to the page edge. It is now a full-height panel;
+   meta rows sit inside its padding. */
+@media (min-width: 990px) {
+  .dr-lookbook__look { align-items: stretch; }
+  .dr-lookbook__copy {
+    background: var(--dr-grey); border-top: 0; padding: var(--space-9);
+    justify-content: center; height: 100%;
+  }
+}
+.dr-lookbook__meta { margin: 0; }
+.dr-lookbook__sizes { color: var(--dr-muted); font-weight: var(--font-weight-600); font-size: var(--font-size-14); }

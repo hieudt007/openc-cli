@@ -1,0 +1,24 @@
+
+.dr-film__stage { position: relative; margin: var(--space-1) var(--dr-gutter) var(--space-11); aspect-ratio: var(--aspect-16-9); background: var(--dr-ink); overflow: hidden; }
+.dr-film__stage video, .dr-film__stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dr-film__play {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 5.25rem; height: 5.25rem; border-radius: 9999px; background: rgb(var(--dr-rgb-255-255-255) / .94);
+  border: var(--border-hairline) solid var(--dr-ink); display: inline-flex; align-items: center; justify-content: center;
+  transition: transform var(--duration-250) var(--ease-drawer), background var(--duration-200), opacity var(--duration-300);
+}
+.dr-film__play:hover { transform: translate(-50%, -50%) scale(1.07); background: var(--dr-red); color: var(--dr-paper); border-color: var(--dr-red); }
+.dr-film__play svg { width: 1.875rem; height: 1.875rem; }
+.dr-film__caption {
+  position: absolute; left: calc(var(--space-1) * 4.5); bottom: var(--space-4); color: var(--dr-paper); font-size: var(--font-size-11); font-weight: var(--font-weight-800);
+  letter-spacing: var(--tracking-p18em); text-transform: uppercase; background: var(--dr-ink);
+  padding: calc(var(--space-1) * 1.75) var(--space-3);
+}
+@media (max-width: 749px) {
+  .dr-film__stage { margin: var(--space-1) var(--dr-gutter-m) calc(var(--space-1) * 8.5); aspect-ratio: var(--aspect-4-5); }
+  .dr-film__play { width: 4.25rem; height: 4.25rem; }
+}
+
+.dr-film__fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); color: var(--dr-paper); background: radial-gradient(120% 120% at 20% 10%, var(--dr-c-333) 0%, var(--dr-ink) 60%); text-transform: uppercase; letter-spacing: var(--tracking-p14em); font-size: var(--font-size-12); font-weight: var(--font-weight-800); }
+.dr-film__fallback .dr-logo { font-size: clamp(var(--font-size-40), 8vw, var(--font-size-96)); letter-spacing: var(--tracking-np04em); }
+.dr-film__stage video, .dr-film__stage img { object-position: center 18%; }

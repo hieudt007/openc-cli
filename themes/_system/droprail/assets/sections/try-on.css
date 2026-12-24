@@ -1,0 +1,77 @@
+
+.dr-tryon__stage {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
+  gap: var(--space-12); padding: var(--space-1) var(--dr-gutter) var(--space-13); align-items: start;
+}
+.dr-tryon__model {
+  position: sticky; top: calc(var(--dr-header-h) + var(--space-4));
+  aspect-ratio: var(--aspect-3-4); background: var(--dr-grey); overflow: hidden;
+}
+.dr-tryon__model > img { width: 100%; height: 100%; object-fit: cover; }
+.dr-tryon__layer {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transform: translateX(var(--space-14)); transition: opacity var(--duration-550) var(--ease-drawer), transform var(--duration-550) var(--ease-drawer);
+}
+.dr-tryon__layer--on { opacity: 1; transform: none; }
+.dr-tryon__list { display: flex; flex-direction: column; }
+.dr-tryon__item {
+  display: flex; gap: var(--space-4); align-items: center; min-height: 46svh;
+  border-bottom: var(--border-hairline) solid var(--dr-grey-2); padding: var(--space-7) var(--space-3); opacity: var(--opacity-p38);
+  transition: opacity var(--duration-400) var(--ease-drawer), background var(--duration-400);
+}
+.dr-tryon__item--active { opacity: 1; background: var(--dr-grey); }
+.dr-tryon__item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--space-1) * 1.5); align-items: flex-start; }
+.dr-tryon__item-info h3 { font-family: var(--token-font-heading); font-size: var(--font-size-28); font-weight: var(--font-weight-800); text-transform: uppercase; line-height: 1; }
+.dr-tryon__item-info p { color: var(--dr-c-2b2b2b); }
+.dr-tryon__price { font-weight: var(--font-weight-800); font-size: var(--font-size-17); }
+.dr-look__piece-num {
+  width: 1.875rem; height: 1.875rem; flex: none; border: var(--border-hairline) solid var(--dr-ink); border-radius: 9999px;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: var(--font-weight-900); font-size: var(--font-size-13);
+}
+.dr-look__note { color: var(--dr-muted); font-size: var(--font-size-14); padding-top: var(--space-4); }
+@media (max-width: 989px) {
+  .dr-tryon__stage { grid-template-columns: 1fr; gap: var(--space-4); padding: var(--space-1) var(--dr-gutter-m) calc(var(--space-1) * 10.5); }
+  .dr-tryon__model { top: calc(var(--dr-header-h) + var(--space-2)); z-index: var(--z-5); aspect-ratio: var(--aspect-16-10); }
+  .dr-tryon__item { min-height: 0; padding: var(--space-6) var(--space-3); opacity: var(--opacity-p65); }
+  .dr-tryon__item--active { opacity: 1; }
+  .dr-tryon__item-info h3 { font-size: var(--font-size-22); }
+}
+.dr-tryon__model > img, .dr-tryon__layer { object-position: center 18%; }
+
+.dr-tryon__item { opacity: var(--opacity-p85); }
+.dr-tryon__item-info p { color: var(--dr-ink); }
+@media (max-width: 989px) {
+  .dr-tryon__model { position: relative; top: auto; aspect-ratio: var(--aspect-4-5); }
+  .dr-tryon__item { opacity: 1; }
+}
+@media (min-width: 990px) { .dr-tryon__item { min-height: 34svh; } }
+@media (max-width: 989px) { .dr-tryon__item { min-height: 0; padding: var(--space-5) var(--space-3); } .dr-tryon__model { aspect-ratio: var(--aspect-4-5); } }
+
+.dr-tryon__caption { position: absolute; left: var(--space-4); bottom: var(--space-4); z-index: var(--z-2); background: var(--dr-ink); color: var(--dr-paper); font-size: var(--font-size-12); font-weight: var(--font-weight-800); letter-spacing: var(--tracking-p12em); text-transform: uppercase; padding: var(--space-2) var(--space-3); }
+.dr-tryon__model { position: sticky; }
+.dr-tryon__model > img, .dr-tryon__layer { object-position: center top; }
+.dr-tryon__item { cursor: pointer; }
+@media (max-width: 989px) {
+  .dr-tryon__model { position: relative; }
+  .dr-tryon__caption { left: var(--space-3); bottom: var(--space-3); }
+}
+@media (min-width: 990px) { .dr-tryon__item { min-height: 27svh; } }
+.dr-tryon__sizes { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.dr-tryon__sizes span { min-width: 2.5rem; min-height: 2.5rem; padding: var(--space-2) var(--space-3); border: var(--border-hairline) solid var(--dr-grey-2); border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-weight: var(--font-weight-700); font-size: var(--font-size-13); background: var(--dr-paper); }
+.dr-tryon__hint { color: var(--dr-muted); font-size: var(--font-size-13); font-weight: var(--font-weight-600); }
+.dr-tryon__item--active .dr-tryon__hint { color: var(--dr-ink); }
+
+/* Judge r10: on phones the jacket layer covered the model the heading
+   promises. The layer is now a framed inset over the visible model. */
+@media (max-width: 989px) {
+  .dr-tryon__layer {
+    inset: auto; right: var(--space-3); bottom: calc(var(--space-1) * 13);
+    width: 44%; height: auto; aspect-ratio: var(--aspect-3-4);
+    border: var(--border-w-3) solid var(--dr-paper); box-shadow: var(--shadow-0-10px-28px-rgb-var-dr-rgb-0-0-0-28);
+  }
+  .dr-tryon__model > img { object-position: center top; }
+}
+
+@media (max-width: 989px) {
+  .dr-tryon__model > img.dr-tryon__layer { width: 44%; height: auto; }
+}

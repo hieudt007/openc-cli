@@ -1,0 +1,84 @@
+{% comment %}
+  DROPRAIL new section: drop-countdown (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/drop-countdown.css' | asset_url | stylesheet_tag }}
+<div class="dr-countdown" data-reveal>
+  <div class="dr-countdown__copy">
+    {%- if section.settings.eyebrow -%}<p class="dr-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    <h2 class="dr-h dr-countdown__title">{{ section.settings.heading }}</h2>
+    {%- if section.settings.subheading -%}<p class="dr-countdown__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+    <storefront-form>
+      <form class="dr-countdown__form" action="/contact" method="post" data-success-msg="{{ 'You are on the list. Watch your inbox.' | t }}">
+        <input type="hidden" name="form_type" value="newsletter">
+        <label class="dr-visually-hidden" for="CountdownEmail-{{ section.id }}">{{ 'Email address' | t }}</label>
+        <input id="CountdownEmail-{{ section.id }}" class="dr-input" type="email" name="email" required placeholder="{{ 'Enter your email' | t }}">
+        <button type="submit" class="dr-btn dr-btn--solid">{{ section.settings.button_label | default: 'Notify me' }}</button>
+        <p class="dr-form-status" data-form-status role="status"></p>
+      </form>
+    </storefront-form>
+    {%- if section.settings.line_sheet_label and section.settings.line_sheet_link != blank -%}
+      <a class="dr-link" href="{{ section.settings.line_sheet_link }}">{{ section.settings.line_sheet_label }}</a>
+    {%- endif -%}
+  </div>
+  <div class="dr-countdown__timer" data-drop-countdown data-drop-date="{{ section.settings.drop_date }}">
+    <span><strong data-count-days>00</strong><small>{{ 'Days' | t }}</small></span>
+    <span><strong data-count-hours>00</strong><small>{{ 'Hours' | t }}</small></span>
+    <span><strong data-count-mins>00</strong><small>{{ 'Minutes' | t }}</small></span>
+    <span><strong data-count-secs>00</strong><small>{{ 'Seconds' | t }}</small></span>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Drop countdown",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Next drop"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Drop 07 \u2014 Rail Yard"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Join the list for early access and the full line sheet before doors open."
+    },
+    {
+      "type": "text",
+      "id": "drop_date",
+      "label": "Drop date (ISO)",
+      "default": "2027-01-15T10:00:00+07:00"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Notify me"
+    },
+    {
+      "type": "text",
+      "id": "line_sheet_label",
+      "label": "Line sheet label",
+      "default": "View the line sheet"
+    },
+    {
+      "type": "url",
+      "id": "line_sheet_link",
+      "label": "Line sheet link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drop countdown"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,84 @@
+{% comment %}
+  DROPRAIL new section: enter-screen (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/enter-screen.css' | asset_url | stylesheet_tag }}
+<div class="dr-enter" data-enter-screen role="dialog" aria-modal="true" aria-label="{{ section.settings.heading | default: shop.name }}">
+  {%- if section.settings.image -%}
+    <img class="dr-enter__bg" src="{{ section.settings.image | image_url: width: 2000 }}" alt="" width="2000" height="1250">
+  {%- endif -%}
+  <div class="dr-enter__inner">
+    {%- if section.settings.eyebrow -%}<p class="dr-eyebrow dr-enter__eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    <span class="dr-logo dr-enter__logo">{{ section.settings.heading | default: shop.name }}<sup>®</sup></span>
+    {%- if section.settings.subheading -%}<p class="dr-enter__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+    <button type="button" class="dr-btn dr-btn--light dr-enter__btn" data-enter-dismiss>
+      {{ section.settings.button_label | default: 'Enter the drop' }} {% render 'icon', name: 'arrow-up' %}
+    </button>
+    <span class="dr-enter__hint">{{ 'Swipe up or tap to enter' | t }}</span>
+    <span class="dr-enter__meta"><span>{{ '12 pieces' | t }}</span><span>{{ 'Numbered run' | t }}</span><span>{{ 'No restocks' | t }}</span></span>
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.currentScript.previousElementSibling;
+  if (!el || sessionStorage.getItem('dr-entered')) { if (el) el.remove(); return; }
+  document.documentElement.classList.add('overflow-hidden');
+  var done = function () {
+    sessionStorage.setItem('dr-entered', '1');
+    el.classList.add('dr-enter--leaving');
+    document.documentElement.classList.remove('overflow-hidden');
+    setTimeout(function () { el.remove(); }, 650);
+  };
+  el.querySelector('[data-enter-dismiss]').addEventListener('click', done);
+  el.addEventListener('click', done);
+  var startY = null;
+  el.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchmove', function (e) {
+    if (startY !== null && startY - e.touches[0].clientY > 70) done();
+  }, { passive: true });
+  el.addEventListener('wheel', function (e) { if (e.deltaY > 24) done(); }, { passive: true });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === 'Escape') done(); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Enter screen",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "New drop live"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Logo text",
+      "default": "DROPRAIL"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Streetwear drops. No restocks — gone means gone."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Enter the drop"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Enter screen"
+    }
+  ]
+}
+{% endschema %}

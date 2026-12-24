@@ -1,0 +1,147 @@
+{% comment %}
+  DROPRAIL new section: reviews-row (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/reviews-row.css' | asset_url | stylesheet_tag }}
+<div class="dr-revrow" data-reveal>
+  <div class="dr-head">
+    <div>
+      {%- if section.settings.eyebrow -%}<span class="dr-eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2 class="dr-h">{{ section.settings.heading }}</h2>
+    </div>
+    <span class="dr-revrow__avg">
+      <span class="dr-stars">
+        {%- for i in (1..5) -%}{% render 'icon', name: 'star' %}{%- endfor -%}
+      </span>
+      {{ section.settings.average_label }}
+    </span>
+  </div>
+  <div class="dr-revrow__track" data-revrow-track>
+    {%- for block in section.blocks -%}
+      <article class="dr-revrow__card" {{ block.shopify_attributes }}>
+        <span class="dr-stars">
+          {%- assign stars = block.settings.rating | default: 5 -%}
+          {%- for i in (1..5) -%}
+            {%- if i <= stars -%}{% render 'icon', name: 'star' %}{%- else -%}<span class="dr-star-off">{% render 'icon', name: 'star' %}</span>{%- endif -%}
+          {%- endfor -%}
+        </span>
+        <p class="dr-revrow__quote">“{{ block.settings.quote }}”</p>
+        <p class="dr-revrow__meta">
+          <strong>{{ block.settings.author }}</strong>
+          {%- if block.settings.detail %}<span>{{ block.settings.detail }}</span>{% endif -%}
+        </p>
+      </article>
+    {%- endfor -%}
+  </div>
+  <div class="dr-revrow__progress" aria-hidden="true"><span data-revrow-progress></span></div>
+</div>
+<script>
+(function () {
+  var track = document.currentScript.previousElementSibling.querySelector('[data-revrow-track]');
+  var bar = document.currentScript.previousElementSibling.querySelector('[data-revrow-progress]');
+  if (!track || !bar) return;
+  var sync = function () {
+    var max = track.scrollWidth - track.clientWidth;
+    var ratio = max > 0 ? track.clientWidth / track.scrollWidth : 1;
+    bar.style.width = Math.max(12, ratio * 100) + '%';
+    bar.style.transform = 'translateX(' + (max > 0 ? (track.scrollLeft / max) * (100 / ratio - 100) : 0) + '%)';
+  };
+  track.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Reviews row",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Word on the street"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Worn loud"
+    },
+    {
+      "type": "text",
+      "id": "average_label",
+      "label": "Average label",
+      "default": "4.8 from verified Drop 07 buyers"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "number",
+          "id": "rating",
+          "label": "Rating",
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author"
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "Detail"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Reviews row",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Heavyweight hoodie, zero shrink. The rail print goes hard.",
+            "author": "Minh T.",
+            "detail": "Verified buyer"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Copped at drop, sold out in nine minutes. Worth every second.",
+            "author": "Sara K.",
+            "detail": "Verified buyer"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Cargo fit is perfect — baggy without drowning you.",
+            "author": "Dev P.",
+            "detail": "Verified buyer"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Jacket turns heads everywhere. Quality is real.",
+            "author": "Linh N.",
+            "detail": "Verified buyer"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

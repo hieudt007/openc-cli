@@ -1,0 +1,75 @@
+{% comment %}
+  DROPRAIL new section: favorites (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/favorites.css' | asset_url | stylesheet_tag }}
+<div class="dr-favorites" data-reveal data-favorites>
+  <div class="dr-shop__hero">
+    <span class="dr-eyebrow">{{ section.settings.eyebrow | default: 'Saved for the drop' }}</span>
+    <h1 class="dr-h dr-shop__title">{{ section.settings.heading | default: 'Favorites' }}</h1>
+    {%- if section.settings.subheading -%}<p class="dr-shop__desc">{{ section.settings.subheading }}</p>{%- endif -%}
+  </div>
+  <div class="dr-favorites__grid" data-favorites-grid></div>
+  <div hidden data-favorites-pool>
+    {%- for product in collections.all.products limit: 48 -%}
+      <div data-fav-id="{{ product.id }}">{% render 'product-card', product: product, show_quick_view: true, show_quick_add: false %}</div>
+    {%- endfor -%}
+  </div>
+  <div class="dr-empty" data-favorites-empty hidden>
+    <span class="dr-logo" style="font-size:46px">{{ shop.name }}<sup>®</sup></span>
+    <h2 class="dr-h">{{ 'No saved products yet.' | t }}</h2>
+    <p>{{ 'Tap the heart on any piece below and it will wait for you here.' | t }}</p>
+    <a class="dr-btn dr-btn--solid" href="{{ routes.all_products_collection_url }}">{{ 'Shop the drop' | t }}</a>
+  </div>
+  {%- if section.settings.collection -%}
+    {%- liquid
+        assign fav_collection = section.settings.collection
+        if fav_collection.title == blank
+          assign fav_collection = collections[fav_collection] | default: collections.all
+        endif
+        -%}
+    <div class="dr-head">
+      <div><h2 class="dr-h">{{ 'You may also like' | t }}</h2></div>
+    </div>
+    <div class="dr-favorites__grid" data-favorites-related>
+      {%- for product in fav_collection.products limit: 8 -%}
+        {% render 'product-card', product: product, show_quick_view: true, show_quick_add: false %}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Favorites",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Saved for the drop"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Favorites"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Suggested collection"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Favorites"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,201 @@
+{% comment %}
+  DROPRAIL new section: shop-the-look (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/shop-the-look.css' | asset_url | stylesheet_tag }}
+<div class="dr-look" data-reveal data-shop-the-look>
+  <div class="dr-head">
+    <div>
+      {%- if section.settings.eyebrow -%}<span class="dr-eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2 class="dr-h">{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading -%}<p class="dr-head__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+    </div>
+    <button type="button" class="dr-btn dr-btn--solid" data-look-add-all>{{ section.settings.button_label | default: 'Add the outfit' }}</button>
+  </div>
+  <div class="dr-look__grid">
+    <div class="dr-look__stage">
+      {%- if section.settings.image -%}
+        <img src="{{ section.settings.image | image_url: width: 1400 }}" alt="{{ section.settings.heading | escape }}" loading="lazy" width="1400" height="1750">
+      {%- endif -%}
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign look_product = block.settings.product
+          if look_product.title == blank
+            assign look_product = all_products[look_product]
+          endif
+          -%}
+        <button type="button" class="dr-look__hotspot" data-look-hotspot="{{ forloop.index }}"
+          style="left: {{ block.settings.hotspot_x | default: 50 }}%; top: {{ block.settings.hotspot_y | default: 50 }}%"
+          aria-label="{{ look_product.title | default: block.settings.title | escape }}" {{ block.shopify_attributes }}>
+          <span>{{ forloop.index }}</span>
+        </button>
+      {%- endfor -%}
+    </div>
+    <div class="dr-look__pieces">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign look_product = block.settings.product
+          if look_product.title == blank
+            assign look_product = all_products[look_product]
+          endif
+          -%}
+        <article class="dr-look__piece" data-look-piece="{{ forloop.index }}" {{ block.shopify_attributes }}>
+          <span class="dr-look__piece-num">{{ forloop.index }}</span>
+          {%- if look_product.featured_image -%}
+            <a class="dr-look__piece-media" href="{{ look_product.url }}"><img src="{{ look_product.featured_image | image_url: width: 400 }}" alt="{{ look_product.title | escape }}" loading="lazy" width="400" height="533"></a>
+          {%- endif -%}
+          <div class="dr-look__piece-info">
+            <a class="dr-look__piece-title" href="{{ look_product.url }}">{{ look_product.title | default: block.settings.title }}</a>
+            {%- if look_product.price -%}<span class="dr-look__piece-price">{{ look_product.price | money_without_currency | append: 'đ' }}</span>{%- endif -%}
+            {%- if look_product.variants.size > 1 -%}
+              {%- assign size_option = nil -%}
+              {%- for option in look_product.options_with_values -%}
+                {%- assign opt_down = option.name | downcase -%}
+                {%- if opt_down contains 'size' -%}{%- assign size_option = option -%}{%- endif -%}
+              {%- endfor -%}
+              <div class="dr-look__sizes" data-look-sizes>
+                {%- if size_option -%}
+                  {%- for value in size_option.values -%}
+                    {%- assign size_variant = nil -%}
+                    {%- for variant in look_product.variants -%}
+                      {%- if variant.options contains value and size_variant == nil -%}{%- assign size_variant = variant -%}{%- endif -%}
+                      {%- if variant.options contains value and variant.available and size_variant.available == false -%}{%- assign size_variant = variant -%}{%- endif -%}
+                    {%- endfor -%}
+                    <span>
+                      <input class="dr-visually-hidden" type="radio" id="LookSize-{{ section.id }}-{{ block.id }}-{{ forloop.index }}"
+                        name="look-size-{{ section.id }}-{{ block.id }}" value="{{ size_variant.id }}"
+                        {% if forloop.first %}checked{% endif %} {% unless size_variant.available %}disabled{% endunless %}>
+                      <label class="dr-pill dr-look__size" for="LookSize-{{ section.id }}-{{ block.id }}-{{ forloop.index }}">{{ value }}</label>
+                    </span>
+                  {%- endfor -%}
+                {%- else -%}
+                  {%- for variant in look_product.variants -%}
+                    <span>
+                      <input class="dr-visually-hidden" type="radio" id="LookSize-{{ section.id }}-{{ block.id }}-{{ forloop.index }}"
+                        name="look-size-{{ section.id }}-{{ block.id }}" value="{{ variant.id }}"
+                        {% if forloop.first %}checked{% endif %} {% unless variant.available %}disabled{% endunless %}>
+                      <label class="dr-pill dr-look__size" for="LookSize-{{ section.id }}-{{ block.id }}-{{ forloop.index }}">{{ variant.title }}</label>
+                    </span>
+                  {%- endfor -%}
+                {%- endif -%}
+              </div>
+            {%- else -%}
+              <input type="hidden" name="look-size-{{ section.id }}-{{ block.id }}" value="{{ look_product.selected_or_first_available_variant.id }}" checked>
+            {%- endif -%}
+            <button type="button" class="dr-btn dr-look__add" data-look-add="{{ block.id }}">{{ 'Add' | t }}</button>
+          </div>
+        </article>
+      {%- endfor -%}
+      <p class="dr-look__note">{{ 'Pick a size per piece, then add the whole outfit in one tap.' | t }}</p>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  var pieceVariant = function (piece) {
+    var checked = piece.querySelector('input[name^="look-size-"]:checked');
+    return checked ? checked.value : null;
+  };
+  root.querySelectorAll('[data-look-hotspot]').forEach(function (hot) {
+    hot.addEventListener('click', function () {
+      var piece = root.querySelector('[data-look-piece="' + hot.dataset.lookHotspot + '"]');
+      root.querySelectorAll('.dr-look__piece').forEach(function (p) { p.classList.remove('dr-look__piece--active'); });
+      if (piece) { piece.classList.add('dr-look__piece--active'); piece.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    });
+  });
+  root.querySelectorAll('[data-look-add]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = pieceVariant(btn.closest('.dr-look__piece'));
+      if (id && window.ThemeCart) window.ThemeCart.add(id, 1);
+    });
+  });
+  var all = root.querySelector('[data-look-add-all]');
+  if (all) all.addEventListener('click', async function () {
+    var ids = [...root.querySelectorAll('.dr-look__piece')].map(pieceVariant).filter(Boolean);
+    for (var i = 0; i < ids.length; i++) { await window.ThemeCart.add(ids[i], 1, {}, { openDrawer: i === ids.length - 1 }); }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Shop the look",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Shop the look"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Wear the whole rail"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Look image"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Add the outfit"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "piece",
+      "name": "Piece",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title fallback"
+        },
+        {
+          "type": "number",
+          "id": "hotspot_x",
+          "label": "Hotspot X %",
+          "default": 50
+        },
+        {
+          "type": "number",
+          "id": "hotspot_y",
+          "label": "Hotspot Y %",
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop the look",
+      "blocks": [
+        {
+          "type": "piece"
+        },
+        {
+          "type": "piece"
+        },
+        {
+          "type": "piece"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

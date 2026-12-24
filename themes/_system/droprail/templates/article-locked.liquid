@@ -1,0 +1,18 @@
+<div class="dr-locked">
+  <div class="dr-wrap dr-locked__inner">
+    <article-unlock class="dr-locked__card" data-slug="{{ slug | escape }}">
+      <span class="dr-eyebrow">{{ 'Protected article' | t }}</span>
+      <h1 class="dr-h">{{ pageTitle | default: 'Enter password to read' | escape }}</h1>
+      <p>{{ 'This article is password protected. Enter the password to continue reading.' | t }}</p>
+      <form data-unlock-form>
+        <div class="dr-field">
+          <label for="UnlockPassword">{{ 'Password' | t }}</label>
+          <input id="UnlockPassword" class="dr-input" type="password" name="password" required
+            autocomplete="current-password" placeholder="{{ 'Enter article password' | t }}" data-unlock-input>
+        </div>
+        <p class="dr-form-status" data-unlock-error role="alert" hidden></p>
+        <button type="submit" class="dr-btn dr-btn--solid dr-btn--lg" data-unlock-submit>{{ 'Unlock article' | t }}</button>
+      </form>
+    </article-unlock>
+  </div>
+</div>

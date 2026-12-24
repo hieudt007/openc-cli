@@ -1,0 +1,107 @@
+{% comment %}
+  DROPRAIL new section: instagram-row (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/instagram-row.css' | asset_url | stylesheet_tag }}
+<div class="dr-insta" data-reveal>
+  <div class="dr-head">
+    <div>
+      {%- if section.settings.eyebrow -%}<span class="dr-eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2 class="dr-h">{{ section.settings.heading }}</h2>
+    </div>
+    {%- if section.settings.profile_link != blank -%}
+      <a class="dr-btn" href="{{ section.settings.profile_link }}" target="_blank" rel="noopener">
+        {% render 'icon', name: 'instagram' %} {{ section.settings.profile_label | default: 'Follow us' }}
+      </a>
+    {%- endif -%}
+  </div>
+  <div class="dr-insta__grid">
+    {%- for block in section.blocks -%}
+      <a class="dr-insta__tile" href="{{ block.settings.link | default: section.settings.profile_link }}" target="_blank" rel="noopener" {{ block.shopify_attributes }}>
+        {%- if block.settings.image -%}
+          <img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.caption | escape }}" loading="lazy" width="700" height="700">
+        {%- endif -%}
+        <span class="dr-insta__overlay">{% render 'icon', name: 'instagram' %}{% if block.settings.caption %}<span>{{ block.settings.caption }}</span>{% endif %}</span>
+      </a>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Instagram row",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "On the feed"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "@droprail"
+    },
+    {
+      "type": "text",
+      "id": "profile_label",
+      "label": "Profile label",
+      "default": "Follow us"
+    },
+    {
+      "type": "url",
+      "id": "profile_link",
+      "label": "Profile link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "post",
+      "name": "Post",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Instagram row",
+      "blocks": [
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

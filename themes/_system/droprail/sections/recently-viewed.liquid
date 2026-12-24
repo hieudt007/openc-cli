@@ -1,0 +1,51 @@
+{% comment %}
+  DROPRAIL new section: recently-viewed (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/recently-viewed.css' | asset_url | stylesheet_tag }}
+<div class="dr-rv" data-reveal data-recently-viewed data-norating="{{ 'No reviews yet' | t }}">
+  <div class="dr-head">
+    <div>
+      {%- if section.settings.eyebrow -%}<span class="dr-eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2 class="dr-h">{{ section.settings.heading }}</h2>
+    </div>
+  </div>
+  <div class="dr-rv__track" data-rv-track></div>
+  <div data-rv-pool hidden>
+    {%- for product in collections.all.products limit: 12 -%}
+      <div data-rv-url="{{ product.url }}">{% render 'product-card', product: product, show_quick_view: true, show_quick_add: false %}</div>
+    {%- endfor -%}
+  </div>
+  <p class="dr-rv__empty" data-rv-empty hidden>{{ section.settings.empty_text | default: 'Pieces you view will line up here.' }}</p>
+</div>
+
+{% schema %}
+{
+  "name": "Recently viewed",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Your trail"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Recently viewed"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty text",
+      "default": "Pieces you view will line up here."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Recently viewed"
+    }
+  ]
+}
+{% endschema %}

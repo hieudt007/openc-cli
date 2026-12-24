@@ -1,0 +1,98 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-customer-order.liquid (Customer order)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (17): order.created_at, order.financial_status, order.fulfillment_status, order.line_items, order.name, order.order_number, order.payment_method, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, routes.account_url
+  Local assigns in source (0): -
+  Content settings (1): heading[text]
+  data-* hooks (3): data-button-hover-override, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/main-customer-order.css' | asset_url | stylesheet_tag }}
+<div class="dr-account" data-reveal data-reveal-override data-button-hover-override>
+  <nav class="dr-shop__crumbs" aria-label="Breadcrumb">
+    <a href="{{ routes.account_url }}">{{ 'Account' | t }}</a><span>/</span>
+    <span aria-current="page">{{ order.name | default: order.order_number }}</span>
+  </nav>
+  <div class="dr-account__head">
+    <div>
+      <span class="dr-eyebrow">{{ 'Order' | t }}</span>
+      <h1 class="dr-h dr-account__title">{{ section.settings.heading | default: order.name }}</h1>
+      <p class="dr-account__sub">{{ order.created_at | date: '%d.%m.%Y' }} — #{{ order.order_number }}</p>
+    </div>
+    <div class="dr-order__statuses">
+      <span class="dr-status dr-status--{{ order.financial_status }}">{{ order.financial_status }}</span>
+      <span class="dr-status dr-status--{{ order.fulfillment_status }}">{{ order.fulfillment_status }}</span>
+    </div>
+  </div>
+  <div class="dr-order__grid">
+    <section class="dr-account__section">
+      <h2 class="dr-h">{{ 'Items' | t }}</h2>
+      <div class="dr-orders">
+        {%- for item in order.line_items -%}
+          <div class="dr-order-line">
+            <span class="dr-order-line__media">{%- if item.image -%}<img src="{{ item.image | image_url: width: 300 }}" alt="{{ item.title | escape }}">{%- endif -%}</span>
+            <span class="dr-order-line__info">
+              <strong>{{ item.title }}</strong>
+              {%- if item.variant_title and item.variant_title != 'Default Title' -%}<small>{{ item.variant_title }}</small>{%- endif -%}
+              <small>{{ 'Quantity' | t }}: {{ item.quantity }}</small>
+            </span>
+            <strong>{{ item.line_price | money_without_currency | append: 'đ' }}</strong>
+          </div>
+        {%- endfor -%}
+      </div>
+      <dl class="dr-checkout__totals dr-order__totals">
+        <div><dt>{{ 'Subtotal' | t }}</dt><dd>{{ order.subtotal_price | money_without_currency | append: 'đ' }}</dd></div>
+        {%- if order.total_discounts > 0 -%}<div class="dr-checkout__discount"><dt>{{ 'Discount' | t }}</dt><dd>-{{ order.total_discounts | money_without_currency | append: 'đ' }}</dd></div>{%- endif -%}
+        <div><dt>{{ 'Shipping' | t }}</dt><dd>{{ order.total_shipping_price | money_without_currency | append: 'đ' }}</dd></div>
+        <div class="dr-checkout__total"><dt>{{ 'Total' | t }}</dt><dd>{{ order.total_price | money_without_currency | append: 'đ' }}</dd></div>
+      </dl>
+    </section>
+    <aside class="dr-account__card">
+      <h2 class="dr-h">{{ 'Delivery' | t }}</h2>
+      {%- if order.shipping_address -%}
+        <p><strong>{{ order.shipping_address.name }}</strong></p>
+        <p>{{ order.shipping_address.address1 }}</p>
+        <p>{{ order.shipping_address.province }}</p>
+        {%- if order.shipping_address.phone -%}<p>{{ order.shipping_address.phone }}</p>{%- endif -%}
+      {%- endif -%}
+      {%- if order.payment_method -%}
+        <p style="margin-top:12px"><strong>{{ 'Payment method' | t }}</strong><br>{{ order.payment_method }}</p>
+      {%- endif -%}
+      <nav class="dr-account__nav" aria-label="{{ 'Account' | t }}">
+        <a href="/pages/track-order">{{ 'Track order' | t }}{% render 'icon', name: 'package' %}</a>
+        <a href="{{ routes.account_url }}">{{ 'Back to account' | t }}{% render 'icon', name: 'arrow-left' %}</a>
+      </nav>
+    </aside>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer order",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title prefix",
+      "default": "Order"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer order",
+      "settings": {
+        "heading": "Order"
+      }
+    }
+  ]
+}
+{% endschema %}

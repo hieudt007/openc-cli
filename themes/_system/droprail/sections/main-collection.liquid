@@ -1,0 +1,171 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: main-collection.liquid (Collection product grid)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (11): collection.description, collection.filters.first, collection.products, collection.products.size, collection.products_count, collection.sort_by, collection.title, collection.url, routes.all_products_collection_url, routes.root_url, section.id
+  Local assigns in source (2): has_price_filter, pf
+  Content settings (2): enable_sorting[checkbox], enable_price_filter[checkbox]
+  data-* hooks (10): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (1): CollectionSort
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+<div class="dr-shop" data-reveal data-reveal-override data-button-hover-override data-card-hover-override>
+  <div class="dr-shop__hero">
+    <nav class="dr-shop__crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">{{ 'Home' | t }}</a><span>/</span>
+      <a href="{{ routes.all_products_collection_url }}">{{ 'Collections' | t }}</a><span>/</span>
+      <span aria-current="page">{%- if request.locale.iso_code != 'vi' and collection.name_en -%}{{ collection.name_en }}{%- else -%}{{ collection.title }}{%- endif -%}</span>
+    </nav>
+    <h1 class="dr-h dr-shop__title">{%- if request.locale.iso_code != 'vi' and collection.name_en -%}{{ collection.name_en }}{%- else -%}{{ collection.title }}{%- endif -%}</h1>
+    {%- assign dr_col_desc = collection.body -%}{%- if request.locale.iso_code != 'vi' -%}{%- assign dr_col_desc = collection.body_en | default: collection.body -%}{%- endif -%}{%- if dr_col_desc -%}<div class="dr-shop__desc dr-rte">{{ dr_col_desc }}</div>{%- endif -%}
+    <p class="dr-shop__count">{{ collection.products_count }} {% if collection.products_count == 1 %}{{ 'piece' | t }}{% else %}{{ 'pieces' | t }}{% endif %}</p>
+  </div>
+  <div class="dr-shop__toolbar">
+    <nav class="dr-shop__chips" aria-label="{{ 'Collections' | t }}">
+      <a class="dr-shop__chip {% if collection.handle == 'all' %}dr-shop__chip--active{% endif %}" href="{{ routes.all_products_collection_url }}">{{ 'All products' | t }}</a>
+      {%- for col in collections limit: 8 -%}
+        {%- if col.handle != 'all' and col.products_count > 0 -%}
+          <a class="dr-shop__chip {% if col.handle == collection.handle %}dr-shop__chip--active{% endif %}" href="{{ col.url }}">{{ col.title }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </nav>
+
+    <collection-facets class="dr-shop__facets">
+      <div class="dr-filter-pop filter-popover" data-filter-popover>
+        <button type="button" class="dr-btn" data-filter-toggle aria-expanded="false">{% render 'icon', name: 'filter' %} {{ 'Filter' | t }}</button>
+        <div class="dr-filter-panel" data-filter-panel hidden>
+          <div class="dr-filter-panel__head"><strong>{{ 'Filters' | t }}</strong><button type="button" class="dr-icon-btn" data-filter-close aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button></div>
+          {%- for filter in collection.filters -%}
+            {%- if filter.type == 'price_range' -%}
+              {%- assign pf = filter -%}
+              {%- assign has_price_filter = true -%}
+            {%- elsif filter.values.size > 0 -%}
+              <div class="dr-filter-group">
+                <h3>{{ filter.label }}</h3>
+                <div class="dr-filter-values">
+                  {%- for value in filter.values -%}
+                    <a class="dr-filter-value {% if value.active %}dr-filter-value--active{% endif %}"
+                      href="{% if value.active %}{{ value.url_to_remove }}{% else %}{{ value.url_to_add }}{% endif %}">
+                      {{ value.label }}{% if value.count %} <small>{{ value.count }}</small>{% endif %}
+                    </a>
+                  {%- endfor -%}
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- assign dr_avail_in = 0 -%}{%- assign dr_avail_out = 0 -%}
+          {%- assign dr_avail_items = collection.products -%}{%- if collection.handle == 'all' -%}{%- assign dr_avail_items = collections.all.products -%}{%- endif -%}
+          {%- for dr_p in dr_avail_items -%}
+            {%- if dr_p.available -%}{%- assign dr_avail_in = dr_avail_in | plus: 1 -%}{%- else -%}{%- assign dr_avail_out = dr_avail_out | plus: 1 -%}{%- endif -%}
+          {%- endfor -%}
+          <div class="dr-filter-group">
+            <h3>{{ 'Category' | t }}</h3>
+            <div class="dr-filter-values">
+              <a class="dr-filter-value" href="/collections/hoodies">{{ 'Hoodies' | t }}</a>
+              <a class="dr-filter-value" href="/collections/jackets">{{ 'Jackets' | t }}</a>
+              <a class="dr-filter-value" href="/collections/tees">{{ 'Tees' | t }}</a>
+              <a class="dr-filter-value" href="/collections/bottoms">{{ 'Bottoms' | t }}</a>
+              <a class="dr-filter-value" href="/collections/footwear">{{ 'Footwear' | t }}</a>
+            </div>
+          </div>
+          <div class="dr-filter-group">
+            <h3>{{ 'Availability' | t }}</h3>
+            <div class="dr-filter-values">
+              <a class="dr-filter-value" data-availability-value="1" href="{{ collection.url | default: routes.all_products_collection_url }}?filter.v.availability=1">{{ 'In stock' | t }} <small>{{ dr_avail_in }}</small></a>
+              <a class="dr-filter-value" data-availability-value="0" href="{{ collection.url | default: routes.all_products_collection_url }}?filter.v.availability=0">{{ 'Out of stock' | t }} <small>{{ dr_avail_out }}</small></a>
+            </div>
+          </div>
+          {%- if section.settings.enable_price_filter -%}
+            <div class="dr-filter-group">
+              <h3>{{ 'Price' | t }}</h3>
+              <form class="dr-price-form" data-price-filter-form>
+                <label class="dr-visually-hidden" for="PriceMin-CollectionSort">{{ 'Min price' | t }}</label>
+                <input id="PriceMin-CollectionSort" class="dr-input" type="number" min="0" inputmode="numeric" placeholder="{{ 'Min price' | t }}" data-price-min>
+                <span aria-hidden="true">—</span>
+                <label class="dr-visually-hidden" for="PriceMax-CollectionSort">{{ 'Max price' | t }}</label>
+                <input id="PriceMax-CollectionSort" class="dr-input" type="number" min="0" inputmode="numeric" placeholder="{{ 'Max price' | t }}" data-price-max>
+                <button type="submit" class="dr-btn dr-btn--solid">{{ 'Apply' | t }}</button>
+              </form>
+            </div>
+          {%- endif -%}
+          <a class="dr-link" href="{{ collection.url | default: routes.all_products_collection_url }}">{{ 'Reset' | t }}</a>
+        </div>
+      </div>
+      {%- if section.settings.enable_sorting -%}
+        <span class="dr-sort">
+          <label for="CollectionSort">{{ 'Sort by' | t }}</label>
+          <select id="CollectionSort" data-sort-select>
+            <option value="manual" {% if collection.sort_by == 'manual' %}selected{% endif %}>{{ 'Featured' | t }}</option>
+            <option value="best-selling" {% if collection.sort_by == 'best-selling' %}selected{% endif %}>{{ 'Best selling' | t }}</option>
+            <option value="price-ascending" {% if collection.sort_by == 'price-ascending' %}selected{% endif %}>{{ 'Price: Low to High' | t }}</option>
+            <option value="price-descending" {% if collection.sort_by == 'price-descending' %}selected{% endif %}>{{ 'Price: High to Low' | t }}</option>
+            <option value="title-ascending" {% if collection.sort_by == 'title-ascending' %}selected{% endif %}>{{ 'Alphabetically, A-Z' | t }}</option>
+            <option value="created-descending" {% if collection.sort_by == 'created-descending' %}selected{% endif %}>{{ 'Newest' | t }}</option>
+          </select>
+        </span>
+      {%- endif -%}
+    </collection-facets>
+
+  </div>
+  {%- paginate collection.products by section.settings.products_per_page -%}
+    {%- if collection.products.size > 0 -%}
+      <div class="dr-shop__grid" data-paginated-grid data-reveal-group data-stagger>
+        {%- for product in collection.products -%}
+          {% render 'product-card', product: product, show_quick_view: true, show_quick_add: false %}
+        {%- endfor -%}
+      </div>
+      {% render 'pagination', paginate: paginate %}
+    {%- else -%}
+      <div class="dr-empty">
+        <h2 class="dr-h">{{ 'No products found' | t }}</h2>
+        <p>{{ 'No products found in this collection.' | t }}</p>
+        <a class="dr-btn dr-btn--solid" href="{{ routes.all_products_collection_url }}">{{ 'Continue shopping' | t }}</a>
+      </div>
+    {%- endif -%}
+  {%- endpaginate -%}
+  <span class="dr-visually-hidden">{{ collection.filters.first.label }}{{ section.id }}</span>
+</div>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "number",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

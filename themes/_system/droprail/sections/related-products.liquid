@@ -1,0 +1,88 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: related-products.liquid (Related products)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (4): collections.all, product.collections.first, product.id, recommendations.products
+  Local assigns in source (2): overflow_index, visible_count
+  Content settings (2): heading[text], enable_lazy_load[checkbox]
+  data-* hooks (16): data-batch-size, data-button-hover-override, data-card-hover-override, data-lazy-batch-items, data-lazy-steps, data-load-label, data-loading-label, data-paginated-grid, data-pagination-label, data-pagination-loader, data-pagination-mode, data-pagination-progress, data-pagination-trigger, data-reveal, data-reveal-override, data-total-items
+  Custom elements (1): pagination-loader
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (1): product-card
+{% endcomment %}
+{{ 'sections/related-products.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign visible_count = 4
+  assign overflow_index = 0
+-%}
+<div class="dr-related" data-reveal data-reveal-override data-button-hover-override>
+  <div class="dr-head">
+    <div><h2 class="dr-h">{{ section.settings.heading | default: 'You may also like' }}</h2></div>
+  </div>
+  <div class="dr-related__grid" data-paginated-grid>
+    {%- assign current_id = product.id | default: recommendations.product_id -%}
+    {%- assign shown_ids = ',' -%}
+    {%- assign shown_count = 0 -%}
+    {%- for product in recommendations.products limit: 8 -%}
+      {% render 'product-card', product: product, show_quick_view: true, show_quick_add: false %}
+      {%- assign shown_ids = shown_ids | append: product.id | append: ',' -%}
+      {%- assign shown_count = shown_count | plus: 1 -%}
+    {%- endfor -%}
+    {%- if shown_count < 8 -%}
+      {%- for product in collections.all.products reversed -%}
+        {%- if shown_count >= 8 -%}{%- break -%}{%- endif -%}
+        {%- assign needle = ',' | append: product.id | append: ',' -%}
+        {%- unless shown_ids contains needle or product.id == current_id -%}
+          {% render 'product-card', product: product, show_quick_view: true, show_quick_add: false %}
+          {%- assign shown_count = shown_count | plus: 1 -%}
+        {%- endunless -%}
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+  {%- if section.settings.enable_lazy_load -%}
+    <pagination-loader class="dr-related__loader" data-pagination-loader data-pagination-mode="button"
+      data-total-items="8" data-batch-size="{{ visible_count }}" data-lazy-steps="1"
+      data-load-label="{{ 'Load more' | t }}" data-loading-label="{{ 'Loading' | t }}"
+      data-pagination-label="{{ 'Showing' | t }}" data-pagination-progress>
+      <div data-lazy-batch-items hidden></div>
+      <button type="button" class="dr-btn" data-pagination-trigger>{{ 'Load more' | t }}</button>
+    </pagination-loader>
+  {%- endif -%}
+  <span class="dr-visually-hidden">{{ product.collections.first.title }}{{ product.id }}{{ overflow_index }}</span>
+</div>
+
+{% schema %}
+{
+  "name": "Related products",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "You may also like"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_lazy_load",
+      "label": "Enable lazy loading",
+      "info": "Loads products in batches using the global pagination mode and auto-load step limit.",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Related products",
+      "settings": {
+        "heading": "You may also like",
+        "enable_lazy_load": false
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,86 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: contact-form.liquid (Contact form)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (2): heading[text], subheading[text]
+  data-* hooks (5): data-button-hover-override, data-form-status, data-reveal, data-reveal-override, data-success-msg
+  Custom elements (1): storefront-form
+  IDs to emit (4): ContactBody, ContactEmail, ContactName, ContactPhone
+  API endpoints (1): /contact
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/contact-form.css' | asset_url | stylesheet_tag }}
+<div class="dr-contact" data-reveal data-reveal-override data-button-hover-override>
+  <div class="dr-contact__copy">
+    <span class="dr-eyebrow">{{ 'Drop support' | t }}</span>
+    <h2 class="dr-h dr-contact__title">{{ section.settings.heading | default: 'Talk to the rail' }}</h2>
+    {%- if section.settings.subheading -%}<p>{{ section.settings.subheading }}</p>{%- endif -%}
+    <ul class="dr-contact__list">
+      <li>{% render 'icon', name: 'mail' %}<a href="mailto:hello@droprail.com">hello@droprail.com</a></li>
+      <li>{% render 'icon', name: 'phone' %}<a href="tel:+842839140707">+84 28 3914 0707</a></li>
+      <li>{% render 'icon', name: 'map-pin' %}<span>{{ 'DROPRAIL Studio, Ho Chi Minh City' | t }}</span></li>
+      <li>{% render 'icon', name: 'clock' %}<span>{{ 'Mon–Sat, 9:00–21:00' | t }}</span></li>
+    </ul>
+  </div>
+  <storefront-form>
+    <form class="dr-contact__form" action="/contact" method="post" data-success-msg="{{ 'Message sent. We reply within one business day.' | t }}">
+      <input type="hidden" name="form_type" value="contact">
+      <div class="dr-field">
+        <label for="ContactName">{{ 'Full name' | t }} *</label>
+        <input id="ContactName" class="dr-input" type="text" name="name" autocomplete="name" required>
+      </div>
+      <div class="dr-checkout__row">
+        <div class="dr-field">
+          <label for="ContactEmail">{{ 'Email address' | t }} *</label>
+          <input id="ContactEmail" class="dr-input" type="email" name="email" autocomplete="email" required>
+        </div>
+        <div class="dr-field">
+          <label for="ContactPhone">{{ 'Phone number' | t }}</label>
+          <input id="ContactPhone" class="dr-input" type="tel" name="phone" autocomplete="tel">
+        </div>
+      </div>
+      <div class="dr-field">
+        <label for="ContactBody">{{ 'Message' | t }} *</label>
+        <textarea id="ContactBody" class="dr-textarea" name="body" required placeholder="{{ 'Order number, size question, anything.' | t }}"></textarea>
+      </div>
+      <button type="submit" class="dr-btn dr-btn--solid dr-btn--lg">{{ 'Send message' | t }}</button>
+      <p class="dr-form-status" data-form-status role="status"></p>
+    </form>
+  </storefront-form>
+</div>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact us"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Have a question? Send us a message and our team will respond promptly."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact form",
+      "settings": {
+        "heading": "Contact us",
+        "subheading": "Have a question? Send us a message and our team will respond promptly."
+      }
+    }
+  ]
+}
+{% endschema %}

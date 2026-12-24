@@ -1,0 +1,118 @@
+{% comment %}
+  DROPRAIL new section: drop-film (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/drop-film.css' | asset_url | stylesheet_tag }}
+<div class="dr-film" data-reveal>
+  <div class="dr-head">
+    <div>
+      {%- if section.settings.eyebrow -%}<span class="dr-eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2 class="dr-h">{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading -%}<p class="dr-head__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+    </div>
+    {%- if section.settings.button_label and section.settings.button_link != blank -%}
+      <a class="dr-btn" href="{{ section.settings.button_link }}">{{ section.settings.button_label }}</a>
+    {%- endif -%}
+  </div>
+  <div class="dr-film__stage" data-film-stage>
+    {%- if section.settings.video_url contains '.mp4' or section.settings.video_url contains '.webm' -%}
+      <video data-film-video src="{{ section.settings.video_url }}"
+        {% if section.settings.cover_image %}poster="{{ section.settings.cover_image | image_url: width: 1800 }}"{% endif %}
+        {% if section.settings.mobile_video_url %}data-mobile-src="{{ section.settings.mobile_video_url }}"{% endif %}
+        muted loop playsinline preload="metadata"></video>
+      <button type="button" class="dr-film__play" data-film-toggle aria-label="{{ 'Play film' | t }}">
+        <span data-film-play-icon>{% render 'icon', name: 'play' %}</span>
+        <span data-film-pause-icon hidden>{% render 'icon', name: 'pause' %}</span>
+      </button>
+    {%- elsif section.settings.cover_image -%}
+      <img src="{{ section.settings.cover_image | image_url: width: 1800 }}" alt="{{ section.settings.heading | escape }}" loading="lazy" width="1800" height="1013">
+      <span class="dr-film__play dr-film__play--static">{% render 'icon', name: 'play' %}</span>
+    {%- else -%}
+      <div class="dr-film__fallback"><span class="dr-logo">{{ shop.name }}<sup>®</sup></span><span>{{ section.settings.heading }}</span></div>
+    {%- endif -%}
+    {%- if section.settings.caption -%}<span class="dr-film__caption">{{ section.settings.caption }}</span>{%- endif -%}
+  </div>
+</div>
+<script>
+(function () {
+  var stage = document.currentScript.previousElementSibling.querySelector('[data-film-stage]');
+  if (!stage) return;
+  var video = stage.querySelector('[data-film-video]');
+  var btn = stage.querySelector('[data-film-toggle]');
+  if (!video || !btn) return;
+  if (window.innerWidth < 750 && video.dataset.mobileSrc) video.src = video.dataset.mobileSrc;
+  var sync = function () {
+    btn.querySelector('[data-film-play-icon]').hidden = !video.paused;
+    btn.querySelector('[data-film-pause-icon]').hidden = video.paused;
+    btn.setAttribute('aria-label', video.paused ? 'Play film' : 'Pause film');
+  };
+  btn.addEventListener('click', function () { video.paused ? video.play() : video.pause(); });
+  video.addEventListener('play', sync); video.addEventListener('pause', sync);
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { en.isIntersecting ? video.play().catch(function(){}) : video.pause(); });
+    }, { threshold: .35 }).observe(stage);
+  }
+  sync();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Drop film",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The film"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shot on the rail"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "url",
+      "id": "video_url",
+      "label": "Video URL (MP4/WebM)"
+    },
+    {
+      "type": "url",
+      "id": "mobile_video_url",
+      "label": "Mobile video URL"
+    },
+    {
+      "type": "image_picker",
+      "id": "cover_image",
+      "label": "Cover image"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Caption"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drop film"
+    }
+  ]
+}
+{% endschema %}

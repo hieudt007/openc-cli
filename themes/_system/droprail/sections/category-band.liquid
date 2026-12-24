@@ -1,0 +1,117 @@
+{% comment %}
+  DROPRAIL new section: category-band (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/category-band.css' | asset_url | stylesheet_tag }}
+<div class="dr-catband" data-reveal aria-label="{{ section.settings.heading | default: 'Categories' }}">
+  {%- if section.settings.heading -%}<h2 class="dr-visually-hidden">{{ section.settings.heading }}</h2>{%- endif -%}
+  <div class="dr-catband__track" data-catband-track>
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign band_collection = block.settings.collection
+        if band_collection.title == blank
+          assign band_collection = collections[band_collection] | default: collections.all
+        endif
+        assign band_title = block.settings.title | default: band_collection.title
+        assign band_url = band_collection.url | default: block.settings.link | default: routes.all_products_collection_url
+        assign band_image = block.settings.image | default: band_collection.featured_image
+      -%}
+      <a class="dr-catband__tile" href="{{ band_url }}" {{ block.shopify_attributes }}>
+        {%- if band_image -%}<img src="{{ band_image | image_url: width: 800 }}" alt="{{ band_title | escape }}" loading="lazy" width="800" height="1000">{%- endif -%}
+        <span class="dr-catband__label">{{ band_title }}{% render 'icon', name: 'arrow-up-right' %}</span>
+      </a>
+    {%- endfor -%}
+  </div>
+  <div class="dr-catband__progress" aria-hidden="true"><span data-catband-bar></span></div>
+</div>
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  var track = root.querySelector('[data-catband-track]');
+  var bar = root.querySelector('[data-catband-bar]');
+  var wrap = root.querySelector('.dr-catband__progress');
+  var sync = function () {
+    var max = track.scrollWidth - track.clientWidth;
+    wrap.style.display = max > 4 ? '' : 'none';
+    var pct = max > 0 ? track.scrollLeft / max : 0;
+    var w = Math.max(12, (track.clientWidth / track.scrollWidth) * 100);
+    bar.style.width = w + '%';
+    bar.style.transform = 'translateX(' + (pct * (100 - w) / w * 100) + '%)';
+  };
+  track.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Category band",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (accessibility)"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category band",
+      "blocks": [
+        {
+          "type": "category",
+          "settings": {
+            "title": "Hoodies"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Jackets"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Tees"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Cargo"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

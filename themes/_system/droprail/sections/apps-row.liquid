@@ -1,0 +1,74 @@
+{% comment %}
+  DROPRAIL new section: apps-row (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/apps-row.css' | asset_url | stylesheet_tag }}
+<div class="dr-apps" data-reveal>
+  <div class="dr-apps__copy">
+    {%- if section.settings.eyebrow -%}<p class="dr-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    <h2 class="dr-h dr-apps__title">{{ section.settings.heading }}</h2>
+    {%- if section.settings.text -%}<p class="dr-apps__text">{{ section.settings.text }}</p>{%- endif -%}
+    <div class="dr-apps__badges">
+      {%- if section.settings.ios_link != blank -%}
+        <a class="dr-apps__badge" href="{{ section.settings.ios_link }}" target="_blank" rel="noopener">
+          {% render 'icon', name: 'apple' %}<span><small>{{ 'Download on the' | t }}</small><strong>App Store</strong></span>
+        </a>
+      {%- endif -%}
+      {%- if section.settings.android_link != blank -%}
+        <a class="dr-apps__badge" href="{{ section.settings.android_link }}" target="_blank" rel="noopener">
+          {% render 'icon', name: 'play' %}<span><small>{{ 'Get it on' | t }}</small><strong>Google Play</strong></span>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+  <figure class="dr-apps__poster">
+    {%- if section.settings.image -%}<img src="{{ section.settings.image | image_url: width: 1100 }}" alt="{{ section.settings.heading | escape }}" loading="lazy" width="1100" height="1375">{%- endif -%}
+    <figcaption><span class="dr-logo">{{ shop.name }}<sup>®</sup></span><span>{{ 'Early access in the app' | t }}</span></figcaption>
+  </figure>
+</div>
+
+{% schema %}
+{
+  "name": "Apps row",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The app"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Drops hit the app first"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Early access, drop alerts and member-only colorways \u2014 straight to your pocket."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Poster image"
+    },
+    {
+      "type": "url",
+      "id": "ios_link",
+      "label": "App Store link"
+    },
+    {
+      "type": "url",
+      "id": "android_link",
+      "label": "Google Play link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Apps row"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,85 @@
+
+.dr-rail__stage { position: relative; padding: calc(var(--space-1) * 8.5) 0 var(--space-10); overflow: hidden; }
+.dr-rail__bar {
+  position: absolute; left: 0; right: 0; top: var(--space-13); height: 0.375rem;
+  background: linear-gradient(180deg, var(--dr-c-4a4a4a), var(--dr-ink) 55%, var(--dr-black));
+}
+.dr-rail__track {
+  display: flex; gap: calc(var(--space-1) * 6.5); overflow-x: auto; scroll-snap-type: x proximity;
+  padding: 0 var(--dr-gutter) calc(var(--space-1) * 1.5); scrollbar-width: none;
+}
+.dr-rail__track::-webkit-scrollbar { display: none; }
+.dr-rail__piece {
+  flex: none; width: min(15.625rem, 58vw); scroll-snap-align: start;
+  display: flex; flex-direction: column; align-items: center;
+  transform-origin: top center; transition: transform var(--duration-450) var(--ease-drawer);
+}
+.dr-rail__piece:hover { transform: rotate(-1.6deg) translateY(var(--space-1)); }
+.dr-rail__hanger {
+  width: 0.125rem; height: 1.625rem; background: var(--dr-ink); position: relative; z-index: var(--z-2);
+}
+.dr-rail__hanger::before {
+  content: ""; position: absolute; left: 50%; top: calc(calc(var(--space-1) * 1.75) * -1); width: 0.9375rem; height: 0.9375rem;
+  border: var(--border-emphasis) solid var(--dr-ink); border-bottom-color: transparent; border-radius: 9999px;
+  transform: translateX(-50%) rotate(45deg);
+}
+.dr-rail__hanger::after {
+  content: ""; position: absolute; left: 50%; bottom: calc(var(--space-4) * -1); width: 7.5rem; height: 1rem;
+  border-top: var(--border-emphasis) solid var(--dr-ink); border-left: var(--border-emphasis) solid transparent; border-right: var(--border-emphasis) solid transparent;
+  transform: translateX(-50%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, transparent 49%, var(--dr-ink) 49%, var(--dr-ink) 51%, transparent 51%);
+}
+.dr-rail__garment {
+  position: relative; width: 100%; aspect-ratio: var(--aspect-3-4); background: var(--dr-grey);
+  overflow: hidden; margin-top: calc(var(--space-1) * 3.5); box-shadow: var(--shadow-0-18px-34px-rgb-var-dr-rgb-0-0-0-16);
+}
+.dr-rail__garment img { width: 100%; height: 100%; object-fit: cover; transition: opacity var(--duration-450) var(--ease-drawer), transform var(--duration-600) var(--ease-drawer); }
+.dr-rail__back { position: absolute; inset: 0; opacity: 0; }
+.dr-rail__piece:hover .dr-rail__back { opacity: 1; }
+.dr-rail__piece:hover .dr-rail__front { opacity: 0; }
+.dr-rail__info { display: flex; flex-direction: column; align-items: center; gap: calc(var(--space-1) * 0.5); padding-top: calc(var(--space-1) * 3.5); text-align: center; }
+.dr-rail__title { font-weight: var(--font-weight-800); line-height: 1.25; }
+.dr-rail__piece:hover .dr-rail__title { text-decoration: underline; text-underline-offset: 3px; }
+.dr-rail__price { font-weight: var(--font-weight-700); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 749px) {
+  .dr-rail__track { padding: 0 var(--dr-gutter-m) calc(var(--space-1) * 1.5); gap: calc(var(--space-1) * 4.5); }
+}
+@media (max-width: 749px) {
+  .dr-rail__piece { width: 68vw; }
+  .dr-rail__title { overflow-wrap: break-word; }
+}
+.dr-rail__stage { padding-top: calc(var(--space-1) * 12); }
+.dr-rail__bar { top: calc(var(--space-1) * 14); height: 0.5rem; }
+.dr-rail__hanger { width: 0.25rem; height: 2.5rem; }
+.dr-rail__hanger::before { width: 1.5rem; height: 1.5rem; top: calc(var(--space-1) * -3.5); border-width: var(--border-w-3); }
+.dr-rail__hanger::after { width: 9.5rem; height: 1.5rem; bottom: calc(var(--space-1) * -5); border-top-width: var(--border-w-3); }
+.dr-rail__garment { margin-top: var(--space-5); }
+
+.dr-rail__hanger::before { width: 2rem; height: 2rem; top: calc(var(--space-1) * -5); border-width: var(--border-thick); }
+.dr-rail__hanger::after { width: 10rem; border-top-width: var(--border-thick); }
+
+/* Real hanger: hook curls over the bar, shoulders slope to the garment. */
+.dr-rail__hanger { width: 10rem; height: 3.875rem; display: block; background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2062%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M80%2040V26c0-9%205-15%2013-15%207%200%2011%205%2010%2011-.8%205-5%208-10%208%22%2F%3E%3Cpath%20d%3D%22M80%2040%2016%2058M80%2040l64%2018M16%2058h128%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-size: 100% 100%; }
+.dr-rail__hanger::before, .dr-rail__hanger::after { content: none; }
+.dr-rail__garment { margin-top: var(--space-2); }
+@media (max-width: 749px) { .dr-rail__hanger { width: 8.5rem; height: 3.3rem; } }
+.dr-rail__stage { padding-top: calc(var(--space-1) * 10); }
+.dr-rail__garment img { object-position: center 18%; }
+
+@media (min-width: 990px) { .dr-rail__piece { width: calc((100vw - var(--dr-gutter) * 2 - var(--space-4) * 3) / 4.15); } }
+
+
+/* Phones: a piece fits the row with its full name, the next peeks as the
+   swipe cue; titles never clip mid-word at the edge. */
+@media (max-width: 749px) {
+  .dr-rail__piece { width: 62vw; }
+  .dr-rail__info { width: 100%; padding-inline: var(--space-2); }
+  .dr-rail__title { overflow-wrap: normal; hyphens: none; }
+}
+
+/* Two full pieces with whole names beat a peek that cuts the title. */
+@media (max-width: 749px) {
+  .dr-rail__piece { width: 46vw; }
+  .dr-rail__track { gap: var(--space-3); }
+}

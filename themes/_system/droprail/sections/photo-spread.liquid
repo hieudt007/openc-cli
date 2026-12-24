@@ -1,0 +1,93 @@
+{% comment %}
+  DROPRAIL new section: photo-spread (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/photo-spread.css' | asset_url | stylesheet_tag }}
+<div class="dr-spread" data-reveal>
+  <div class="dr-head">
+    <div>
+      {%- if section.settings.eyebrow -%}<span class="dr-eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2 class="dr-h">{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading -%}<p class="dr-head__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+    </div>
+  </div>
+  <div class="dr-spread__grid">
+    {%- for block in section.blocks -%}
+      <figure class="dr-spread__item dr-spread__item--{{ forloop.index }}" {{ block.shopify_attributes }}>
+        {%- if block.settings.link != blank -%}<a href="{{ block.settings.link }}">{%- endif -%}
+          {%- if block.settings.image -%}
+            <img src="{{ block.settings.image | image_url: width: 1300 }}" alt="{{ block.settings.caption | escape }}" loading="lazy" width="1300" height="1625">
+          {%- endif -%}
+        {%- if block.settings.link != blank -%}</a>{%- endif -%}
+        {%- if block.settings.caption -%}<figcaption>{{ block.settings.caption }}</figcaption>{%- endif -%}
+      </figure>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Photo spread",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Editorial"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "From the street"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Photo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Photo spread",
+      "blocks": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "photo"
+        },
+        {
+          "type": "photo"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

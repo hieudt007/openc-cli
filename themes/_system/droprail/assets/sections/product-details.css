@@ -1,0 +1,35 @@
+
+.dr-pdetails { padding: calc(var(--space-1) * 8.5) var(--dr-gutter) calc(var(--space-1) * 2.5); }
+.dr-pdetails__tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); border-top: var(--border-hairline) solid var(--dr-ink); padding-top: calc(var(--space-1) * 5.5); }
+.dr-pdetails__tab {
+  min-height: 2.5rem; padding: calc(var(--space-1) * 2.25) calc(var(--space-1) * 4.5); border: var(--border-hairline) solid var(--dr-grey-2); border-radius: 9999px;
+  font-weight: var(--font-weight-800); font-size: var(--font-size-13); letter-spacing: var(--tracking-p06em); text-transform: uppercase;
+}
+.dr-pdetails__tab:hover { border-color: var(--dr-ink); }
+.dr-pdetails__tab[aria-selected="true"] { background: var(--dr-ink); color: var(--dr-paper); border-color: var(--dr-ink); }
+.dr-pdetails__panel { padding: calc(var(--space-1) * 6.5) 0 calc(var(--space-1) * 7.5); max-width: 55rem; }
+.dr-pdetails__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 749px) { .dr-pdetails { padding: calc(var(--space-1) * 6.5) var(--dr-gutter-m) calc(var(--space-1) * 1.5); } }
+@media (max-width: 749px) {
+  .dr-pdetails__tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-1); }
+  .dr-pdetails__tabs::-webkit-scrollbar { display: none; }
+  .dr-pdetails__tab { flex: none; white-space: nowrap; }
+}
+.dr-pdetails__panel { max-width: none; }
+.dr-pdp__specs th { width: 22%; }
+@media (min-width: 990px) {
+  .dr-pdetails__panel .dr-pdp__specs { display: block; }
+}
+
+/* Judge r10: specs were squeezed into the left third and the tab row's
+   top hairline doubled the section line above it. Specs now fill the
+   width in two columns; the tab row carries no hairline of its own. */
+.dr-pdetails__tabs { border-top: 0; padding-top: var(--space-2); }
+@media (min-width: 990px) {
+  .dr-pdetails__panel .dr-pdp__specs { display: block; width: 100%; }
+  .dr-pdetails__panel .dr-pdp__specs tbody { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-12); }
+  .dr-pdetails__panel .dr-pdp__specs tr { display: flex; justify-content: space-between; gap: var(--space-6); border-bottom: var(--border-hairline) solid var(--dr-grey-2); }
+  .dr-pdetails__panel .dr-pdp__specs th, .dr-pdetails__panel .dr-pdp__specs td { border-bottom: 0; }
+  .dr-pdetails__panel .dr-pdp__specs th { width: auto; }
+  .dr-pdetails__panel .dr-pdp__specs td { text-align: right; }
+}

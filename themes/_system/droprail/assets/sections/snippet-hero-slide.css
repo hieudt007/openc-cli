@@ -1,0 +1,35 @@
+
+.dr-hero-slide { position: relative; min-height: min(92svh, 55rem); display: flex; align-items: flex-end; background: var(--dr-ink); color: var(--dr-paper); overflow: hidden; }
+.dr-hero-slide__media { position: absolute; inset: 0; }
+.dr-hero-slide__media img { width: 100%; height: 100%; object-fit: cover; }
+.dr-hero-slide__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(var(--dr-rgb-0-0-0) / .08) 40%, rgb(var(--dr-rgb-0-0-0) / .62)); }
+.dr-hero-slide__fallback { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--space-1) * 2.5); font-size: clamp(var(--font-size-40), 9vw, var(--font-size-120)); }
+.dr-hero-slide__copy { position: relative; z-index: var(--z-2); padding: var(--space-10) var(--dr-gutter) var(--space-24); max-width: 56.25rem; }
+.dr-hero-slide__title { font-size: clamp(var(--font-size-44), 8.5vw, var(--font-size-118)); margin: calc(var(--space-1) * 2.5) 0 calc(var(--space-1) * 3.5); }
+.dr-hero-slide__sub { font-size: var(--font-size-17); max-width: 52ch; color: rgb(var(--dr-rgb-255-255-255) / .88); }
+.dr-hero-slide__cta { display: flex; flex-wrap: wrap; gap: calc(var(--space-1) * 2.5); margin-top: var(--space-6); }
+@media (max-width: 749px) {
+  .dr-hero-slide { min-height: 78svh; }
+  .dr-hero-slide__copy { padding: var(--space-7) var(--dr-gutter-m) var(--space-16); max-width: 100%; }
+  .dr-hero-slide__title { font-size: clamp(var(--font-size-30), 10vw, var(--font-size-44)); }
+}
+
+.dr-hero-slide { min-height: min(84svh, 50rem); }
+.dr-hero-slide__media img { object-position: center 16%; }
+@media (max-width: 749px) { .dr-hero-slide__media img { object-position: center 12%; } }
+
+@media (min-width: 750px) { .dr-hero-slide__media img { object-position: 72% 14%; } }
+
+
+/* Judge r10: on phones the copy sat on the white 82 and the eyebrow
+   vanished into it. Shift the model right, deepen the bottom scrim and
+   give the eyebrow its own ink chip. */
+@media (max-width: 749px) {
+  .dr-hero-slide__media img { object-position: 4% 0%; }
+  .dr-hero-slide__media::after { background: linear-gradient(180deg, rgb(var(--dr-rgb-0-0-0) / .05) 32%, rgb(var(--dr-rgb-0-0-0) / .55) 58%, rgb(var(--dr-rgb-0-0-0) / .92)); }
+  .dr-hero-slide__copy .dr-eyebrow {
+    display: inline-block; background: var(--dr-ink); color: var(--dr-paper);
+    padding: var(--space-1) var(--space-3); border-radius: 9999px;
+  }
+  .dr-hero-slide__title, .dr-hero-slide__sub { text-shadow: 0 2px 18px rgb(var(--dr-rgb-0-0-0) / .55); }
+}

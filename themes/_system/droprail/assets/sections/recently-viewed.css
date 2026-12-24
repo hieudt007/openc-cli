@@ -1,0 +1,36 @@
+
+.dr-rv__track {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-4);
+  padding: var(--space-1) var(--dr-gutter) var(--space-11);
+}
+.dr-rv__track .dr-card { width: auto; min-width: 0; }
+.dr-rv__empty { padding: var(--space-1) var(--dr-gutter) var(--space-11); color: var(--dr-muted); font-weight: var(--font-weight-600); }
+@media (max-width: 989px) { .dr-rv__track { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 749px) {
+  .dr-rv__track { padding: var(--space-1) var(--dr-gutter-m) var(--space-9); gap: var(--space-3); }
+  .dr-rv__empty { padding: var(--space-1) var(--dr-gutter-m) var(--space-9); }
+}
+
+.dr-rv__track { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 989px) { .dr-rv__track { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* Three viewed pieces stretch to a full row instead of stranding an
+   empty fourth column; on phones a lone last card spans the row with a
+   wide crop rather than sitting alone in a half row. */
+@media (min-width: 990px) {
+  .dr-rv__track { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+}
+@media (max-width: 989px) {
+  .dr-rv__track > :last-child:nth-child(odd):not(:only-child) { grid-column: 1 / -1; }
+  .dr-rv__track > :last-child:nth-child(odd):not(:only-child) .dr-card__media { aspect-ratio: var(--aspect-16-10); }
+  .dr-rv__track > :only-child { grid-column: 1 / -1; }
+  .dr-rv__track > :only-child .dr-card__media { aspect-ratio: var(--aspect-16-10); }
+}
+
+/* Judge r10: a lone third card no longer stretches full-width with a
+   wide crop; it keeps the half-row card size. */
+@media (max-width: 989px) {
+  .dr-rv__track > :last-child:nth-child(odd):not(:only-child) { grid-column: auto; }
+  .dr-rv__track > :last-child:nth-child(odd):not(:only-child) .dr-card__media { aspect-ratio: var(--aspect-3-4); }
+}

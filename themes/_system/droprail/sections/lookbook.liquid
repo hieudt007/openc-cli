@@ -1,0 +1,122 @@
+{% comment %}
+  DROPRAIL new section: lookbook (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/lookbook.css' | asset_url | stylesheet_tag }}
+<div class="dr-lookbook" data-reveal>
+  <div class="dr-shop__hero">
+    <span class="dr-eyebrow">{{ section.settings.eyebrow | default: 'Lookbook' }}</span>
+    <h1 class="dr-h dr-shop__title">{{ section.settings.heading | default: 'The lookbook' }}</h1>
+    {%- if section.settings.subheading -%}<p class="dr-shop__desc">{{ section.settings.subheading }}</p>{%- endif -%}
+  </div>
+  <div class="dr-lookbook__list">
+    {%- for block in section.blocks -%}
+      <article class="dr-lookbook__look" {{ block.shopify_attributes }}>
+        <div class="dr-lookbook__media">
+          {%- if block.settings.image -%}
+            <img src="{{ block.settings.image | image_url: width: 1400 }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="1400" height="1750">
+          {%- endif -%}
+          <span class="dr-lookbook__num">{{ forloop.index | prepend: '0' }}</span>
+        </div>
+        <div class="dr-lookbook__copy">
+          <h2 class="dr-h">{{ block.settings.title }}</h2>
+          {%- if block.settings.text -%}<p>{{ block.settings.text }}</p>{%- endif -%}
+          {%- liquid
+          assign look_product = block.settings.product
+          if look_product.title == blank
+            assign look_product = all_products[look_product]
+          endif
+          -%}
+          {%- if look_product.price -%}
+            <p class="dr-lookbook__meta"><strong>{{ look_product.title }}</strong><span>{{ look_product.price | money_without_currency | append: 'đ' }}</span></p>
+            {%- for option in look_product.options_with_values -%}
+              {%- assign opt_down = option.name | downcase -%}
+              {%- if opt_down contains 'size' -%}
+                <p class="dr-lookbook__sizes">{{ 'Size' | t }}: {{ option.values | join: ' · ' }}</p>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- if look_product.url -%}
+            <a class="dr-btn dr-btn--solid" href="{{ look_product.url }}">{{ 'Shop the look' | t }} — {{ look_product.title }}</a>
+          {%- elsif block.settings.link != blank -%}
+            <a class="dr-btn dr-btn--solid" href="{{ block.settings.link }}">{{ 'Shop the look' | t }}</a>
+          {%- endif -%}
+        </div>
+      </article>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Lookbook",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Lookbook"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Drop 07 looks"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Look",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lookbook",
+      "blocks": [
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

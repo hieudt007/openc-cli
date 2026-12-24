@@ -1,0 +1,25 @@
+
+.dr-slideshow { position: relative; background: var(--dr-ink); color: var(--dr-paper); }
+.dr-slideshow [data-slider-track] { gap: 0; }
+.dr-slideshow__slide { position: relative; width: 100%; min-height: min(84svh, 48.75rem); display: flex; align-items: flex-end; overflow: hidden; }
+.dr-slideshow__media { position: absolute; inset: 0; }
+.dr-slideshow__media img { width: 100%; height: 100%; object-fit: cover; }
+.dr-slideshow__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgb(var(--dr-rgb-0-0-0) / .6)); }
+.dr-slideshow__copy { position: relative; z-index: var(--z-2); padding: var(--space-10) var(--dr-gutter); display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--space-1) * 3.5); }
+.dr-slideshow__copy h2 { font-size: clamp(var(--font-size-40), 7vw, var(--font-size-96)); }
+.dr-slideshow__copy p { color: rgb(var(--dr-rgb-255-255-255) / .88); font-size: var(--font-size-17); max-width: 50ch; }
+.dr-slideshow__nav { position: absolute; right: var(--dr-gutter); bottom: var(--space-9); z-index: var(--z-5); }
+.dr-slideshow__nav button { background: transparent; border-color: rgb(var(--dr-rgb-255-255-255) / .6); color: var(--dr-paper); }
+.dr-slideshow__nav button:hover { background: var(--dr-paper); color: var(--dr-ink); }
+.dr-slideshow__dots { position: absolute; left: var(--dr-gutter); bottom: calc(var(--space-1) * 5.5); z-index: var(--z-5); display: flex; gap: calc(var(--space-1) * 1.5); }
+.dr-slideshow__dots .swiper-pagination-bullet { width: 1.625rem; height: 0.1875rem; border-radius: 0; background: var(--dr-paper) !important; opacity: var(--opacity-p45); }
+.dr-slideshow__dots .swiper-pagination-bullet-active { opacity: 1; }
+@media (max-width: 749px) {
+  .dr-slideshow__slide { min-height: 72svh; }
+  .dr-slideshow__copy { padding: var(--space-7) var(--dr-gutter-m); }
+  .dr-slideshow__nav { display: none; }
+  .dr-slideshow__dots { left: var(--dr-gutter-m); }
+}
+
+.dr-slideshow__fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(var(--font-size-56), 13vw, var(--font-size-190)); color: rgb(var(--dr-rgb-255-255-255) / .16); background: radial-gradient(120% 120% at 20% 10%, var(--dr-c-333) 0%, var(--dr-ink) 60%); }
+.dr-slideshow__media img { object-position: center 18%; }

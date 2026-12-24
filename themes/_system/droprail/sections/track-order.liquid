@@ -1,0 +1,86 @@
+{% comment %}
+  DROPRAIL new section: track-order (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/track-order.css' | asset_url | stylesheet_tag }}
+<div class="dr-track" data-reveal data-track-order>
+  <div class="dr-track__copy">
+    <span class="dr-eyebrow">{{ section.settings.eyebrow | default: 'Track order' }}</span>
+    <h1 class="dr-h dr-track__title">{{ section.settings.heading | default: 'Where is my drop?' }}</h1>
+    {%- if section.settings.subheading -%}<p class="dr-track__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+    <form class="dr-track__form" data-track-form>
+      <div class="dr-field">
+        <label for="TrackCode-{{ section.id }}">{{ 'Order number' | t }} *</label>
+        <input id="TrackCode-{{ section.id }}" class="dr-input" type="text" required
+          placeholder="{{ section.settings.placeholder | default: 'DR-1001' }}" data-track-code>
+      </div>
+      <div class="dr-field">
+        <label for="TrackContact-{{ section.id }}">{{ 'Email or phone number' | t }}</label>
+        <input id="TrackContact-{{ section.id }}" class="dr-input" type="text" autocomplete="email">
+      </div>
+      <button type="submit" class="dr-btn dr-btn--solid dr-btn--lg">{{ section.settings.button_label | default: 'Track order' }}</button>
+    </form>
+    <p class="dr-track__hint">{{ 'Your order number is in the confirmation email and your account.' | t }}
+      <a class="dr-link" href="{{ routes.account_url }}">{{ 'Account' | t }}</a></p>
+  </div>
+  <div class="dr-track__result" data-track-result>
+    <p class="dr-eyebrow">{{ 'Order' | t }} <span data-track-code-out>—</span></p>
+    <div class="dr-track__placeholder" data-track-placeholder>
+      <p><strong>{{ 'Your timeline appears here.' | t }}</strong></p>
+      <p>{{ 'Enter your order number and we will show each step: placed, packed on the rail, on the way, delivered.' | t }}</p>
+    </div>
+    <ol class="dr-track__stages" data-track-stages>
+      <li data-track-stage><span class="dr-track__dot">{% render 'icon', name: 'check' %}</span>
+        <span><strong>{{ 'Order placed' | t }}</strong><small>{{ 'We have your order and payment.' | t }}</small></span></li>
+      <li data-track-stage><span class="dr-track__dot">{% render 'icon', name: 'package' %}</span>
+        <span><strong>{{ 'Packed on the rail' | t }}</strong><small>{{ 'Your pieces are folded, tagged and sealed.' | t }}</small></span></li>
+      <li data-track-stage><span class="dr-track__dot">{% render 'icon', name: 'truck' %}</span>
+        <span><strong>{{ 'On the way' | t }}</strong><small>{{ 'Handed to the carrier. Tracking updates by SMS.' | t }}</small></span></li>
+      <li data-track-stage><span class="dr-track__dot">{% render 'icon', name: 'map-pin' %}</span>
+        <span><strong>{{ 'Delivered' | t }}</strong><small>{{ 'Wear it loud. Tag @droprail.' | t }}</small></span></li>
+    </ol>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Track order",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Track order"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Where is my drop?"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Enter your order number to see where your pieces are on the rail."
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Placeholder",
+      "default": "DR-1001"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Track order"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Track order"
+    }
+  ]
+}
+{% endschema %}

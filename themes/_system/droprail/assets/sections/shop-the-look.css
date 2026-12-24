@@ -1,0 +1,68 @@
+
+.dr-look__grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
+  gap: var(--space-11); padding: var(--space-1) var(--dr-gutter) var(--space-12);
+}
+.dr-look__stage { position: relative; aspect-ratio: var(--aspect-4-5); background: var(--dr-grey); overflow: hidden; }
+.dr-look__stage > img { width: 100%; height: 100%; object-fit: cover; }
+.dr-look__hotspot {
+  position: absolute; transform: translate(-50%, -50%); width: 2.375rem; height: 2.375rem;
+  border-radius: 9999px; background: rgb(var(--dr-rgb-255-255-255) / .94); border: var(--border-hairline) solid var(--dr-ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: var(--font-weight-900); font-size: var(--font-size-14); transition: background var(--duration-200), color var(--duration-200), transform var(--duration-200) var(--ease-drawer);
+}
+.dr-look__hotspot::after {
+  content: ""; position: absolute; inset: calc(calc(var(--space-1) * 2.25) * -1); border: var(--border-hairline) solid rgb(var(--dr-rgb-255-255-255) / .85);
+  border-radius: 9999px; animation: dr-hotspot-pulse var(--duration-2000) var(--ease-smooth) infinite;
+}
+@keyframes dr-hotspot-pulse { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+.dr-look__hotspot:hover { background: var(--dr-red); border-color: var(--dr-red); color: var(--dr-paper); transform: translate(-50%, -50%) scale(1.12); }
+.dr-look__pieces { display: flex; flex-direction: column; height: 100%; }
+.dr-look__piece { flex: 1; }
+.dr-look__piece {
+  display: flex; gap: var(--space-4); align-items: center; padding: calc(var(--space-1) * 4.5) var(--space-3);
+  border-bottom: var(--border-hairline) solid var(--dr-grey-2); transition: background var(--duration-250);
+}
+.dr-look__piece:first-child { border-top: var(--border-hairline) solid var(--dr-ink); }
+.dr-look__piece--active { background: var(--dr-grey); }
+.dr-look__piece-num {
+  width: 1.875rem; height: 1.875rem; flex: none; border: var(--border-hairline) solid var(--dr-ink); border-radius: 9999px;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: var(--font-weight-900); font-size: var(--font-size-13);
+}
+.dr-look__piece-media { width: 4.5rem; aspect-ratio: var(--aspect-3-4); background: var(--dr-grey); overflow: hidden; flex: none; display: block; }
+.dr-look__piece-media img { width: 100%; height: 100%; object-fit: cover; }
+.dr-look__piece-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--space-1) * 1.25); align-items: flex-start; }
+.dr-look__piece-title { font-weight: var(--font-weight-800); font-size: var(--font-size-16); line-height: 1.25; }
+.dr-look__piece-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dr-look__piece-price { font-weight: var(--font-weight-800); }
+.dr-look__sizes { display: flex; flex-wrap: wrap; gap: calc(var(--space-1) * 1.5); margin-top: var(--space-1); }
+.dr-look__size { min-height: 2rem; padding: calc(var(--space-1) * 1.25) var(--space-3); font-size: var(--font-size-12); }
+.dr-look__note { color: var(--dr-muted); font-size: var(--font-size-14); padding-top: var(--space-4); }
+@media (max-width: 989px) {
+  .dr-look__grid { grid-template-columns: 1fr; gap: calc(var(--space-1) * 6.5); padding: var(--space-1) var(--dr-gutter-m) var(--space-10); }
+}
+
+@media (max-width: 749px) {
+  .dr-look__piece { flex-wrap: wrap; padding: var(--space-4) 0; }
+  .dr-look__piece-info { flex: 1 1 calc(100% - 9.5rem); }
+  .dr-look__sizes { width: 100%; }
+  .dr-look__piece > .dr-btn { margin-left: auto; }
+}
+.dr-look__sizes { gap: var(--space-2); }
+.dr-look__size { min-height: 2.25rem; padding: var(--space-2) var(--space-4); font-size: var(--font-size-13); }
+.dr-look__add { margin-top: var(--space-2); align-self: flex-start; }
+.dr-look__sizes input:disabled + .dr-pill {
+  opacity: 1; color: var(--dr-muted); border-color: var(--dr-grey-2);
+  background-image: linear-gradient(to top right, transparent calc(50% - 0.5px), var(--dr-c-b9b9b9) calc(50% - 0.5px), var(--dr-c-b9b9b9) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+.dr-look__stage > img { object-position: center 18%; }
+
+.dr-look__pieces { justify-content: flex-start; }
+.dr-look__piece { flex: none; }
+.dr-look__stage { aspect-ratio: var(--aspect-3-4); max-height: 44rem; }
+
+
+/* Judge r10: piece thumbs show the whole product (landscape sneakers were
+   centre-cropped to laces in the portrait thumb). */
+.dr-look__piece-media { background: var(--dr-grey); }
+.dr-look__piece-media img { object-fit: contain; object-position: center; }

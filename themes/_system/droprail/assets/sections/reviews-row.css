@@ -1,0 +1,36 @@
+
+.dr-revrow__avg { display: inline-flex; align-items: center; gap: calc(var(--space-1) * 2.5); font-weight: var(--font-weight-800); }
+.dr-revrow__track {
+  display: flex; gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: var(--space-1) var(--dr-gutter) var(--space-11); scrollbar-width: none;
+}
+.dr-revrow__track::-webkit-scrollbar { display: none; }
+.dr-revrow__card {
+  flex: none; width: min(23.75rem, 84vw); scroll-snap-align: start;
+  border-top: var(--border-emphasis) solid var(--dr-ink); padding: var(--space-6) var(--space-2) 0 0; display: flex; flex-direction: column; gap: calc(var(--space-1) * 3.5);
+  background: transparent;
+}
+.dr-revrow__card:hover .dr-stars { color: var(--dr-red); }
+.dr-revrow__quote { font-size: var(--font-size-19); font-weight: var(--font-weight-700); line-height: 1.4; }
+.dr-revrow__meta { margin-top: auto; display: flex; flex-direction: column; }
+.dr-revrow__meta span { color: var(--dr-muted); font-size: var(--font-size-13); }
+@media (max-width: 749px) { .dr-revrow__track { padding: var(--space-1) var(--dr-gutter-m) var(--space-9); } }
+@media (max-width: 749px) {
+  .dr-head:has(.dr-revrow__avg) { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+  .dr-revrow__avg { white-space: nowrap; }
+}
+
+/* Desktop: the four reviews sit in a fitted 4-column row, nothing cut at
+   the edge. Phones keep the swipe rail, with a thin progress bar as the
+   scroll cue (same language as the category band). */
+@media (min-width: 990px) {
+  .dr-revrow__track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .dr-revrow__card { width: auto; }
+  .dr-revrow__progress { display: none; }
+}
+.dr-revrow__progress { height: 0.125rem; background: var(--dr-grey-2); margin: calc(var(--space-1) * -6) var(--dr-gutter-m) var(--space-9); overflow: hidden; }
+.dr-revrow__progress span { display: block; height: 100%; background: var(--dr-ink); width: 30%; }
+@media (max-width: 749px) {
+  .dr-revrow__card { width: min(19rem, 78vw); }
+  .dr-revrow__track { padding-bottom: var(--space-8); }
+}

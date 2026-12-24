@@ -1,0 +1,113 @@
+{% comment %}
+  DROPRAIL new section: timeline (reference feature, content-only settings).
+{% endcomment %}
+{{ 'sections/timeline.css' | asset_url | stylesheet_tag }}
+<div class="dr-timeline" data-reveal>
+  <div class="dr-head">
+    <div>
+      {%- if section.settings.eyebrow -%}<span class="dr-eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h2 class="dr-h">{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading -%}<p class="dr-head__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+    </div>
+  </div>
+  <ol class="dr-timeline__list">
+    {%- for block in section.blocks -%}
+      <li class="dr-timeline__item" {{ block.shopify_attributes }}>
+        <span class="dr-timeline__year">{{ block.settings.year }}</span>
+        <span class="dr-timeline__dot" aria-hidden="true"></span>
+        <div class="dr-timeline__copy">
+          <h3>{{ block.settings.title }}</h3>
+          {%- if block.settings.text -%}<p>{{ block.settings.text }}</p>{%- endif -%}
+          {%- if block.settings.image -%}
+            <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="900" height="675">
+          {%- endif -%}
+        </div>
+      </li>
+    {%- endfor -%}
+  </ol>
+</div>
+
+{% schema %}
+{
+  "name": "Timeline",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The story"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Built on the rail"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "milestone",
+      "name": "Milestone",
+      "settings": [
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Timeline",
+      "blocks": [
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2021",
+            "title": "First rail",
+            "text": "One rack, twelve hoodies, a queue around the block."
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2023",
+            "title": "Drop culture",
+            "text": "Numbered drops replace seasons. Nothing restocks."
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2026",
+            "title": "Worldwide",
+            "text": "Drop 07 ships worldwide from Ho Chi Minh City."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

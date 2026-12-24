@@ -1,0 +1,13 @@
+
+.dr-shop__hero { padding: var(--space-10) var(--dr-gutter) var(--space-2); }
+.dr-shop__title { font-size: clamp(var(--font-size-44), 7.5vw, var(--font-size-104)); margin-top: calc(var(--space-1) * 2.5); }
+.dr-shop__desc { color: var(--dr-muted); max-width: 62ch; margin-top: calc(var(--space-1) * 3.5); font-size: var(--font-size-16); }
+.dr-favorites__grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-7) var(--space-4);
+  padding: calc(var(--space-1) * 7.5) var(--dr-gutter) var(--space-12);
+}
+.dr-favorites__grid:empty { display: none; }
+@media (max-width: 989px) {
+  .dr-shop__hero { padding: calc(var(--space-1) * 7.5) var(--dr-gutter-m) var(--space-1); }
+  .dr-favorites__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--space-6) var(--dr-gutter-m) var(--space-10); }
+}
