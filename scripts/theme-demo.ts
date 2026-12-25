@@ -56,6 +56,8 @@ function collectTemplateTexts(themeDir: string): Array<{ where: string; text: st
   if (fs.existsSync(tdir)) for (const f of fs.readdirSync(tdir)) if (f.endsWith(".json")) files.push(path.join(tdir, f));
   const sdir = path.join(themeDir, "sections");
   if (fs.existsSync(sdir)) for (const f of fs.readdirSync(sdir)) if (f.endsWith("-group.json")) files.push(path.join(sdir, f));
+  const settingsData = path.join(themeDir, "config", "settings_data.json");
+  if (fs.existsSync(settingsData)) files.push(settingsData);
   const walk = (v: any, where: string, key = "") => {
     if (typeof v === "string") {
       if (TEXT_KEYS.has(key) && /\p{L}/u.test(v) && !/^(https?:|\/|#|shopify:\/\/|[a-z0-9_-]+$)/i.test(v)) {
@@ -160,15 +162,28 @@ function validateTheme(theme: string, writeTodo: boolean): Problem[] {
   if (writeTodo && Object.keys(todo).length) fs.writeFileSync(todoFile, `${JSON.stringify(todo, null, 2)}\n`);
   else if (fs.existsSync(todoFile) && !Object.keys(todo).length) fs.rmSync(todoFile);
 
-  // Dictionary coverage for menus and template/section marketing text (rendered English -> vi via Lingui).
+  // Dictionary coverage for DB menus (recursive items/children), taxonomies, and template/section/settings marketing text.
   const dict = themeDictionary(themeDir);
   const need = new Map<string, string>();
-  for (const r of pkg.content.records.menus ?? []) {
-    for (const it of ((r.data as any).items ?? []) as Array<{ label?: string }>) {
-      if (it.label && /\p{L}/u.test(it.label)) need.set(it.label.trim(), `menu ${r.entityId}`);
+  const walkMenuItems = (items: unknown, where: string) => {
+    if (!Array.isArray(items)) return;
+    for (const it of items as Array<{ label?: string; title?: string; items?: unknown; children?: unknown; links?: unknown }>) {
+      const txt = typeof it?.label === "string" ? it.label : typeof it?.title === "string" ? it.title : "";
+      if (txt && /\p{L}/u.test(txt)) need.set(txt.trim(), where);
+      walkMenuItems(it?.items, where);
+      walkMenuItems(it?.children, where);
+      walkMenuItems(it?.links, where);
     }
+  };
+  for (const r of pkg.content.records.menus ?? []) {
+    walkMenuItems((r.data as any).items, `menu ${r.entityId}`);
+    walkMenuItems((r.data as any).children, `menu ${r.entityId}`);
   }
-  for (const t of collectTemplateTexts(themeDir)) need.set(t.text, t.where);
+  const hasViChars = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđĐ]/;
+  for (const t of pkg.content.taxonomies ?? []) {
+    if (t.name && /\p{L}/u.test(t.name) && !hasViChars.test(t.name)) need.set(t.name.trim(), `taxonomy ${t.slug}`);
+  }
+  for (const t of collectTemplateTexts(themeDir)) if (!hasViChars.test(t.text)) need.set(t.text, t.where);
   const missingDict = [...need.entries()].filter(([text]) => !dict.has(text));
   for (const [text, where] of missingDict) problems.push({ msg: `${theme}: no vi dictionary entry for "${text}" (${where}) — add to themes/_system/${theme}/locales/vi.json` });
   if (writeTodo && missingDict.length) {

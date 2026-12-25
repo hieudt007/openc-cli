@@ -215,8 +215,7 @@ function analyzeLiquidFile(filePath: string, validKeys: Set<string>): Violation[
     }
 
     // RULE 2: placeholder="Text..." — tiếng Anh tự nhiên được translateHtmlWithLingui dịch tự động; chỉ chặn tiếng Việt cứng
-    const placeholderMatch = rawLine.match(/placeholder=["']([^"'{%]+)["']/);
-    if (placeholderMatch) {
+    for (const placeholderMatch of rawLine.matchAll(/placeholder=["']([^"'{%]+)["']/g)) {
       const val = placeholderMatch[1].trim();
       if (isNaturalLanguageText(val) && isVietnameseText(val)) {
         violations.push({
@@ -231,8 +230,7 @@ function analyzeLiquidFile(filePath: string, validKeys: Set<string>): Violation[
     }
 
     // RULE 3: aria-label="Text..." — tiếng Anh tự nhiên được translateHtmlWithLingui dịch tự động; chỉ chặn tiếng Việt cứng
-    const ariaLabelMatch = rawLine.match(/aria-label=["']([^"'{%]+)["']/);
-    if (ariaLabelMatch) {
+    for (const ariaLabelMatch of rawLine.matchAll(/aria-label=["']([^"'{%]+)["']/g)) {
       const val = ariaLabelMatch[1].trim();
       if (isNaturalLanguageText(val) && isVietnameseText(val)) {
         violations.push({
@@ -247,8 +245,7 @@ function analyzeLiquidFile(filePath: string, validKeys: Set<string>): Violation[
     }
 
     // RULE 4: data-*-error / data-*-message (bị translateHtmlWithLingui bỏ qua nên vẫn cần | t bằng tiếng Anh)
-    const dataMessageMatch = rawLine.match(/data-[a-z0-9_-]*(?:error|message)=["']([^"'{%]+)["']/i);
-    if (dataMessageMatch) {
+    for (const dataMessageMatch of rawLine.matchAll(/data-[a-z0-9_-]*(?:error|message)=["']([^"'{%]+)["']/gi)) {
       const val = dataMessageMatch[1].trim();
       if (isNaturalLanguageText(val)) {
         violations.push({
@@ -263,7 +260,7 @@ function analyzeLiquidFile(filePath: string, validKeys: Set<string>): Violation[
     }
 
     // RULE 5: HTML Text Nodes kẹp trong thẻ — chỉ báo lỗi khi chứa tiếng Việt cứng (tiếng Anh tự nhiên hợp lệ với Lingui)
-    const htmlTagMatches = rawLine.matchAll(/<(span|p|a|button|label|h[1-6]|small|strong|b|em|i|td|th|caption|legend|li)(?:\s+[^>]*)?>([\s\S]*?)<\/\1>/gi);
+    const htmlTagMatches = rawLine.matchAll(/<(span|p|a|button|label|h[1-6]|small|strong|b|em|i|td|th|caption|legend|li|summary|div|dt|dd|option|figcaption)(?:\s+[^>]*)?>([\s\S]*?)<\/\1>/gi);
     for (const match of htmlTagMatches) {
       const tag = match[1];
       const innerHtml = match[2];
