@@ -19,7 +19,7 @@
 <div class="a-ov a-bag" id="CartDrawer" data-contract-section="cart-drawer" data-overlay aria-hidden="true" data-cart-type="{{ section.settings.cart_type | default: 'drawer' }}" data-reveal="none" data-reveal-override="true" data-button-hover-override="none">
   <div class="a-ov__scrim" data-close-overlay></div>
   <div class="a-bag__body" data-overlay-panel role="dialog" aria-modal="true" aria-label="{% if product.title != blank %}{{ product.title | escape }} - {% endif %}{{ section.settings.heading | escape }}">
-    <div class="a-ov__head"><h2>{{ section.settings.heading | escape }} (<span data-cart-count>{{ cart.item_count }}</span>)</h2><button type="button" class="a-icon-btn" data-close-overlay aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button></div>
+    <div class="a-ov__head"><h2><span>{{ section.settings.heading | escape }}</span> (<span data-cart-count>{{ cart.item_count }}</span>)</h2><button type="button" class="a-icon-btn" data-close-overlay aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button></div>
     {%- if section.settings.show_shipping_bar and section.settings.free_shipping_threshold > 0 -%}
       <div class="a-bag__ship" data-cart-shipping-bar data-threshold="{{ section.settings.free_shipping_threshold }}" hidden><p data-shipping-msg></p><span><i data-shipping-fill data-pct="0"></i></span></div>
     {%- endif -%}

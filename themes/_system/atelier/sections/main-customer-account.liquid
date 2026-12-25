@@ -18,7 +18,7 @@
 {{ 'sections/main-customer-account.css' | asset_url | stylesheet_tag }}
 <div class="a-acct a-wrap" data-contract-section="main-customer-account" data-reveal="none" data-reveal-override="true" data-button-hover-override="none">
   <header class="a-acct__head">
-    <h1>{{ section.settings.heading | escape }}{% if customer.name != blank %}, <span data-customer-greeting-name>{{ customer.first_name | default: customer.name | split: ' ' | first | escape }}</span>{% endif %}</h1>
+    <h1><span>{{ section.settings.heading | escape }}</span>{% if customer.name != blank %}, <span data-customer-greeting-name>{{ customer.first_name | default: customer.name | split: ' ' | first | escape }}</span>{% endif %}</h1>
     {%- if customer -%}<button type="button" class="a-btn a-btn--sm" data-customer-logout>{{ 'Sign out' | t }}</button>{%- endif -%}
   </header>
   {%- if customer -%}
@@ -39,7 +39,7 @@
                   <a href="{{ order.customer_url }}">
                     <strong>{{ order.name | default: order.order_number | escape }}</strong>
                     <span>{{ order.created_at | date: '%d/%m/%Y' }}</span>
-                    <span>{% if order.financial_status_label != blank %}{{ order.financial_status_label | escape }}{% endif %}</span>
+                    <span>{% case order.financial_status %}{% when 'paid' %}Paid{% when 'pending' %}Payment pending{% when 'refunded' %}Refunded{% when 'voided' %}Voided{% else %}{{ order.financial_status | default: 'Unpaid' | escape }}{% endcase %}</span>
                     <span>{{ order.total_price | money }}</span>
                     {% render 'icon', name: 'chevron-right' %}
                   </a>

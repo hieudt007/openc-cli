@@ -136,7 +136,7 @@
         {%- when 'sku' -%}
           {%- assign active_sku = current_variant.sku | default: product.sku -%}
           {%- if active_sku != blank or block.settings.show_when_empty -%}
-            <p class="a-pdp__meta" {{ block.shopify_attributes }}>{{ 'SKU' | t }}: <span data-pdp-sku>{{ active_sku | default: '—' | escape }}</span></p>
+            <p class="a-pdp__meta" {{ block.shopify_attributes }}><span>{{ 'SKU' | t }}</span>: <span data-pdp-sku>{{ active_sku | default: '—' | escape }}</span></p>
           {%- endif -%}
         {%- when 'inventory' -%}
           <p class="a-pdp__meta" {{ block.shopify_attributes }}><span data-pdp-stock data-stock-state="{% if is_available %}in{% else %}out{% endif %}" data-instock-label="{{ 'In stock' | t }}" data-soldout-label="{{ 'Out of stock' | t }}" data-low-label="{{ 'Low stock:' | t }}" data-low-threshold="5">{% if is_available %}{{ 'In stock' | t }}{% else %}{{ 'Out of stock' | t }}{% endif %}</span></p>

@@ -49,7 +49,7 @@
         {%- when 'category' -%}
           {%- if article.categories.size > 0 -%}
             {%- assign cat_limit = 3 -%}
-            <p class="a-article__meta" {{ block.shopify_attributes }}>{% if block.settings.label != blank %}{{ block.settings.label | escape }}: {% endif %}{%- for category in article.categories limit: cat_limit -%}<span class="a-article__chip">{{ category | capitalize | escape }}</span>{%- endfor -%}</p>
+            <p class="a-article__meta" {{ block.shopify_attributes }}>{% if block.settings.label != blank %}<span>{{ block.settings.label | escape }}</span>: {% endif %}{%- for category in article.categories limit: cat_limit -%}<span class="a-article__chip">{{ category | capitalize | escape }}</span>{%- endfor -%}</p>
           {%- endif -%}
         {%- when 'author' -%}
           {%- if article.author != blank -%}

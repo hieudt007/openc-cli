@@ -326,6 +326,38 @@ function analyzeLiquidFile(filePath: string, validKeys: Set<string>): Violation[
         }
       }
     }
+
+    // RULE 8: Chữ hoặc biến Liquid dính dấu câu trước thẻ inline (<span>, <strong>...) làm regex tách text node HTML hụt key
+    const withoutAttrs = rawLine.replace(/\b[a-zA-Z0-9_:-]+\s*=\s*(?:"[^"]*"|'[^']*')/g, "");
+    const withoutFlowTags = withoutAttrs.replace(/\{%-?[\s\S]*?-?%\}/g, "");
+    const concatVarMatch = withoutFlowTags.match(/\}\}\s*[,(:;\-–—]+\s*<(?:span|strong|em|b|small|i|a)\b/i);
+    const concatTextMatch = withoutFlowTags.match(/>[^<>{%]*[A-Za-zÀ-ỹ][^<>{%]*[,(:;]+\s*<(?:span|strong|em|b|small|i|a)\b/i);
+    const concatHit = concatVarMatch || concatTextMatch;
+    if (concatHit) {
+      violations.push({
+        file: filePath,
+        line: lineNum,
+        rule: "INLINE_CONCAT_BEFORE_TAG",
+        snippet: concatHit[0].trim(),
+        suggestion: `Bọc biến/chữ đứng trước dấu nối trong thẻ <span>...</span> riêng để HTML Lingui không bị dính dấu câu`,
+        severity: "error",
+      });
+    }
+
+    // RULE 9: Tránh in thẳng biến trạng thái thô financial_status_label / fulfillment_status_label chưa map
+    if (
+      !rawLine.includes("{% else %}") &&
+      /\{\{[^}]*\b(?:financial_status_label|fulfillment_status_label)\b[^}]*\}\}/.test(withoutAttrs)
+    ) {
+      violations.push({
+        file: filePath,
+        line: lineNum,
+        rule: "RAW_STATUS_LABEL_VAR",
+        snippet: rawLine.trim().slice(0, 80),
+        suggestion: `Map tường minh bằng {% case order.financial_status %} ra chữ tiếng Anh chuẩn (Paid, Payment pending...) để Lingui dịch đúng`,
+        severity: "error",
+      });
+    }
   }
 
   return violations;

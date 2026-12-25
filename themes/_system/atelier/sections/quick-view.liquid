@@ -28,7 +28,7 @@
     <h2><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>
     <p class="a-qv__price"><s data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s> <span data-pdp-price>{{ product.price | money }}</span> <span class="a-sale" data-flash-discount hidden></span></p>
     <p class="a-qv__flash a-sale" data-flash-sale-slot="{{ product.id }}" hidden><span data-flash-badge>{{ 'Flash Sale' | t }}</span> · <span data-flash-countdown aria-live="polite"></span></p>
-    {%- if section.settings.show_sku and current_variant.sku != blank -%}<p>{{ 'SKU' | t }}: <span data-pdp-sku>{{ current_variant.sku | default: product.sku | escape }}</span></p>{%- endif -%}
+    {%- if section.settings.show_sku and current_variant.sku != blank -%}<p><span>{{ 'SKU' | t }}</span>: <span data-pdp-sku>{{ current_variant.sku | default: product.sku | escape }}</span></p>{%- endif -%}
     {%- if section.settings.show_short_description and product.excerpt != blank -%}<p>{{ product.excerpt | strip_html }}</p>{%- endif -%}
     <p data-pdp-stock data-stock-state="{% if product.available == false %}out{% else %}in{% endif %}" data-instock-label="{{ 'In stock' | t }}" data-soldout-label="{{ 'Out of stock' | t }}">{% if product.available == false %}{{ 'Out of stock' | t }}{% else %}{{ 'In stock' | t }}{% endif %}</p>
     <product-form>
