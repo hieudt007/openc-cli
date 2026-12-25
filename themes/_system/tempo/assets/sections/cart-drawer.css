@@ -29,18 +29,18 @@
 .tempo-cart__scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .tempo-cart__items { padding: var(--space-3) var(--space-10); }
 .tempo-cart__panel:has(> .tempo-cart__empty:not(.hidden)) .tempo-cart__scroll { display: none; }
-.cart-line { display: flex; gap: var(--space-7); padding: var(--space-8) 0; border-bottom: var(--border-hairline) solid var(--token-border); }
-.cart-line__media { flex: 0 0 5.25rem; }
-.cart-line__img { width: 5.25rem; height: 5.25rem; object-fit: cover; background: var(--token-surface); }
-.cart-line__body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
-.cart-line__top { display: flex; justify-content: space-between; gap: var(--space-5); }
-.cart-line__title { font-size: var(--font-size-base); font-weight: var(--font-weight-bold); }
-.cart-line__variant { font-size: var(--font-size-sm); color: var(--token-text-secondary); margin-top: var(--space-1); }
-.cart-line__bottom { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-5); }
+[data-cart-line] { display: flex; gap: var(--space-7); padding: var(--space-8) 0; border-bottom: var(--border-hairline) solid var(--token-border); }
+[data-cart-media] { flex: 0 0 5.25rem; }
+[data-cart-img] { width: 5.25rem; height: 5.25rem; object-fit: cover; background: var(--token-surface); }
+[data-cart-line-body] { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+[data-cart-line-top] { display: flex; justify-content: space-between; gap: var(--space-5); }
+[data-cart-line-title] { font-size: var(--font-size-base); font-weight: var(--font-weight-bold); }
+[data-cart-line-variant] { font-size: var(--font-size-sm); color: var(--token-text-secondary); margin-top: var(--space-1); }
+[data-cart-line-bottom] { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-5); }
 .tempo-cart__recs { padding: var(--space-8) var(--space-10); border-top: var(--border-hairline) solid var(--token-border); }
 .tempo-cart__recs h3 { font-size: var(--font-size-base); margin-bottom: var(--space-6); }
-.cart-rec__item { display: flex; gap: var(--space-6); align-items: center; padding: var(--space-4) 0; }
-.cart-rec__media img { width: 3.5rem; height: 3.5rem; object-fit: cover; background: var(--token-surface); }
+[data-cart-rec-item] { display: flex; gap: var(--space-6); align-items: center; padding: var(--space-4) 0; }
+[data-cart-rec-media] img { width: 3.5rem; height: 3.5rem; object-fit: cover; background: var(--token-surface); }
 .tempo-cart__footer { border-top: var(--border-hairline) solid var(--token-border); padding: var(--space-9) var(--space-10) var(--space-11);
   display: grid; gap: var(--space-5); background: var(--token-bg); }
 .tempo-cart__row { display: flex; justify-content: space-between; font-size: var(--font-size-base); }
@@ -53,12 +53,12 @@
 .tempo-cart__checkout, .tempo-cart__view { width: 100%; }
 .tempo-cart__view { min-height: 2.75rem; }
 /* M19: money tabular so subtotal/discount digits do not jitter. */
-.tempo-cart__row, .cart-line .price { font-variant-numeric: tabular-nums; }
+.tempo-cart__row, [data-cart-line] .price { font-variant-numeric: tabular-nums; }
 .tempo-cart__row { align-items: baseline; }
-.cart-rec__item > div { flex: 1; min-width: 0; }
-.cart-rec__item > button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; }
+[data-cart-rec-item] > div { flex: 1; min-width: 0; }
+[data-cart-rec-item] > button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; }
 /* No rule lines inside the drawer: blocks are separated by space and a tinted band. */
-.tempo-cart__panel .overlay-head, .tempo-cart__ship, .tempo-cart__panel .cart-line, .tempo-cart__recs, .tempo-cart__footer { border: 0; }
+.tempo-cart__panel .overlay-head, .tempo-cart__ship, .tempo-cart__panel [data-cart-line], .tempo-cart__recs, .tempo-cart__footer { border: 0; }
 .tempo-cart__recs { background: var(--token-surface); }
-.tempo-cart__recs .cart-rec__media img { background: var(--token-bg); }
-.cart-rec__item > button.icon-button--outline { border: 0; border-radius: 50%; background: var(--token-bg); }
+.tempo-cart__recs [data-cart-rec-media] img { background: var(--token-bg); }
+[data-cart-rec-item] > button[data-cart-qty], [data-cart-rec-add]--outline { border: 0; border-radius: 50%; background: var(--token-bg); }

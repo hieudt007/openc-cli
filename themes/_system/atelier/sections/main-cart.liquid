@@ -5,10 +5,10 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (13): cart.coupon_code, cart.cross_sells, cart.cross_sells.size, cart.item_count, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.checkout_url, shop.currency
+  Liquid variables (14): cart.coupon_code, cart.cross_sells, cart.cross_sells.size, cart.eligible_gifts, cart.item_count, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.checkout_url, shop.currency
   Local assigns in source (2): fs_pct, fs_remaining
   Content settings (2): free_shipping_threshold[number], cart_legal_note[text]
-  data-* hooks (19): data-button-hover-override, data-card-hover-override, data-cart-clear, data-cart-coupon-clear, data-cart-coupon-form, data-cart-coupon-input, data-cart-coupon-status, data-cart-line, data-cart-note-input, data-cart-page-root, data-cart-qty, data-cart-remove, data-cart-shipping-bar, data-pct, data-reveal, data-reveal-override, data-shipping-fill, data-shipping-msg, data-threshold
+  data-* hooks (22): data-button-hover-override, data-card-hover-override, data-cart-clear, data-cart-coupon-clear, data-cart-coupon-form, data-cart-coupon-input, data-cart-coupon-status, data-cart-eligible-gifts, data-cart-gift-badge, data-cart-line, data-cart-note-input, data-cart-page-root, data-cart-qty, data-cart-qty-readonly, data-cart-remove, data-cart-shipping-bar, data-pct, data-reveal, data-reveal-override, data-shipping-fill, data-shipping-msg, data-threshold
   Custom elements (0): -
   IDs to emit (2): CartCoupon, CartNote
   API endpoints (1): /checkout
@@ -46,23 +46,46 @@
               <div class="a-bagp__name">
                 <strong>{{ item.product.vendor | default: item.product.brand | default: item.vendor | escape }}</strong>
                 <a href="{{ item.url | default: item.product.url }}">{{ item.product.title | default: item.title | escape }}</a>
+                {%- if item.is_gift -%}<span class="a-bagp__gift" data-cart-gift-badge>{{ 'Complimentary gift' | t }}</span>{%- endif -%}
                 {%- if item.sku != blank -%}<small>{{ 'ID' | t }}: {{ item.sku | escape }}</small>{%- endif -%}
               </div>
-              <p class="a-bagp__price">{{ item.final_line_price | default: item.line_price | money }}</p>
+              <p class="a-bagp__price">
+                {%- if item.original_line_price > item.final_line_price -%}<s>{{ item.original_line_price | money }}</s> {% endif -%}
+                {%- if item.is_gift and item.final_line_price == 0 -%}{{ 'Free' | t }}{%- else -%}{{ item.final_line_price | default: item.line_price | money }}{%- endif -%}
+              </p>
               <dl class="a-bagp__opts">
                 {%- if item.variant_title and item.variant_title != 'Default Title' -%}<div><dt>{{ 'Size' | t }}</dt><dd>{{ item.variant_title | escape }}</dd></div>{%- endif -%}
                 <div><dt>{{ 'Quantity' | t }}</dt>
-                  <dd class="cart-qty">
-                    <button type="button" aria-label="{{ 'Decrease quantity' | t }}" data-cart-qty="{{ line }}:{{ item.quantity | minus: 1 }}">−</button>
-                    <span class="cart-qty__val">{{ item.quantity }}</span>
-                    <button type="button" aria-label="{{ 'Increase quantity' | t }}" data-cart-qty="{{ line }}:{{ item.quantity | plus: 1 }}">+</button>
-                  </dd>
+                  {%- if item.is_gift -%}
+                    <dd data-cart-qty-readonly>{{ item.quantity }}</dd>
+                  {%- else -%}
+                    <dd class="cart-qty">
+                      <button type="button" aria-label="{{ 'Decrease quantity' | t }}" data-cart-qty="{{ line }}:{{ item.quantity | minus: 1 }}">−</button>
+                      <span class="cart-qty__val">{{ item.quantity }}</span>
+                      <button type="button" aria-label="{{ 'Increase quantity' | t }}" data-cart-qty="{{ line }}:{{ item.quantity | plus: 1 }}">+</button>
+                    </dd>
+                  {%- endif -%}
                 </div>
               </dl>
-              <button type="button" class="a-bagp__x" data-cart-remove="{{ line }}" aria-label="{{ 'Remove' | t }}">{% render 'icon', name: 'close' %}</button>
+              {%- unless item.is_gift -%}
+                <button type="button" class="a-bagp__x" data-cart-remove="{{ line }}" aria-label="{{ 'Remove' | t }}">{% render 'icon', name: 'close' %}</button>
+              {%- endunless -%}
             </li>
           {%- endfor -%}
         </ul>
+        <div class="a-bagp__gifts" data-cart-eligible-gifts{% if cart.eligible_gifts == blank or cart.eligible_gifts.size == 0 %} hidden{% endif %}>
+          <h2>{{ 'Complimentary gifts unlocked' | t }}</h2>
+          <div data-cart-eligible-gift-list>
+            {%- for gift in cart.eligible_gifts -%}
+              <div data-cart-eligible-gift-item>
+                <span data-cart-eligible-gift-name>{{ gift.gift_product_title | default: gift.gift_product_handle | escape }} &times; {{ gift.quantity }}</span>
+                {%- if gift.gift_product_handle != blank -%}
+                  <button type="button" class="a-btn a-btn--sm" data-claim-gift="{{ gift.gift_product_handle | escape }}" data-claim-qty="{{ gift.quantity }}">{{ 'Add gift' | t }}</button>
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
         <label class="a-bagp__note" for="CartNote"><span>{{ 'Order note' | t }}</span><textarea id="CartNote" rows="2" data-cart-note-input>{{ cart.note | escape }}</textarea></label>
         <button type="button" class="cart-remove" data-cart-clear>{{ 'Empty bag' | t }}</button>
       </div>

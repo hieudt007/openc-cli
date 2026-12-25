@@ -9,22 +9,22 @@
 [data-cart-footer]{display:grid;gap:var(--space-3);border-top:var(--border-hairline) solid var(--token-border);padding-top:var(--space-5)}
 .lume-cart__row{display:flex;justify-content:space-between}
 .lume-cart__checkout{width:100%}
-.lume-cart [data-cart-items]{display:grid;gap:var(--space-5)}.cart-line{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:var(--space-4)}.cart-line__media{border-radius:var(--radius-md);overflow:hidden;aspect-ratio:var(--aspect-product)}.cart-line__img{width:100%;height:100%;object-fit:cover}.cart-line__body{display:grid;align-content:space-between;gap:var(--space-3)}.cart-line__top,.cart-line__bottom{display:flex;justify-content:space-between;gap:var(--space-3);align-items:center}.cart-line__title{font-weight:var(--font-weight-semibold)}.cart-line__variant{color:var(--token-text-secondary);font-size:var(--font-size-sm)}.cart-qty button{width:var(--target-touch-sm);height:var(--target-touch-sm)}[data-cart-rec-list]{display:grid;gap:var(--space-3)}.cart-rec__item{display:flex;align-items:center;gap:var(--space-3)}.cart-rec__media img{width:3.5rem;height:3.5rem;object-fit:cover;border-radius:var(--radius-md)}
-.cart-rec__item{justify-content:space-between}.cart-rec__item button{width:2.75rem;height:2.75rem;border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-full);flex:none}
+.lume-cart [data-cart-items]{display:grid;gap:var(--space-5)}[data-cart-line]{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:var(--space-4)}[data-cart-media]{border-radius:var(--radius-md);overflow:hidden;aspect-ratio:var(--aspect-product)}[data-cart-img]{width:100%;height:100%;object-fit:cover}[data-cart-line-body]{display:grid;align-content:space-between;gap:var(--space-3)}[data-cart-line-top],[data-cart-line-bottom]{display:flex;justify-content:space-between;gap:var(--space-3);align-items:center}[data-cart-line-title]{font-weight:var(--font-weight-semibold)}[data-cart-line-variant]{color:var(--token-text-secondary);font-size:var(--font-size-sm)}[data-cart-qty-wrap] button{width:var(--target-touch-sm);height:var(--target-touch-sm)}[data-cart-rec-list]{display:grid;gap:var(--space-3)}[data-cart-rec-item]{display:flex;align-items:center;gap:var(--space-3)}[data-cart-rec-media] img{width:3.5rem;height:3.5rem;object-fit:cover;border-radius:var(--radius-md)}
+[data-cart-rec-item]{justify-content:space-between}[data-cart-rec-item] button{width:2.75rem;height:2.75rem;border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-full);flex:none}
 /* Judge fix: "Complete your order" heading needs air above upsell items */
 .lume-cart [data-cart-recommendations]{display:grid;gap:var(--space-4)}
 .lume-cart [data-cart-recommendations] h3{margin:0}
-.lume-cart .cart-line__bottom strong,.lume-cart__row strong,.cart-rec__item strong{white-space:nowrap}
+.lume-cart [data-cart-line-bottom] strong,.lume-cart__row strong,[data-cart-rec-item] strong{white-space:nowrap}
 /* Round2 judge: cross-sell alignment. plugin-cart markup relies on utility
    classes (flex-1/min-w-0/truncate) this theme does not ship, so the thumb
    column shrank by title length and names/prices misaligned between items.
    Pin explicit columns so every row shares one text column. */
-.lume-cart .cart-rec__item{display:grid;grid-template-columns:3.5rem minmax(0,1fr) 2.75rem;align-items:center;gap:var(--space-3)}
-.lume-cart .cart-rec__media{display:block;width:3.5rem;height:3.5rem;flex:none;border-radius:var(--radius-md);overflow:hidden}
-.lume-cart .cart-rec__media img{width:100%;height:100%;object-fit:cover;display:block}
-.lume-cart .cart-rec__item>div{min-width:0}
-.lume-cart .cart-rec__item>div a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lume-cart .cart-rec__item button{justify-self:end}
+.lume-cart [data-cart-rec-item]{display:grid;grid-template-columns:3.5rem minmax(0,1fr) 2.75rem;align-items:center;gap:var(--space-3)}
+.lume-cart [data-cart-rec-media]{display:block;width:3.5rem;height:3.5rem;flex:none;border-radius:var(--radius-md);overflow:hidden}
+.lume-cart [data-cart-rec-media] img{width:100%;height:100%;object-fit:cover;display:block}
+.lume-cart [data-cart-rec-item]>div{min-width:0}
+.lume-cart [data-cart-rec-item]>div a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lume-cart [data-cart-rec-item] button{justify-self:end}
 
 /* Round3 judge: empty drawer was content at the top + 2/3 blank; filled
    drawer had dead space below View cart. Column layout: empty state
@@ -37,12 +37,12 @@
 .lume-cart [data-cart-recommendations]{margin-top:auto}
 .lume-cart [data-cart-footer]{margin-top:0}
 .lume-cart__panel:has([data-cart-footer]:not(.hidden)) [data-cart-recommendations]{margin-top:var(--space-2)}
-.lume-cart .cart-rec__item>div a{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lume-cart [data-cart-rec-item]>div a{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lume-cart__panel:has([data-cart-recommendations].hidden) [data-cart-footer]:not(.hidden){margin-top:auto}
 
 /* Round6: line price is a span.price (not strong) and wrapped mid-amount;
    keep it on one line and let the title wrap balanced beside Remove. */
-.lume-cart .cart-line__bottom .price{white-space:nowrap}
-.lume-cart .cart-line__title{text-wrap:balance}
-.lume-cart .cart-line__top{align-items:flex-start}
-.lume-cart .cart-line__title{font-size:var(--font-size-base);line-height:1.35}
+.lume-cart [data-cart-line-bottom] .price{white-space:nowrap}
+.lume-cart [data-cart-line-title]{text-wrap:balance}
+.lume-cart [data-cart-line-top]{align-items:flex-start}
+.lume-cart [data-cart-line-title]{font-size:var(--font-size-base);line-height:1.35}

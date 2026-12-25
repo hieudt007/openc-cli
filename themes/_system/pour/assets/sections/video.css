@@ -1,0 +1,14 @@
+.video { position: relative; display: flex; align-items: center; min-height: clamp(var(--size-360), 39vw, var(--size-600)); background: var(--token-surface); }
+.video__media { position: absolute; inset: 0; overflow: hidden; }
+.video__media img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.video__copy { position: relative; z-index: var(--z-1); max-width: var(--size-420); padding: var(--space-8) var(--gutter); }
+.video__copy h2 { font-size: var(--font-size-2xl); margin-bottom: calc(var(--space-1) * 3.5); }
+.video__copy p { margin-bottom: calc(var(--space-1) * 5.5); }
+.video__player summary { display: inline-flex; list-style: none; }
+.video__player summary::-webkit-details-marker { display: none; }
+.video__player[open] iframe { position: fixed; inset: 10vh 5vw; z-index: var(--z-50); width: 90vw; height: 80vh; border: 0; background: var(--token-text); }
+@media (max-width: 749px) {
+  .video { flex-direction: column; align-items: stretch; }
+  .video__media { position: relative; aspect-ratio: var(--aspect-square); }
+  .video__media img { object-position: 72% bottom; }
+}

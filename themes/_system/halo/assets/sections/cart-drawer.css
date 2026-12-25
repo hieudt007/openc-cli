@@ -2,9 +2,9 @@
    White panel, 28px/600 heading, thin blue free-shipping progress
    on a hairline, hairline line items with gray 12px thumbs,
    ink tabular prices, blue pill checkout and a blue text
-   secondary. Shared primitives (.drawer, .cart-line, .cart-qty,
-   .cart-rec__item, .empty-state, .button, .badge, .eyebrow) live
-   in base.css; line items are JS-rendered with .cart-line only,
+   secondary. Shared primitives (.drawer, [data-cart-line], [data-cart-qty-wrap],
+   [data-cart-rec-item], .empty-state, .button, .badge, .eyebrow) live
+   in base.css; line items are JS-rendered with [data-cart-line] only,
    so they are styled scoped under the list. */
 
 .cart-drawer__panel {
@@ -118,25 +118,25 @@
   flex-direction: column;
 }
 
-.cart-drawer__list .cart-line {
+.cart-drawer__list [data-cart-line] {
   gap: var(--space-4);
   padding-block: var(--space-5);
   border-bottom: var(--border-hairline) solid var(--color-border);
 }
 
-.cart-drawer__list .cart-line__media {
+.cart-drawer__list [data-cart-media] {
   width: var(--space-20);
   aspect-ratio: var(--aspect-square);
   border-radius: calc(var(--radius-sm) + var(--space-1));
   background-color: var(--color-surface);
 }
 
-.cart-drawer__list .cart-line__img {
+.cart-drawer__list [data-cart-img] {
   padding: var(--space-2);
   object-fit: contain;
 }
 
-.cart-drawer__list .cart-line__title {
+.cart-drawer__list [data-cart-line-title] {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);
   letter-spacing: calc(var(--tracking-tight) * 2);
@@ -144,7 +144,7 @@
   text-wrap: balance;
 }
 
-.cart-drawer__list .cart-line__variant {
+.cart-drawer__list [data-cart-line-variant] {
   font-size: var(--font-size-sm);
   color: var(--color-foreground-secondary);
   white-space: normal;
@@ -156,11 +156,11 @@
   color: var(--color-foreground);
 }
 
-.cart-drawer__list .cart-remove {
+.cart-drawer__list .cart-remove, [data-cart-remove], [data-cart-remove] {
   text-decoration: none;
 }
 
-.cart-drawer__list .cart-remove:hover {
+.cart-drawer__list .cart-remove, [data-cart-remove], [data-cart-remove]:hover {
   text-decoration: underline;
   text-underline-offset: var(--space-1);
 }
@@ -248,7 +248,7 @@
   flex-direction: column;
 }
 
-.cart-drawer__rec-list .cart-rec__item {
+.cart-drawer__rec-list [data-cart-rec-item] {
   padding-block: var(--space-3);
   border-bottom: var(--border-hairline) solid var(--color-border);
 }
@@ -258,12 +258,12 @@
   color: var(--color-foreground);
 }
 
-.cart-drawer__rec-list .cart-rec__media {
+.cart-drawer__rec-list [data-cart-rec-media] {
   border-radius: calc(var(--radius-sm) + var(--space-1));
   background-color: var(--color-surface);
 }
 
-.cart-drawer__rec-list .cart-rec__media img {
+.cart-drawer__rec-list [data-cart-rec-media] img {
   padding: var(--space-1);
   object-fit: contain;
 }

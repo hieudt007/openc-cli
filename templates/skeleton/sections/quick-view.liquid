@@ -5,11 +5,11 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (23): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.flashSaleEndTime, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
+  Liquid variables (21): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.has_only_default_variant, product.id, product.images, product.images.size, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
   Local assigns in source (1): opt_id
   Content settings (4): show_vendor[checkbox], show_sku[checkbox], show_short_description[checkbox], show_wishlist[checkbox]
-  data-* hooks (23): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-countdown, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
-  Optional hooks (core skips what is absent): data-gallery-main, data-gallery-thumb, data-pdp-sku
+  data-* hooks (23): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-sale-slot, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
+  Optional hooks (core skips what is absent): data-flash-badge, data-flash-countdown, data-flash-discount, data-gallery-main, data-gallery-thumb, data-pdp-sku
   Custom elements (4): product-form, product-gallery, quantity-input, variant-picker
   IDs to emit (0): -
   API endpoints (0): -
@@ -18,7 +18,7 @@
   Gallery: follow the reference quick view; data-gallery-main / data-gallery-thumb only when it swaps one large image from thumbnails.
   W3C/ARIA: use <h2> (not <h1>) inside QuickView modal, <fieldset>/<legend> or role="radiogroup" on [data-option-group], <label>/aria-label on quantity inputs and [data-qty-step], aria-pressed on [data-wishlist-toggle], aria-current on active thumbnail, alt on images, and aria-live="polite" on [data-pdp-stock].
 {% endcomment %}
-<div data-contract-section="quick-view" data-add-text="" data-flash-countdown="" data-instock-label="" data-option-group="" data-pdp-price="" data-pdp-section="" data-product-id="" data-product-root="" data-quick-view-form="" data-soldout-label="" data-soldout-text="" data-src="" data-stock-state="" data-pdp-compare="" data-pdp-stock="" data-qty-step="" data-wishlist-toggle="">
+<div data-contract-section="quick-view" data-add-text="" data-flash-sale-slot="" data-flash-countdown="" data-instock-label="" data-option-group="" data-pdp-price="" data-pdp-section="" data-product-id="" data-product-root="" data-quick-view-form="" data-soldout-label="" data-soldout-text="" data-src="" data-stock-state="" data-pdp-compare="" data-pdp-stock="" data-qty-step="" data-wishlist-toggle="">
   <quantity-input></quantity-input>
   <product-form></product-form>
   <product-gallery></product-gallery>
@@ -33,12 +33,10 @@
   {%- assign _contract_3 = product.compare_at_price -%}
   {%- assign _contract_4 = product.excerpt -%}
   {%- assign _contract_5 = product.featured_image -%}
-  {%- assign _contract_6 = product.flashSaleEndTime -%}
   {%- assign _contract_7 = product.has_only_default_variant -%}
   {%- assign _contract_8 = product.id -%}
   {%- assign _contract_9 = product.images -%}
   {%- assign _contract_10 = product.images.size -%}
-  {%- assign _contract_11 = product.isFlashSale -%}
   {%- assign _contract_12 = product.options_with_values -%}
   {%- assign _contract_13 = product.price -%}
   {%- assign _contract_14 = product.selected_or_first_available_variant -%}

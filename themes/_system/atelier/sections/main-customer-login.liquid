@@ -5,10 +5,10 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (1): shop.turnstileSiteKey
+  Liquid variables (4): shop.turnstileSiteKey, shop.googleLoginEnabled, shop.googleWorkspaceClientId, shop.googleWorkspaceOneTapMode
   Local assigns in source (0): -
   Content settings (2): heading[text], subheading[text]
-  data-* hooks (12): data-appearance, data-auth-status, data-auth-turnstile, data-button-hover-override, data-layout-mode, data-otp-back, data-otp-request-form, data-otp-sent-msg, data-otp-verify-form, data-reveal, data-reveal-override, data-sitekey
+  data-* hooks (16): data-appearance, data-auth-status, data-auth-turnstile, data-button-hover-override, data-client-id, data-google-error-msg, data-google-signin, data-layout-mode, data-one-tap-mode, data-otp-back, data-otp-request-form, data-otp-sent-msg, data-otp-verify-form, data-reveal, data-reveal-override, data-sitekey
   Custom elements (1): customer-login
   IDs to emit (2): LoginIdentifier, LoginOtpCode
   API endpoints (0): -
@@ -24,7 +24,7 @@
       <label><input type="radio" class="a-sr" name="login-tab" value="in" checked><span>{{ 'Sign in' | t }}</span></label>
       <label><input type="radio" class="a-sr" name="login-tab" value="new"><span>{{ "I'm new here" | t }}</span></label>
     </div>
-    <p class="a-login__status hidden" data-auth-status role="status"></p>
+    <p class="a-login__status" data-auth-status role="status" hidden></p>
     <form data-otp-request-form>
       <p class="a-login__lead">{{ section.settings.subheading | escape }}</p>
       <label for="LoginIdentifier">{{ 'Email address' | t }}</label>
@@ -32,13 +32,17 @@
       {%- if shop.turnstileSiteKey != blank -%}<div data-auth-turnstile data-sitekey="{{ shop.turnstileSiteKey }}" data-appearance="interaction-only"></div>{%- endif -%}
       <button type="submit" class="a-btn a-btn--solid"><span class="a-login__in">{{ 'Sign in' | t }}</span><span class="a-login__new">{{ 'Register' | t }}</span></button>
     </form>
-    <form class="hidden" data-otp-verify-form>
+    <form data-otp-verify-form hidden>
       <input type="hidden" name="identifier">
       <label for="LoginOtpCode">{{ 'Verification code' | t }}</label>
       <input id="LoginOtpCode" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required>
       <button type="submit" class="a-btn a-btn--solid">{{ 'Verify' | t }}</button>
       <button type="button" class="a-login__link" data-otp-back>{{ 'Use a different email' | t }}</button>
     </form>
+    {%- if shop.googleLoginEnabled and shop.googleWorkspaceClientId != blank -%}
+      <div class="a-login__divider" role="separator"><span>{{ 'Or' | t }}</span></div>
+      <div class="a-login__google" data-google-signin data-client-id="{{ shop.googleWorkspaceClientId }}" data-one-tap-mode="{{ shop.googleWorkspaceOneTapMode | default: 'login_checkout' }}" data-google-error-msg="{{ 'Google sign-in failed. Please try again.' | t }}"></div>
+    {%- endif -%}
   </customer-login>
 </div>
 

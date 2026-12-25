@@ -7,9 +7,10 @@
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
   Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing. Layout owns the switch (header_variant/footer_variant/is_focused_layout/layout_mode globals): "minimal" renders the minimal snippet instead of the section group, "none" renders nothing, otherwise the full group.
   This section is the STANDARD header only (inside header-group with announcement-bar). Do not duplicate minimal DOM here; code snippets/header-minimal.liquid for focused pages matching the reference.
-  Liquid variables (12): cart.item_count, header_variant, is_focused_layout, layout_mode, linklists.main_menu, request.page_type, routes.account_url, routes.cart_url, routes.root_url, routes.search_url, shop.description, shop.name
+  Liquid variables (13): cart.item_count, header_variant, is_focused_layout, layout_mode, linklists.main_menu, request.page_type, routes.account_login_url, routes.account_url, routes.account_wishlist_url, routes.cart_url, routes.root_url, routes.search_url, shop.description, shop.name
   Content settings (11): logo[image_picker], menu[link_list], show_line_separator[checkbox], enable_sticky[checkbox], enable_search[checkbox], enable_predictive_search[checkbox], enable_account[checkbox], enable_cart[checkbox], show_cart_count[checkbox], enable_homepage_h1[checkbox], heading_seo_text[text]
   data-* hooks (4): data-cart-count, data-drawer-open, data-modal-open, data-sticky-header
+  Optional hooks (dynamic header auth/wishlist): data-customer-account-link, data-customer-icon, data-customer-spinner, data-customer-name, data-customer-state, data-account-url, data-login-url, data-wishlist-count
   Custom elements (0): -
   IDs to emit (0): -
   API endpoints (0): -
@@ -41,6 +42,8 @@
   {%- assign _contract_9 = routes.search_url -%}
   {%- assign _contract_10 = shop.description -%}
   {%- assign _contract_11 = shop.name -%}
+  {%- assign _contract_12 = routes.account_login_url -%}
+  {%- assign _contract_13 = routes.account_wishlist_url -%}
   {%- if header_variant == 'minimal' -%}{% render 'header-minimal' %}{%- endif -%}
 </div>
 

@@ -265,12 +265,30 @@ async function main() {
         btn?.click();
       });
       await delay(350);
-      const drawerOpen = await page.evaluate(() => document.getElementById('MobileNavDrawer')?.getAttribute('data-open') === 'true');
+      const drawerCheck = await page.evaluate(() => {
+        const d = document.getElementById('MobileNavDrawer') || document.querySelector('[data-nav-drawer]');
+        if (!d || d.getAttribute('data-open') !== 'true') return { ok: false, reason: 'not open' };
+        const panel = d.querySelector('[data-overlay-panel]') || d;
+        const r = panel.getBoundingClientRect();
+        const cx = Math.min(window.innerWidth - 10, Math.max(10, Math.round(r.left + r.width / 2)));
+        const points = [
+          Math.max(10, Math.round(r.top + 80)),
+          Math.round(r.top + r.height * 0.5),
+          Math.min(window.innerHeight - 16, Math.round(r.bottom - 24)),
+        ];
+        const occluded = points
+          .map((y) => {
+            const hit = document.elementFromPoint(cx, y);
+            return hit && !d.contains(hit) ? { y, tag: hit.tagName, cls: hit.className } : null;
+          })
+          .filter(Boolean);
+        return { ok: occluded.length === 0, occluded };
+      });
       await page.keyboard.press('Escape');
       await delay(350);
       await page.setViewport({ width: 1280, height: 900 });
-      assert(drawerOpen, 'MobileNavDrawer failed to open');
-      return `sticky [data-scrolled]=true, dropdown & mobile drawer open/ESC OK`;
+      assert(drawerCheck.ok, `MobileNavDrawer occluded or failed to open: ${JSON.stringify(drawerCheck)}`);
+      return `sticky [data-scrolled]=true, dropdown & mobile drawer open/occlusion/ESC OK`;
     });
 
     // 4. Overlay Stack & Predictive Search
@@ -367,6 +385,8 @@ async function main() {
       });
       assert(Boolean(nextHref), 'Page 2 link not found on /collections/all');
       const totalPages = await page.evaluate(() => {
+        const loaderAttr = Number(document.querySelector('[data-pagination-loader]')?.getAttribute('data-total-pages'));
+        if (Number.isFinite(loaderAttr) && loaderAttr >= 1) return loaderAttr;
         const nums = [...document.querySelectorAll('.pagination a[href*="page="]')]
           .map((a) => Number(new URL(a.getAttribute('href'), location.origin).searchParams.get('page')))
           .filter((n) => Number.isFinite(n) && n >= 1);

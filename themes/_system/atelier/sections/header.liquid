@@ -7,10 +7,10 @@
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
   Chrome variant contract: template JSON header_variant/footer_variant = "minimal" on checkout, customers/login, customers/account, customers/order, order-confirmation, product.landing. Layout owns the switch (header_variant/footer_variant/is_focused_layout/layout_mode globals): "minimal" renders the minimal snippet instead of the section group, "none" renders nothing, otherwise the full group.
   This section is the STANDARD header only (inside header-group with announcement-bar). Do not duplicate minimal DOM here; code snippets/header-minimal.liquid (data-header-minimal, data-cart-count, data-drawer-open) for focused pages.
-  Liquid variables (12): cart.item_count, header_variant, is_focused_layout, layout_mode, linklists.main_menu, request.page_type, routes.account_url, routes.cart_url, routes.root_url, routes.search_url, shop.description, shop.name
+  Liquid variables (14): cart.item_count, header_variant, is_focused_layout, layout_mode, linklists.main_menu, request.page_type, routes.account_login_url, routes.account_url, routes.account_wishlist_url, routes.cart_url, routes.root_url, routes.search_url, shop.description, shop.name
   Local assigns in source (5): desktop_search_on_left, header_actions, header_logo, left_controls, show_left_search_desktop
   Content settings (11): logo[image_picker], menu[link_list], show_line_separator[checkbox], enable_sticky[checkbox], enable_search[checkbox], enable_predictive_search[checkbox], enable_account[checkbox], enable_cart[checkbox], show_cart_count[checkbox], enable_homepage_h1[checkbox], heading_seo_text[text]
-  data-* hooks (11): data-button-hover-override, data-cart-count, data-drawer-open, data-header-logo, data-header-root, data-logo-position, data-menu-type, data-modal-open, data-reveal, data-reveal-override, data-sticky-header
+  data-* hooks (19): data-account-url, data-button-hover-override, data-cart-count, data-customer-account-link, data-customer-icon, data-customer-name, data-customer-spinner, data-customer-state, data-drawer-open, data-header-logo, data-header-root, data-login-url, data-logo-position, data-menu-type, data-modal-open, data-reveal, data-reveal-override, data-sticky-header, data-wishlist-count
   Custom elements (0): -
   IDs to emit (0): -
   API endpoints (0): -
@@ -46,14 +46,31 @@
           <div class="a-lang__content">
             <p class="a-lang__title">{{ 'Language' | t }}</p>
             <p>{{ 'Choose the language you would like to browse the site in' | t }}</p>
-            {%- for language in localization.available_languages -%}
-              <a href="{{ request.path }}?locale={{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} aria-current="true"{% endif %}><span>{{ language.endonym_name | default: language.name }}</span><small>{{ language.name }}</small></a>
-            {%- endfor -%}
+            {% form 'localization' %}
+              <input type="hidden" name="return_to" value="{{ request.path | default: '/' | escape }}">
+              {%- for language in localization.available_languages -%}
+                <button type="submit" name="locale_code" value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} aria-current="true"{% endif %}><span>{{ language.endonym_name | default: language.name }}</span><small>{{ language.name }}</small></button>
+              {%- endfor -%}
+            {% endform %}
           </div>
         </details>
       {%- endif -%}
-      {%- if section.settings.enable_account -%}<a class="a-icon-btn a-header__account" href="{% if customer == blank or settings.preview_signed_out %}{{ routes.account_login_url }}{% else %}{{ routes.account_url }}{% endif %}" aria-label="{{ 'Account' | t }}">{% render 'icon', name: 'user' %}</a>{%- endif -%}
-      <a class="a-icon-btn a-header__wish" href="{{ routes.account_url }}" aria-label="{{ 'Wishlist' | t }}">{% render 'icon', name: 'heart' %}</a>
+      {%- if section.settings.enable_account -%}
+        <a class="a-icon-btn a-header__account"
+           data-customer-account-link
+           data-account-url="{{ routes.account_url }}"
+           data-login-url="{{ routes.account_login_url }}"
+           {% if customer != blank and settings.preview_signed_out != true %}data-customer-state="signed-in" href="{{ routes.account_url }}"{% else %}href="{{ routes.account_login_url }}"{% endif %}
+           aria-label="{{ 'Account' | t }}">
+          <span class="a-header__account-icon" data-customer-icon>{% render 'icon', name: 'user' %}</span>
+          <span class="a-header__spinner" data-customer-spinner hidden aria-hidden="true"></span>
+          <span class="a-header__account-name" data-customer-name{% if customer == blank or settings.preview_signed_out %} hidden{% endif %}>{% if customer != blank and settings.preview_signed_out != true %}{{ customer.name | escape }}{% endif %}</span>
+        </a>
+      {%- endif -%}
+      <a class="a-icon-btn a-header__wish" href="{{ routes.account_wishlist_url | default: '/account/wishlist' }}" aria-label="{{ 'Wishlist' | t }}">
+        {% render 'icon', name: 'heart' %}
+        <span class="a-wish-badge" data-wishlist-count{% unless wishlist_ids.size > 0 %} hidden{% endunless %}>{{ wishlist_ids.size | default: 0 }}</span>
+      </a>
       {%- if section.settings.enable_cart -%}
         <span class="a-header__chatslot" data-chat-slot></span>
         <a class="a-icon-btn" data-drawer-open="CartDrawer" href="{{ routes.cart_url }}" aria-label="{{ 'Bag' | t }}">{% render 'icon', name: 'package' %}

@@ -20,7 +20,7 @@
 
   // Capture phase: runs before ui-select opens its own popup.
   document.addEventListener('click', (e) => {
-    const trigger = e.target.closest('.ui-select__trigger');
+    const trigger = e.target.closest('[data-ui-select-trigger]');
     const wanted = trigger && trigger.closest('ui-select').querySelector('select[data-sheet-select]');
     if (!wanted || !phone.matches || !sheet() || !window.ThemeOverlay) return;
     e.preventDefault();
@@ -48,7 +48,7 @@
     if (!row || !select) return;
     select.value = row.dataset.value;
     // ui-select prints the label on the next open; update it now.
-    const label = select.closest('ui-select')?.querySelector('.ui-select__trigger > span');
+    const label = select.closest('ui-select')?.querySelector('[data-ui-select-trigger] > span');
     if (label) label.textContent = row.textContent;
     select.dispatchEvent(new Event('change', { bubbles: true }));
     window.ThemeOverlay.close('SelectSheet');

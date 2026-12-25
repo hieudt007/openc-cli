@@ -2,16 +2,16 @@
 .bk-cart__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .bk-cart__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-section); align-items: start; }
 .bk-cart__main { display: flex; flex-direction: column; gap: var(--gap-block); }
-.bk-lines--page .cart-line { grid-template-columns: var(--space-24) minmax(0, 1fr); gap: var(--space-4); }
+.bk-lines--page [data-cart-line] { grid-template-columns: var(--space-24) minmax(0, 1fr); gap: var(--space-4); }
 .bk-cart__note { margin-block-start: var(--space-4); }
 .bk-cart__summary { display: flex; flex-direction: column; gap: var(--gap-component); padding: var(--space-6); border-radius: var(--radius-panel); background: var(--color-surface); }
-.bk-cart__summary > .cart-remove { align-self: flex-start; }
+.bk-cart__summary > .cart-remove, [data-cart-remove] { align-self: flex-start; }
 .bk-coupon { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
 .bk-coupon__status { grid-column: 1 / -1; font-size: var(--font-size-sm); color: var(--color-danger); }
 .bk-coupon__status:empty { display: none; }
 .bk-cart__cross { display: flex; flex-direction: column; gap: var(--gap-block); margin-block-start: var(--gap-section); }
 @media (min-width: 640px) {
-  .bk-lines--page .cart-line { grid-template-columns: var(--space-32) minmax(0, 1fr); }
+  .bk-lines--page [data-cart-line] { grid-template-columns: var(--space-32) minmax(0, 1fr); }
 }
 @media (min-width: 900px) {
   .bk-cart__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); }

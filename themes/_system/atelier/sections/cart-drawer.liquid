@@ -5,10 +5,10 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (10): cart.coupon_code, cart.item_count, cart.items, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.cart_url, routes.checkout_url, shop.currency
+  Liquid variables (11): cart.coupon_code, cart.eligible_gifts, cart.item_count, cart.items, cart.total_discount, cart.total_price, product.title, routes.all_products_collection_url, routes.cart_url, routes.checkout_url, shop.currency
   Local assigns in source (2): fs_pct, fs_remaining
   Content settings (14): cart_type[select], heading[text], show_shipping_bar[checkbox], free_shipping_threshold[number], show_recommendations[checkbox], recommendations_heading[text], empty_heading[text], empty_text[textarea], empty_button_label[text], show_checkout_note[checkbox], checkout_note[text], checkout_button_label[text], show_view_cart_button[checkbox], view_cart_button_label[text]
-  data-* hooks (26): data-button-hover-override, data-cart-drawer-coupon, data-cart-drawer-discount, data-cart-drawer-discount-row, data-cart-empty, data-cart-footer, data-cart-icon, data-cart-icons, data-cart-items, data-cart-line, data-cart-qty, data-cart-rec-list, data-cart-recommendations, data-cart-remove, data-cart-shipping-bar, data-cart-subtotal, data-cart-type, data-close-overlay, data-overlay, data-overlay-panel, data-pct, data-reveal, data-reveal-override, data-shipping-fill, data-shipping-msg, data-threshold
+  data-* hooks (29): data-button-hover-override, data-cart-drawer-coupon, data-cart-drawer-discount, data-cart-drawer-discount-row, data-cart-eligible-gifts, data-cart-eligible-gift-list, data-cart-empty, data-cart-footer, data-cart-gift-badge, data-cart-icon, data-cart-icons, data-cart-items, data-cart-line, data-cart-qty, data-cart-qty-readonly, data-cart-rec-list, data-cart-recommendations, data-cart-remove, data-cart-shipping-bar, data-cart-subtotal, data-cart-type, data-close-overlay, data-overlay, data-overlay-panel, data-pct, data-reveal, data-reveal-override, data-shipping-fill, data-shipping-msg, data-threshold
   Custom elements (0): -
   IDs to emit (1): CartDrawer
   API endpoints (1): /checkout
@@ -21,21 +21,34 @@
   <div class="a-bag__body" data-overlay-panel role="dialog" aria-modal="true" aria-label="{% if product.title != blank %}{{ product.title | escape }} - {% endif %}{{ section.settings.heading | escape }}">
     <div class="a-ov__head"><h2>{{ section.settings.heading | escape }} (<span data-cart-count>{{ cart.item_count }}</span>)</h2><button type="button" class="a-icon-btn" data-close-overlay aria-label="{{ 'Close' | t }}">{% render 'icon', name: 'close' %}</button></div>
     {%- if section.settings.show_shipping_bar and section.settings.free_shipping_threshold > 0 -%}
-      <div class="a-bag__ship hidden" data-cart-shipping-bar data-threshold="{{ section.settings.free_shipping_threshold }}"><p data-shipping-msg></p><span><i data-shipping-fill data-pct="0"></i></span></div>
+      <div class="a-bag__ship" data-cart-shipping-bar data-threshold="{{ section.settings.free_shipping_threshold }}" hidden><p data-shipping-msg></p><span><i data-shipping-fill data-pct="0"></i></span></div>
     {%- endif -%}
     <div class="a-bag__scroll">
       <div data-cart-items></div>
-      <div class="a-bag__empty hidden" data-cart-empty>
+      <div class="a-bag__gifts" data-cart-eligible-gifts{% if cart.eligible_gifts == blank or cart.eligible_gifts.size == 0 %} hidden{% endif %}>
+        <p class="a-bag__gifts-title">{{ 'Complimentary gifts unlocked' | t }}</p>
+        <div data-cart-eligible-gift-list>
+          {%- for gift in cart.eligible_gifts -%}
+            <div data-cart-eligible-gift-item>
+              <span data-cart-eligible-gift-name>{{ gift.gift_product_title | default: gift.gift_product_handle | escape }} &times; {{ gift.quantity }}</span>
+              {%- if gift.gift_product_handle != blank -%}
+                <button type="button" data-claim-gift="{{ gift.gift_product_handle | escape }}" data-claim-qty="{{ gift.quantity }}">{{ 'Add gift' | t }}</button>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+      <div class="a-bag__empty" data-cart-empty hidden>
         <h3>{{ section.settings.empty_heading | escape }}</h3>
         <p>{{ section.settings.empty_text | escape }}</p>
         <a class="a-btn a-btn--solid" href="{{ routes.all_products_collection_url }}">{{ section.settings.empty_button_label | escape }}</a>
       </div>
       {%- if section.settings.show_recommendations -%}
-        <div class="a-bag__recs hidden" data-cart-recommendations><h3>{{ section.settings.recommendations_heading | escape }}</h3><div data-cart-rec-list></div></div>
+        <div class="a-bag__recs" data-cart-recommendations hidden><h3>{{ section.settings.recommendations_heading | escape }}</h3><div data-cart-rec-list></div></div>
       {%- endif -%}
     </div>
-    <div class="a-bag__foot hidden" data-cart-footer>
-      <p class="a-bag__row{% unless cart.total_discount > 0 %} hidden{% endunless %}" data-cart-drawer-discount-row><span>{{ 'Discount' | t }} <span data-cart-drawer-coupon>{{ cart.coupon_code | escape }}</span></span><span data-cart-drawer-discount>{% if cart.total_discount > 0 %}-{{ cart.total_discount | money }}{% endif %}</span></p>
+    <div class="a-bag__foot" data-cart-footer hidden>
+      <p class="a-bag__row" data-cart-drawer-discount-row{% unless cart.total_discount > 0 %} hidden{% endunless %}><span>{{ 'Discount' | t }} <span data-cart-drawer-coupon>{{ cart.coupon_code | escape }}</span></span><span data-cart-drawer-discount>{% if cart.total_discount > 0 %}-{{ cart.total_discount | money }}{% endif %}</span></p>
       <p class="a-bag__row a-bag__total"><span>{{ 'Subtotal' | t }}</span><span><span data-cart-subtotal>{{ cart.total_price | money }}</span></span></p>
       {%- if section.settings.show_checkout_note -%}<p class="a-bag__note">{{ section.settings.checkout_note | escape }}</p>{%- endif -%}
       <a class="a-btn a-btn--solid" href="{{ routes.checkout_url }}">{{ section.settings.checkout_button_label | escape }}</a>
@@ -45,7 +58,7 @@
       {%- comment -%} Line hooks are written by plugin-cart when it renders items. {%- endcomment -%}
       <span data-cart-line data-cart-remove data-cart-qty></span>
       <span data-cart-icon="plus">{% render 'icon', name: 'plus' %}</span>
-      <span data-cart-icon="minus">&minus;</span>
+      <span data-cart-icon="minus">{% render 'icon', name: 'minus' %}</span>
       <span data-cart-icon="remove">{{ 'Remove' | t }}</span>
     </template>
   </div>

@@ -88,7 +88,7 @@ const query = product?.split("/").pop().split("-").pop() || "a";
 
 const paths = {
   home: "/", collection, "list-collections": "/collections", product, search: `/search?q=${query}`, cart: "/cart",
-  checkout: "/checkout", login: "/account/login", account: "/account", blog, article, about: "/pages/about-us",
+  checkout: "/checkout", login: "/account/login", account: "/account", wishlist: "/account/wishlist", blog, article, about: "/pages/about-us",
   contact: "/pages/contact", 404: "/no-such-page",
 };
 
@@ -111,7 +111,7 @@ const states = [
   // empty states
   { name: "cart-empty", from: "cart", data: "empty", full: true, on: BOTH, steps: [] },
   { name: "checkout-empty", from: "checkout", data: "empty", full: true, on: BOTH, steps: [] },
-  { name: "account-wishlist-empty", from: "account", data: "empty", full: true, on: BOTH, steps: [] },
+  { name: "account-wishlist-empty", from: "wishlist", data: "empty", full: true, on: BOTH, steps: [] },
   { name: "search-no-results", from: "search", path: "/search?q=zzqxj", data: "empty", full: true, on: BOTH, steps: [] },
   { name: "cart-drawer-empty", from: "product", data: "empty", on: BOTH, steps: [click('[data-drawer-open="CartDrawer"]')] },
   // drawers, popups, overlays

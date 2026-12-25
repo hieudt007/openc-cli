@@ -51,10 +51,11 @@
     format(amount) {
       const num = Number(amount);
       if (Number.isNaN(num)) return String(amount || '');
+      const shopCur = window.Shopify?.currency;
       const body = document.body?.dataset || {};
-      const code = (body.currencyCode || 'VND').toUpperCase();
-      const symbol = body.currencySymbol || (code === 'VND' ? '₫' : '$');
-      const rate = Number(body.currencyRate || 1) || 1;
+      const code = (shopCur?.active || body.currencyCode || 'VND').toUpperCase();
+      const rate = Number((code !== 'VND' && shopCur?.rate) ? shopCur.rate : (body.currencyRate || shopCur?.rate || 1)) || 1;
+      const symbol = body.currencySymbol || (code === 'VND' ? '₫' : (code === 'USD' ? '$' : code));
 
       if (code === 'VND') {
         return `${Math.round(num).toLocaleString('vi-VN')}\u00a0₫`;
@@ -84,7 +85,8 @@
       });
       const cart = await this.get();
       const onCartPage = Boolean(document.querySelector('[data-cart-page-root]'));
-      const cartType = document.getElementById('CartDrawer')?.getAttribute('data-cart-type') || document.body?.dataset.cartType || 'drawer';
+      const drawerEl = document.getElementById('CartDrawer') || document.querySelector('[data-cart-drawer]');
+      const cartType = drawerEl?.getAttribute('data-cart-type') || document.body?.dataset.cartType || 'drawer';
       const openDrawer = options && options.openDrawer !== undefined
         ? Boolean(options.openDrawer)
         : (!onCartPage && cartType !== 'page');
@@ -138,16 +140,19 @@
   window.ThemeToast = {
     show(message, tone = 'neutral') {
       if (!message) return;
-      let host = document.getElementById('ThemeToastHost');
+      let host = document.getElementById('ThemeToastHost') || document.querySelector('[data-toast-host]');
       if (!host) {
         host = document.createElement('div');
         host.id = 'ThemeToastHost';
-        host.className = 'fixed bottom-5 right-5 z-[80] flex flex-col gap-2 max-w-sm pointer-events-none';
+        host.setAttribute('data-toast-host', '');
+        host.setAttribute('aria-live', 'polite');
+        host.setAttribute('aria-atomic', 'true');
         document.body.appendChild(host);
       }
       const el = document.createElement('div');
-      const toneCls = tone === 'danger' ? 'border-danger text-danger' : 'border-border text-fg';
-      el.className = `pointer-events-auto surface px-4 py-3 text-sm font-medium shadow-popup ${toneCls}`;
+      el.setAttribute('data-toast', '');
+      el.setAttribute('data-tone', tone === 'danger' ? 'danger' : 'neutral');
+      el.setAttribute('role', tone === 'danger' ? 'alert' : 'status');
       el.textContent = String(message);
       host.appendChild(el);
       setTimeout(() => el.remove(), 3200);

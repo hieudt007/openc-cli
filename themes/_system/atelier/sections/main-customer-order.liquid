@@ -5,10 +5,10 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (17): order.created_at, order.financial_status, order.fulfillment_status, order.line_items, order.name, order.order_number, order.payment_method, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, routes.account_url
-  Local assigns in source (0): -
+  Liquid variables (18): downloadableItems, order.created_at, order.financial_status, order.fulfillment_status, order.line_items, order.name, order.order_number, order.payment_method, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, routes.account_url
+  Local assigns in source (2): dl_href, dl_key
   Content settings (1): heading[text]
-  data-* hooks (3): data-button-hover-override, data-reveal, data-reveal-override
+  data-* hooks (5): data-button-hover-override, data-copy-text, data-order-downloads, data-reveal, data-reveal-override
   Custom elements (0): -
   IDs to emit (0): -
   API endpoints (0): -
@@ -44,6 +44,29 @@
         {%- if order.shipping_address -%}
           <h2>{{ 'Delivery address' | t }}</h2>
           <p>{{ order.shipping_address.name | escape }}<br>{{ order.shipping_address.phone | escape }}<br>{{ order.shipping_address.address1 | escape }}{% if order.shipping_address.province != blank %}, {{ order.shipping_address.province | escape }}{% endif %}</p>
+        {%- endif -%}
+        {%- if downloadableItems.size > 0 -%}
+          <div class="a-ord__downloads" data-order-downloads>
+            <h2>{{ 'Downloads' | t }}</h2>
+            <ul class="a-ord__dl-list">
+              {%- for item in downloadableItems -%}
+                {%- assign dl_href = item.downloadUrl | default: item.url | default: item.href -%}
+                {%- assign dl_key = item.licenseKey | default: item.value -%}
+                <li>
+                  <div>
+                    <strong>{{ item.title | default: item.name | escape }}</strong>
+                    {%- if dl_key != blank -%}
+                      <div class="a-ord__dl-key">
+                        <code>{{ dl_key | escape }}</code>
+                        <button type="button" class="a-icon-btn" data-copy-text="{{ dl_key | escape }}" aria-label="{{ 'Copy license key' | t }}">{% render 'icon', name: 'copy' %}</button>
+                      </div>
+                    {%- endif -%}
+                  </div>
+                  {%- if dl_href != blank -%}<a class="a-btn a-btn--sm" href="{{ dl_href | escape }}" download>{{ 'Download' | t }}</a>{%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
         {%- endif -%}
       </aside>
     </div>

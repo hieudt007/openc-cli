@@ -182,9 +182,9 @@
     for (const m of list) {
       const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
       const status = el?.closest?.('[data-review-status]');
-      if (status && status.classList.contains('text-success')) goStep(status.closest('form'), 'done');
+      if (status && status.getAttribute('data-status-state') === 'success') goStep(status.closest('form'), 'done');
     }
-  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-status-state'] });
 
   // Core checkout writes English fee texts; keep the translated labels.
   document.querySelectorAll('[data-checkout-shipping][data-free-label]').forEach((el) => {

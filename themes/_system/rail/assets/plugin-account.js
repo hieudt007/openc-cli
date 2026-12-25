@@ -62,9 +62,10 @@
       const setStatus = (msg, isError) => {
         if (!status) return;
         status.textContent = msg || '';
-        status.classList.toggle('hidden', !msg);
-        status.classList.toggle('text-danger', Boolean(isError));
-        status.classList.toggle('text-primary', !isError);
+        status.hidden = !msg;
+        status.setAttribute('role', isError ? 'alert' : 'status');
+        status.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+        status.setAttribute('data-status-state', msg ? (isError ? 'error' : 'success') : '');
       };
 
       reqForm.addEventListener('submit', async (e) => {
@@ -90,8 +91,8 @@
             }),
           });
           verForm.querySelector('input[name="identifier"]').value = identifier;
-          reqForm.classList.add('hidden');
-          verForm.classList.remove('hidden');
+          reqForm.hidden = true;
+          verForm.hidden = false;
           setStatus(el.dataset.otpSentMsg || 'Verification code sent.', false);
           verForm.querySelector('input[name="code"]')?.focus?.();
         } catch (err) {
@@ -135,9 +136,10 @@
       });
 
       backBtn?.addEventListener('click', () => {
-        verForm.classList.add('hidden');
-        reqForm.classList.remove('hidden');
+        verForm.hidden = true;
+        reqForm.hidden = false;
         setStatus('', false);
+        reqForm.querySelector('input:not([type="hidden"])')?.focus?.();
       });
     });
   }
@@ -172,11 +174,11 @@
             const img = typeof rawImg === 'string' ? rawImg : (rawImg?.src || rawImg?.url || '');
             const priceVal = p.salePrice != null && Number(p.salePrice) > 0 ? Number(p.salePrice) : Number(p.price || 0);
             return `
-              <a href="${url}" class="flex items-center gap-3 p-3 rounded-card bg-surface hover:bg-surface-hover transition-colors">
-                ${img ? `<img src="${esc(img)}" alt="${title}" class="w-14 h-14 rounded-sm object-cover shrink-0 bg-bg" loading="lazy" />` : '<div class="w-14 h-14 rounded-sm bg-bg shrink-0"></div>'}
-                <div class="min-w-0 flex-1">
-                  <div class="text-sm font-medium text-fg truncate">${title}</div>
-                  <div class="text-xs font-semibold text-primary mt-0.5">${esc(window.ThemeMoney ? window.ThemeMoney.format(priceVal) : String(priceVal))}</div>
+              <a href="${url}" data-wishlist-card>
+                ${img ? `<img src="${esc(img)}" alt="${title}" data-wishlist-img loading="lazy" />` : '<div data-wishlist-img-placeholder></div>'}
+                <div data-wishlist-body>
+                  <div data-wishlist-title>${title}</div>
+                  <div data-wishlist-price>${esc(window.ThemeMoney ? window.ThemeMoney.format(priceVal) : String(priceVal))}</div>
                 </div>
               </a>
             `;

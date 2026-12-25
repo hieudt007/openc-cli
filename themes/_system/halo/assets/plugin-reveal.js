@@ -3,25 +3,29 @@
  */
 (function () {
   function initReveal(root) {
-    const groups = root.querySelectorAll('[data-reveal-group]');
-    groups.forEach((grp) => {
-      const stagger = Number(grp.getAttribute('data-stagger') || 50);
-      grp.querySelectorAll('[data-reveal]').forEach((child, idx) => {
-        if (!child.style.transitionDelay) {
-          child.style.transitionDelay = `${Math.min(idx * stagger, 360)}ms`;
-        }
+    const reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    const disabledGlobal =
+      reducedMotion ||
+      document.body?.dataset.scrollReveal === 'false' ||
+      document.body?.dataset.motionPreset === 'minimal' ||
+      !('IntersectionObserver' in window);
+
+    if (!reducedMotion) {
+      const groups = root.querySelectorAll('[data-reveal-group]');
+      groups.forEach((grp) => {
+        const stagger = Number(grp.getAttribute('data-stagger') || 50);
+        grp.querySelectorAll('[data-reveal]').forEach((child, idx) => {
+          if (!child.style.transitionDelay) {
+            child.style.transitionDelay = `${Math.min(idx * stagger, 360)}ms`;
+          }
+        });
       });
-    });
+    }
 
     const targets = [...root.querySelectorAll('[data-reveal]')].filter(
       (el) => el.getAttribute('data-reveal') !== 'visible'
     );
     if (!targets.length) return;
-
-    const disabledGlobal =
-      document.body?.dataset.scrollReveal === 'false' ||
-      document.body?.dataset.motionPreset === 'minimal' ||
-      !('IntersectionObserver' in window);
 
     const vh = window.innerHeight || document.documentElement.clientHeight || 800;
     const belowFold = [];

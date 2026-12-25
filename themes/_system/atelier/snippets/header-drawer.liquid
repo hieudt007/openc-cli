@@ -8,7 +8,7 @@
   Liquid variables (6): localization.available_languages, localization.available_languages.size, localization.language.iso_code, request.path, routes.account_url, shop.name
   Local assigns in source (0): -
   Content settings (0): -
-  data-* hooks (6): data-close-overlay, data-drawer-accordion, data-locale-select, data-nav-drawer, data-overlay, data-overlay-panel
+  data-* hooks (9): data-account-url, data-close-overlay, data-customer-account-link, data-customer-name, data-customer-spinner, data-drawer-accordion, data-locale-select, data-login-url, data-nav-drawer, data-overlay, data-overlay-panel
   Custom elements (0): -
   IDs to emit (2): MobileDrawerLocale, MobileNavDrawer
   API endpoints (0): -
@@ -46,8 +46,12 @@
       {%- endfor -%}
     </div>
     <h2 class="a-menu__account">{{ 'My account' | t }}</h2>
-    <a class="a-btn a-btn--solid" href="{% if customer == blank or settings.preview_signed_out %}{{ routes.account_login_url }}{% else %}{{ routes.account_url }}{% endif %}">{{ 'Sign in' | t }}</a>
-    <a class="a-btn" href="/account/register">{{ 'Register' | t }}</a>
+    <a class="a-btn a-btn--solid" data-customer-account-link data-account-url="{{ routes.account_url }}" data-login-url="{{ routes.account_login_url }}" {% if customer != blank and settings.preview_signed_out != true %}data-customer-state="signed-in" href="{{ routes.account_url }}"{% else %}href="{{ routes.account_login_url }}"{% endif %}>
+      <span class="a-menu__signed-out">{{ 'Sign in' | t }}</span>
+      <span class="a-menu__spinner" data-customer-spinner hidden aria-hidden="true"></span>
+      <span class="a-menu__signed-in" data-customer-name{% if customer == blank or settings.preview_signed_out %} hidden{% endif %}>{% if customer != blank and settings.preview_signed_out != true %}{{ customer.name | default: 'My account' | escape }}{% endif %}</span>
+    </a>
+    <a class="a-btn" href="{{ routes.account_wishlist_url | default: '/account/wishlist' }}">{{ 'Wishlist' | t }}</a>
     {%- if localization.available_languages.size > 1 -%}
       {% form 'localization' %}
         <input type="hidden" name="return_to" value="{{ request.path | default: '/' | escape }}">

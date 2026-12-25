@@ -13,7 +13,29 @@
   function syncBodyLock() {
     const active = [...document.querySelectorAll('[data-overlay][data-open="true"]')];
     const needLock = active.some(shouldLockScroll);
-    document.documentElement.classList.toggle('overflow-hidden', needLock);
+    document.documentElement.toggleAttribute('data-scroll-locked', needLock);
+  }
+
+  function isModalOverlay(el) {
+    return el && !(el.getAttribute('data-panel-style') === 'popover' && el.getAttribute('data-overlay') === 'popover');
+  }
+
+  function getFocusableElements(container) {
+    return [...container.querySelectorAll(
+      'a[href], button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+    )].filter((node) => !node.hasAttribute('hidden') && !node.closest('[hidden], [inert], [aria-hidden="true"]'));
+  }
+
+  function ensureOverlayAria(el) {
+    if (!el || !isModalOverlay(el)) return;
+    const panel = el.querySelector('[data-overlay-panel]');
+    if (panel) {
+      if (!panel.hasAttribute('role')) panel.setAttribute('role', 'dialog');
+      if (!panel.hasAttribute('aria-modal')) panel.setAttribute('aria-modal', 'true');
+    } else if (!el.hasAttribute('role')) {
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+    }
   }
 
   function setOverlayOpen(el, open) {
@@ -31,7 +53,13 @@
       el._closeTimer = null;
     }
 
+    ensureOverlayAria(el);
+
     if (open) {
+      if (!el.hasAttribute('data-open') && document.activeElement && !el.contains(document.activeElement)) {
+        el._previousFocus = document.activeElement;
+      }
+      el.inert = false;
       el.setAttribute('aria-hidden', 'false');
       el.setAttribute('data-opening', 'true');
       const panel = el.querySelector('[data-overlay-panel]') || el;
@@ -40,7 +68,7 @@
         el._openRaf = requestAnimationFrame(() => {
           el.setAttribute('data-open', 'true');
           syncBodyLock();
-          const focusTarget = el.querySelector('input:not([type="hidden"]), textarea, button, a');
+          const focusTarget = getFocusableElements(panel)[0];
           if (focusTarget) {
             el._focusTimer = setTimeout(() => {
               try {
@@ -51,14 +79,22 @@
         });
       });
     } else {
+      const wasFocusedInside = el.contains(document.activeElement);
       el.removeAttribute('data-open');
       el.setAttribute('aria-hidden', 'true');
+      el.inert = true;
       syncBodyLock();
       el._closeTimer = setTimeout(() => {
         if (el.getAttribute('data-open') !== 'true') {
           el.removeAttribute('data-opening');
         }
       }, 280);
+      if (wasFocusedInside && el._previousFocus && typeof el._previousFocus.focus === 'function') {
+        try {
+          el._previousFocus.focus({ preventScroll: true });
+        } catch {}
+      }
+      el._previousFocus = null;
     }
   }
 
@@ -88,8 +124,7 @@
         input._uiFileBound ||
         input.hasAttribute('data-native-file') ||
         input.hasAttribute('hidden') ||
-        input.classList.contains('hidden') ||
-        input.classList.contains('sr-only') ||
+        input.hasAttribute('data-sr-only') ||
         input.hasAttribute('data-chat-file') ||
         input.closest('[data-file-dropzone]')
       ) {
@@ -98,7 +133,6 @@
       input._uiFileBound = true;
 
       const wrapper = document.createElement('div');
-      wrapper.className = 'file-dropzone';
       wrapper.setAttribute('data-file-dropzone', 'true');
       const parent = input.parentNode;
       if (!parent) return;
@@ -109,37 +143,43 @@
         parent.querySelector('[data-upload-hint]')?.textContent?.trim() || 'Click or drag media here';
 
       parent.insertBefore(wrapper, input);
-      input.classList.add('sr-only');
+      input.setAttribute('data-sr-only', '');
       wrapper.appendChild(input);
 
       const area = document.createElement('div');
-      area.className = 'file-dropzone__area';
-      area.setAttribute('role', 'button');
-      area.setAttribute('tabindex', '0');
-      area.setAttribute('aria-label', ctaLabel);
+      area.setAttribute('data-dropzone-area', '');
 
       const iconBox = document.createElement('span');
-      iconBox.className = 'file-dropzone__icon';
-      iconBox.appendChild(
-        createSvgEl([
-          'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4',
-          'M17 8l-5-5-5 5',
-          'M12 3v12',
-        ], { width: '18', height: '18' }),
-      );
+      iconBox.setAttribute('data-dropzone-icon', '');
+      iconBox.setAttribute('aria-hidden', 'true');
+      const uploadIconTpl = parent.querySelector('template[data-dropzone-icon]') || document.querySelector('template[data-dropzone-icon]');
+      if (uploadIconTpl?.content) {
+        iconBox.appendChild(uploadIconTpl.content.cloneNode(true));
+      } else {
+        iconBox.appendChild(
+          createSvgEl([
+            'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4',
+            'M17 8l-5-5-5 5',
+            'M12 3v12',
+          ], { width: '18', height: '18' }),
+        );
+      }
 
-      const btnEl = document.createElement('span');
-      btnEl.className = 'button button--outline button--sm pointer-events-none';
+      const btnEl = document.createElement('button');
+      btnEl.type = 'button';
+      btnEl.setAttribute('data-dropzone-cta', '');
       btnEl.textContent = ctaLabel;
 
       const hintEl = document.createElement('span');
-      hintEl.className = 'text-xs text-fg-muted';
+      hintEl.setAttribute('data-dropzone-hint', '');
+      hintEl.setAttribute('role', 'status');
+      hintEl.setAttribute('aria-live', 'polite');
       hintEl.textContent = hintLabel;
 
       area.append(iconBox, btnEl, hintEl);
 
       const previews = document.createElement('div');
-      previews.className = 'file-dropzone__previews';
+      previews.setAttribute('data-dropzone-previews', '');
       previews.hidden = true;
 
       wrapper.append(area, previews);
@@ -156,7 +196,7 @@
         hintEl.textContent = `${files.length} file${files.length > 1 ? 's' : ''} selected`;
         files.forEach((f) => {
           const item = document.createElement('div');
-          item.className = 'file-dropzone__thumb';
+          item.setAttribute('data-dropzone-thumb', '');
           if (f.type && f.type.startsWith('image/')) {
             const img = document.createElement('img');
             img.alt = f.name;
@@ -165,7 +205,7 @@
             item.appendChild(img);
           } else {
             const box = document.createElement('div');
-            box.className = 'w-full h-full flex items-center justify-center p-1.5 text-[10px] text-fg-muted text-center truncate';
+            box.setAttribute('data-dropzone-file-label', '');
             box.textContent = f.name;
             item.appendChild(box);
           }
@@ -173,12 +213,9 @@
         });
       };
 
-      area.addEventListener('click', () => input.click());
-      area.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          input.click();
-        }
+      area.addEventListener('click', (e) => {
+        e.preventDefault();
+        input.click();
       });
       area.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -207,10 +244,10 @@
       select._uiSelectBound = true;
 
       const wrapper = document.createElement('ui-select');
-      const isCompact = select.classList.contains('text-xs') || select.hasAttribute('data-locale-select') || select.hasAttribute('data-sticky-variant');
-      const isPill = select.classList.contains('rounded-full');
-      const isAuto = select.classList.contains('!w-auto') || select.classList.contains('w-auto') || select.hasAttribute('data-sort-select') || select.hasAttribute('data-locale-select') || select.hasAttribute('data-sticky-variant');
-      if (isAuto) wrapper.classList.add('ui-select--auto');
+      const isCompact = select.hasAttribute('data-ui-select-compact') || select.hasAttribute('data-locale-select') || select.hasAttribute('data-sticky-variant');
+      const isAuto = select.hasAttribute('data-ui-select-auto') || select.hasAttribute('data-sort-select') || select.hasAttribute('data-locale-select') || select.hasAttribute('data-sticky-variant');
+      if (isCompact) wrapper.setAttribute('data-compact', 'true');
+      if (isAuto) wrapper.setAttribute('data-auto', 'true');
       if (select.hasAttribute('data-sort-select') || select.hasAttribute('data-locale-select')) {
         wrapper.setAttribute('data-align', 'end');
       }
@@ -218,30 +255,46 @@
       const parent = select.parentNode;
       if (!parent) return;
       parent.insertBefore(wrapper, select);
-      select.classList.add('sr-only');
+      select.setAttribute('data-sr-only', '');
       select.tabIndex = -1;
       select.setAttribute('aria-hidden', 'true');
       wrapper.appendChild(select);
 
       const trigger = document.createElement('button');
       trigger.type = 'button';
-      trigger.className = `ui-select__trigger${isCompact ? ' ui-select__trigger--sm' : ''}${isPill ? ' ui-select__trigger--pill' : ''}`;
+      trigger.setAttribute('data-ui-select-trigger', '');
+      if (isCompact) trigger.setAttribute('data-compact', 'true');
       trigger.setAttribute('aria-haspopup', 'listbox');
       trigger.setAttribute('aria-expanded', 'false');
-      if (select.id) trigger.setAttribute('aria-labelledby', select.id);
+      if (select.id) {
+        const assocLabel = document.querySelector(`label[for="${select.id}"]`);
+        if (assocLabel) {
+          if (!assocLabel.id) assocLabel.id = `${select.id}-label`;
+          trigger.setAttribute('aria-labelledby', assocLabel.id);
+        } else if (select.getAttribute('aria-label')) {
+          trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+        }
+      } else if (select.getAttribute('aria-label')) {
+        trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+      }
       if (select.disabled) trigger.disabled = true;
 
       const labelSpan = document.createElement('span');
-      labelSpan.className = 'truncate flex-1 text-left';
+      labelSpan.setAttribute('data-ui-select-label', '');
       const chevronWrap = document.createElement('span');
-      chevronWrap.className = 'ui-select__chevron icon w-3.5 h-3.5';
-      chevronWrap.appendChild(createSvgEl('m6 9 6 6 6-6'));
+      chevronWrap.setAttribute('data-ui-select-chevron', '');
+      chevronWrap.setAttribute('aria-hidden', 'true');
+      const chevTpl = document.querySelector('template[data-ui-select-chevron-tpl]');
+      chevronWrap.appendChild(chevTpl?.content ? chevTpl.content.cloneNode(true) : createSvgEl('m6 9 6 6 6-6'));
       trigger.append(labelSpan, chevronWrap);
 
       const popup = document.createElement('div');
-      popup.className = 'ui-select__popup';
+      const popupId = `ui-select-popup-${Math.random().toString(36).slice(2, 9)}`;
+      popup.id = popupId;
+      popup.setAttribute('data-ui-select-popup', '');
       popup.setAttribute('role', 'listbox');
       popup.hidden = true;
+      trigger.setAttribute('aria-controls', popupId);
 
       wrapper.append(trigger, popup);
 
@@ -255,7 +308,6 @@
         opts.forEach((opt) => {
           const item = document.createElement('button');
           item.type = 'button';
-          item.className = 'ui-select__option';
           item.setAttribute('data-ui-select-option', 'true');
           item.setAttribute('role', 'option');
           const isSel = opt.value === select.value;
@@ -263,14 +315,16 @@
           if (opt.disabled) item.disabled = true;
 
           const textSpan = document.createElement('span');
-          textSpan.className = 'truncate';
+          textSpan.setAttribute('data-ui-select-option-label', '');
           textSpan.textContent = opt.textContent.trim();
           item.appendChild(textSpan);
 
           if (isSel) {
             const checkSpan = document.createElement('span');
-            checkSpan.className = 'icon w-3.5 h-3.5 text-primary shrink-0';
-            checkSpan.appendChild(createSvgEl('M20 6 9 17l-5-5'));
+            checkSpan.setAttribute('data-ui-select-check', '');
+            checkSpan.setAttribute('aria-hidden', 'true');
+            const chkTpl = document.querySelector('template[data-ui-select-check-tpl]');
+            checkSpan.appendChild(chkTpl?.content ? chkTpl.content.cloneNode(true) : createSvgEl('M20 6 9 17l-5-5'));
             item.appendChild(checkSpan);
           }
 
@@ -340,6 +394,14 @@
         } else if (e.key === 'ArrowUp') {
           e.preventDefault();
           items[(idx - 1 + items.length) % Math.max(1, items.length)]?.focus();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          items[0]?.focus();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          items[items.length - 1]?.focus();
+        } else if (e.key === 'Tab') {
+          setOpen(false);
         } else if (e.key === 'Escape') {
           e.preventDefault();
           setOpen(false);
@@ -437,13 +499,35 @@
     }
     if (e.key !== 'Escape') return;
     document.querySelectorAll('ui-select[data-open="true"]').forEach((el) => el._closeUiSelect?.());
-    document.querySelectorAll('[data-filter-panel]').forEach((p) => {
+    document.querySelectorAll('[data-filter-panel]:not([hidden])').forEach((p) => {
+      const wasFocused = p.contains(document.activeElement);
       p.hidden = true;
-      p.closest('[data-filter-popover]')?.querySelector('[data-filter-toggle]')?.setAttribute('aria-expanded', 'false');
+      const toggle = p.closest('[data-filter-popover]')?.querySelector('[data-filter-toggle]');
+      toggle?.setAttribute('aria-expanded', 'false');
+      if (wasFocused) toggle?.focus?.({ preventScroll: true });
     });
-    document.querySelectorAll('[data-overlay][data-open="true"]').forEach((el) => {
-      setOverlayOpen(el, false);
-    });
+    const openOverlays = [...document.querySelectorAll('[data-overlay][data-open="true"]')];
+    const topOverlay = openOverlays[openOverlays.length - 1];
+    if (topOverlay) setOverlayOpen(topOverlay, false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const openOverlays = [...document.querySelectorAll('[data-overlay][data-open="true"]')];
+    const topOverlay = openOverlays[openOverlays.length - 1];
+    if (!topOverlay || !isModalOverlay(topOverlay)) return;
+    const panel = topOverlay.querySelector('[data-overlay-panel]') || topOverlay;
+    const focusables = getFocusableElements(panel);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   });
 
   window.ThemeOverlay = {

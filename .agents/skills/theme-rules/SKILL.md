@@ -39,9 +39,24 @@ Chỉ chứa quy chuẩn kiến trúc và bẫy đặc thù của repo. Bố c�
 - **Tiếng Anh tĩnh tự nhiên là chuẩn mặc định:** Text node trong HTML (`<span>Add to cart</span>`), `placeholder`, `aria-label` và `| default: 'English text'` viết tiếng Anh tĩnh trong `.liquid` để `translateHtmlWithLingui` tự dịch. **Cấm** viết cứng tiếng Việt trong `.liquid` và **cấm** nhét nhãn UI tĩnh vào schema (`validateThemeMultilingual.ts`, `extractThemeStrings.ts`).
 - **Chỉ dùng `| t` khi cần:** Dùng flat Message-as-Key (`{{ 'English text' | t }}`) cho thuộc tính HTML parser bỏ qua như `data-*-error`, `data-*-message` hoặc output động; tránh nested key tự chế chưa khai báo.
 - **Từ điển `locales/vi.json`:** Chạy `openc extract <slug> --todo` -> dịch `.cache/translate.todo.json` -> `openc extract <slug> --merge`.
-- **Quy ước đặt tên:** Slug theme, tên shop và tên danh mục **cấm** chứa `&`, `and`, `và` (`theme-demo.ts validate` và `openc new` chặn).
+- **Slug & Template Taxonomy:**
+  - Đường dẫn `/<taxonomy>/<term>` nhận template theo tiền tố `<taxonomy>`:
+    - Product taxonomy (`brand`, `sport`...): mặc định rơi về `templates/collection.json`; muốn giao diện riêng thì tạo `templates/<taxonomy>.json` (ví dụ `templates/brand.json`).
+    - Post taxonomy (`category`, `topic`...): mặc định rơi về `templates/category.json` -> `templates/blog.json`; muốn giao diện riêng thì tạo `templates/<taxonomy>.json` (ví dụ `templates/category.json`, `templates/topic.json`).
+  - **Quy ước đặt tên:** Slug theme, tên shop và tên danh mục **cấm** chứa `&`, `and`, `và` (`theme-demo.ts validate` và `openc new` chặn).
 
-## 6. Tra Cứu Bề Mặt Engine & Cổng Kiểm Định
+## 6. Tích Hợp 3 Plugin Thương Mại (`flash-sale`, `gift-product`, `digital-downloads`)
+- **Flash Sale — Bắt buộc FPC-Safe (chỉ render khung rỗng, cấm Liquid):**
+  - Các trang danh mục/sản phẩm dùng Redis FPC cache HTML. **Cấm** render `product.isFlashSale`, `product.flashSaleEndTime`, `product.flashSaleItem`, `product.flash_sale` trực tiếp trong Liquid (`validateLiquidEngine.mjs` chặn).
+  - Trong `snippets/product-card.liquid`, `sections/main-product.liquid`, `sections/quick-view.liquid`: chỉ đặt giá bình thường (`[data-pdp-price]`/`[data-card-price]`, `[data-pdp-compare]`/`[data-card-compare]`) kèm khung rỗng mặc định `hidden`: `<div data-flash-sale-slot="{{ product.id }}" hidden>` chứa `[data-flash-badge]`, `[data-flash-discount]`, `[data-flash-countdown]`, `[data-flash-stock]`, `[data-flash-progress]`. Sau khi tải trang (kể cả phân trang/quick-view qua `ThemeAutoMount`), `plugin-commerce.js` tự batch `GET /api/flash-sale/prices?ids=...` để đổ giá & đếm ngược.
+- **Gift Product (PDP Offers + Cart Free Gifts):**
+  - Trên PDP (`main-product.liquid`), đọc bậc ưu đãi `product.metafields.gift_product` (các key `tier_<qty>.value`: `quantity`, `price`, `compareAtPrice`, `title`, `badge`, `gift.selectionType`, `gift.handles`) và fallback `product.metafields.custom.giftproduct.value` (resolve tên qua `all_products[handle]`). Dùng `[data-offer-tiers]` / `[data-offer-tier]` và `[data-gift-select]` với input `name="properties[_selected_gift]"` để chọn 1 quà khi `selectionType == 'one'`.
+  - Trong `cart-drawer.liquid` và `main-cart.liquid`, **SSR và client JS** đều phải xử lý `item.is_gift` (hiển thị `[data-cart-gift-badge]`, số lượng chỉ đọc `[data-cart-qty-readonly]`, ẩn nút `+`/`-` và xóa) và khung `[data-cart-eligible-gifts]` cho `cart.eligible_gifts`.
+- **Digital Downloads (`digital-downloads`):**
+  - Trang sau mua (`/order-confirmation`, `/account/orders/:id`) là trang bypass FPC: cả `main-order-confirmation.liquid` và `main-customer-order.liquid` phải render `[data-order-downloads]` cho `downloadableItems[]`, hỗ trợ tải file (`item.downloadUrl | default: item.url | default: item.href`), hiển thị license key (`item.licenseKey | default: item.value`) kèm nút `[data-copy-text]`, và giới hạn lượt tải (`remaining_downloads`/`max_downloads`) nếu có.
+  - Trên PDP, chỉ hiển thị badge tĩnh (`product.metafields.digital_downloads.file_config.value.enabled` / `key_config.value.enabled`) — không in đường dẫn file nội bộ ra HTML.
+
+## 7. Tra Cứu Bề Mặt Engine & Cổng Kiểm Định
 Không tự đoán biến, filter hay endpoint ngoài bộ đã hỗ trợ — tra trực tiếp từ code nguồn repo:
 ```bash
 node scripts/validateLiquidEngine.mjs --list [keyword]     # object, sub-field, filter, compat tag, endpoint

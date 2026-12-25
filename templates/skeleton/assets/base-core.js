@@ -51,10 +51,11 @@
     format(amount) {
       const num = Number(amount);
       if (Number.isNaN(num)) return String(amount || '');
+      const shopCur = window.Shopify?.currency;
       const body = document.body?.dataset || {};
-      const code = (body.currencyCode || 'VND').toUpperCase();
-      const symbol = body.currencySymbol || (code === 'VND' ? '₫' : '$');
-      const rate = Number(body.currencyRate || 1) || 1;
+      const code = (shopCur?.active || body.currencyCode || 'VND').toUpperCase();
+      const rate = Number((code !== 'VND' && shopCur?.rate) ? shopCur.rate : (body.currencyRate || shopCur?.rate || 1)) || 1;
+      const symbol = body.currencySymbol || (code === 'VND' ? '₫' : (code === 'USD' ? '$' : code));
 
       if (code === 'VND') {
         return `${Math.round(num).toLocaleString('vi-VN')}\u00a0₫`;

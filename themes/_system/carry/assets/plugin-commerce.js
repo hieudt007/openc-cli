@@ -669,7 +669,6 @@
             status.setAttribute('aria-live', 'polite');
             status.setAttribute('data-status-state', 'success');
             status.hidden = false;
-            status.classList.remove('hidden');
           }
           window.ThemeBus?.emit('lead:submitted', { payload: Object.fromEntries(new FormData(form)) });
           form.reset();
@@ -680,7 +679,6 @@
             status.setAttribute('aria-live', 'assertive');
             status.setAttribute('data-status-state', 'error');
             status.hidden = false;
-            status.classList.remove('hidden');
           }
         } finally {
           if (btn) {

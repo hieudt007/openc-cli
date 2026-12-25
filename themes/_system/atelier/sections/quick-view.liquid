@@ -5,10 +5,10 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (23): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.flashSaleEndTime, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
+  Liquid variables (21): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.has_only_default_variant, product.id, product.images, product.images.size, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
   Local assigns in source (1): opt_id
   Content settings (4): show_vendor[checkbox], show_sku[checkbox], show_short_description[checkbox], show_wishlist[checkbox]
-  data-* hooks (26): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-countdown, data-gallery-main, data-gallery-thumb, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
+  data-* hooks (28): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-badge, data-flash-countdown, data-flash-discount, data-flash-sale-slot, data-gallery-main, data-gallery-thumb, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
   Custom elements (4): product-form, product-gallery, quantity-input, variant-picker
   IDs to emit (0): -
   API endpoints (0): -
@@ -26,8 +26,8 @@
   <div>
     {%- if section.settings.show_vendor != false -%}<p class="a-qv__brand">{{ product.vendor | default: product.brand | escape }}</p>{%- endif -%}
     <h2><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>
-    <p class="a-qv__price"><s data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s> <span data-pdp-price>{{ product.price | money }}</span></p>
-    {%- if product.isFlashSale and product.flashSaleEndTime != blank -%}<p>{{ 'Sale ends in' | t }} <span data-flash-countdown="{{ product.flashSaleEndTime }}"></span></p>{%- endif -%}
+    <p class="a-qv__price"><s data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s> <span data-pdp-price>{{ product.price | money }}</span> <span class="a-sale" data-flash-discount hidden></span></p>
+    <p class="a-qv__flash a-sale" data-flash-sale-slot="{{ product.id }}" hidden><span data-flash-badge>{{ 'Flash Sale' | t }}</span> · <span data-flash-countdown aria-live="polite"></span></p>
     {%- if section.settings.show_sku and current_variant.sku != blank -%}<p>{{ 'SKU' | t }}: <span data-pdp-sku>{{ current_variant.sku | default: product.sku | escape }}</span></p>{%- endif -%}
     {%- if section.settings.show_short_description and product.excerpt != blank -%}<p>{{ product.excerpt | strip_html }}</p>{%- endif -%}
     <p data-pdp-stock data-stock-state="{% if product.available == false %}out{% else %}in{% endif %}" data-instock-label="{{ 'In stock' | t }}" data-soldout-label="{{ 'Out of stock' | t }}">{% if product.available == false %}{{ 'Out of stock' | t }}{% else %}{{ 'In stock' | t }}{% endif %}</p>

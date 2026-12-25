@@ -72,6 +72,12 @@
     "data-tab-panel",
     "data-payment-option-tpl",
     "data-payment-option",
+    "data-payment-details",
+    "data-bank-name",
+    "data-bank-code",
+    "data-account-number",
+    "data-account-name",
+    "data-qr-url",
     "data-dropzone-icon",
     "data-dropzone-thumb",
     "data-ui-select-chevron-tpl",
@@ -179,12 +185,72 @@
     "data-slider-next",
     "data-slider-pagination",
     "data-slider-prev",
-    "data-sort-select"
+    "data-sort-select",
+    "data-flash-sale-slot",
+    "data-flash-badge",
+    "data-flash-discount",
+    "data-flash-stock",
+    "data-flash-progress",
+    "data-card-price",
+    "data-card-compare",
+    "data-expired",
+    "data-flash-active",
+    "data-offer-tiers",
+    "data-offer-tier",
+    "data-offer-qty",
+    "data-offer-price",
+    "data-offer-compare",
+    "data-gift-select",
+    "data-cart-gift-badge",
+    "data-cart-qty-readonly",
+    "data-cart-eligible-gifts",
+    "data-cart-eligible-gift-list",
+    "data-cart-eligible-gift-item",
+    "data-cart-eligible-gift-name",
+    "data-claim-gift",
+    "data-claim-qty",
+    "data-digital-badge",
+    "data-copied",
+    "data-order-downloads",
+    "data-copy-text",
+    "data-customer-account-link",
+    "data-customer-icon",
+    "data-customer-spinner",
+    "data-customer-name",
+    "data-customer-state",
+    "data-wishlist-count",
+    "data-wishlist-item",
+    "data-account-url",
+    "data-login-url",
+    "data-customer-profile-form",
+    "data-customer-profile-status",
+    "data-customer-greeting-name",
+    "data-saved-msg",
+    "data-customer-profile-cancel",
+    "data-customer-account-tabs",
+    "data-customer-addresses-root",
+    "data-customer-addresses-json",
+    "data-customer-addresses-list",
+    "data-customer-addresses-empty",
+    "data-customer-address-add",
+    "data-customer-address-form",
+    "data-customer-address-cancel",
+    "data-customer-address-status",
+    "data-customer-address-card",
+    "data-customer-address-badge",
+    "data-customer-address-edit",
+    "data-customer-address-default",
+    "data-customer-address-delete",
+    "data-label-default",
+    "data-label-edit",
+    "data-label-set-default",
+    "data-label-remove"
   ],
   "optionalTriggerDataAttrs": [
     "data-newsletter-popup-open",
     "data-addr-pick",
-    "data-coupon-pick"
+    "data-coupon-pick",
+    "data-claim-gift"
   ],
   "allowedApiPrefixes": [
     "/api/cart",
@@ -201,6 +267,7 @@
     "/api/customer-chat",
     "/api/flash-sale/",
     "/api/digital-downloads/",
+    "/api/orders/",
     "/api/reviews/",
     "/api/storefront/stock-notification",
     "/api/posts/",
@@ -616,6 +683,42 @@
       "requiredDataAttrs": [
         "data-customer-logout"
       ],
+      "optionalDataAttrs": [
+        "data-customer-profile-form",
+        "data-customer-profile-status",
+        "data-customer-profile-cancel",
+        "data-customer-greeting-name",
+        "data-customer-account-tabs",
+        "data-saved-msg",
+        "data-customer-addresses-root",
+        "data-customer-addresses-json",
+        "data-customer-addresses-list",
+        "data-customer-addresses-empty",
+        "data-customer-address-add",
+        "data-customer-address-form",
+        "data-customer-address-cancel",
+        "data-customer-address-status"
+      ],
+      "requiredSchemaSettings": []
+    },
+    "sections/main-customer-wishlist.liquid": {
+      "requiredDataAttrs": [
+        "data-account-wishlist",
+        "data-account-wishlist-items",
+        "data-account-wishlist-empty"
+      ],
+      "optionalDataAttrs": [
+        "data-wishlist-item"
+      ],
+      "requiredSchemaSettings": []
+    },
+    "sections/main-customer-order.liquid": {
+      "requiredDataAttrs": [
+        "data-order-downloads"
+      ],
+      "optionalDataAttrs": [
+        "data-copy-text"
+      ],
       "requiredSchemaSettings": []
     },
     "sections/main-customer-login.liquid": {
@@ -628,7 +731,11 @@
       ],
       "optionalDataAttrs": [
         "data-otp-verify-form",
-        "data-otp-back"
+        "data-otp-back",
+        "data-google-signin",
+        "data-client-id",
+        "data-one-tap-mode",
+        "data-google-error-msg"
       ],
       "requiredSchemaSettings": []
     },

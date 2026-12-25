@@ -66,11 +66,11 @@ textarea { min-height: calc(var(--control-lg) * 2); resize: vertical; }
 .field__label { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); }
 .field__input { width: 100%; }
 
-quantity-input, .cart-qty { display: inline-flex; align-items: center; border: var(--border-hairline); border-radius: var(--radius-pill); }
-quantity-input button, .cart-qty button { display: inline-flex; align-items: center; justify-content: center; width: var(--control-sm); height: var(--control-sm); }
-quantity-input input, .cart-qty input { width: var(--size-40); min-height: var(--control-sm); padding: 0; border: 0; background: transparent; text-align: center; appearance: textfield; }
-quantity-input input::-webkit-inner-spin-button, .cart-qty input::-webkit-inner-spin-button { appearance: none; }
-.cart-remove { font-size: var(--font-size-xs); text-decoration: underline; color: var(--color-text-secondary); }
+quantity-input, [data-cart-qty-wrap] { display: inline-flex; align-items: center; border: var(--border-hairline); border-radius: var(--radius-pill); }
+quantity-input button, [data-cart-qty-wrap] button { display: inline-flex; align-items: center; justify-content: center; width: var(--control-sm); height: var(--control-sm); }
+quantity-input input, [data-cart-qty-wrap] input { width: var(--size-40); min-height: var(--control-sm); padding: 0; border: 0; background: transparent; text-align: center; appearance: textfield; }
+quantity-input input::-webkit-inner-spin-button, [data-cart-qty-wrap] input::-webkit-inner-spin-button { appearance: none; }
+.cart-remove, [data-cart-remove] { font-size: var(--font-size-xs); text-decoration: underline; color: var(--color-text-secondary); }
 
 .choice-card { display: inline-flex; align-items: center; justify-content: center; min-width: var(--control-lg); min-height: var(--control-lg); padding-inline: var(--space-3); border: var(--border-hairline); border-radius: var(--radius-pill); cursor: pointer; }
 .choice-card[data-selected="true"], .choice-card[aria-pressed="true"], input:checked + .choice-card { background: var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
@@ -81,21 +81,21 @@ details[open] > summary > .icon { transform: rotate(45deg); }
 
 [data-cart-rec-list] button > span { display: flex; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
-html.overflow-hidden, html.overflow-hidden body { overflow: hidden; }
+html[data-scroll-locked], html[data-scroll-locked] body { overflow: hidden; }
 ui-select { display: inline-block; min-width: var(--size-180); }
 ui-select button { width: 100%; min-height: var(--control-md); display: inline-flex; align-items: center; justify-content: space-between; gap: var(--gap-micro); padding-inline: var(--space-4); border: var(--border-hairline); border-radius: var(--radius-pill); background: var(--color-bg); }
 .file-dropzone { display: flex; flex-direction: column; align-items: center; gap: var(--gap-micro); padding: var(--space-6); border: var(--stroke-1) dashed var(--color-border); border-radius: var(--radius-field); text-align: center; }
-.ui-select__popup { z-index: var(--z-overlay); max-height: var(--size-280); overflow: auto; padding: var(--space-1); border: var(--border-hairline); border-radius: var(--radius-field); background: var(--color-bg); box-shadow: var(--shadow-float); }
-.ui-select__option { display: block; width: 100%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-space-2); text-align: left; cursor: pointer; }
-.ui-select__option:hover, .ui-select__option[aria-selected="true"] { background: var(--color-surface); }
+[data-ui-select-popup] { z-index: var(--z-overlay); max-height: var(--size-280); overflow: auto; padding: var(--space-1); border: var(--border-hairline); border-radius: var(--radius-field); background: var(--color-bg); box-shadow: var(--shadow-float); }
+[data-ui-select-option] { display: block; width: 100%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-space-2); text-align: left; cursor: pointer; }
+[data-ui-select-option]:hover, [data-ui-select-option][aria-selected="true"] { background: var(--color-surface); }
 /* Bare {% icon %} output has no size of its own: keep glyphs at text scale. */
 :where(button, a, summary) > :where(svg) { width: var(--size-16); height: var(--size-16); flex: none; }
-quantity-input button svg, .cart-qty button svg { width: var(--size-14); height: var(--size-14); }
+quantity-input button svg, [data-cart-qty-wrap] button svg { width: var(--size-14); height: var(--size-14); }
 h1 em, h2 em, h3 em, .h1 em, .h2 em { font-style: normal; }
 /* Stepper: glyph no taller than the figure, equal cells both sides. */
-quantity-input button, .cart-qty button { width: var(--control-sm); height: var(--control-sm); padding: 0; }
-quantity-input button svg, .cart-qty button svg, .cart-qty button .icon { width: var(--size-12); height: var(--size-12); }
-.cart-qty__val { min-width: var(--size-32); text-align: center; }
+quantity-input button, [data-cart-qty-wrap] button { width: var(--control-sm); height: var(--control-sm); padding: 0; }
+quantity-input button svg, [data-cart-qty-wrap] button svg, [data-cart-qty-wrap] button .icon { width: var(--size-12); height: var(--size-12); }
+[data-cart-qty-val] { min-width: var(--size-32); text-align: center; }
 /* One thin chevron for every native select. */
 select { appearance: none; -webkit-appearance: none; padding-right: var(--space-10); background: var(--color-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2366635f' stroke-width='1.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right var(--space-3) center; }
 /* One close button everywhere. */
@@ -109,7 +109,7 @@ body > main { flex: 1 0 auto; }
 body > * { flex-shrink: 0; width: 100%; }
 
 /* Shared primitives adjusted inside one section. */
-.cart-rec__item .icon-button { border: var(--border-hairline); }
+[data-cart-rec-item] .icon-button { border: var(--border-hairline); }
 .chat__send { background: var(--color-accent); color: var(--color-accent-fg); }
 .chat__send:disabled { opacity: var(--opacity-40); }
 .chat__form .icon-button, .chat__footer .icon-button { width: var(--control-md); height: var(--control-md); align-self: center; }

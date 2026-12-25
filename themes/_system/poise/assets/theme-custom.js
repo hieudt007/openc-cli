@@ -198,10 +198,11 @@
     if (!valid(form, LAST)) { stop(event); return; }
     const status = form.querySelector('[data-review-status]');
     const watch = new MutationObserver(() => {
-      if (status.classList.contains('text-success')) { status.hidden = true; show(form, 'done'); watch.disconnect(); }
-      else if (status.classList.contains('text-danger')) watch.disconnect();
+      const state = status.getAttribute('data-status-state');
+      if (state === 'success') { status.hidden = true; show(form, 'done'); watch.disconnect(); }
+      else if (state === 'error') watch.disconnect();
     });
-    watch.observe(status, { attributes: true, childList: true });
+    watch.observe(status, { attributes: true, attributeFilter: ['data-status-state'], childList: true });
   }, true);
 
   // Thumbnail arrows: shown only when this script runs.

@@ -1,5 +1,5 @@
-/**
- * OpenSale Base Theme — AI Customer Chat (<customer-chat>)
+﻿/**
+ * OpenSale Base Theme â€” AI Customer Chat (<customer-chat>)
  * Connects with /api/customer-chat/*, supports Markdown + ```products carousels.
  */
 (function () {
@@ -17,7 +17,7 @@
     }
     const n = Number(amount);
     if (Number.isNaN(n)) return String(amount || '');
-    return `${Math.round(n).toLocaleString('vi-VN')}₫`;
+    return `${Math.round(n).toLocaleString('vi-VN')}â‚«`;
   }
 
   class CustomerChat extends HTMLElement {
@@ -188,7 +188,7 @@
       const footer = document.querySelector('footer');
       if (!wrap || !footer || typeof IntersectionObserver !== 'function') return;
       this._footerObserver = new IntersectionObserver(
-        (entries) => entries.forEach((en) => wrap.classList.toggle('is-over-footer', en.isIntersecting)),
+        (entries) => entries.forEach((en) => wrap.toggleAttribute('data-over-footer', en.isIntersecting)),
         { threshold: 0.08 },
       );
       this._footerObserver.observe(footer);
@@ -424,6 +424,8 @@
     setLeadError(msg) {
       if (!this.leadErrorEl) return;
       if (msg) {
+        this.leadErrorEl.setAttribute('role', 'alert');
+        this.leadErrorEl.setAttribute('aria-live', 'assertive');
         this.leadErrorEl.textContent = msg;
         this.leadErrorEl.removeAttribute('hidden');
       } else {
@@ -594,7 +596,9 @@
       this.isLoadingHistory = true;
       const cursor = this.nextCursor;
       const loader = document.createElement('div');
-      loader.className = 'text-center text-xs text-fg-muted py-1.5';
+      loader.setAttribute('data-chat-history-loader', '');
+      loader.setAttribute('role', 'status');
+      loader.setAttribute('aria-live', 'polite');
       loader.textContent = 'Loading earlier messages...';
       this.messagesEl.prepend(loader);
       try {
@@ -760,9 +764,9 @@
 
     renderCardActionHtml(productId, variantId, inCart) {
       if (inCart) {
-        return '<div class="customer-chat__card-in-cart" data-chat-in-cart-line>In your bag</div>';
+        return '<div data-chat-in-cart-line>In your bag</div>';
       }
-      return `<button type="button" class="button button--outline button--sm button--full" data-chat-add-to-cart data-product-id="${esc(productId)}" data-variant-id="${esc(variantId)}">Add to Bag</button>`;
+      return `<button type="button" data-chat-add-to-cart data-product-id="${esc(productId)}" data-variant-id="${esc(variantId)}">Add to Bag</button>`;
     }
 
     syncProductCardsWithCart() {
@@ -817,14 +821,14 @@
 
             const priceHtml =
               numPrice > 0
-                ? `<div class="customer-chat__card-price"><span>${esc(fmtMoney(numPrice))}</span>${
-                    numOrig > numPrice ? `<span class="price__compare">${esc(fmtMoney(numOrig))}</span>` : ''
+                ? `<div data-chat-card-price><span>${esc(fmtMoney(numPrice))}</span>${
+                    numOrig > numPrice ? `<span data-chat-card-compare>${esc(fmtMoney(numOrig))}</span>` : ''
                   }</div>`
-                : `<div class="customer-chat__card-price">Contact us</div>`;
+                : `<div data-chat-card-price>Contact us</div>`;
 
             const sizeLabel = String(p.sizes || p.size || p.variantTitle || p.variant_title || '').trim();
             const sizeHtml = sizeLabel
-              ? `<div class="customer-chat__card-meta">Size ${esc(sizeLabel)}</div>`
+              ? `<div data-chat-card-meta>Size ${esc(sizeLabel)}</div>`
               : '';
             // Cards built client-side from the catalogue link to the PDP so
             // the customer picks a size there; API cards keep add-to-bag.
@@ -832,16 +836,16 @@
             const inCart = canAdd && this.findCartQuantity(productId, variantId) > 0;
             const actionHtml = canAdd
               ? this.renderCardActionHtml(productId, variantId, inCart)
-              : `<a href="${url}" class="button button--outline button--sm button--full">View product</a>`;
+              : `<a href="${url}" data-chat-view-product>View product</a>`;
 
             const mediaHtml = image
-              ? `<a href="${url}" class="customer-chat__card-media"><img src="${esc(image)}" alt="${title}" loading="lazy" /></a>`
-              : '<div class="customer-chat__card-media"></div>';
-            return `<div class="customer-chat__product-card" data-chat-card data-product-id="${esc(productId)}" data-variant-id="${esc(variantId)}" data-can-add="${canAdd ? 'true' : 'false'}">${mediaHtml}<div class="customer-chat__card-body"><a href="${url}" class="customer-chat__card-title">${title}</a>${priceHtml}${sizeHtml}<div class="customer-chat__card-action" data-chat-card-action>${actionHtml}</div></div></div>`;
+              ? `<a href="${url}" data-chat-card-media tabindex="-1" aria-hidden="true"><img src="${esc(image)}" alt="" loading="lazy" /></a>`
+              : '<div data-chat-card-media></div>';
+            return `<div data-chat-card data-product-id="${esc(productId)}" data-variant-id="${esc(variantId)}" data-can-add="${canAdd ? 'true' : 'false'}">${mediaHtml}<div data-chat-card-body><a href="${url}" data-chat-card-title>${title}</a>${priceHtml}${sizeHtml}<div data-chat-card-action>${actionHtml}</div></div></div>`;
           })
           .join('');
 
-        return items.length > 1 ? `<div class="customer-chat__products-carousel">${cards}</div>` : cards;
+        return items.length > 1 ? `<div data-chat-products-list>${cards}</div>` : cards;
       } catch {
         return '';
       }
@@ -850,7 +854,7 @@
     isProductQuestion(message) {
       return /\b(shoe|shoes|trainer|trainers|product|products|recommend|buy|price|how much|running|size)\b/i.test(
         String(message || ''),
-      ) || /(giày|sản phẩm|giá|mua)/i.test(String(message || ''));
+      ) || /(giÃ y|sáº£n pháº©m|giÃ¡|mua)/i.test(String(message || ''));
     }
 
     // When the assistant reply carries no product card (the preview mock only
@@ -930,10 +934,17 @@
       const restoreCards = (html) =>
         html.replace(/@@CHAT_CARD_(\d+)@@/g, (m, i) => cards[Number(i)] || '');
 
+      const sanitizeChatHtml = (html) =>
+        String(html || '')
+          .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+          .replace(/<(iframe|object|embed|style|link)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+          .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+          .replace(/\b(href|src)\s*=\s*(['"])\s*javascript:[^'"]*\2/gi, '$1="#"');
+
       const markedLib = window.marked || (typeof globalThis !== 'undefined' && globalThis.marked);
       if (markedLib && typeof markedLib.parse === 'function') {
         try {
-          el.innerHTML = restoreCards(markedLib.parse(raw));
+          el.innerHTML = restoreCards(sanitizeChatHtml(markedLib.parse(raw)));
           return;
         } catch {}
       }
@@ -1019,14 +1030,12 @@
 
     buildAssistantActions(rawText, meta = {}) {
       const bar = document.createElement('div');
-      bar.className = 'customer-chat__actions';
       bar.setAttribute('data-chat-actions', '');
 
       const feedback = meta.feedback === 'like' || meta.feedback === 'dislike' ? meta.feedback : null;
 
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
-      copyBtn.className = 'customer-chat__action-btn';
       copyBtn.setAttribute('data-chat-action', 'copy');
       copyBtn.setAttribute('aria-label', 'Copy response');
       copyBtn.setAttribute('title', 'Copy');
@@ -1035,7 +1044,6 @@
 
       const likeBtn = document.createElement('button');
       likeBtn.type = 'button';
-      likeBtn.className = 'customer-chat__action-btn';
       likeBtn.setAttribute('data-chat-action', 'like');
       likeBtn.setAttribute('aria-label', feedback === 'like' ? 'Unlike' : 'Good response');
       likeBtn.setAttribute('title', feedback === 'like' ? 'Unlike' : 'Like');
@@ -1045,7 +1053,6 @@
 
       const dislikeBtn = document.createElement('button');
       dislikeBtn.type = 'button';
-      dislikeBtn.className = 'customer-chat__action-btn';
       dislikeBtn.setAttribute('data-chat-action', 'dislike');
       dislikeBtn.setAttribute('aria-label', feedback === 'dislike' ? 'Remove dislike' : 'Bad response');
       dislikeBtn.setAttribute('title', feedback === 'dislike' ? 'Remove dislike' : 'Dislike');
@@ -1061,7 +1068,7 @@
       const relLabel = this.formatRelativeTime(createdIso);
       if (relLabel) {
         const timeEl = document.createElement('span');
-        timeEl.className = 'customer-chat__action-time';
+        timeEl.setAttribute('data-chat-action-time', '');
         timeEl.setAttribute('data-chat-time-iso', String(createdIso));
         try {
           timeEl.setAttribute('title', new Date(createdIso).toLocaleString());
@@ -1159,7 +1166,6 @@
     createMessageNode(role, text, images, meta = {}) {
       const normalizedRole = role === 'user' ? 'user' : 'assistant';
       const row = document.createElement('div');
-      row.className = `customer-chat__msg customer-chat__msg--${normalizedRole}`;
       row.setAttribute('data-chat-msg', normalizedRole);
       if (meta && meta.id) {
         row.setAttribute('data-chat-msg-id', String(meta.id));
@@ -1170,16 +1176,15 @@
       if (meta && meta.localId) row.setAttribute('data-local-id', String(meta.localId));
 
       const body = document.createElement('div');
-      body.className = 'customer-chat__bubble';
       body.setAttribute('data-chat-bubble', '');
       if (Array.isArray(images) && images.length > 0) {
         const imgs = document.createElement('div');
-        imgs.className = 'customer-chat__images';
+        imgs.setAttribute('data-chat-images', '');
         imgs.innerHTML = images.map((src) => `<img src="${esc(src)}" alt="Attachment" loading="lazy" />`).join('');
         body.appendChild(imgs);
       }
       const textEl = document.createElement('div');
-      textEl.className = 'customer-chat__text';
+      textEl.setAttribute('data-chat-text', '');
       if (normalizedRole === 'user') {
         textEl.textContent = text || '';
       } else {
@@ -1219,7 +1224,8 @@
         } else {
           const actionEl = btn.closest('[data-chat-card-action]');
           if (actionEl) {
-            actionEl.innerHTML = '<div class="customer-chat__card-in-cart" data-chat-in-cart-line>In your bag</div>';
+            actionEl.innerHTML = '<div data-chat-in-cart-line>In your bag</div>';
+            actionEl.closest('[data-chat-card]')?.focus?.();
           }
         }
         window.ThemeToast?.show('Added to bag');
@@ -1258,12 +1264,14 @@
       this.appendMessage('user', message, displayImages);
 
       const pendingRow = document.createElement('div');
-      pendingRow.className = 'customer-chat__msg customer-chat__msg--assistant';
+      pendingRow.setAttribute('data-chat-msg', 'assistant');
       pendingRow.setAttribute('data-chat-typing', '');
+      pendingRow.setAttribute('role', 'status');
+      pendingRow.setAttribute('aria-live', 'polite');
       pendingRow.innerHTML =
-        '<div class="customer-chat__bubble" data-chat-bubble>' +
-        '<span class="customer-chat__typing" aria-hidden="true"><span></span><span></span><span></span></span>' +
-        '<span class="visually-hidden">Assistant is typing</span></div>';
+        '<div data-chat-bubble>' +
+        '<span data-chat-typing-dots aria-hidden="true"><span></span><span></span><span></span></span>' +
+        '<span data-sr-only>Assistant is typing</span></div>';
       this.messagesEl?.appendChild(pendingRow);
       this.scrollToBottom();
       const bubbleEl = pendingRow.querySelector('[data-chat-bubble]');

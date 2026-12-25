@@ -18,7 +18,7 @@
 {{ 'sections/main-blog.css' | asset_url | stylesheet_tag }}
 
 <div class="a-blog a-wrap" data-contract-section="main-blog" data-reveal="none" data-reveal-override="true" data-button-hover-override="none" data-card-hover-override="none">
-  <h1 class="a-title">{{ section.settings.heading | default: blog.title | escape }}</h1>
+  <h1 class="a-title">{{ blog.title | default: section.settings.heading | escape }}</h1>
   {%- paginate blog.articles by 12 -%}
     {%- if blog.articles.size > 0 -%}
       <div class="a-blog__grid" data-paginated-grid>

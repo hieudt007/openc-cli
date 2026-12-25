@@ -212,12 +212,12 @@ h1, h2, h3, h4, p { margin: 0; }
   gap: var(--space-4);
 }
 
-.cart-remove {
+.cart-remove, [data-cart-remove] {
   font-size: var(--font-size-xs);
   color: var(--token-text-muted);
 }
 
-.cart-qty {
+[data-cart-qty-wrap] {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -227,7 +227,7 @@ h1, h2, h3, h4, p { margin: 0; }
   border-radius: var(--token-radius-pill);
 }
 
-.cart-qty .icon-button,
+[data-cart-qty-wrap] .icon-button,
 .icon-button--outline {
   width: var(--target-touch-sm);
   height: var(--target-touch-sm);
@@ -244,7 +244,7 @@ h1, h2, h3, h4, p { margin: 0; }
   background: var(--token-bg);
 }
 
-.cart-qty__val {
+[data-cart-qty-val] {
   min-width: var(--space-5);
   text-align: center;
   font-size: var(--font-size-xs);
@@ -263,7 +263,7 @@ ui-select.ui-select--auto {
   display: inline-block;
 }
 
-.ui-select__trigger {
+[data-ui-select-trigger] {
   width: 100%;
   display: flex;
   align-items: center;
@@ -279,12 +279,12 @@ ui-select.ui-select--auto {
   cursor: pointer;
 }
 
-.ui-select__trigger--pill {
+[data-ui-select-trigger] {
   border-radius: var(--token-radius-pill);
   padding: var(--space-2) var(--space-4);
 }
 
-.ui-select__chevron {
+[data-ui-select-chevron] {
   flex-shrink: 0;
   width: 0.875rem;
   height: 0.875rem;
@@ -294,11 +294,11 @@ ui-select.ui-select--auto {
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
-ui-select[data-open="true"] .ui-select__chevron {
+ui-select[data-open="true"] [data-ui-select-chevron] {
   transform: rotate(180deg);
 }
 
-.ui-select__popup {
+[data-ui-select-popup] {
   position: absolute;
   top: calc(100% + var(--space-1));
   left: 0;
@@ -317,11 +317,11 @@ ui-select[data-open="true"] .ui-select__chevron {
   gap: var(--space-1);
 }
 
-.ui-select__popup[hidden] {
+[data-ui-select-popup][hidden] {
   display: none;
 }
 
-.ui-select__option {
+[data-ui-select-option] {
   display: block;
   width: 100%;
   padding: var(--space-2) var(--space-3);
@@ -332,8 +332,8 @@ ui-select[data-open="true"] .ui-select__chevron {
   cursor: pointer;
 }
 
-.ui-select__option:hover,
-.ui-select__option[aria-selected="true"] {
+[data-ui-select-option]:hover,
+[data-ui-select-option][aria-selected="true"] {
   background: var(--token-surface);
   font-weight: var(--font-weight-semibold);
 }

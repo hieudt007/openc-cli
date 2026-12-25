@@ -1,0 +1,341 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: floating-contact.liquid (Floating contact & chat)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (12): ai_panel_style, ai_require_contact, block.shopify_attributes, block.type, lead_allow_skip, lead_email_mode, lead_enabled, lead_name_mode, lead_phone_mode, section.blocks, section.blocks.size, shop.turnstileSiteKey
+  Local assigns in source (7): chat_icon, item_label, link_icon, link_url, toggle_icon, toggle_label, tone
+  Content settings (2): toggle_icon[icon], toggle_label[text]
+  Block contact_link (6): label[text], url[url], icon[icon], icon_image[image_picker], button_tone[select], open_new_tab[checkbox]
+  Block ai_chat (12): label[text], chat_title[text], icon[icon], button_tone[select], require_contact[select], lead_heading[text], contact_prompt[text], lead_collect_name[select], lead_collect_phone[select], lead_collect_email[select], lead_submit_label[text], lead_allow_skip[checkbox]
+  data-* hooks (33): data-appearance, data-button-hover-override, data-chat-action-icons, data-chat-drawer, data-chat-footer, data-chat-form, data-chat-icon, data-chat-input, data-chat-lead-email, data-chat-lead-error, data-chat-lead-form, data-chat-lead-gate, data-chat-lead-name, data-chat-lead-phone, data-chat-lead-prompt, data-chat-lead-skip, data-chat-lead-submit, data-chat-messages, data-chat-scroll, data-chat-submit, data-chat-toggle, data-chat-turnstile, data-close-overlay, data-fab-action, data-fab-menu, data-fab-toggle, data-marked-url, data-overlay, data-overlay-panel, data-panel-style, data-reveal, data-reveal-override, data-sitekey
+  Optional hooks (core skips what is absent): data-chat-attach, data-chat-file, data-chat-hero, data-chat-preview, data-chat-preview-img, data-chat-preview-remove, data-chat-quick-btn, data-lead-allow-skip, data-lead-email-mode, data-lead-name-mode, data-lead-phone-mode, data-require-contact
+  Custom elements (2): customer-chat, floating-contact
+  IDs to emit (4): ChatLeadEmail, ChatLeadName, ChatLeadPhone, CustomerChatDrawer
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Blocks (code EVERY type, even ones the reference page does not show): contact_link, ai_chat
+  Required UX (mobile): the chat drawer (data-chat-drawer) fills the whole screen (width 100%, height 100dvh) and slides up from the bottom; the composer stays visible above the keyboard and there is an obvious close button. Desktop layout comes from the reference.
+  Launcher: copy the reference button. No visible text unless the reference shows text: toggle_label and each block label are the aria-label / tooltip, not a caption beside the icon. Never add a "Chat" word of your own.
+{% endcomment %}
+{{ 'sections/floating-contact.css' | asset_url | stylesheet_tag }}
+{%- if section.blocks.size > 0 %}
+<floating-contact class="fab" data-floating-contact data-reveal="visible" data-reveal-override="none" data-button-hover-override="">
+  <div class="fab__menu" data-fab-menu>
+    {%- for block in section.blocks %}
+    {%- case block.type %}
+    {%- when 'contact_link' %}
+      {%- assign link_url = block.settings.url %}
+      {%- assign item_label = block.settings.label %}
+      {%- assign link_icon = block.settings.icon | default: 'chat' %}
+      {%- assign tone = block.settings.button_tone | default: 'primary' %}
+      {%- if link_url != blank %}
+      <a class="fab__item fab__item--{{ tone }}" data-fab-action href="{{ link_url | escape }}" aria-label="{{ item_label | t | escape }}" title="{{ item_label | t | escape }}"{% if block.settings.open_new_tab %} target="_blank" rel="noopener"{% endif %} {{ block.shopify_attributes }}>
+        {%- if block.settings.icon_image != blank %}<img src="{{ block.settings.icon_image | image_url: width: 80 }}" alt="">{% else %}<span class="icon">{% icon link_icon %}</span>{% endif -%}
+      </a>
+      {%- endif %}
+    {%- when 'ai_chat' %}
+      {%- assign chat_icon = block.settings.icon | default: 'chat' %}
+      {%- assign tone = block.settings.button_tone | default: 'primary' %}
+      {%- assign ai_require_contact = block.settings.require_contact | default: 'none' %}
+      {%- assign ai_panel_style = 'drawer' %}
+      {%- assign lead_name_mode = block.settings.lead_collect_name | default: 'optional' %}
+      {%- assign lead_phone_mode = block.settings.lead_collect_phone | default: 'optional' %}
+      {%- assign lead_email_mode = block.settings.lead_collect_email | default: 'optional' %}
+      {%- assign lead_allow_skip = block.settings.lead_allow_skip %}
+      {%- assign lead_enabled = false %}
+      {%- if ai_require_contact != 'none' %}{% assign lead_enabled = true %}{% endif %}
+      <customer-chat data-require-contact="{{ ai_require_contact }}" data-panel-style="{{ ai_panel_style }}" data-appearance="light" data-lead-name-mode="{{ lead_name_mode }}" data-lead-phone-mode="{{ lead_phone_mode }}" data-lead-email-mode="{{ lead_email_mode }}" data-lead-allow-skip="{{ lead_allow_skip }}" data-marked-url="{{ 'marked.min.js' | asset_url }}" {{ block.shopify_attributes }}>
+        <button type="button" class="fab__item fab__item--{{ tone }}" data-chat-toggle data-fab-action aria-expanded="false" aria-label="{{ block.settings.label | default: 'Chat with us' | t | escape }}" aria-controls="CustomerChatDrawer"><span class="icon">{% icon chat_icon %}</span></button>
+        <template data-chat-action-icons>
+          <span data-chat-icon="copy">{% icon 'copy' %}</span>
+          <span data-chat-icon="like">{% icon 'thumbs-up' %}</span>
+          <span data-chat-icon="dislike">{% icon 'thumbs-down' %}</span>
+        </template>
+        <div class="overlay" id="CustomerChatDrawer" data-overlay data-chat-drawer>
+          <div class="overlay__scrim" data-close-overlay></div>
+          <div class="overlay__panel overlay__panel--right chat" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ block.settings.chat_title | default: 'Chat' | t | escape }}">
+            <div class="chat__head"><strong>{{ block.settings.chat_title | default: 'Chat' | t | escape }}</strong><button type="button" class="icon-button" data-close-overlay aria-label="{{ 'Close' | t }}"><span class="icon">{% icon 'close' %}</span></button></div>
+            <div class="chat__scroll" data-chat-scroll>
+              <div data-chat-hero><p>{{ 'How can we help you today?' | t }}</p></div>
+              <div data-chat-messages></div>
+              {%- if lead_enabled %}
+              <div data-chat-lead-gate hidden>
+                <form class="form-grid" data-chat-lead-form>
+                  <p><strong>{{ block.settings.lead_heading | default: 'Before we start' | t | escape }}</strong></p>
+                  <p data-chat-lead-prompt>{{ block.settings.contact_prompt | default: 'Leave your contact details.' | t | escape }}</p>
+                  {%- if lead_name_mode != 'hidden' %}<input class="input" id="ChatLeadName" type="text" data-chat-lead-name placeholder="{{ 'Name' | t }}" aria-label="{{ 'Name' | t }}">{% endif %}
+                  {%- if lead_phone_mode != 'hidden' %}<input class="input" id="ChatLeadPhone" type="tel" data-chat-lead-phone placeholder="{{ 'Phone' | t }}" aria-label="{{ 'Phone' | t }}">{% endif %}
+                  {%- if lead_email_mode != 'hidden' %}<input class="input" id="ChatLeadEmail" type="email" data-chat-lead-email placeholder="{{ 'Email address' | t }}" aria-label="{{ 'Email address' | t }}">{% endif %}
+                  <p class="form-status" data-chat-lead-error hidden role="alert"></p>
+                  <button type="submit" class="button button--full" data-chat-lead-submit>{{ block.settings.lead_submit_label | default: 'Start chat' | t | escape }}</button>
+                  {%- if lead_allow_skip %}<button type="button" class="link" data-chat-lead-skip>{{ 'Skip' | t }}</button>{% endif %}
+                </form>
+              </div>
+              {%- endif %}
+            </div>
+            {%- if shop.turnstileSiteKey != blank %}<div data-chat-turnstile data-sitekey="{{ shop.turnstileSiteKey | escape }}"></div>{% endif %}
+            <div class="chat__foot" data-chat-footer>
+              <form class="chat__form" data-chat-form>
+                <input class="input" type="text" data-chat-input placeholder="{{ 'Type a message' | t }}" aria-label="{{ 'Message' | t }}" autocomplete="off">
+                <button type="submit" class="icon-button" data-chat-submit aria-label="{{ 'Send' | t }}"><span class="icon">{% icon 'arrow-right' %}</span></button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </customer-chat>
+    {%- endcase %}
+    {%- endfor %}
+  </div>
+  {%- if section.blocks.size > 1 %}
+  {%- assign toggle_icon = section.settings.toggle_icon | default: 'chat' %}
+  {%- assign toggle_label = section.settings.toggle_label | default: 'Contact us' %}
+  <button type="button" class="fab__item fab__item--primary" data-fab-toggle aria-expanded="false" aria-label="{{ toggle_label | t | escape }}"><span class="icon">{% icon toggle_icon %}</span></button>
+  {%- endif %}
+</floating-contact>
+{%- endif %}
+
+{% schema %}
+{
+  "name": "Floating contact & chat",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "icon",
+      "id": "toggle_icon",
+      "label": "Main button icon (expand mode)",
+      "default": "message-circle"
+    },
+    {
+      "type": "text",
+      "id": "toggle_label",
+      "label": "Main button label (expand mode)",
+      "default": "Contact"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "contact_link",
+      "name": "Contact channel (Phone / Zalo / URL)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Tooltip label",
+          "default": "Hotline"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link URL (tel:, https://zalo.me/...)"
+        },
+        {
+          "type": "icon",
+          "id": "icon",
+          "label": "Icon",
+          "default": "phone"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Custom icon image (optional)"
+        },
+        {
+          "type": "select",
+          "id": "button_tone",
+          "label": "Button color tone",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Theme primary"
+            },
+            {
+              "value": "success",
+              "label": "Green (Hotline / WhatsApp)"
+            },
+            {
+              "value": "info",
+              "label": "Blue (Zalo / Messenger)"
+            },
+            {
+              "value": "surface",
+              "label": "Clean white"
+            }
+          ],
+          "default": "success"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_new_tab",
+          "label": "Open in new tab",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "ai_chat",
+      "name": "AI Assistant chat",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Tooltip label",
+          "default": "AI Chat"
+        },
+        {
+          "type": "text",
+          "id": "chat_title",
+          "label": "Chat header title",
+          "default": "AI Assistant"
+        },
+        {
+          "type": "icon",
+          "id": "icon",
+          "label": "Icon",
+          "default": "message-circle"
+        },
+        {
+          "type": "select",
+          "id": "button_tone",
+          "label": "Button color tone",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Theme primary"
+            },
+            {
+              "value": "surface",
+              "label": "Clean white"
+            }
+          ],
+          "default": "primary"
+        },
+        {
+          "type": "select",
+          "id": "require_contact",
+          "label": "Require lead info before AI chat",
+          "options": [
+            {
+              "value": "none",
+              "label": "Off (chat directly)"
+            },
+            {
+              "value": "before_chat",
+              "label": "Require lead form before chatting"
+            },
+            {
+              "value": "phone",
+              "label": "Quick: Phone required"
+            },
+            {
+              "value": "email",
+              "label": "Quick: Email required"
+            },
+            {
+              "value": "both",
+              "label": "Quick: Phone & Email required"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "lead_heading",
+          "label": "Lead form heading",
+          "default": "Leave your info to start chatting"
+        },
+        {
+          "type": "text",
+          "id": "contact_prompt",
+          "label": "Lead form description",
+          "default": "Please share your contact details to start chatting"
+        },
+        {
+          "type": "select",
+          "id": "lead_collect_name",
+          "label": "Full name field",
+          "options": [
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            },
+            {
+              "value": "optional",
+              "label": "Optional"
+            },
+            {
+              "value": "required",
+              "label": "Required"
+            }
+          ],
+          "default": "optional"
+        },
+        {
+          "type": "select",
+          "id": "lead_collect_phone",
+          "label": "Phone number field",
+          "options": [
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            },
+            {
+              "value": "optional",
+              "label": "Optional"
+            },
+            {
+              "value": "required",
+              "label": "Required"
+            }
+          ],
+          "default": "required"
+        },
+        {
+          "type": "select",
+          "id": "lead_collect_email",
+          "label": "Email address field",
+          "options": [
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            },
+            {
+              "value": "optional",
+              "label": "Optional"
+            },
+            {
+              "value": "required",
+              "label": "Required"
+            }
+          ],
+          "default": "optional"
+        },
+        {
+          "type": "text",
+          "id": "lead_submit_label",
+          "label": "Submit button text",
+          "default": "Start chatting"
+        },
+        {
+          "type": "checkbox",
+          "id": "lead_allow_skip",
+          "label": "Allow visitor to skip lead form",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Floating contact & chat",
+      "settings": {
+        "toggle_icon": "message-circle",
+        "toggle_label": "Contact"
+      }
+    }
+  ]
+}
+{% endschema %}

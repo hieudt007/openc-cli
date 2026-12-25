@@ -5,7 +5,7 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (58): block.id, block.shopify_attributes, block.type, current_variant, main_media, product.available, product.avgRating, product.brand, product.brand.title, product.brand.url, product.collections, product.collections.first, product.collections.first.title, product.collections.first.url, product.collections.size, product.compare_at_price, product.description, product.excerpt, product.featured_image, product.flashSaleEndTime, product.flashSaleItem.quantityLimit, product.flashSaleItem.soldQuantity, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.metafields.custom.cross_sell, product.metafields.custom.faq, product.metafields.custom.faq.value, product.metafields.custom.giftproduct, product.metafields.custom.giftproduct.value, product.metafields.custom.specs, product.metafields.custom.specs.value, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.options_with_values, product.price, product.reviews.size, product.selected_or_first_available_variant, product.sku, product.tags, product.tags.size, product.title, product.type, product.url, product.variants, product.variants.first, product.vendor, product_form_id, recommendations.products, request.path, routes.root_url, routes.search_url, section.blocks, section.blocks.size, section.id, zoom_mode
+  Liquid variables (58): block.id, block.shopify_attributes, block.type, current_variant, main_media, product.available, product.avgRating, product.brand, product.brand.title, product.brand.url, product.collections, product.collections.first, product.collections.first.title, product.collections.first.url, product.collections.size, product.compare_at_price, product.description, product.excerpt, product.featured_image, product.has_only_default_variant, product.id, product.images, product.images.size, product.metafields.custom.cross_sell, product.metafields.custom.faq, product.metafields.custom.faq.value, product.metafields.custom.giftproduct, product.metafields.custom.giftproduct.value, product.metafields.custom.specs, product.metafields.custom.specs.value, product.metafields.digital_downloads.file_config.value.enabled, product.metafields.digital_downloads.key_config.value.enabled, product.metafields.gift_product, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.options_with_values, product.price, product.reviews.size, product.selected_or_first_available_variant, product.sku, product.tags, product.tags.size, product.title, product.type, product.url, product.variants, product.variants.first, product.vendor, product_form_id, recommendations.products, request.path, routes.root_url, routes.search_url, section.blocks, section.blocks.size, section.id, zoom_mode
   Local assigns in source (9): active_sku, gift_handle, gift_label, modal_id, opt_id, popup_heading, popup_label, spec_label, spec_value
   Content settings (2): enable_sticky_info[checkbox], image_zoom[select]
   Block vendor (1): show_label[checkbox]
@@ -29,7 +29,7 @@
   Block complementary (1): heading[text]
   Block share (1): share_label[text]
   Block custom_liquid (1): custom_liquid[liquid]
-  data-* hooks (43): data-add-text, data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-close-overlay, data-flash-countdown, data-gallery-images, data-gallery-main, data-gallery-thumb, data-gallery-zoom-btn, data-instock-label, data-low-label, data-low-threshold, data-modal-open, data-option-group, data-overlay, data-overlay-panel, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-reveal, data-reveal-override, data-share-title, data-share-trigger, data-share-url, data-soldout-label, data-soldout-text, data-src, data-stock-email, data-stock-notify-form, data-stock-state, data-stock-status, data-stock-submit, data-variant-id, data-wishlist-toggle, data-zoom-mode, data-zoom-src
+  data-* hooks (56): data-add-text, data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-close-overlay, data-digital-badge, data-flash-badge, data-flash-countdown, data-flash-discount, data-flash-progress, data-flash-sale-slot, data-flash-stock, data-gallery-images, data-gallery-main, data-gallery-thumb, data-gallery-zoom-btn, data-gift-select, data-instock-label, data-low-label, data-low-threshold, data-modal-open, data-offer-compare, data-offer-price, data-offer-qty, data-offer-tier, data-offer-tiers, data-option-group, data-overlay, data-overlay-panel, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-reveal, data-reveal-override, data-share-title, data-share-trigger, data-share-url, data-soldout-label, data-soldout-text, data-src, data-stock-email, data-stock-notify-form, data-stock-state, data-stock-status, data-stock-submit, data-variant-id, data-wishlist-toggle, data-zoom-mode, data-zoom-src
   Custom elements (6): product-form, product-gallery, quantity-input, stock-notify, ui-modal, variant-picker
   IDs to emit (0): -
   API endpoints (1): /search
@@ -108,6 +108,9 @@
             <p class="a-pdp__meta" {{ block.shopify_attributes }}><a href="{{ product.collections.first.url }}">{{ product.collections.first.title | default: product.type | escape }}</a></p>
           {%- endif -%}
         {%- when 'title' -%}
+          {%- if product.metafields.digital_downloads.file_config.value.enabled or product.metafields.digital_downloads.key_config.value.enabled -%}
+            <p class="a-pdp__digital" data-digital-badge>{{ 'Digital delivery after checkout' | t }}</p>
+          {%- endif -%}
           <h1 class="a-pdp__title" {{ block.shopify_attributes }}>{% if block.settings.show_vendor and vendor_name != blank %}{{ vendor_name | escape }} {% endif %}{{ product.title | escape }}</h1>
         {%- when 'rating' -%}
           {%- assign rating = product.avgRating | default: product.metafields.reviews.rating.value.rating -%}
@@ -119,13 +122,17 @@
           <p class="a-pdp__price" {{ block.shopify_attributes }}>
             <s data-pdp-compare{% unless product.compare_at_price > product.price %} hidden{% endunless %}>{{ product.compare_at_price | money }}</s>
             <strong data-pdp-price{% if product.compare_at_price > product.price %} class="a-sale"{% endif %}>{{ product.price | money }}</strong>
+            <span class="a-sale" data-flash-discount hidden></span>
             {%- if block.settings.show_tax_note -%}<small>{{ 'Import duties included' | t }}</small>{%- endif -%}
           </p>
-          {%- if product.isFlashSale and product.flashSaleEndTime != blank -%}
-            <p class="a-pdp__meta a-sale">{{ 'Sale ends in' | t }} <span data-flash-countdown="{{ product.flashSaleEndTime }}"></span>
-              {%- if product.flashSaleItem.quantityLimit > 0 %} · {{ product.flashSaleItem.soldQuantity | default: 0 }}/{{ product.flashSaleItem.quantityLimit }} {{ 'sold' | t }}{% endif -%}
-            </p>
-          {%- endif -%}
+          <div class="a-pdp__flash" data-flash-sale-slot="{{ product.id }}" hidden>
+            <div class="a-pdp__flash-row a-sale">
+              <strong data-flash-badge>{{ 'Flash Sale' | t }}</strong>
+              <span>{{ 'Ends in' | t }} <span data-flash-countdown aria-live="polite"></span></span>
+              <span data-flash-stock hidden></span>
+            </div>
+            <div class="a-pdp__flash-bar" aria-hidden="true"><span data-flash-progress hidden></span></div>
+          </div>
         {%- when 'sku' -%}
           {%- assign active_sku = current_variant.sku | default: product.sku -%}
           {%- if active_sku != blank or block.settings.show_when_empty -%}
@@ -213,6 +220,42 @@
           </quantity-input>
         {%- when 'buy_buttons' -%}
           <div class="a-pdp__buy" {{ block.shopify_attributes }}>
+            {%- if product.metafields.gift_product != blank -%}
+              {%- assign has_offers = false -%}
+              {%- for pair in product.metafields.gift_product -%}
+                {%- assign tier = pair[1].value | default: pair[1] -%}
+                {%- if tier.quantity and tier.price != nil -%}{%- assign has_offers = true -%}{%- endif -%}
+              {%- endfor -%}
+              {%- if has_offers -%}
+                <div class="a-pdp__offers" data-offer-tiers>
+                  {%- for pair in product.metafields.gift_product -%}
+                    {%- assign tier = pair[1].value | default: pair[1] -%}
+                    {%- if tier.quantity and tier.price != nil -%}
+                      <button type="button" class="a-pdp__offer" data-offer-tier="{{ forloop.index }}" data-offer-qty="{{ tier.quantity }}" data-offer-price="{{ tier.price }}"{% if tier.compareAtPrice %} data-offer-compare="{{ tier.compareAtPrice }}"{% endif %} aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+                        <span><strong>{{ tier.title | default: tier.badge | escape }}</strong> ({{ tier.quantity }}x)</span>
+                        <span>{% if tier.compareAtPrice > tier.price %}<s>{{ tier.compareAtPrice | money }}</s> {% endif %}<strong>{{ tier.price | money }}</strong></span>
+                      </button>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+                {%- for pair in product.metafields.gift_product -%}
+                  {%- assign tier = pair[1].value | default: pair[1] -%}
+                  {%- if tier.gift.selectionType == 'one' and tier.gift.handles.size > 1 -%}
+                    <fieldset class="a-pdp__gift-pick" data-gift-select="{{ forloop.index }}"{% unless forloop.first %} hidden{% endunless %}>
+                      <legend>{{ tier.gift.title | default: 'Choose complimentary gift' | escape }}</legend>
+                      {%- for gh in tier.gift.handles -%}
+                        {%- assign gprod = all_products[gh] -%}
+                        <label><input type="radio" name="properties[_selected_gift]" form="{{ product_form_id }}" value="{{ gh | escape }}"{% if forloop.first %} checked{% endif %}><span>{{ gprod.title | default: gh | escape }}</span></label>
+                      {%- endfor -%}
+                    </fieldset>
+                  {%- elsif tier.gift.handles.size > 0 -%}
+                    {%- assign gh0 = tier.gift.handles.first -%}
+                    {%- assign gprod0 = all_products[gh0] -%}
+                    <p class="a-pdp__meta" data-gift-select="{{ forloop.index }}"{% unless forloop.first %} hidden{% endunless %}>{{ 'Includes complimentary item:' | t }} <strong>{{ gprod0.title | default: gh0 | escape }}</strong></p>
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endif -%}
+            {%- endif -%}
             <product-form>
               <form id="{{ product_form_id }}" action="/cart/add" method="post">
                 <input type="hidden" name="id" value="{% unless needs_choice %}{{ variant_id }}{% endunless %}">
@@ -231,8 +274,9 @@
             {%- endif -%}
             {%- assign gift_handle = product.metafields.custom.giftproduct.value | default: product.metafields.custom.giftproduct -%}
             {%- if gift_handle != blank -%}
-              {%- assign gift_label = all_products[gift_handle].title | default: gift_handle -%}
-              <p class="a-pdp__meta">{{ 'Free gift with this item:' | t }} {{ gift_label | escape }}</p>
+              {%- assign gift_product = all_products[gift_handle] -%}
+              {%- assign gift_label = gift_product.title | default: gift_handle -%}
+              <p class="a-pdp__meta">{{ 'Free gift with this item:' | t }} {% if gift_product.url %}<a href="{{ gift_product.url }}">{{ gift_label | escape }}</a>{% else %}{{ gift_label | escape }}{% endif %}</p>
             {%- endif -%}
           </div>
         {%- when 'collapsible_tab' -%}
@@ -308,7 +352,7 @@
     function ask() {
       if (openSheet()) return;
       var error = main().querySelector('[data-size-error]');
-      var trigger = main().querySelector('variant-picker .ui-select__trigger');
+      var trigger = main().querySelector('variant-picker [data-ui-select-trigger]');
       if (!error) return;
       error.hidden = false;
       trigger.scrollIntoView({ block: 'center' });

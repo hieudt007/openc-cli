@@ -63,7 +63,6 @@
         if (!status) return;
         status.textContent = msg || '';
         status.hidden = !msg;
-        status.classList.toggle('hidden', !msg);
         status.setAttribute('role', isError ? 'alert' : 'status');
         status.setAttribute('aria-live', isError ? 'assertive' : 'polite');
         status.setAttribute('data-status-state', msg ? (isError ? 'error' : 'success') : '');
@@ -93,9 +92,7 @@
           });
           verForm.querySelector('input[name="identifier"]').value = identifier;
           reqForm.hidden = true;
-          reqForm.classList.add('hidden');
           verForm.hidden = false;
-          verForm.classList.remove('hidden');
           setStatus(el.dataset.otpSentMsg || 'Verification code sent.', false);
           verForm.querySelector('input[name="code"]')?.focus?.();
         } catch (err) {
@@ -140,9 +137,7 @@
 
       backBtn?.addEventListener('click', () => {
         verForm.hidden = true;
-        verForm.classList.add('hidden');
         reqForm.hidden = false;
-        reqForm.classList.remove('hidden');
         setStatus('', false);
         reqForm.querySelector('input:not([type="hidden"])')?.focus?.();
       });

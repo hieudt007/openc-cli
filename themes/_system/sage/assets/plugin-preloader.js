@@ -23,10 +23,16 @@
     }
 
     document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       const a = e.target.closest('a[href]');
       if (!a || a.target || a.hasAttribute('download')) return;
+      if (a.hasAttribute('data-drawer-open') || a.hasAttribute('data-modal-open')) return;
       const href = a.getAttribute('href') || '';
-      if (!href.startsWith('/') || href.startsWith('//')) return;
+      if (!href.startsWith('/') || href.startsWith('//') || href.startsWith('/#')) return;
+      try {
+        const nextUrl = new URL(href, window.location.origin);
+        if (nextUrl.pathname === window.location.pathname && nextUrl.search === window.location.search && nextUrl.hash) return;
+      } catch {}
       el.removeAttribute('aria-hidden');
       el.dataset.state = 'loading';
     });

@@ -5,31 +5,34 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (12): customer.email, customer.name, customer.orders, customer.orders.size, customer.phone, order.created_at, order.customer_url, order.financial_status_label, order.name, order.order_number, order.total_price, routes.all_products_collection_url
+  Liquid variables (15): customer.addresses, customer.email, customer.first_name, customer.last_name, customer.name, customer.orders, customer.orders.size, customer.phone, order.created_at, order.customer_url, order.financial_status_label, order.name, order.order_number, order.total_price, routes.all_products_collection_url
   Local assigns in source (0): -
   Content settings (1): heading[text]
   data-* hooks (4): data-button-hover-override, data-customer-logout, data-reveal, data-reveal-override
-  Optional hooks (core skips what is absent): data-account-wishlist, data-account-wishlist-empty, data-account-wishlist-items
+  Optional hooks (core skips what is absent): data-customer-account-tabs, data-customer-profile-form, data-customer-profile-status, data-customer-profile-cancel, data-customer-greeting-name, data-saved-msg, data-customer-addresses-root, data-customer-addresses-json, data-customer-addresses-list, data-customer-addresses-empty, data-customer-address-add, data-customer-address-form, data-customer-address-cancel, data-customer-address-status
   Custom elements (0): -
   IDs to emit (0): -
-  API endpoints (0): -
+  API endpoints (1): /api/customer/me
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
 <div data-contract-section="main-customer-account" data-button-hover-override="" data-customer-logout="" data-reveal="" data-reveal-override="">
   {%- if section.settings.heading -%}<span data-contract-setting="heading"></span>{%- endif -%}
   {%- assign _contract_0 = customer.email -%}
-  {%- assign _contract_1 = customer.name -%}
-  {%- assign _contract_2 = customer.orders -%}
-  {%- assign _contract_3 = customer.orders.size -%}
-  {%- assign _contract_4 = customer.phone -%}
-  {%- assign _contract_5 = order.created_at -%}
-  {%- assign _contract_6 = order.customer_url -%}
-  {%- assign _contract_7 = order.financial_status_label -%}
-  {%- assign _contract_8 = order.name -%}
-  {%- assign _contract_9 = order.order_number -%}
-  {%- assign _contract_10 = order.total_price -%}
-  {%- assign _contract_11 = routes.all_products_collection_url -%}
+  {%- assign _contract_1 = customer.first_name -%}
+  {%- assign _contract_2 = customer.last_name -%}
+  {%- assign _contract_3 = customer.name -%}
+  {%- assign _contract_4 = customer.orders -%}
+  {%- assign _contract_5 = customer.orders.size -%}
+  {%- assign _contract_6 = customer.phone -%}
+  {%- assign _contract_7 = customer.addresses -%}
+  {%- assign _contract_8 = order.created_at -%}
+  {%- assign _contract_9 = order.customer_url -%}
+  {%- assign _contract_10 = order.financial_status_label -%}
+  {%- assign _contract_11 = order.name -%}
+  {%- assign _contract_12 = order.order_number -%}
+  {%- assign _contract_13 = order.total_price -%}
+  {%- assign _contract_14 = routes.all_products_collection_url -%}
 </div>
 
 {% schema %}

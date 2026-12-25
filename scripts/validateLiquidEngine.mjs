@@ -59,6 +59,7 @@ const VALID_ROOT_GLOBALS = new Set([
   "paymentInstructionHtml", "pickupStore", "downloadableItems", "upsellProducts",
   "reviews", "avgRating", "rawHtml", "slug", "pageTitle", "checkoutItemsJson",
   "posts", "searchFilters", "searchSortBy",
+  "wishlist_ids",
   // Chrome layout variant globals injected at theme.liquid top-level
   "header_variant", "footer_variant", "is_focused_layout", "layout_mode", "minimal_menu",
   "footer_minimal_menu",
@@ -67,15 +68,16 @@ const VALID_ROOT_GLOBALS = new Set([
 const CUSTOM_TAGS = ["schema", "doc", "style", "javascript", "paginate", "form", "section", "sections", "icon"];
 
 const OBJECT_FIELDS = {
-  shop: ["name", "email", "phone", "address", "currency", "url", "metaobjects", "turnstileSiteKey"],
-  routes: ["root_url", "all_products_collection_url", "collections_url", "cart_url", "cart_add_url", "cart_change_url", "cart_update_url", "cart_clear_url", "search_url", "predictive_search_url", "account_url", "account_login_url", "account_logout_url", "account_register_url"],
-  product: ["id", "title", "handle", "url", "description", "price", "compare_at_price", "available", "featured_image", "images", "media", "options", "options_with_values", "variants", "selected_or_first_available_variant", "reviews", "reviewCount", "avgRating", "isFlashSale", "flashSaleEndTime", "flashSaleItem", "collections"],
-  collection: ["id", "title", "handle", "url", "description", "image", "featured_image", "products", "products_count", "all_products_count", "filters", "sort_options", "sort_by", "default_sort_by"],
-  cart: ["item_count", "items", "items_subtotal_price", "total_price", "total_discount", "note", "coupon_code", "cross_sells", "upsells"],
-  customer: ["id", "name", "email", "phone", "default_address", "addresses", "orders", "orders_count", "total_spent"],
-  order: ["name", "order_number", "financial_status", "payment_method", "subtotal_price", "total_discounts", "total_shipping_price", "total_price", "line_items", "shipping_address", "payment_instructions.{method,is_bank_transfer,bank_name,account_number,account_name,transfer_content,amount,qr_url}"],
+  shop: ["name", "email", "phone", "address", "currency", "url", "metaobjects", "turnstileSiteKey", "googleLoginEnabled", "googleWorkspaceClientId", "googleWorkspaceOneTapMode"],
+  routes: ["root_url", "all_products_collection_url", "collections_url", "cart_url", "cart_add_url", "cart_change_url", "cart_update_url", "cart_clear_url", "search_url", "predictive_search_url", "account_url", "account_login_url", "account_logout_url", "account_register_url", "account_wishlist_url"],
+  product: ["id", "title", "handle", "url", "description", "price", "compare_at_price", "available", "featured_image", "images", "media", "options", "options_with_values", "variants", "selected_or_first_available_variant", "reviews", "reviewCount", "avgRating", "collections", "brand", "vendor", "metafields", "metafields.gift_product.tier_<qty>.value.{quantity,price,compareAtPrice,title,badge,gift}", "metafields.custom.giftproduct.value", "metafields.digital_downloads.file_config.value.enabled", "taxonomies['<slug>'][].{title,handle,url}", "[FPC-FORBIDDEN in Liquid SSR: isFlashSale/flashSaleEndTime/flashSaleItem/flash_sale — use data-flash-sale-slot + GET /api/flash-sale/prices?ids=...]"],
+  collection: ["id", "title", "handle", "url", "description", "image", "featured_image", "products", "products_count", "all_products_count", "filters", "sort_options", "sort_by", "default_sort_by", "metafields"],
+  article: ["id", "handle", "title", "url", "content", "excerpt", "image", "featured_image", "author", "published_at", "tags", "comments", "comments_count", "metafields", "taxonomies['<slug>'][].{title,handle,url}"],
+  cart: ["item_count", "items[].{id,key,quantity,price,original_price,line_price,original_line_price,final_line_price,is_gift,discounts,properties}", "items_subtotal_price", "total_price", "total_discount", "note", "coupon_code", "eligible_gifts[].{rule_id,rule_name,gift_product_id,gift_product_handle,gift_product_title,quantity}", "cross_sells", "upsells"],
+  customer: ["id", "first_name", "last_name", "name", "email", "phone", "default_address", "addresses", "orders", "orders_count", "total_spent"],
+  order: ["name", "order_number", "financial_status", "fulfillment_status", "payment_method", "subtotal_price", "total_discounts", "total_shipping_price", "total_price", "line_items", "shipping_address", "payment_instructions.{method,is_bank_transfer,bank_name,account_number,account_name,transfer_content,amount,qr_url}"],
   checkout_drops: ["payment_methods[].{method,title,description,enabled}", "fulfillment_methods[].{method,title,enabled}", "pickup_stores[].{id,name,address,phone}", "provinces[]", "methodConfig", "checkoutItemsJson"],
-  confirmation_drops: ["paymentInstructionHtml", "pickupStore", "downloadableItems[]", "upsellProducts[]"],
+  confirmation_drops: ["paymentInstructionHtml", "pickupStore", "downloadableItems[].{title,name,type,url,downloadUrl,href,licenseKey,value,remaining_downloads,max_downloads,expires_at}", "upsellProducts[]"],
   content: ["linklists[handle].links", "blog/blogs[handle]", "article", "page/pages[handle]", "search.{performed,terms,results,results_count}", "predictive_search.resources.{products,collections,articles,pages,queries}", "posts", "searchFilters", "searchSortBy"],
   localization_request: ["localization.{language,available_languages}", "request.{page_type,path,locale}", "section.{id,settings,blocks}", "block.{id,type,settings,shopify_attributes}", "settings.*", "header_variant", "footer_variant", "is_focused_layout", "layout_mode"],
 };
@@ -245,6 +247,22 @@ for (const file of files) {
           errors.push(`${rel}: unknown root variable "${root}" in output {{ ... }}`);
         }
       }
+    }
+  }
+
+  // 3. FPC-safe Flash Sale rule: FPC caches catalog/PDP HTML, so SSR Liquid must never render flash-sale state/timestamps directly.
+  if (
+    rel === "snippets/product-card.liquid" ||
+    rel === "sections/main-product.liquid" ||
+    rel === "sections/quick-view.liquid" ||
+    rel === "sections/main-collection.liquid" ||
+    rel === "sections/featured-collection.liquid" ||
+    rel === "sections/main-search.liquid"
+  ) {
+    if (/\bproduct\.(?:isFlashSale|flashSaleEndTime|flashSaleItem|flash_sale)\b/.test(stripped)) {
+      errors.push(
+        `${rel}: renders product.isFlashSale/flashSale* directly in Liquid (unsafe with FPC); render an empty hidden [data-flash-sale-slot="{{ product.id }}"] container and hydrate via GET /api/flash-sale/prices after load`,
+      );
     }
   }
 }

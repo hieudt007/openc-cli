@@ -15,3 +15,8 @@
 .a-menu__body details[open] summary svg{transform:rotate(90deg)}
 .a-menu__account{margin:calc(var(--space-1) * 4) 0 0;font-size:var(--font-size-xl);font-weight:var(--font-weight-normal)}
 .a-menu__body > .a-btn{flex:none;justify-content:center}
+.a-menu__body [data-customer-account-link] [hidden]{display:none}
+.a-menu__body [data-customer-account-link][data-customer-state="signed-in"] .a-menu__signed-out,.a-menu__body [data-customer-account-link][data-customer-state="loading"] .a-menu__signed-out{display:none}
+.a-menu__signed-in{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-menu__spinner{width:var(--space-4);height:var(--space-4);border:var(--border-hairline) solid currentColor;border-top-color:transparent;border-radius:50%;animation:a-menu-spin var(--motion-panel) linear infinite}
+@keyframes a-menu-spin{to{transform:rotate(360deg)}}

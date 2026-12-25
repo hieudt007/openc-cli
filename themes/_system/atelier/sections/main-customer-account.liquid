@@ -5,58 +5,148 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (12): customer.email, customer.name, customer.orders, customer.orders.size, customer.phone, order.created_at, order.customer_url, order.financial_status_label, order.name, order.order_number, order.total_price, routes.all_products_collection_url
+  Liquid variables (15): customer.addresses, customer.email, customer.first_name, customer.last_name, customer.name, customer.orders, customer.orders.size, customer.phone, order.created_at, order.customer_url, order.financial_status_label, order.name, order.order_number, order.total_price, routes.all_products_collection_url
   Local assigns in source (0): -
   Content settings (1): heading[text]
-  data-* hooks (7): data-account-wishlist, data-account-wishlist-empty, data-account-wishlist-items, data-button-hover-override, data-customer-logout, data-reveal, data-reveal-override
+  data-* hooks (18): data-button-hover-override, data-customer-account-tabs, data-customer-address-add, data-customer-address-cancel, data-customer-address-form, data-customer-address-status, data-customer-addresses-empty, data-customer-addresses-json, data-customer-addresses-list, data-customer-addresses-root, data-customer-greeting-name, data-customer-logout, data-customer-profile-cancel, data-customer-profile-form, data-customer-profile-status, data-reveal, data-reveal-override, data-saved-msg
   Custom elements (0): -
-  IDs to emit (0): -
-  API endpoints (0): -
+  IDs to emit (10): AccountFirstName, AccountLastName, AccountPhone, AddrCity, AddrCountry, AddrLine1, AddrLine2, AddrName, AddrPhone, AddrProvince, AddrZip
+  API endpoints (1): /api/customer/me
   Locale keys (0): -
   Snippets rendered by source (0): -
 {% endcomment %}
 {{ 'sections/main-customer-account.css' | asset_url | stylesheet_tag }}
 <div class="a-acct a-wrap" data-contract-section="main-customer-account" data-reveal="none" data-reveal-override="true" data-button-hover-override="none">
   <header class="a-acct__head">
-    <h1>{{ section.settings.heading | escape }}{% if customer.name != blank %}, {{ customer.name | split: ' ' | first | escape }}{% endif %}</h1>
+    <h1>{{ section.settings.heading | escape }}{% if customer.name != blank %}, <span data-customer-greeting-name>{{ customer.first_name | default: customer.name | split: ' ' | first | escape }}</span>{% endif %}</h1>
     {%- if customer -%}<button type="button" class="a-btn a-btn--sm" data-customer-logout>{{ 'Sign out' | t }}</button>{%- endif -%}
   </header>
   {%- if customer -%}
-    <div class="a-acct__grid">
-      <nav class="a-acct__nav" aria-label="{{ 'My account' | t }}"><p>{{ 'My account' | t }}</p><a href="#orders">{{ 'Orders and returns' | t }}</a><a href="#details">{{ 'Details' | t }}</a><a href="#wishlist">{{ 'Wishlist' | t }}</a></nav>
-      <div>
-      <section id="orders">
-        <h2>{{ 'Orders and returns' | t }}</h2>
-        {%- if customer.orders.size > 0 -%}
-          <ul class="a-acct__orders">
-            {%- for order in customer.orders -%}
-              <li>
-                <a href="{{ order.customer_url }}">
-                  <strong>{{ order.name | default: order.order_number | escape }}</strong>
-                  <span>{{ order.created_at | date: '%d/%m/%Y' }}</span>
-                  <span>{% if order.financial_status_label != blank %}{{ order.financial_status_label | escape }}{% endif %}</span>
-                  <span>{{ order.total_price | money }}</span>
-                  {% render 'icon', name: 'chevron-right' %}
-                </a>
-              </li>
-            {%- endfor -%}
-          </ul>
-        {%- else -%}
-          <p>{{ 'You have not placed any orders yet.' | t }}</p>
-          <a href="{{ routes.all_products_collection_url }}">{{ 'Start shopping' | t }}</a>
-        {%- endif -%}
-      </section>
-      <section class="a-acct__card" id="details">
-        <h2>{{ 'Details' | t }}</h2>
-        <p>{{ customer.name | escape }}</p>
-        <p>{{ customer.email | escape }}</p>
-        <p>{{ customer.phone | escape }}</p>
-      </section>
-    <section class="a-acct__wish" id="wishlist" data-account-wishlist>
-      <h2>{{ 'Wishlist' | t }}</h2>
-      <p data-account-wishlist-empty hidden>{{ 'Your wishlist is empty.' | t }} {{ 'Tap the heart on a product to keep it here.' | t }} <a href="{{ routes.all_products_collection_url }}">{{ 'Start shopping' | t }}</a></p>
-      <div data-account-wishlist-items hidden></div>
-    </section>
+    <div class="a-acct__grid" data-tabs-root data-customer-account-tabs>
+      <div class="a-acct__nav" role="tablist" aria-label="{{ 'My account' | t }}">
+        <p class="a-acct__nav-label" aria-hidden="true">{{ 'My account' | t }}</p>
+        <button type="button" role="tab" data-tab-trigger="orders" aria-selected="true">{{ 'Orders and returns' | t }}</button>
+        <button type="button" role="tab" data-tab-trigger="details" aria-selected="false">{{ 'Details' | t }}</button>
+        <button type="button" role="tab" data-tab-trigger="addresses" aria-selected="false">{{ 'Address book' | t }}</button>
+      </div>
+      <div class="a-acct__panels">
+        <section class="a-acct__panel" id="orders" role="tabpanel" data-tab-panel="orders">
+          <h2>{{ 'Orders and returns' | t }}</h2>
+          {%- if customer.orders.size > 0 -%}
+            <ul class="a-acct__orders">
+              {%- for order in customer.orders -%}
+                <li>
+                  <a href="{{ order.customer_url }}">
+                    <strong>{{ order.name | default: order.order_number | escape }}</strong>
+                    <span>{{ order.created_at | date: '%d/%m/%Y' }}</span>
+                    <span>{% if order.financial_status_label != blank %}{{ order.financial_status_label | escape }}{% endif %}</span>
+                    <span>{{ order.total_price | money }}</span>
+                    {% render 'icon', name: 'chevron-right' %}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- else -%}
+            <p class="a-acct__empty">{{ 'You have not placed any orders yet.' | t }}</p>
+            <a class="a-btn" href="{{ routes.all_products_collection_url }}">{{ 'Start shopping' | t }}</a>
+          {%- endif -%}
+        </section>
+
+        <section class="a-acct__panel a-acct__details" id="details" role="tabpanel" data-tab-panel="details" hidden>
+          <h2>{{ 'Details' | t }}</h2>
+          <p class="a-acct__sub">{{ 'Personal details' | t }}</p>
+          <form class="a-acct__form" data-customer-profile-form data-saved-msg="{{ 'Profile updated.' | t }}">
+            <div class="a-acct__fields">
+              <div class="a-acct__field">
+                <label for="AccountFirstName">{{ 'First name' | t }}</label>
+                <input id="AccountFirstName" type="text" name="firstName" value="{{ customer.first_name | escape }}" autocomplete="given-name">
+              </div>
+              <div class="a-acct__field">
+                <label for="AccountLastName">{{ 'Last name' | t }}</label>
+                <input id="AccountLastName" type="text" name="lastName" value="{{ customer.last_name | escape }}" autocomplete="family-name">
+              </div>
+            </div>
+            {%- if customer.email != blank -%}
+              <p class="a-acct__email">{{ customer.email | escape }}</p>
+            {%- endif -%}
+            <div class="a-acct__field a-acct__field--half">
+              <label for="AccountPhone">{{ 'Phone number' | t }}</label>
+              <input id="AccountPhone" type="tel" name="phone" value="{{ customer.phone | escape }}" autocomplete="tel">
+              <p class="a-acct__hint">{{ 'We only ask for your phone number in case we need to contact you about your order.' | t }}</p>
+            </div>
+            <p class="a-acct__status" data-customer-profile-status role="status" hidden></p>
+            <div class="a-acct__actions">
+              <button type="button" class="a-btn" data-customer-profile-cancel>{{ 'Cancel' | t }}</button>
+              <button type="submit" class="a-btn a-btn--solid"><span>{{ 'Save Details' | t }}</span>{% render 'icon', name: 'chevron-right' %}</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="a-acct__panel a-acct__addrs" id="addresses" role="tabpanel" data-tab-panel="addresses" hidden
+          data-customer-addresses-root
+          data-saved-msg="{{ 'Address book updated.' | t }}"
+          data-label-default="{{ 'Default' | t }}"
+          data-label-edit="{{ 'Edit' | t }}"
+          data-label-set-default="{{ 'Set as default' | t }}"
+          data-label-remove="{{ 'Remove' | t }}">
+          <div class="a-acct__panel-head">
+            <h2>{{ 'Address book' | t }}</h2>
+            <button type="button" class="a-btn a-btn--sm" data-customer-address-add>{{ 'Add address' | t }}</button>
+          </div>
+          <script type="application/json" data-customer-addresses-json>{{ customer.addresses | json }}</script>
+          <p class="a-acct__status" data-customer-address-status role="status" hidden></p>
+          <p class="a-acct__empty" data-customer-addresses-empty hidden>{{ 'You have no saved addresses yet.' | t }}</p>
+          <div class="a-acct__addr-list" data-customer-addresses-list hidden></div>
+          <form class="a-acct__form a-acct__addr-form" data-customer-address-form hidden>
+            <input type="hidden" name="index" value="-1">
+            <div class="a-acct__fields">
+              <div class="a-acct__field">
+                <label for="AddrName">{{ 'Full name' | t }}</label>
+                <input id="AddrName" type="text" name="name" autocomplete="name">
+              </div>
+              <div class="a-acct__field">
+                <label for="AddrPhone">{{ 'Phone number' | t }}</label>
+                <input id="AddrPhone" type="tel" name="phone" autocomplete="tel">
+              </div>
+            </div>
+            <div class="a-acct__field">
+              <label for="AddrLine1">{{ 'Address' | t }}</label>
+              <input id="AddrLine1" type="text" name="address1" autocomplete="address-line1" required>
+            </div>
+            <div class="a-acct__fields">
+              <div class="a-acct__field">
+                <label for="AddrLine2">{{ 'Apartment, suite' | t }}</label>
+                <input id="AddrLine2" type="text" name="address2" autocomplete="address-line2">
+              </div>
+              <div class="a-acct__field">
+                <label for="AddrCity">{{ 'City' | t }}</label>
+                <input id="AddrCity" type="text" name="city" autocomplete="address-level2">
+              </div>
+            </div>
+            <div class="a-acct__fields">
+              <div class="a-acct__field">
+                <label for="AddrProvince">{{ 'Province' | t }}</label>
+                <input id="AddrProvince" type="text" name="province" autocomplete="address-level1">
+              </div>
+              <div class="a-acct__field">
+                <label for="AddrZip">{{ 'Postal code' | t }}</label>
+                <input id="AddrZip" type="text" name="zip" autocomplete="postal-code">
+              </div>
+            </div>
+            <div class="a-acct__field a-acct__field--half">
+              <label for="AddrCountry">{{ 'Country' | t }}</label>
+              <input id="AddrCountry" type="text" name="country" value="Vietnam" autocomplete="country-name">
+            </div>
+            <label class="a-acct__check">
+              <input type="checkbox" name="default">
+              <span>{{ 'Set as default address' | t }}</span>
+            </label>
+            <div class="a-acct__actions">
+              <button type="button" class="a-btn" data-customer-address-cancel>{{ 'Cancel' | t }}</button>
+              <button type="submit" class="a-btn a-btn--solid"><span>{{ 'Save address' | t }}</span>{% render 'icon', name: 'chevron-right' %}</button>
+            </div>
+          </form>
+        </section>
       </div>
     </div>
   {%- else -%}

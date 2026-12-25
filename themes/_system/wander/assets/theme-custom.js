@@ -345,8 +345,8 @@
       const status = host.querySelector('[data-review-status]');
       if (!status) return;
       new MutationObserver(() => {
-        if (status.classList.contains('text-success')) reviewStep(host, 'done');
-      }).observe(status, { attributes: true, childList: true });
+        if (status.getAttribute('data-status-state') === 'success') reviewStep(host, 'done');
+      }).observe(status, { attributes: true, attributeFilter: ['data-status-state'], childList: true });
     });
   }
 

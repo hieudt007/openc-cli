@@ -80,12 +80,12 @@ main { flex: 1 0 auto; }
 .field__label { font-size: var(--font-size-xs); color: var(--color-muted); }
 .field__input--sm { min-height: var(--control-height-sm); }
 .field__input--lg { min-height: var(--control-height-lg); }
-quantity-input, .cart-qty { display: inline-flex; align-items: center; border: var(--border-hairline); width: max-content; min-height: var(--control-height); }
-quantity-input button, .cart-qty button { width: var(--control-height-sm); height: 100%; display: grid; place-items: center; }
-quantity-input button svg, .cart-qty button svg { width: var(--icon-size-sm); height: var(--icon-size-sm); }
-quantity-input input, .cart-qty input { width: var(--space-10); min-height: 0; border: 0; padding: 0; text-align: center; appearance: textfield; }
+quantity-input, [data-cart-qty-wrap] { display: inline-flex; align-items: center; border: var(--border-hairline); width: max-content; min-height: var(--control-height); }
+quantity-input button, [data-cart-qty-wrap] button { width: var(--control-height-sm); height: 100%; display: grid; place-items: center; }
+quantity-input button svg, [data-cart-qty-wrap] button svg { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+quantity-input input, [data-cart-qty-wrap] input { width: var(--space-10); min-height: 0; border: 0; padding: 0; text-align: center; appearance: textfield; }
 input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance: none; margin: 0; }
-.cart-remove { font-size: var(--font-size-xs); text-decoration: underline; color: var(--color-muted); }
+.cart-remove, [data-cart-remove] { font-size: var(--font-size-xs); text-decoration: underline; color: var(--color-muted); }
 .choice-card { display: flex; gap: var(--gap-component); align-items: center; border: var(--border-hairline); padding: var(--space-4); cursor: pointer; }
 .choice-card:has(input:checked) { border-color: var(--color-foreground); }
 .card { border: var(--border-hairline); background: var(--color-background); }
@@ -109,3 +109,4 @@ details[open] > summary > .icon { transform: rotate(180deg); }
 [data-reveal="visible"] { opacity: 1; transform: none; transition: opacity var(--duration-slow) var(--ease-smooth), transform var(--duration-slow) var(--ease-smooth); }
 @media (prefers-reduced-motion: reduce) { [data-reveal="pending"] { opacity: 1; transform: none; } }
 @media (max-width: 749px) { .price { flex-direction: column; gap: 0; } }
+[hidden] { display: none !important; }

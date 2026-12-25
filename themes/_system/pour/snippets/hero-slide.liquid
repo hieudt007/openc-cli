@@ -1,0 +1,37 @@
+{% comment %}
+  CONTRACT-HEADER SECTION: hero-slide.liquid (hero-slide)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (3): collections.first.title, routes.all_products_collection_url, routes.collections_url
+  Local assigns in source (0): -
+  Content settings (0): -
+  data-* hooks (3): data-banner, data-banner-media, data-hover
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{{ 'sections/snippet-hero-slide.css' | asset_url | stylesheet_tag }}
+<div class="banner{% if slide.primary_label == blank and slide.secondary_label != blank %} banner--low{% endif %}" data-banner data-hover="none">
+  <div class="banner__media" data-banner-media>
+    {%- if slide.image != blank %}
+    <picture>
+      {%- if mobile_image != blank %}<source media="(max-width: 749px)" srcset="{{ mobile_image | image_url: width: 900 }}">{% endif %}
+      <img src="{{ slide.image | image_url: width: 1920 }}" alt="" loading="lazy">
+    </picture>
+    {%- endif %}
+  </div>
+  <div class="banner__copy">
+    {%- if eyebrow != blank %}<p class="banner__eyebrow">{{ eyebrow | t | escape }}</p>{% endif %}
+    <h2>{{ slide.heading | default: collections.first.title | t | escape }}</h2>
+    {%- if slide.subheading != blank %}<p>{{ slide.subheading | t | escape }}</p>{% endif %}
+    <div class="banner__actions">
+      {%- if slide.primary_label != blank %}<a class="button" href="{{ slide.primary_link | default: routes.all_products_collection_url | escape }}">{{ slide.primary_label | t | escape }}</a>{% endif %}
+      {%- if slide.secondary_label != blank %}<a class="button button--outline" href="{{ slide.secondary_link | default: routes.collections_url | escape }}">{{ slide.secondary_label | t | escape }}</a>{% endif %}
+    </div>
+  </div>
+</div>

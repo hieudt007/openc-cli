@@ -47,8 +47,10 @@
           this.saveDecision({ status: 'declined', analytics: false, marketing: false });
         } else if (action === 'toggle-prefs') {
           if (this.prefsEl) {
-            if (this.prefsEl.hasAttribute('hidden')) this.prefsEl.removeAttribute('hidden');
+            const willOpen = this.prefsEl.hasAttribute('hidden');
+            if (willOpen) this.prefsEl.removeAttribute('hidden');
             else this.prefsEl.setAttribute('hidden', '');
+            btn.setAttribute('aria-expanded', String(willOpen));
           }
         } else if (action === 'save-prefs') {
           const analytics = this.analyticsInput ? Boolean(this.analyticsInput.checked) : true;
@@ -62,12 +64,21 @@
       });
 
       this._onDocClick = (e) => {
-        if (e.target.closest('[data-cookie-consent-reopen]')) {
+        const reopen = e.target.closest('[data-cookie-consent-reopen]');
+        if (reopen) {
           e.preventDefault();
-          this.showBanner(true);
+          this._prevFocus = reopen;
+          this.showBanner(true, true);
+        }
+      };
+      this._onEscKey = (e) => {
+        if (e.key === 'Escape' && this.getAttribute('data-open') === 'true' && this._reopenedManually) {
+          e.preventDefault();
+          this.hideBanner();
         }
       };
       document.addEventListener('click', this._onDocClick);
+      document.addEventListener('keydown', this._onEscKey);
 
       const saved = this.readDecision();
       if (saved) {
@@ -84,6 +95,7 @@
     disconnectedCallback() {
       if (this._timer) clearTimeout(this._timer);
       if (this._onDocClick) document.removeEventListener('click', this._onDocClick);
+      if (this._onEscKey) document.removeEventListener('keydown', this._onEscKey);
     }
 
     readDecision() {
@@ -100,19 +112,37 @@
       if (this.marketingInput) this.marketingInput.checked = Boolean(prefs.marketing);
     }
 
-    showBanner(openPrefs) {
-      if (openPrefs && this.prefsEl) this.prefsEl.removeAttribute('hidden');
+    showBanner(openPrefs, manualReopen = false) {
+      this._reopenedManually = Boolean(manualReopen);
+      if (openPrefs && this.prefsEl) {
+        this.prefsEl.removeAttribute('hidden');
+        this.querySelector('[data-cookie-action="toggle-prefs"]')?.setAttribute('aria-expanded', 'true');
+      }
+      this.inert = false;
       this.removeAttribute('hidden');
       this.setAttribute('aria-hidden', 'false');
-      requestAnimationFrame(() => this.setAttribute('data-open', 'true'));
+      requestAnimationFrame(() => {
+        this.setAttribute('data-open', 'true');
+        if (manualReopen) {
+          const target = this.querySelector('button:not(:disabled), input:not(:disabled)');
+          try { target?.focus({ preventScroll: true }); } catch {}
+        }
+      });
     }
 
     hideBanner() {
+      const wasInBanner = this.contains(document.activeElement);
       this.removeAttribute('data-open');
       this.setAttribute('aria-hidden', 'true');
+      this.inert = true;
       setTimeout(() => {
         if (!this.hasAttribute('data-open')) this.setAttribute('hidden', '');
       }, 280);
+      if (wasInBanner && this._prevFocus && typeof this._prevFocus.focus === 'function') {
+        try { this._prevFocus.focus({ preventScroll: true }); } catch {}
+      }
+      this._prevFocus = null;
+      this._reopenedManually = false;
     }
 
     saveDecision(prefs) {
@@ -218,6 +248,10 @@
       if (this._bound) return;
       this._bound = true;
       this.toggleBtn = this.querySelector('[data-fab-toggle]');
+      this.menuEl = this.querySelector('[data-fab-menu]');
+      if (this.menuEl && this.getAttribute('data-fab-open') !== 'true') {
+        this.menuEl.inert = true;
+      }
       if (!this.toggleBtn) return;
 
       this.toggleBtn.addEventListener('click', (e) => {
@@ -238,7 +272,11 @@
         }
       };
       this._onKey = (e) => {
-        if (e.key === 'Escape') this.setOpen(false);
+        if (e.key === 'Escape' && this.getAttribute('data-fab-open') === 'true') {
+          const returnFocus = this.contains(document.activeElement);
+          this.setOpen(false);
+          if (returnFocus) this.toggleBtn?.focus?.({ preventScroll: true });
+        }
       };
       document.addEventListener('click', this._onDocClick);
       document.addEventListener('keydown', this._onKey);
@@ -253,9 +291,17 @@
       if (open) {
         this.setAttribute('data-fab-open', 'true');
         this.toggleBtn?.setAttribute('aria-expanded', 'true');
+        if (this.menuEl) {
+          this.menuEl.removeAttribute('hidden');
+          this.menuEl.inert = false;
+        }
       } else {
         this.removeAttribute('data-fab-open');
         this.toggleBtn?.setAttribute('aria-expanded', 'false');
+        if (this.menuEl) {
+          this.menuEl.setAttribute('hidden', '');
+          this.menuEl.inert = true;
+        }
       }
     }
   }

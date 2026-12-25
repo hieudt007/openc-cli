@@ -20,7 +20,7 @@
   Liquid variables (18): cart.coupon_code, cart.items, cart.items_subtotal_price, cart.note, cart.total_discount, cart.total_price, customer.default_address.address1, customer.default_address.address2, customer.default_address.city, customer.default_address.country, customer.default_address.province, customer.default_address.zip, customer.email, customer.name, customer.phone, product.title, routes.cart_url, shop.turnstileSiteKey
   Local assigns in source (0): -
   Content settings (11): heading[text], show_coupon_list[checkbox], show_store_pickup[checkbox], show_province[checkbox], show_order_note[checkbox], email_field[select], address2_field[select], city_field[select], state_field[select], zip_code_field[select], country_field[select]
-  data-* hooks (34): data-address-clear, data-address-pin-tpl, data-address-suggestions, data-appearance, data-button-hover-override, data-checkout-address, data-checkout-coupon-apply, data-checkout-coupon-input, data-checkout-coupon-list, data-checkout-coupon-status, data-checkout-discount, data-checkout-discount-row, data-checkout-error, data-checkout-form, data-checkout-items, data-checkout-province, data-checkout-shipping, data-checkout-store, data-checkout-submit, data-checkout-subtotal, data-checkout-summary-items, data-checkout-total, data-checkout-turnstile, data-delivery-fields, data-fulfillment-options, data-layout-mode, data-payment-methods, data-pickup-fields, data-raw-discount, data-raw-subtotal, data-reveal, data-reveal-override, data-sheet-select, data-sitekey
+  data-* hooks (35): data-address-clear, data-address-pin-tpl, data-address-suggestions, data-appearance, data-button-hover-override, data-checkout-address, data-checkout-coupon-apply, data-checkout-coupon-input, data-checkout-coupon-list, data-checkout-coupon-status, data-checkout-discount, data-checkout-discount-row, data-checkout-error, data-checkout-form, data-checkout-items, data-checkout-province, data-checkout-shipping, data-checkout-store, data-checkout-submit, data-checkout-subtotal, data-checkout-summary-items, data-checkout-total, data-checkout-turnstile, data-delivery-fields, data-fulfillment-options, data-layout-mode, data-payment-details, data-payment-methods, data-pickup-fields, data-raw-discount, data-raw-subtotal, data-reveal, data-reveal-override, data-sheet-select, data-sitekey
   Custom elements (1): checkout-flow
   IDs to emit (13): CheckoutAddress, CheckoutAddress2, CheckoutAddressSuggestions, CheckoutCity, CheckoutCountry, CheckoutEmail, CheckoutName, CheckoutNote, CheckoutPhone, CheckoutProvince, CheckoutState, CheckoutStore, CheckoutZipCode
   API endpoints (10): GET /api/address-autocomplete?input=, GET /api/cart, GET /api/cart/fulfillment-methods?country=, GET /api/provinces?country=, GET /api/cart/payment-methods, GET /api/cart/coupons, GET /api/cart/shipping-preview?fulfillmentMethod=&province=&subtotal=, POST /api/cart/apply-coupon, POST /cart/checkout, POST /api/cart/clear
@@ -35,7 +35,7 @@
     <div class="a-co__empty"><p>{{ 'Your bag is empty' | t }}</p><p>{{ 'Add something to your bag before checking out.' | t }}</p><a class="a-btn a-btn--solid" href="{{ routes.all_products_collection_url }}">{{ 'Start shopping' | t }}</a></div>
   {%- else -%}
   <checkout-flow>
-    <form data-checkout-form class="a-co__grid">
+    <form data-checkout-form class="a-co__grid" method="post" action="/cart/checkout">
       <div class="a-co__main">
         <section class="a-co__step">
           <h2>{{ 'Delivery address' | t }}</h2>
@@ -49,12 +49,12 @@
             {%- if section.settings.email_field != 'hidden' -%}<label class="a-co__field" for="CheckoutEmail"><span>{{ 'Email' | t }}{%- if section.settings.email_field != 'required' -%} <em>{{ 'Optional' | t }}</em>{%- endif -%}</span><input id="CheckoutEmail" type="email" name="customerEmail" value="{{ customer.email | escape }}" autocomplete="email"{% if section.settings.email_field == 'required' %} required{% endif %}></label>{%- endif -%}
           </div>
           <div class="a-co__fields" data-delivery-fields>
-            {%- if section.settings.show_province -%}<label class="a-co__field" for="CheckoutProvince"><span>{{ 'Province / city' | t }}</span><select id="CheckoutProvince" name="customerProvince" data-checkout-province data-sheet-select required><option value="">{{ 'Select province' | t }}</option></select></label>{%- endif -%}
+            {%- if section.settings.show_province -%}<label class="a-co__field" for="CheckoutProvince"><span>{{ 'Province / city' | t }}</span><select id="CheckoutProvince" name="customerProvince" autocomplete="address-level1" data-checkout-province data-sheet-select required><option value="">{{ 'Select province' | t }}</option></select></label>{%- endif -%}
             <div class="a-co__field a-co__address">
               <label for="CheckoutAddress">{{ 'Address' | t }}</label>
               <span class="a-co__addr"><input id="CheckoutAddress" type="text" name="customerAddress" value="{{ customer.default_address.address1 | escape }}" autocomplete="address-line1" data-checkout-address required>
-              <button type="button" class="hidden" data-address-clear aria-label="{{ 'Clear address' | t }}">{% render 'icon', name: 'close' %}</button></span>
-              <div class="a-co__suggest hidden" id="CheckoutAddressSuggestions" data-address-suggestions></div>
+              <button type="button" data-address-clear aria-label="{{ 'Clear address' | t }}" hidden>{% render 'icon', name: 'close' %}</button></span>
+              <div class="a-co__suggest" id="CheckoutAddressSuggestions" data-address-suggestions hidden></div>
               <template data-address-pin-tpl>{% render 'icon', name: 'map-pin' %}</template>
             </div>
           {%- if section.settings.address2_field != 'hidden' -%}
@@ -99,7 +99,18 @@
 
         <section class="a-co__step">
           <h2>{{ 'Payment' | t }}</h2>
-          <div class="a-co__payments" data-payment-methods><label class="choice-card"><input type="radio" name="paymentMethod" value="cod" checked><span>{{ 'Cash on delivery' | t }}</span></label></div>
+          <div class="a-co__payments" data-payment-methods>
+            {%- if payment_methods.size > 0 -%}
+              {%- for pm in payment_methods -%}
+                <label class="choice-card" data-payment-option>
+                  <input type="radio" name="paymentMethod" value="{{ pm.method | escape }}"{% if forloop.first %} checked{% endif %}>
+                  {%- if pm.icon != blank -%}<img src="{{ pm.icon | escape }}" alt="" loading="lazy">{%- endif -%}
+                  <span>{{ pm.title | default: pm.method | escape }}</span>
+                </label>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+          <div class="a-co__payinfo" data-payment-details hidden></div>
           {%- if shop.turnstileSiteKey != blank -%}<div data-checkout-turnstile data-sitekey="{{ shop.turnstileSiteKey }}" data-appearance="interaction-only"></div>{%- endif -%}
         </section>
       </div>
@@ -107,20 +118,20 @@
       <aside class="a-co__side" data-checkout-summary>
         <div class="a-co__pay">
           <p class="a-co__total"><span>{{ 'Total' | t }}</span><span data-checkout-total>{{ cart.total_price | money }}</span></p>
-          <p class="a-co__error hidden" data-checkout-error role="alert"></p>
+          <p class="a-co__error" data-checkout-error role="alert" hidden></p>
           <button type="submit" class="a-btn a-btn--solid" data-checkout-submit>{{ 'Place order' | t }}</button>
           <p class="a-co__terms">{{ 'By placing your order, you agree to our' | t }} <a href="/pages/terms">{{ 'Terms and conditions' | t }}</a> {{ 'and' | t }} <a href="/pages/privacy">{{ 'Privacy policy' | t }}</a></p>
         </div>
         <h2>{{ 'Summary' | t }}</h2>
         <dl class="a-co__sums">
           <div><dt>{{ 'Subtotal' | t }}</dt><dd data-checkout-subtotal data-raw-subtotal="{{ cart.items_subtotal_price }}">{{ cart.items_subtotal_price | money }}</dd></div>
-          <div class="{% unless cart.total_discount > 0 %}hidden{% endunless %}" data-checkout-discount-row><dt>{{ 'Discount' | t }}</dt><dd data-checkout-discount data-raw-discount="{{ cart.total_discount }}">-{{ cart.total_discount | money }}</dd></div>
+          <div data-checkout-discount-row{% unless cart.total_discount > 0 %} hidden{% endunless %}><dt>{{ 'Discount' | t }}</dt><dd data-checkout-discount data-raw-discount="{{ cart.total_discount }}">-{{ cart.total_discount | money }}</dd></div>
           <div><dt>{{ 'Delivery' | t }}</dt><dd data-checkout-shipping>{{ 'Select province' | t }}</dd></div>
         </dl>
         <div class="a-co__coupon">
           <label for="CheckoutCoupon-{{ section.id }}">{{ 'Promo code' | t }}</label>
           <span><input id="CheckoutCoupon-{{ section.id }}" type="text" value="{{ cart.coupon_code | escape }}" data-checkout-coupon-input><button type="button" data-checkout-coupon-apply>{{ 'Apply' | t }}</button></span>
-          <p class="hidden" data-checkout-coupon-status role="status"></p>
+          <p data-checkout-coupon-status role="status" hidden></p>
           {%- if section.settings.show_coupon_list -%}<div class="a-co__codes" data-checkout-coupon-list hidden></div>{%- endif -%}
         </div>
       </aside>

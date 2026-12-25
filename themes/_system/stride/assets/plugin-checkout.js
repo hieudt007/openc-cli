@@ -1,7 +1,8 @@
 /**
  * OpenSale Base Theme — Complete Storefront Checkout Controller (assets/plugin-checkout.js)
  * Connects directly with:
- *   GET  /api/cart/fulfillment-methods
+ *   GET  /api/cart/fulfillment-methods?country=
+ *   GET  /api/provinces?country=
  *   GET  /api/cart/payment-methods
  *   GET  /api/cart/coupons
  *   POST /api/cart/apply-coupon
@@ -24,7 +25,7 @@
     if (window.ThemeMoney && typeof window.ThemeMoney.format === 'function') {
       return window.ThemeMoney.format(amount);
     }
-    return `${Math.round(Number(amount || 0)).toLocaleString('vi-VN')}₫`;
+    return `${Math.round(Number(amount || 0)).toLocaleString('vi-VN')}\u00a0₫`;
   }
 
   function parseCartFallbackItems(cart) {
@@ -52,6 +53,7 @@
       const deliveryFields = wrap.querySelector('[data-delivery-fields]');
       const pickupFields = wrap.querySelector('[data-pickup-fields]');
       const provinceSelect = wrap.querySelector('[data-checkout-province]');
+      const countryInput = wrap.querySelector('[name="shippingCountry"]');
       const storeSelect = wrap.querySelector('[data-checkout-store]');
       const addressInput = wrap.querySelector('[data-checkout-address]');
       const addressClearBtn = wrap.querySelector('[data-address-clear]');
@@ -93,20 +95,26 @@
       const showError = (msg) => {
         if (!errEl) return;
         errEl.textContent = msg || '';
-        errEl.classList.toggle('hidden', !msg);
+        errEl.setAttribute('role', 'alert');
+        errEl.hidden = !msg;
+        if (msg) {
+          errEl.setAttribute('tabindex', '-1');
+          errEl.focus({ preventScroll: true });
+        }
       };
 
       const renderTotals = () => {
         if (subtotalEl) subtotalEl.textContent = fmt(subtotal);
         if (discountRow && discountEl) {
-          discountRow.classList.toggle('hidden', !(discountAmount > 0));
+          const hideDisc = !(discountAmount > 0);
+          discountRow.hidden = hideDisc;
           discountEl.textContent = `-${fmt(discountAmount)}`;
         }
         if (shippingEl) {
           const method = form.querySelector('input[name="fulfillmentMethod"]:checked')?.value || 'delivery';
           if (method === 'pickup') {
             shippingEl.textContent = fmt(0);
-          } else if (provinceSelect && !provinceSelect.value) {
+          } else if (provinceSelect && !provinceSelect.disabled && !provinceSelect.value) {
             shippingEl.textContent = 'Select province';
           } else {
             shippingEl.textContent = shippingFee === 0 ? 'Free' : fmt(shippingFee);
@@ -123,7 +131,7 @@
         const isPickup = method === 'pickup';
         if (deliveryFields) deliveryFields.hidden = isPickup;
         if (pickupFields) pickupFields.hidden = !isPickup;
-        if (provinceSelect) provinceSelect.required = !isPickup;
+        if (provinceSelect) provinceSelect.required = !isPickup && !provinceSelect.disabled;
         if (addressInput) addressInput.required = !isPickup;
         if (storeSelect) storeSelect.required = isPickup;
         if (isPickup) {
@@ -163,7 +171,9 @@
         if (!code) {
           appliedCoupon = '';
           discountAmount = 0;
-          if (couponStatus) couponStatus.classList.add('hidden');
+          if (couponStatus) {
+            couponStatus.hidden = true;
+          }
           renderTotals();
           return;
         }
@@ -179,14 +189,18 @@
             discountAmount = 0;
             if (couponStatus) {
               couponStatus.textContent = res?.error || 'Invalid coupon code.';
-              couponStatus.className = 'text-xs text-danger';
+              couponStatus.setAttribute('role', 'alert');
+              couponStatus.setAttribute('data-state', 'error');
+              couponStatus.hidden = false;
             }
           } else {
             appliedCoupon = code;
             discountAmount = Number(res.discountAmount || 0);
             if (couponStatus) {
               couponStatus.textContent = `Applied ${code} (-${fmt(discountAmount)})`;
-              couponStatus.className = 'text-xs text-success';
+              couponStatus.setAttribute('role', 'status');
+              couponStatus.setAttribute('data-state', 'success');
+              couponStatus.hidden = false;
             }
           }
         } catch (err) {
@@ -194,7 +208,9 @@
           discountAmount = 0;
           if (couponStatus) {
             couponStatus.textContent = err.message || 'Could not validate coupon.';
-            couponStatus.className = 'text-xs text-danger';
+            couponStatus.setAttribute('role', 'alert');
+            couponStatus.setAttribute('data-state', 'error');
+            couponStatus.hidden = false;
           }
         } finally {
           if (couponApplyBtn) couponApplyBtn.removeAttribute('disabled');
@@ -221,6 +237,15 @@
         let selectedIndex = -1;
         let activeSeq = 0;
 
+        if (!addressSuggestions.id) {
+          addressSuggestions.id = `address-listbox-${Math.random().toString(36).slice(2, 8)}`;
+        }
+        addressSuggestions.setAttribute('role', 'listbox');
+        addressInput.setAttribute('role', 'combobox');
+        addressInput.setAttribute('aria-autocomplete', 'list');
+        addressInput.setAttribute('aria-controls', addressSuggestions.id);
+        addressInput.setAttribute('aria-expanded', 'false');
+
         const normalizeProvince = (str) =>
           String(str || '')
             .normalize('NFD')
@@ -235,13 +260,15 @@
 
         const syncClearBtn = () => {
           if (!addressClearBtn) return;
-          addressClearBtn.classList.toggle('hidden', addressInput.value.trim().length === 0);
+          const empty = addressInput.value.trim().length === 0;
+          addressClearBtn.hidden = empty;
         };
 
         const hideSuggestions = () => {
-          addressSuggestions.classList.add('hidden');
+          addressSuggestions.hidden = true;
           addressSuggestions.innerHTML = '';
           addressInput.setAttribute('aria-expanded', 'false');
+          addressInput.removeAttribute('aria-activedescendant');
           currentPredictions = [];
           selectedIndex = -1;
         };
@@ -251,8 +278,12 @@
             const active = idx === selectedIndex;
             btn.toggleAttribute('data-selected', active);
             btn.setAttribute('aria-selected', active ? 'true' : 'false');
-            if (active) btn.scrollIntoView({ block: 'nearest' });
+            if (active) {
+              if (btn.id) addressInput.setAttribute('aria-activedescendant', btn.id);
+              btn.scrollIntoView({ block: 'nearest' });
+            }
           });
+          if (selectedIndex < 0) addressInput.removeAttribute('aria-activedescendant');
         };
 
         const autoSelectProvince = (prediction) => {
@@ -313,7 +344,8 @@
 
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left bg-transparent border-0 cursor-pointer transition-colors hover:bg-surface';
+            btn.id = `${addressSuggestions.id}-opt-${idx}`;
+            btn.setAttribute('data-address-option', '');
             btn.setAttribute('data-addr-pick', desc);
             btn.setAttribute('data-addr-index', String(idx));
             btn.setAttribute('role', 'option');
@@ -323,14 +355,14 @@
               btn.appendChild(addressPinTpl.content.cloneNode(true));
             }
             const content = document.createElement('div');
-            content.className = 'min-w-0 flex-1';
+            content.setAttribute('data-address-content', '');
             const mainEl = document.createElement('div');
-            mainEl.className = 'text-xs font-medium text-fg truncate';
+            mainEl.setAttribute('data-address-main', '');
             mainEl.textContent = mainText;
             content.appendChild(mainEl);
             if (secondaryText) {
               const subEl = document.createElement('div');
-              subEl.className = 'text-[11px] text-fg-muted truncate mt-0.5';
+              subEl.setAttribute('data-address-sub', '');
               subEl.textContent = secondaryText;
               content.appendChild(subEl);
             }
@@ -338,7 +370,7 @@
             addressSuggestions.appendChild(btn);
           });
 
-          addressSuggestions.classList.remove('hidden');
+          addressSuggestions.hidden = false;
           addressInput.setAttribute('aria-expanded', 'true');
         };
 
@@ -370,7 +402,7 @@
 
         addressInput.addEventListener('keydown', (e) => {
           const items = [...addressSuggestions.querySelectorAll('[data-addr-pick]')];
-          if (addressSuggestions.classList.contains('hidden') || items.length === 0) return;
+          if (addressSuggestions.hidden || items.length === 0) return;
 
           if (e.key === 'ArrowDown') {
             e.preventDefault();
@@ -412,11 +444,39 @@
         });
       }
 
-      // Bootstrap fulfillment methods, provinces, stores, payment gateways, coupons & cart fallback
+      // Provinces depend on the country (empty field means Vietnam). A country without a list
+      // hides the province field, so it is neither required nor submitted.
+      const countryQuery = () => `country=${encodeURIComponent(countryInput?.value.trim() || 'VN')}`;
+      const setProvinces = (names) => {
+        if (!provinceSelect) return;
+        while (provinceSelect.options.length > 1) provinceSelect.remove(1);
+        names.forEach((name) => provinceSelect.add(new Option(name, name)));
+        provinceSelect.selectedIndex = 0;
+        provinceSelect.disabled = names.length === 0;
+        const field = provinceSelect.closest('[data-province-field], label, div');
+        if (field) field.hidden = names.length === 0;
+        syncFulfillmentMode();
+        provinceSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      countryInput?.addEventListener('change', async () => {
+        const query = countryQuery();
+        try {
+          const data = await window.ThemeRequests.requestJson(`/api/provinces?${query}`);
+          // Ignore an answer for a country the customer has already replaced.
+          if (query === countryQuery()) setProvinces(Array.isArray(data?.provinces) ? data.provinces : []);
+        } catch {
+          // Keep the current list when the request fails.
+        }
+      });
+
+      // Prefer SSR Liquid drops when present; fetch API only as fallback for unhydrated fields.
       void (async () => {
+        const hasSsrFulfillment = Boolean(wrap.querySelector('[data-fulfillment-options] input[name="fulfillmentMethod"], form input[name="fulfillmentMethod"]'));
+        const hasSsrProvinces = Boolean(provinceSelect && provinceSelect.options.length > 1);
+        const hasSsrPayment = Boolean(paymentHost?.querySelector('input[name="paymentMethod"]'));
         const [fulfillRes, payRes, couponRes, cartRes] = await Promise.allSettled([
-          window.ThemeRequests.requestJson('/api/cart/fulfillment-methods'),
-          window.ThemeRequests.requestJson('/api/cart/payment-methods'),
+          !hasSsrFulfillment || !hasSsrProvinces ? window.ThemeRequests.requestJson(`/api/cart/fulfillment-methods?${countryQuery()}`) : Promise.resolve(null),
+          !hasSsrPayment ? window.ThemeRequests.requestJson('/api/cart/payment-methods') : Promise.resolve(null),
           couponListEl ? window.ThemeRequests.requestJson('/api/cart/coupons') : Promise.resolve(null),
           checkoutItems.length === 0 ? window.ThemeRequests.requestJson('/api/cart') : Promise.resolve(null),
         ]);
@@ -440,29 +500,25 @@
           const fulfillHost = wrap.querySelector('[data-fulfillment-options]');
           const deliveryRadio = form.querySelector('input[name="fulfillmentMethod"][value="delivery"]');
           const pickupRadio = form.querySelector('input[name="fulfillmentMethod"][value="pickup"]');
-          if (deliveryRadio && !allowedMethods.includes('delivery')) {
-            deliveryRadio.closest('label')?.classList.add('hidden');
-            if (pickupRadio) pickupRadio.checked = true;
-          }
-          if (pickupRadio && !allowedMethods.includes('pickup')) {
-            pickupRadio.closest('label')?.classList.add('hidden');
+          if (!hasSsrFulfillment) {
+            if (deliveryRadio && !allowedMethods.includes('delivery')) {
+              const delOpt = deliveryRadio.closest('label, [data-fulfillment-option]');
+              if (delOpt) delOpt.hidden = true;
+              if (pickupRadio) pickupRadio.checked = true;
+            }
+            if (pickupRadio && !allowedMethods.includes('pickup')) {
+              const pickOpt = pickupRadio.closest('label, [data-fulfillment-option]');
+              if (pickOpt) pickOpt.hidden = true;
+            }
           }
           if (fulfillHost) {
-            const visibleCount = fulfillHost.querySelectorAll('label:not(.hidden)').length;
-            fulfillHost.classList.toggle('grid-cols-2', visibleCount > 1);
-            fulfillHost.classList.toggle('grid-cols-1', visibleCount <= 1);
+            const visibleCount = fulfillHost.querySelectorAll('label:not([hidden]):not(.hidden), [data-fulfillment-option]:not([hidden])').length;
+            fulfillHost.setAttribute('data-fulfillment-count', String(visibleCount));
           }
 
-          if (provinceSelect && Array.isArray(fData.provinces)) {
-            fData.provinces.forEach((prov) => {
-              const opt = document.createElement('option');
-              opt.value = prov;
-              opt.textContent = prov;
-              provinceSelect.appendChild(opt);
-            });
-          }
+          if (!hasSsrProvinces && Array.isArray(fData.provinces)) setProvinces(fData.provinces);
 
-          if (storeSelect && Array.isArray(fData.stores)) {
+          if (storeSelect && storeSelect.options.length <= 1 && Array.isArray(fData.stores)) {
             fData.stores.forEach((st) => {
               const opt = document.createElement('option');
               opt.value = st.id;
@@ -472,23 +528,42 @@
           }
         }
 
-        if (payRes.status === 'fulfilled' && payRes.value && paymentHost) {
+        if (!hasSsrPayment && payRes.status === 'fulfilled' && payRes.value && paymentHost) {
           const methods = Array.isArray(payRes.value.methods) ? payRes.value.methods : [];
           if (methods.length > 0) {
-            paymentHost.innerHTML = methods
-              .map((m, idx) => {
-                const iconHtml = m.icon
-                  ? `<img src="${esc(m.icon)}" alt="" class="w-6 h-6 object-contain shrink-0" />`
-                  : '';
-                return `
-                  <label class="choice-card">
-                    <input type="radio" name="paymentMethod" value="${esc(m.method)}" ${idx === 0 ? 'checked' : ''} />
-                    ${iconHtml}
-                    <span class="text-sm font-medium text-fg">${esc(m.title || m.method)}</span>
-                  </label>
-                `;
-              })
-              .join('');
+            const tpl = paymentHost.querySelector('template[data-payment-option-tpl]');
+            if (tpl?.content) {
+              paymentHost.innerHTML = '';
+              methods.forEach((m, idx) => {
+                const node = tpl.content.cloneNode(true);
+                const input = node.querySelector('input[type="radio"]');
+                const label = node.querySelector('[data-payment-label]');
+                const descEl = node.querySelector('[data-payment-description]');
+                if (input) {
+                  input.name = 'paymentMethod';
+                  input.value = String(m.method || '');
+                  input.checked = idx === 0;
+                }
+                if (label) label.textContent = String(m.title || m.method || '');
+                if (descEl && m.description) descEl.textContent = String(m.description);
+                paymentHost.appendChild(node);
+              });
+            } else {
+              paymentHost.innerHTML = methods
+                .map((m, idx) => {
+                  const iconHtml = m.icon
+                    ? `<img src="${esc(m.icon)}" alt="" data-payment-icon loading="lazy" />`
+                    : '';
+                  return `
+                    <label data-payment-option>
+                      <input type="radio" name="paymentMethod" value="${esc(m.method)}" ${idx === 0 ? 'checked' : ''} />
+                      ${iconHtml}
+                      <span data-payment-label>${esc(m.title || m.method)}</span>
+                    </label>
+                  `;
+                })
+                .join('');
+            }
           }
         }
 
@@ -500,7 +575,7 @@
               .slice(0, 6)
               .map(
                 (c) =>
-                  `<button type="button" class="badge hover:bg-surface-active cursor-pointer border-0" data-coupon-pick="${esc(c.code)}">${esc(c.code)}</button>`,
+                  `<button type="button" data-coupon-pick="${esc(c.code)}">${esc(c.code)}</button>`,
               )
               .join('');
             couponListEl.addEventListener('click', (e) => {

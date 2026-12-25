@@ -17,21 +17,21 @@ body:has([data-sticky-cart][data-visible="true"]:not([data-booking-visible])) .b
 .bk-chat__preview img { width: var(--space-14); height: var(--space-14); object-fit: cover; border-radius: var(--radius-field); }
 .bk-chat__form { display: flex; align-items: flex-end; gap: var(--space-2); }
 .bk-chat__form .bk-chat__input { flex: 1; min-width: 0; resize: none; }
-.customer-chat__msg { display: flex; flex-direction: column; align-items: flex-start; max-width: 90%; min-width: 0; }
-.customer-chat__msg--user { align-self: flex-end; align-items: flex-end; }
-.customer-chat__bubble { max-width: 100%; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--color-surface); overflow-wrap: anywhere; }
-.customer-chat__msg--user .customer-chat__bubble { background: var(--color-primary); color: var(--color-primary-fg); }
-.customer-chat__bubble a { text-decoration: underline; }
-.customer-chat__images img { width: min(14rem, 100%); border-radius: var(--radius-field); }
-.customer-chat__actions { display: flex; align-items: center; gap: var(--space-1); margin-block-start: var(--space-1); }
-.customer-chat__action-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-pill); color: var(--color-text-secondary); }
-.customer-chat__action-btn[data-active="true"] { color: var(--color-primary); }
-.customer-chat__action-time { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
-.customer-chat__typing { display: inline-flex; gap: var(--space-1); }
-.customer-chat__typing span { width: var(--space-1-5); height: var(--space-1-5); border-radius: var(--radius-pill); background: var(--color-text-secondary); }
-.customer-chat__products-carousel { display: flex; flex-direction: column; gap: var(--space-3); margin-block-start: var(--space-3); }
-.customer-chat__product-card { display: grid; grid-template-columns: var(--space-20) minmax(0, 1fr); gap: var(--space-3); margin-block-start: var(--space-3); }
-.customer-chat__card-media img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-field); }
-.customer-chat__card-body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.customer-chat__card-title { font-weight: var(--font-weight-medium); }
-.customer-chat__card-price, .customer-chat__card-meta, .customer-chat__card-in-cart { font-size: var(--font-size-sm); }
+[data-chat-msg] { display: flex; flex-direction: column; align-items: flex-start; max-width: 90%; min-width: 0; }
+[data-chat-msg="user"] { align-self: flex-end; align-items: flex-end; }
+[data-chat-bubble] { max-width: 100%; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--color-surface); overflow-wrap: anywhere; }
+[data-chat-msg="user"] [data-chat-bubble] { background: var(--color-primary); color: var(--color-primary-fg); }
+[data-chat-bubble] a { text-decoration: underline; }
+[data-chat-images] img { width: min(14rem, 100%); border-radius: var(--radius-field); }
+[data-chat-actions] { display: flex; align-items: center; gap: var(--space-1); margin-block-start: var(--space-1); }
+[data-chat-action] { display: inline-flex; align-items: center; justify-content: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-pill); color: var(--color-text-secondary); }
+[data-chat-action][data-active="true"] { color: var(--color-primary); }
+[data-chat-action-time] { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+[data-chat-typing] { display: inline-flex; gap: var(--space-1); }
+[data-chat-typing] span { width: var(--space-1-5); height: var(--space-1-5); border-radius: var(--radius-pill); background: var(--color-text-secondary); }
+[data-chat-products-list] { display: flex; flex-direction: column; gap: var(--space-3); margin-block-start: var(--space-3); }
+[data-chat-card] { display: grid; grid-template-columns: var(--space-20) minmax(0, 1fr); gap: var(--space-3); margin-block-start: var(--space-3); }
+[data-chat-card-media] img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-field); }
+[data-chat-card-body] { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+[data-chat-card-title] { font-weight: var(--font-weight-medium); }
+[data-chat-card-price], [data-chat-card-meta], [data-chat-in-cart-line] { font-size: var(--font-size-sm); }

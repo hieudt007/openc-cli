@@ -186,12 +186,13 @@ document.querySelectorAll('[data-drag-scroll]').forEach((el) => {
     }
     const status = qs(form, '[data-review-status]');
     const watch = new MutationObserver(() => {
-      if (status.classList.contains('text-success')) {
+      const state = status.getAttribute('data-status-state');
+      if (state === 'success') {
         status.hidden = true;
         showStep(form, 'done');
         watch.disconnect();
-      } else if (status.classList.contains('text-danger')) watch.disconnect();
+      } else if (state === 'error') watch.disconnect();
     });
-    watch.observe(status, { attributes: true, childList: true });
+    watch.observe(status, { attributes: true, attributeFilter: ['data-status-state'], childList: true });
   }, true);
 })();

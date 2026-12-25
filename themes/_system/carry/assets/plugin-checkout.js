@@ -97,7 +97,6 @@
         errEl.textContent = msg || '';
         errEl.setAttribute('role', 'alert');
         errEl.hidden = !msg;
-        errEl.classList.toggle('hidden', !msg);
         if (msg) {
           errEl.setAttribute('tabindex', '-1');
           errEl.focus({ preventScroll: true });
@@ -109,7 +108,6 @@
         if (discountRow && discountEl) {
           const hideDisc = !(discountAmount > 0);
           discountRow.hidden = hideDisc;
-          discountRow.classList.toggle('hidden', hideDisc);
           discountEl.textContent = `-${fmt(discountAmount)}`;
         }
         if (shippingEl) {
@@ -175,7 +173,6 @@
           discountAmount = 0;
           if (couponStatus) {
             couponStatus.hidden = true;
-            couponStatus.classList.add('hidden');
           }
           renderTotals();
           return;
@@ -195,7 +192,6 @@
               couponStatus.setAttribute('role', 'alert');
               couponStatus.setAttribute('data-state', 'error');
               couponStatus.hidden = false;
-              couponStatus.classList.remove('hidden');
             }
           } else {
             appliedCoupon = code;
@@ -205,7 +201,6 @@
               couponStatus.setAttribute('role', 'status');
               couponStatus.setAttribute('data-state', 'success');
               couponStatus.hidden = false;
-              couponStatus.classList.remove('hidden');
             }
           }
         } catch (err) {
@@ -216,7 +211,6 @@
             couponStatus.setAttribute('role', 'alert');
             couponStatus.setAttribute('data-state', 'error');
             couponStatus.hidden = false;
-            couponStatus.classList.remove('hidden');
           }
         } finally {
           if (couponApplyBtn) couponApplyBtn.removeAttribute('disabled');
@@ -268,12 +262,10 @@
           if (!addressClearBtn) return;
           const empty = addressInput.value.trim().length === 0;
           addressClearBtn.hidden = empty;
-          addressClearBtn.classList.toggle('hidden', empty);
         };
 
         const hideSuggestions = () => {
           addressSuggestions.hidden = true;
-          addressSuggestions.classList.add('hidden');
           addressSuggestions.innerHTML = '';
           addressInput.setAttribute('aria-expanded', 'false');
           addressInput.removeAttribute('aria-activedescendant');
@@ -379,7 +371,6 @@
           });
 
           addressSuggestions.hidden = false;
-          addressSuggestions.classList.remove('hidden');
           addressInput.setAttribute('aria-expanded', 'true');
         };
 

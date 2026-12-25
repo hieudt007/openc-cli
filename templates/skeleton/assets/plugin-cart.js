@@ -27,7 +27,6 @@
       const threshold = Number(bar.getAttribute('data-threshold') || 0);
       if (threshold <= 0) return;
       bar.hidden = count === 0;
-      bar.classList.toggle('hidden', count === 0);
       const msgEl = bar.querySelector('[data-shipping-msg]');
       const fillEl = bar.querySelector('[data-shipping-fill]');
       const pct = Math.min(100, Math.max(0, Math.round((total / threshold) * 100)));
@@ -52,7 +51,6 @@
       .filter(Boolean);
     if (ids.length === 0) {
       recWrap.hidden = true;
-      recWrap.classList.add('hidden');
       recList.innerHTML = '';
       lastRecIds = '';
       return;
@@ -71,7 +69,6 @@
       }
       if (prods.length === 0) {
         recWrap.hidden = true;
-        recWrap.classList.add('hidden');
         recList.innerHTML = '';
         return;
       }
@@ -81,7 +78,8 @@
       recList.innerHTML = prods
         .slice(0, 3)
         .map((p) => {
-          const title = esc(p.title || p.name || 'Product');
+          const rawTitle = (document.documentElement.lang !== 'vi' && p.name_en) || p.title || p.name || 'Product';
+          const title = esc(rawTitle);
           const url = esc(p.url || (p.slug ? `/products/${p.slug}` : '#'));
           const rawImg = p.featured_image || (Array.isArray(p.imageUrls) ? p.imageUrls[0] : '');
           const img = typeof rawImg === 'string' ? rawImg : (rawImg?.src || rawImg?.url || '');
@@ -102,11 +100,29 @@
         })
         .join('');
       recWrap.hidden = false;
-      recWrap.classList.remove('hidden');
     } catch {
       recWrap.hidden = true;
-      recWrap.classList.add('hidden');
     }
+  }
+
+  function renderEligibleGifts(container, cart) {
+    if (!container) return;
+    const gifts = Array.isArray(cart?.eligible_gifts) ? cart.eligible_gifts : [];
+    const listEl = container.querySelector('[data-cart-eligible-gift-list]') || container;
+    if (gifts.length === 0) {
+      listEl.innerHTML = '';
+      container.hidden = true;
+      return;
+    }
+    listEl.innerHTML = gifts
+      .map((g) => {
+        const handle = String(g.gift_product_handle || g.gift_product_id || '');
+        const label = String(g.gift_product_title || handle || g.rule_name || 'Gift');
+        const qty = Math.max(1, Number(g.quantity || 1));
+        return `<div data-cart-eligible-gift-item><span data-cart-eligible-gift-name>${esc(label)} &times; ${qty}</span>${handle ? `<button type="button" data-claim-gift="${esc(handle)}" data-claim-qty="${qty}">Add gift</button>` : ''}</div>`;
+      })
+      .join('');
+    container.hidden = false;
   }
 
   function renderCartDrawer(cart) {
@@ -120,10 +136,11 @@
       const count = Number(cart?.item_count || 0);
       badge.textContent = String(count);
       badge.hidden = count === 0;
-      badge.classList.toggle('hidden', count === 0);
     });
 
     syncShippingBars(cart);
+    renderEligibleGifts(drawer?.querySelector('[data-cart-eligible-gifts]'), cart);
+    renderEligibleGifts(document.querySelector('[data-cart-page-root] [data-cart-eligible-gifts]'), cart);
 
     if (!drawer || !itemsHost) return;
     const sig = cartSignature(cart);
@@ -135,38 +152,24 @@
 
     if (items.length === 0) {
       itemsHost.innerHTML = '';
-      if (emptyEl) {
-        emptyEl.hidden = false;
-        emptyEl.classList.remove('hidden');
-      }
-      if (footerEl) {
-        footerEl.hidden = true;
-        footerEl.classList.add('hidden');
-      }
+      if (emptyEl) emptyEl.hidden = false;
+      if (footerEl) footerEl.hidden = true;
       if (subtotalEl) subtotalEl.textContent = window.ThemeMoney.format(0);
       return;
     }
 
-    if (emptyEl) {
-      emptyEl.hidden = true;
-      emptyEl.classList.add('hidden');
-    }
-    if (footerEl) {
-      footerEl.hidden = false;
-      footerEl.classList.remove('hidden');
-    }
+    if (emptyEl) emptyEl.hidden = true;
+    if (footerEl) footerEl.hidden = false;
     const discountRow = drawer?.querySelector('[data-cart-drawer-discount-row]');
     const discountCouponEl = drawer?.querySelector('[data-cart-drawer-coupon]');
     const discountEl = drawer?.querySelector('[data-cart-drawer-discount]');
     const discountAmt = Number(cart?.total_discount || 0);
     if (discountRow) {
       discountRow.hidden = discountAmt <= 0;
-      discountRow.classList.toggle('hidden', discountAmt <= 0);
       if (discountCouponEl) {
         const code = String(cart?.coupon_code || '').trim();
         discountCouponEl.textContent = code ? `(${code})` : '';
         discountCouponEl.hidden = !code;
-        discountCouponEl.classList.toggle('hidden', !code);
       }
       if (discountEl) discountEl.textContent = `-${window.ThemeMoney.format(discountAmt)}`;
     }
@@ -182,7 +185,8 @@
       .map((item, idx) => {
         const line = idx + 1;
         const isGift = Boolean(item.is_gift);
-        const title = esc(item.product_title || 'Item');
+        const rawTitle = (document.documentElement.lang !== 'vi' && (item.product_title_en || item.name_en)) || item.product_title || item.title || 'Item';
+        const title = esc(rawTitle);
         const variantTitle = item.variant_title && item.variant_title !== 'Default Title' ? item.variant_title : '';
         const rawImg = item.image || item.featured_image;
         const imgSrc = typeof rawImg === 'string' ? rawImg : (rawImg?.src || rawImg?.url || '');
@@ -303,7 +307,6 @@
             status.setAttribute('aria-live', 'assertive');
             status.setAttribute('data-status-state', 'error');
             status.hidden = false;
-            status.classList.remove('hidden');
           }
         } finally {
           if (submitBtn) submitBtn.removeAttribute('disabled');
@@ -367,6 +370,26 @@
       return;
     }
 
+    const claimBtn = e.target.closest('[data-claim-gift]');
+    if (claimBtn) {
+      e.preventDefault();
+      if (cartMutationInFlight) return;
+      const giftId = claimBtn.getAttribute('data-claim-gift');
+      const qty = Math.max(1, Number(claimBtn.getAttribute('data-claim-qty') || 1));
+      if (!giftId) return;
+      cartMutationInFlight = true;
+      claimBtn.setAttribute('disabled', 'disabled');
+      try {
+        await window.ThemeCart.add(giftId, qty, { _is_gift: 'true' }, { openDrawer: false });
+      } catch (err) {
+        window.ThemeToast?.show(err.message, 'danger');
+      } finally {
+        cartMutationInFlight = false;
+        claimBtn.removeAttribute('disabled');
+      }
+      return;
+    }
+
     const qtyBtn = e.target.closest('[data-cart-qty]');
     if (qtyBtn) {
       if (cartMutationInFlight) return;
@@ -400,11 +423,29 @@
     }
   });
 
+  async function syncInitialCart() {
+    try {
+      const cart = await window.ThemeCart?.get();
+      if (!cart) return;
+      renderCartDrawer(cart);
+      if (document.querySelector('[data-cart-page-root]') && cart.sections?.main) {
+        await renderCartPage(cart);
+      }
+    } catch {}
+  }
+
   let cartSynced = false;
   window.ThemeAutoMount?.register((root) => {
     initCartPageControls(root);
     if (cartSynced) return;
     cartSynced = true;
-    window.ThemeCart?.get('').then(renderCartDrawer).catch(() => {});
+    void syncInitialCart();
+  });
+
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      lastCartSig = '';
+      void syncInitialCart();
+    }
   });
 })();

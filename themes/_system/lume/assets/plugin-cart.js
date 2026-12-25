@@ -26,7 +26,7 @@
     document.querySelectorAll('[data-cart-shipping-bar]').forEach((bar) => {
       const threshold = Number(bar.getAttribute('data-threshold') || 0);
       if (threshold <= 0) return;
-      bar.classList.toggle('hidden', count === 0);
+      bar.hidden = count === 0;
       const msgEl = bar.querySelector('[data-shipping-msg]');
       const fillEl = bar.querySelector('[data-shipping-fill]');
       const pct = Math.min(100, Math.max(0, Math.round((total / threshold) * 100)));
@@ -50,7 +50,7 @@
       .map((i) => String(i.product_id || i.id || '').split(':')[0])
       .filter(Boolean);
     if (ids.length === 0) {
-      recWrap.classList.add('hidden');
+      recWrap.hidden = true;
       recList.innerHTML = '';
       lastRecIds = '';
       return;
@@ -68,7 +68,7 @@
         prods = Array.isArray(data?.products) ? data.products : [];
       }
       if (prods.length === 0) {
-        recWrap.classList.add('hidden');
+        recWrap.hidden = true;
         recList.innerHTML = '';
         return;
       }
@@ -78,29 +78,30 @@
       recList.innerHTML = prods
         .slice(0, 3)
         .map((p) => {
-          const title = esc((document.documentElement.lang !== 'vi' && p.name_en) || p.title || p.name || 'Product');
+          const rawTitle = (document.documentElement.lang !== 'vi' && p.name_en) || p.title || p.name || 'Product';
+          const title = esc(rawTitle);
           const url = esc(p.url || (p.slug ? `/products/${p.slug}` : '#'));
           const rawImg = p.featured_image || (Array.isArray(p.imageUrls) ? p.imageUrls[0] : '');
           const img = typeof rawImg === 'string' ? rawImg : (rawImg?.src || rawImg?.url || '');
-          const variantId = p.selected_or_first_available_variant?.id || p.variants?.[0]?.id || p.id;
+          const variantId = p.selected_or_first_available_variant?.id || p.variants?.find((v) => v.available !== false)?.id || p.variants?.[0]?.id || p.id;
           const price = p.salePrice != null && Number(p.salePrice) > 0 ? Number(p.salePrice) : Number(p.price || 0);
           return `
-            <div class="cart-rec__item">
-              <a href="${url}" class="cart-rec__media block">
-                ${img ? `<img src="${esc(img)}" alt="${title}" loading="lazy" />` : `<div class="w-full h-full flex items-center justify-center text-fg-muted">${imgIconHtml}</div>`}
+            <div data-cart-rec-item>
+              <a href="${url}" data-cart-rec-media tabindex="-1" aria-hidden="true">
+                ${img ? `<img src="${esc(img)}" alt="" data-cart-rec-img loading="lazy" />` : `<div data-cart-rec-placeholder>${imgIconHtml}</div>`}
               </a>
-              <div class="min-w-0 flex-1 space-y-0.5">
-                <a href="${url}" class="block text-xs font-medium text-fg truncate">${title}</a>
-                <div class="price text-xs">${esc(window.ThemeMoney ? window.ThemeMoney.format(price) : String(price))}</div>
+              <div data-cart-rec-body>
+                <a href="${url}" data-cart-rec-title>${title}</a>
+                <div data-cart-rec-price>${esc(window.ThemeMoney ? window.ThemeMoney.format(price) : String(price))}</div>
               </div>
-              <button type="button" class="icon-button icon-button--outline icon-button--sm shrink-0" aria-label="Add to cart" data-quick-add="${esc(variantId)}">${plusHtml}</button>
+              <button type="button" aria-label="Add ${title} to cart" data-cart-rec-add data-quick-add="${esc(variantId)}">${plusHtml}</button>
             </div>
           `;
         })
         .join('');
-      recWrap.classList.remove('hidden');
+      recWrap.hidden = false;
     } catch {
-      recWrap.classList.add('hidden');
+      recWrap.hidden = true;
     }
   }
 
@@ -114,7 +115,7 @@
     document.querySelectorAll('[data-cart-count]').forEach((badge) => {
       const count = Number(cart?.item_count || 0);
       badge.textContent = String(count);
-      badge.classList.toggle('hidden', count === 0);
+      badge.hidden = count === 0;
     });
 
     syncShippingBars(cart);
@@ -129,24 +130,24 @@
 
     if (items.length === 0) {
       itemsHost.innerHTML = '';
-      if (emptyEl) emptyEl.classList.remove('hidden');
-      if (footerEl) footerEl.classList.add('hidden');
+      if (emptyEl) emptyEl.hidden = false;
+      if (footerEl) footerEl.hidden = true;
       if (subtotalEl) subtotalEl.textContent = window.ThemeMoney.format(0);
       return;
     }
 
-    if (emptyEl) emptyEl.classList.add('hidden');
-    if (footerEl) footerEl.classList.remove('hidden');
+    if (emptyEl) emptyEl.hidden = true;
+    if (footerEl) footerEl.hidden = false;
     const discountRow = drawer?.querySelector('[data-cart-drawer-discount-row]');
     const discountCouponEl = drawer?.querySelector('[data-cart-drawer-coupon]');
     const discountEl = drawer?.querySelector('[data-cart-drawer-discount]');
     const discountAmt = Number(cart?.total_discount || 0);
     if (discountRow) {
-      discountRow.classList.toggle('hidden', discountAmt <= 0);
+      discountRow.hidden = discountAmt <= 0;
       if (discountCouponEl) {
         const code = String(cart?.coupon_code || '').trim();
         discountCouponEl.textContent = code ? `(${code})` : '';
-        discountCouponEl.classList.toggle('hidden', !code);
+        discountCouponEl.hidden = !code;
       }
       if (discountEl) discountEl.textContent = `-${window.ThemeMoney.format(discountAmt)}`;
     }
@@ -162,41 +163,40 @@
       .map((item, idx) => {
         const line = idx + 1;
         const isGift = Boolean(item.is_gift);
+        const rawTitle = (document.documentElement.lang !== 'vi' && (item.product_title_en || item.name_en)) || item.product_title || item.title || 'Item';
+        const title = esc(rawTitle);
         const variantTitle = item.variant_title && item.variant_title !== 'Default Title' ? item.variant_title : '';
-        // Locale-aware name: base product_title is the vi overlay, *_en the
-        // English source (same split as product.name_en on the PDP).
-        const lineTitle = (document.documentElement.lang !== 'vi' && (item.product_title_en || item.name_en)) || item.product_title;
         const rawImg = item.image || item.featured_image;
         const imgSrc = typeof rawImg === 'string' ? rawImg : (rawImg?.src || rawImg?.url || '');
         const imgHtml = imgSrc
-          ? `<img src="${esc(imgSrc)}" alt="${esc(lineTitle)}" class="cart-line__img" loading="lazy" />`
-          : `<div class="cart-line__img flex items-center justify-center text-fg-muted">${imgFallbackHtml}</div>`;
+          ? `<img src="${esc(imgSrc)}" alt="" data-cart-img loading="lazy" />`
+          : `<div data-cart-line-placeholder>${imgFallbackHtml}</div>`;
 
         const linePrice = Number(item.line_price ?? item.price * item.quantity);
         const origLinePrice = Number(item.original_line_price || 0);
         const priceHtml = origLinePrice > linePrice
-          ? `<div class="text-right"><span class="price__compare block text-xs">${esc(window.ThemeMoney.format(origLinePrice))}</span><span class="price">${esc(window.ThemeMoney.format(linePrice))}</span></div>`
-          : `<span class="price">${esc(window.ThemeMoney.format(linePrice))}</span>`;
+          ? `<div data-cart-line-prices><span data-cart-compare>${esc(window.ThemeMoney.format(origLinePrice))}</span><span data-cart-price>${esc(window.ThemeMoney.format(linePrice))}</span></div>`
+          : `<span data-cart-price>${esc(window.ThemeMoney.format(linePrice))}</span>`;
 
         return `
-          <div class="cart-line" data-cart-line="${line}">
-            <a href="${esc(item.url || '#')}" class="cart-line__media">${imgHtml}</a>
-            <div class="cart-line__body">
-              <div class="cart-line__top">
-                <div class="min-w-0 flex-1">
-                  <a href="${esc(item.url || '#')}" class="cart-line__title">${esc(lineTitle)}</a>
-                  ${isGift ? '<span class="badge badge--primary mt-1">Gift</span>' : (variantTitle ? `<div class="cart-line__variant">${esc(variantTitle)}</div>` : '')}
+          <div data-cart-line="${line}">
+            <a href="${esc(item.url || '#')}" data-cart-media tabindex="-1" aria-hidden="true">${imgHtml}</a>
+            <div data-cart-line-body>
+              <div data-cart-line-top>
+                <div data-cart-line-info>
+                  <a href="${esc(item.url || '#')}" data-cart-line-title>${title}</a>
+                  ${isGift ? '<span data-cart-gift-badge>Gift</span>' : (variantTitle ? `<div data-cart-line-variant>${esc(variantTitle)}</div>` : '')}
                 </div>
-                ${isGift ? '' : `<button type="button" class="cart-remove" data-cart-remove="${line}">${esc(removeLabel)}</button>`}
+                ${isGift ? '' : `<button type="button" aria-label="${esc(removeLabel)} ${title}" data-cart-remove="${line}">${esc(removeLabel)}</button>`}
               </div>
-              <div class="cart-line__bottom">
+              <div data-cart-line-bottom>
                 ${
                   isGift
-                    ? `<span class="text-xs text-fg-muted tabular-nums">Qty: ${Number(item.quantity)}</span>`
-                    : `<div class="cart-qty">
-                        <button type="button" class="icon-button" aria-label="Decrease quantity" data-cart-qty="${line}:${Math.max(0, Number(item.quantity) - 1)}">${minusHtml}</button>
-                        <span class="cart-qty__val">${Number(item.quantity)}</span>
-                        <button type="button" class="icon-button" aria-label="Increase quantity" data-cart-qty="${line}:${Number(item.quantity) + 1}">${plusHtml}</button>
+                    ? `<span data-cart-qty-readonly>Qty: ${Number(item.quantity)}</span>`
+                    : `<div data-cart-qty-wrap>
+                        <button type="button" aria-label="Decrease quantity for ${title}" data-cart-qty="${line}:${Math.max(0, Number(item.quantity) - 1)}">${minusHtml}</button>
+                        <span data-cart-qty-val>${Number(item.quantity)}</span>
+                        <button type="button" aria-label="Increase quantity for ${title}" data-cart-qty="${line}:${Number(item.quantity) + 1}">${plusHtml}</button>
                       </div>`
                 }
                 ${priceHtml}
@@ -281,7 +281,10 @@
         } catch (err) {
           if (status) {
             status.textContent = err.message || 'Invalid discount code';
-            status.className = 'text-xs text-danger';
+            status.setAttribute('role', 'alert');
+            status.setAttribute('aria-live', 'assertive');
+            status.setAttribute('data-status-state', 'error');
+            status.hidden = false;
           }
         } finally {
           if (submitBtn) submitBtn.removeAttribute('disabled');
@@ -378,11 +381,29 @@
     }
   });
 
+  async function syncInitialCart() {
+    try {
+      const cart = await window.ThemeCart?.get();
+      if (!cart) return;
+      renderCartDrawer(cart);
+      if (document.querySelector('[data-cart-page-root]') && cart.sections?.main) {
+        await renderCartPage(cart);
+      }
+    } catch {}
+  }
+
   let cartSynced = false;
   window.ThemeAutoMount?.register((root) => {
     initCartPageControls(root);
     if (cartSynced) return;
     cartSynced = true;
-    window.ThemeCart?.get('').then(renderCartDrawer).catch(() => {});
+    void syncInitialCart();
+  });
+
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      lastCartSig = '';
+      void syncInitialCart();
+    }
   });
 })();

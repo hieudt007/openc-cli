@@ -24,10 +24,10 @@
     document.querySelectorAll('#CartDrawer [data-cart-items]').forEach((host) => {
       const d = host.dataset;
       watch(host, () => {
-        host.querySelectorAll('.badge').forEach((el) => { if (el.textContent === 'Gift' && d.textGift !== 'Gift') el.textContent = d.textGift; });
-        host.querySelectorAll('.cart-line__bottom > span.tabular-nums').forEach((el) => { if (el.textContent.startsWith('Qty:')) el.textContent = el.textContent.replace('Qty', d.textQty); });
-        host.querySelectorAll('[aria-label="Decrease quantity"]').forEach((el) => el.setAttribute('aria-label', d.textLess));
-        host.querySelectorAll('[aria-label="Increase quantity"]').forEach((el) => el.setAttribute('aria-label', d.textMore));
+        host.querySelectorAll('[data-cart-gift-badge]').forEach((el) => { if (el.textContent === 'Gift' && d.textGift !== 'Gift') el.textContent = d.textGift; });
+        host.querySelectorAll('[data-cart-qty-readonly]').forEach((el) => { if (el.textContent.startsWith('Qty:')) el.textContent = el.textContent.replace('Qty', d.textQty); });
+        host.querySelectorAll('[data-cart-qty][aria-label^="Decrease quantity"]').forEach((el) => el.setAttribute('aria-label', d.textLess));
+        host.querySelectorAll('[data-cart-qty][aria-label^="Increase quantity"]').forEach((el) => el.setAttribute('aria-label', d.textMore));
       });
     });
     document.querySelectorAll('[data-cart-rec-list][data-text-add]').forEach((host) => {
@@ -36,7 +36,10 @@
 
     // Checkout: a fee row only shows when there is a real amount to pay.
     document.querySelectorAll('[data-booking-fee-row] [data-checkout-shipping]').forEach((el) => {
-      watch(el, () => el.closest('[data-booking-fee-row]').classList.toggle('hidden', !/[1-9]/.test(el.textContent)));
+      watch(el, () => {
+        const row = el.closest('[data-booking-fee-row]');
+        if (row) row.hidden = !/[1-9]/.test(el.textContent);
+      });
     });
 
     // Search spotlight: focus the field when it opens.

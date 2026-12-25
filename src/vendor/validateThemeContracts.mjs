@@ -102,7 +102,7 @@ const VALID_SETTING_TYPES = new Set([
   'richtext', 'inline_richtext', 'url', 'number', 'range', 'color',
   'image_picker', 'image_point', 'color_scheme', 'color_scheme_group',
   'font_picker', 'collection', 'link_list', 'product', 'page', 'blog',
-  'article', 'icon', 'icon_picker', 'liquid', 'video', 'video_url', 'html',
+  'article', 'metaobject', 'icon', 'icon_picker', 'liquid', 'video', 'video_url', 'html',
 ]);
 const VALID_SCHEMA_TAGS = new Set(['section', 'header', 'footer', 'aside', 'article', 'nav', 'div']);
 

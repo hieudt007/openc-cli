@@ -200,7 +200,150 @@ function lineKey(line: CartLineState): string {
   return line.variantId ? `${line.productSlug}:${line.variantId}` : line.productSlug;
 }
 
+function unwrapMf(raw: unknown): AnyRecord | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as AnyRecord;
+  return obj.value && typeof obj.value === "object" ? (obj.value as AnyRecord) : obj;
+}
+
+const SERVER_BOOT_MS = Date.now();
+
+export function extractFlashSaleEntry(product: ProductView): AnyRecord | null {
+  const mf = (product.metafields ?? {}) as AnyRecord;
+  const fsNs = (mf.flash_sale ?? mf["flash-sale"] ?? {}) as AnyRecord;
+  const flatFs = ((product.flat as AnyRecord | undefined)?.flash_sale ?? null) as unknown;
+  const raw = unwrapMf(fsNs.campaign ?? fsNs.item ?? flatFs);
+  if (!raw || raw.enabled === false) return null;
+
+  const origPrice = Number(product.variants?.[0]?.compare_at_price ?? product.variants?.[0]?.price ?? product.compare_at_price ?? product.price ?? 0);
+  if (!Number.isFinite(origPrice) || origPrice <= 0) return null;
+
+  let flashPrice = Number(raw.flashPrice ?? raw.flash_price ?? 0);
+  if (!Number.isFinite(flashPrice) || flashPrice <= 0) {
+    const pct = Number(raw.discountPercent ?? raw.discount_percent ?? 0);
+    if (Number.isFinite(pct) && pct > 0 && pct < 100) {
+      flashPrice = Math.max(1000, Math.round((origPrice * (100 - pct)) / 100 / 1000) * 1000);
+    }
+  }
+  if (!Number.isFinite(flashPrice) || flashPrice <= 0 || flashPrice >= origPrice) return null;
+
+  let endsAtMs = typeof raw.endsAt === "string" ? Date.parse(raw.endsAt) : NaN;
+  if (!Number.isFinite(endsAtMs)) {
+    const offsetHours = Number(raw.endsAtOffsetHours ?? raw.durationHours ?? 12);
+    endsAtMs = SERVER_BOOT_MS + Math.max(1, offsetHours) * 3600_000;
+  }
+  if (endsAtMs <= Date.now()) return null;
+
+  const remainingSeconds = Math.max(0, Math.floor((endsAtMs - Date.now()) / 1000));
+  const discountPercent = Math.max(1, Math.round(((origPrice - flashPrice) / origPrice) * 100));
+  const quantityLimit = Math.max(0, Number(raw.quantityLimit ?? raw.quantity_limit ?? 0));
+  const soldQuantity = Math.max(0, Number(raw.soldQuantity ?? raw.sold_quantity ?? 0));
+  const remainingQuantity = quantityLimit > 0 ? Math.max(0, quantityLimit - soldQuantity) : 0;
+  const ratio = flashPrice / origPrice;
+
+  const variants = (Array.isArray(product.variants) ? product.variants : []).map((v) => {
+    const vOrig = Number(v.compare_at_price ?? v.price ?? origPrice);
+    const vFlash = Math.max(1000, Math.round((vOrig * ratio) / 1000) * 1000);
+    return { id: String(v.id), price: vOrig, salePrice: vFlash };
+  });
+
+  return {
+    id: product.slug,
+    price: origPrice,
+    salePrice: flashPrice,
+    isFlashSale: true,
+    badge: {
+      campaignId: String(raw.campaignId ?? `fs-${product.slug}`),
+      campaignName: String(raw.campaignName ?? raw.name ?? "Flash Sale"),
+      flashPrice,
+      originalPrice: origPrice,
+      discountPercent,
+      endsAt: new Date(endsAtMs).toISOString(),
+      remainingSeconds,
+      quantityLimit,
+      soldQuantity,
+      remainingQuantity,
+    },
+    variants,
+  };
+}
+
+interface GiftOfferTier {
+  quantity: number;
+  price: number;
+  compareAtPrice?: number;
+  title?: string;
+  badge?: string;
+  gift?: {
+    title?: string;
+    productCount: number;
+    selectionType: "all" | "one";
+    handles: string[];
+  };
+  freeShipping?: boolean;
+}
+
+function extractProductOffers(product: ProductView): GiftOfferTier[] {
+  const mf = (product.metafields ?? {}) as AnyRecord;
+  const gpNs = (mf.gift_product ?? mf["gift-product"] ?? {}) as AnyRecord;
+  const tiers: GiftOfferTier[] = [];
+  for (const [k, rawVal] of Object.entries(gpNs)) {
+    if (!/^tier_\d+$/.test(k)) continue;
+    const v = unwrapMf(rawVal);
+    if (!v) continue;
+    const quantity = Number(v.quantity ?? k.slice(5));
+    const price = Number(v.price ?? 0);
+    if (!Number.isFinite(quantity) || quantity < 1 || !Number.isFinite(price) || price < 0) continue;
+    const giftRaw = v.gift && typeof v.gift === "object" ? (v.gift as AnyRecord) : null;
+    const handles = giftRaw && Array.isArray(giftRaw.handles) ? giftRaw.handles.map(String).filter(Boolean) : [];
+    tiers.push({
+      quantity,
+      price,
+      compareAtPrice: v.compareAtPrice != null ? Number(v.compareAtPrice) : v.compare_at_price != null ? Number(v.compare_at_price) : undefined,
+      title: typeof v.title === "string" ? v.title : undefined,
+      badge: typeof v.badge === "string" ? v.badge : undefined,
+      freeShipping: Boolean(v.freeShipping ?? v.free_shipping),
+      gift: handles.length > 0 ? {
+        title: typeof giftRaw?.title === "string" ? giftRaw.title : undefined,
+        productCount: Math.max(1, Number(giftRaw?.productCount ?? giftRaw?.product_count ?? 1)),
+        selectionType: (giftRaw?.selectionType ?? giftRaw?.type) === "one" ? "one" : "all",
+        handles,
+      } : undefined,
+    });
+  }
+  tiers.sort((a, b) => a.quantity - b.quantity);
+  return tiers;
+}
+
+function extractProductDigitalConfig(product: ProductView): { enabled: boolean; filename: string; licensePrefix: string | null } | null {
+  const mf = (product.metafields ?? {}) as AnyRecord;
+  const ddNs = (mf.digital_downloads ?? mf["digital-downloads"] ?? {}) as AnyRecord;
+  const fileCfg = unwrapMf(ddNs.file_config);
+  const keyCfg = unwrapMf(ddNs.key_config);
+  const hasFile = Boolean(fileCfg && fileCfg.enabled !== false);
+  const hasKey = Boolean(keyCfg && keyCfg.enabled !== false);
+  if (!hasFile && !hasKey) return null;
+  const prefix = typeof fileCfg?.licenseKeyPrefix === "string"
+    ? fileCfg.licenseKeyPrefix
+    : typeof keyCfg?.prefix === "string"
+      ? keyCfg.prefix
+      : hasKey ? "KEY-" : null;
+  return {
+    enabled: true,
+    filename: String(fileCfg?.filename ?? `${product.slug}.pdf`),
+    licensePrefix: prefix,
+  };
+}
+
 function effectivePrice(product: ProductView, variant: AnyRecord | null): { unit: number; compareAt: number | null } {
+  const fs = extractFlashSaleEntry(product);
+  if (fs) {
+    if (variant && Array.isArray(fs.variants)) {
+      const fv = (fs.variants as AnyRecord[]).find((x) => String(x.id) === String(variant.id));
+      if (fv) return { unit: Number(fv.salePrice ?? fv.price), compareAt: Number(fv.price) };
+    }
+    return { unit: Number(fs.salePrice ?? fs.price), compareAt: Number(fs.price) };
+  }
   if (variant) {
     const unit = Number(variant.price ?? 0);
     const compareAt = variant.compare_at_price != null ? Number(variant.compare_at_price) : null;
@@ -214,13 +357,87 @@ function effectivePrice(product: ProductView, variant: AnyRecord | null): { unit
 /** Shopify cart JSON, mirroring production buildCartObject (plain object form). */
 export function buildCartJson(store: DemoStore, cart: CartState): AnyRecord {
   const items: AnyRecord[] = [];
+  const eligibleGifts: AnyRecord[] = [];
+  const seenGiftHandles = new Set<string>();
+  let totalDiscount = 0;
+
   for (const [index, line] of cart.lines.entries()) {
     const product = store.getProductBySlug(line.productSlug) as ProductView | null;
     if (!product) continue;
     const variant = line.variantId ? (product.variants.find((v) => String(v.id) === line.variantId) ?? null) : (product.variants[0] ?? null);
     if (line.variantId && !variant) continue;
-    const { unit, compareAt } = effectivePrice(product, variant);
-    const linePrice = unit * line.quantity;
+    const isGift = line.properties?._is_gift === "true";
+    const { unit } = effectivePrice(product, variant);
+    const origLinePrice = unit * line.quantity;
+
+    let finalUnit = unit;
+    let finalLinePrice = origLinePrice;
+    let lineOriginalTotal = origLinePrice;
+    const discounts: AnyRecord[] = [];
+
+    if (isGift) {
+      finalUnit = 0;
+      finalLinePrice = 0;
+      if (origLinePrice > 0) {
+        discounts.push({ title: "Free Gift", amount: origLinePrice });
+        totalDiscount += origLinePrice;
+      }
+      seenGiftHandles.add(product.slug);
+    } else {
+      const tiers = extractProductOffers(product);
+      const matchedTier = tiers.find((t) => t.quantity === line.quantity);
+      if (matchedTier) {
+        finalLinePrice = matchedTier.price;
+        finalUnit = Math.round(matchedTier.price / Math.max(1, line.quantity));
+        if (matchedTier.compareAtPrice && matchedTier.compareAtPrice > finalLinePrice) {
+          lineOriginalTotal = matchedTier.compareAtPrice;
+        }
+        if (lineOriginalTotal > finalLinePrice) {
+          const amt = lineOriginalTotal - finalLinePrice;
+          discounts.push({ title: matchedTier.title || matchedTier.badge || "Bundle", amount: amt });
+          totalDiscount += amt;
+        }
+      }
+      // Track eligible gifts from PDP gift_product offer tiers or custom.giftproduct metafield
+      if (matchedTier?.gift) {
+        const chosen = line.properties?._selected_gift;
+        const handles = matchedTier.gift.selectionType === "one"
+          ? [chosen && matchedTier.gift.handles.includes(chosen) ? chosen : matchedTier.gift.handles[0]].filter(Boolean)
+          : matchedTier.gift.handles;
+        for (const h of handles) {
+          const gp = store.getProductBySlug(h) as ProductView | null;
+          if (!gp) continue;
+          eligibleGifts.push({
+            rule_id: `${product.slug}:tier_${matchedTier.quantity}:${h}`,
+            rule_name: matchedTier.title || matchedTier.gift.title || "Complimentary Gift",
+            gift_product_id: gp.slug,
+            gift_product_handle: gp.slug,
+            gift_product_title: String(gp.title ?? gp.name ?? h),
+            quantity: matchedTier.gift.productCount,
+          });
+        }
+      }
+      const rawCustomGift = unwrapMf(((product.metafields ?? {}) as AnyRecord).custom?.giftproduct);
+      const customGiftHandle = typeof rawCustomGift === "string"
+        ? rawCustomGift
+        : typeof ((product.metafields ?? {}) as AnyRecord).custom?.giftproduct === "object"
+          ? String((((product.metafields ?? {}) as AnyRecord).custom?.giftproduct as AnyRecord).value ?? "")
+          : "";
+      if (customGiftHandle) {
+        const gp = store.getProductBySlug(customGiftHandle) as ProductView | null;
+        if (gp) {
+          eligibleGifts.push({
+            rule_id: `${product.slug}:gift:${gp.slug}`,
+            rule_name: `Free gift with ${String(product.title ?? product.name)}`,
+            gift_product_id: gp.slug,
+            gift_product_handle: gp.slug,
+            gift_product_title: String(gp.title ?? gp.name ?? gp.slug),
+            quantity: 1,
+          });
+        }
+      }
+    }
+
     const variantTitle = variant ? String(variant.title ?? "") : null;
     const optionsWithValues = variant && variant.attributes && typeof variant.attributes === "object"
       ? Object.entries(variant.attributes as Record<string, unknown>).map(([name, value]) => ({ name, value: String(value) }))
@@ -232,37 +449,34 @@ export function buildCartJson(store: DemoStore, cart: CartState): AnyRecord {
       index, id: key, key, product_id: product.slug,
       variant_id: variant ? String(variant.id) : product.slug,
       quantity: line.quantity, price: unit, original_price: unit,
-      line_price: linePrice, original_line_price: linePrice,
-      final_line_price: linePrice, final_price: unit,
+      line_price: finalLinePrice, original_line_price: lineOriginalTotal,
+      final_line_price: finalLinePrice, final_price: finalUnit,
       title: variantTitle ? `${product.title} - ${variantTitle}` : String(product.title),
-      // Base title carries the vi demo overlay; *_en is the English source
-      // name so themes can render locale-aware cart lines (same split as
-      // product.name_en on the PDP) instead of Vietnamese names in an EN UI.
       title_en: product.name_en ? (variantTitle ? `${product.name_en} - ${variantTitle}` : String(product.name_en)) : null,
       product_title: String(product.title), product_title_en: product.name_en ?? null,
       name_en: product.name_en ?? null, variant_title: variantTitle,
       sku: variant ? (variant.sku ?? product.sku ?? null) : (product.sku ?? null),
-      vendor: null, url: `/products/${product.slug}`,
+      vendor: product.vendor ?? null, url: `/products/${product.slug}`,
       url_to_remove: `/cart/change?id=${encodeURIComponent(key)}&quantity=0`,
       image, featured_image: image,
-      product: { id: product.slug, title: String(product.title), name_en: product.name_en ?? null, handle: product.slug, url: `/products/${product.slug}`, vendor: null, has_only_default_variant: product.variants.length <= 1 },
-      variant: variant ? { id: String(variant.id), available: Boolean(variant.available), price: unit, compare_at_price: compareAt, quantity_rule: { min: 1, max: null, increment: 1 }, quantity_price_breaks: [] } : null,
-      options_with_values: optionsWithValues, requires_shipping: true, taxable: false,
-      properties: line.properties ?? {}, discounts: [], line_level_discount_allocations: [],
+      product: { id: product.slug, title: String(product.title), name_en: product.name_en ?? null, handle: product.slug, url: `/products/${product.slug}`, vendor: product.vendor ?? null, has_only_default_variant: product.variants.length <= 1 },
+      variant: variant ? { id: String(variant.id), available: Boolean(variant.available), price: finalUnit, compare_at_price: lineOriginalTotal > finalLinePrice ? unit : null, quantity_rule: { min: 1, max: null, increment: 1 }, quantity_price_breaks: [] } : null,
+      options_with_values: optionsWithValues, requires_shipping: !extractProductDigitalConfig(product), taxable: false,
+      properties: line.properties ?? {}, discounts, line_level_discount_allocations: [],
       selling_plan_allocation: null, unit_price: null, unit_price_measurement: null,
-      is_gift: false, instructions: { can_update_quantity: true, can_remove: true },
+      is_gift: isGift, instructions: { can_update_quantity: !isGift, can_remove: !isGift },
     });
   }
-  const subtotal = items.reduce((sum, it) => sum + Number(it.line_price ?? 0), 0);
-  // Discount stub: the recorded code applies a 0 discount (see module doc).
-  const totalDiscount = 0;
+  const finalSubtotal = items.reduce((sum, it) => sum + Number(it.final_line_price ?? 0), 0);
+  const origSubtotal = items.reduce((sum, it) => sum + Number(it.original_line_price ?? it.line_price ?? 0), 0);
   return {
     token: cart.id, items, item_count: items.reduce((sum, it) => sum + Number(it.quantity ?? 0), 0),
-    total_price: Math.max(0, subtotal - totalDiscount),
-    items_subtotal_price: subtotal, original_total_price: subtotal, total_discount: totalDiscount,
+    total_price: Math.max(0, finalSubtotal),
+    items_subtotal_price: finalSubtotal, original_total_price: origSubtotal, total_discount: totalDiscount,
     currency: "VND", note: cart.note, attributes: cart.attributes,
-    coupon_code: cart.discountCode, requires_shipping: items.length > 0,
+    coupon_code: cart.discountCode, requires_shipping: items.some((it) => it.requires_shipping !== false),
     cart_level_discount_applications: [], cross_sells: [], upsells: [],
+    eligible_gifts: eligibleGifts.filter((g) => !seenGiftHandles.has(String(g.gift_product_handle))),
   };
 }
 
@@ -378,8 +592,19 @@ export function listMockOrders(): AnyRecord[] {
 /** Fake checkout data: flat delivery fee, payment methods, provinces, pickup stores. */
 export const MOCK_DELIVERY_FEE = 30000;
 export const MOCK_PAYMENT_METHODS = [
-  { method: "cod", title: "Cash on Delivery", description: "Pay when your order arrives.", icon: null },
-  { method: "bank_transfer", title: "Bank Transfer (VietQR)", description: "Scan QR code or transfer using order reference.", icon: null },
+  { method: "cod", title: "Cash on Delivery", description: "Pay when your order arrives.", icon: null, public_config: {} },
+  {
+    method: "sepay",
+    title: "Bank Transfer QR (SePay)",
+    description: "Scan QR code for automatic payment confirmation.",
+    icon: null,
+    public_config: {
+      bankName: "Techcombank",
+      bankCode: "Techcombank",
+      accountHolder: "DAO THANH HIEU",
+      accountNumber: "7075100798",
+    },
+  },
 ];
 function mockProvinces(country: string | null): string[] {
   const name = (country ?? "").trim().toLowerCase();
@@ -427,17 +652,17 @@ export function buildMockPaymentInstructions(orderCode: string, paymentMethod: s
   html: string;
 } {
   const method = String(paymentMethod || "cod").trim().toLowerCase();
-  if (method !== "bank_transfer") {
+  if (method !== "sepay") {
     return { structured: null, html: "" };
   }
   const bankName = "Techcombank";
-  const accountNumber = "190388886666";
-  const accountName = "OPENC DEMO STORE";
+  const accountNumber = "7075100798";
+  const accountName = "DAO THANH HIEU";
   const transferContent = orderCode || "ORDER";
-  const qrUrl = buildMockQrSvgDataUri(`${bankName}:${accountNumber}:${transferContent}:${amount}`);
+  const qrUrl = `https://qr.sepay.vn/img?acc=${encodeURIComponent(accountNumber)}&bank=${encodeURIComponent(bankName)}&amount=${Math.max(0, Math.round(Number(amount || 0)))}&des=${encodeURIComponent(transferContent)}`;
   const structured: AnyRecord = {
-    method: "bank_transfer",
-    is_bank_transfer: true,
+    method,
+    is_sepay: true,
     bank_name: bankName,
     account_number: accountNumber,
     account_name: accountName,
@@ -528,6 +753,31 @@ export async function handleMockApi(
   };
 
   try {
+    const pollMatch = method === "GET" && pathname.match(/^\/api\/orders\/([^/]+)\/payment-status$/);
+    if (pollMatch) {
+      const code = decodeURIComponent(pollMatch[1] ?? "");
+      const ord = mockOrders.get(code);
+      if (!ord) {
+        sendError(res, 404, "Order not found");
+        return true;
+      }
+      const createdMs = Date.parse(String(ord.created_at ?? "")) || Date.now();
+      const elapsed = Math.max(0, Math.floor((Date.now() - createdMs) / 1000));
+      const remaining = Math.max(0, 600 - elapsed);
+      const paid = String(ord.financial_status ?? "") === "paid";
+      sendJson(res, 200, {
+        orderId: String(ord.orderId ?? code),
+        orderCode: String(ord.order_code ?? code),
+        paymentMethod: String(ord.payment_method ?? "cod"),
+        paymentStatus: paid ? "paid" : "unpaid",
+        status: paid ? "confirmed" : "pending",
+        paid,
+        expired: !paid && remaining === 0,
+        remainingSecs: remaining,
+      });
+      return true;
+    }
+
     // --- Explicitly not implemented (answer JSON 404, do not fall through) ---
     // Auth/OTP, admin, webhooks and the order API stay unimplemented by
     // design (see the module doc): no real auth or order management here.
@@ -602,10 +852,40 @@ export async function handleMockApi(
         if (rawProps && typeof rawProps === "object") {
           for (const [k, v] of Object.entries(rawProps)) if (typeof v === "string" && v.trim()) props[k] = v.trim();
         }
-        const existing = cart.lines.find((l) => l.productSlug === resolved.product.slug && l.variantId === variantId);
-        if (existing) existing.quantity += qty;
-        else cart.lines.push({ productSlug: resolved.product.slug, variantId, quantity: qty, properties: props });
+        const existing = cart.lines.find(
+          (l) => l.productSlug === resolved.product.slug && l.variantId === variantId && (l.properties?._is_gift === "true") === (props._is_gift === "true"),
+        );
+        if (existing) {
+          existing.quantity += qty;
+          Object.assign(existing.properties, props);
+        } else {
+          cart.lines.push({ productSlug: resolved.product.slug, variantId, quantity: qty, properties: props });
+        }
         added.push({ productSlug: resolved.product.slug, variantId, quantity: qty, properties: props });
+        // Auto-sync free gift line when an active gift_product tier matches & selects a gift
+        if (props._is_gift !== "true") {
+          const updatedQty = existing ? existing.quantity : qty;
+          const tier = extractProductOffers(resolved.product).find((t) => t.quantity === updatedQty);
+          if (tier?.gift?.handles?.length) {
+            const giftHandles = tier.gift.selectionType === "one"
+              ? [props._selected_gift && tier.gift.handles.includes(props._selected_gift) ? props._selected_gift : tier.gift.handles[0]]
+              : tier.gift.handles;
+            const parentKey = lineKey({ productSlug: resolved.product.slug, variantId, quantity: updatedQty, properties: props });
+            for (const gh of giftHandles) {
+              const gp = store.getProductBySlug(gh) as ProductView | null;
+              if (!gp) continue;
+              const already = cart.lines.find((l) => l.productSlug === gp.slug && l.properties?._is_gift === "true" && l.properties?._gift_for === parentKey);
+              if (!already) {
+                cart.lines.push({
+                  productSlug: gp.slug,
+                  variantId: gp.variants?.[0] ? String(gp.variants[0].id) : null,
+                  quantity: tier.gift.productCount,
+                  properties: { _is_gift: "true", _gift_for: parentKey },
+                });
+              }
+            }
+          }
+        }
       }
       const full = buildCartJson(store, cart) as { items: AnyRecord[] };
       if (Array.isArray(body.items) && body.items.length > 0) {
@@ -837,15 +1117,18 @@ export async function handleMockApi(
       return true;
     }
 
-    // --- Wishlist (in-memory, per cart id, no login) ---
+    // --- Wishlist (in-memory, per cart id, requires customer_logged_in=1 preview cookie) ---
     if (pathname === "/api/customer/wishlist") {
+      const hasHint = String(req.headers.cookie || "")
+        .split(";")
+        .some((c) => c.trim() === "customer_logged_in=1");
+      if (!hasHint) {
+        sendJson(res, 401, { authenticated: false, error: "Authentication required", items: [] });
+        return true;
+      }
       const cart = ensureCart();
       if (method === "GET") {
-        const items = cart.wishlist
-          .map((slug) => store.getProductBySlug(slug) as ProductView | null)
-          .filter((p): p is ProductView => p != null)
-          .map((p) => ({ id: p.slug, productId: p.slug, handle: p.slug, title: String(p.title), url: `/products/${p.slug}`, price: Number(p.effective_price ?? 0), image: (p.images as string[])[0] ?? null }));
-        sendJson(res, 200, { authenticated: false, items });
+        sendJson(res, 200, { authenticated: true, items: [...cart.wishlist] });
         return true;
       }
       if (method === "POST") {
@@ -855,12 +1138,12 @@ export async function handleMockApi(
           cart.wishlist = (body.items as unknown[])
             .filter((x): x is string => typeof x === "string")
             .filter((slug) => store.getProductBySlug(slug) != null);
-          sendJson(res, 200, { success: true, authenticated: false, items: [...cart.wishlist] });
+          sendJson(res, 200, { success: true, authenticated: true, items: [...cart.wishlist] });
           return true;
         }
         const productId = typeof body.productId === "string" ? body.productId : typeof body.product_id === "string" ? body.product_id : "";
         if (!productId) {
-          sendJson(res, 200, { success: true, authenticated: false, items: [...cart.wishlist] });
+          sendJson(res, 200, { success: true, authenticated: true, items: [...cart.wishlist] });
           return true;
         }
         if (!store.getProductBySlug(productId)) {
@@ -870,7 +1153,7 @@ export async function handleMockApi(
         const idx = cart.wishlist.indexOf(productId);
         if (idx === -1) cart.wishlist.push(productId);
         else cart.wishlist.splice(idx, 1);
-        sendJson(res, 200, { success: true, authenticated: false, inWishlist: idx === -1, items: [...cart.wishlist] });
+        sendJson(res, 200, { success: true, authenticated: true, inWishlist: idx === -1, items: [...cart.wishlist] });
         return true;
       }
       return false;
@@ -1165,9 +1448,68 @@ export async function handleMockApi(
       sendJson(res, 200, { urls: files.map(() => FAKE_UPLOAD_URL) });
       return true;
     }
-    // The preview has no sign-in, so the visitor is always a guest.
-    if (method === "GET" && pathname === "/api/customer/me") {
-      sendJson(res, 401, { authenticated: false, customer: null });
+    // Preview uses a session hint cookie when simulating signed-in shoppers; otherwise visitor is a guest.
+    if ((method === "GET" || method === "PATCH" || method === "POST") && pathname === "/api/customer/me") {
+      const hasHint = String(req.headers.cookie || "")
+        .split(";")
+        .some((c) => c.trim() === "customer_logged_in=1");
+      if (!hasHint) {
+        sendJson(res, 401, { authenticated: false, customer: null });
+        return true;
+      }
+      const cart = ensureCart();
+      const profile = ((cart.attributes as Record<string, unknown>).__mockProfile as {
+        first_name: string;
+        last_name: string;
+        phone: string;
+        addresses: Record<string, unknown>[];
+      } | undefined) ?? {
+        first_name: "Demo",
+        last_name: "Customer",
+        phone: "0900000000",
+        addresses: [{ id: "addr-1", name: "Demo Customer", phone: "0900000000", address1: "123 Demo Street", address2: "", city: "Ho Chi Minh City", province: "Ho Chi Minh City", zip: "700000", country: "Vietnam", default: true }],
+      };
+      if (method === "PATCH" || method === "POST") {
+        const body = await readBody(req);
+        const fn = typeof body.firstName === "string" ? body.firstName.trim() : profile.first_name;
+        const ln = typeof body.lastName === "string" ? body.lastName.trim() : profile.last_name;
+        const ph = typeof body.phone === "string" ? body.phone.trim() : profile.phone;
+        const addrs = Array.isArray(body.addresses) ? (body.addresses as Record<string, unknown>[]) : profile.addresses;
+        (cart.attributes as Record<string, unknown>).__mockProfile = { first_name: fn, last_name: ln, phone: ph, addresses: addrs };
+        const full = [fn, ln].filter(Boolean).join(" ") || "demo@example.test";
+        sendJson(res, 200, {
+          success: true,
+          authenticated: true,
+          customer: {
+            id: "mock-customer",
+            first_name: fn,
+            last_name: ln,
+            firstName: fn,
+            lastName: ln,
+            name: full,
+            email: "demo@example.test",
+            phone: ph,
+            addresses: addrs,
+          },
+        });
+        return true;
+      }
+      const full = [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "demo@example.test";
+      sendJson(res, 200, {
+        authenticated: true,
+        customer: {
+          id: "mock-customer",
+          first_name: profile.first_name,
+          last_name: profile.last_name,
+          firstName: profile.first_name,
+          lastName: profile.last_name,
+          name: full,
+          email: "demo@example.test",
+          phone: profile.phone,
+          addresses: profile.addresses,
+        },
+        wishlist: [...cart.wishlist],
+      });
       return true;
     }
     // Course lessons and progress need a signed-in buyer, as on web-base.
@@ -1240,6 +1582,43 @@ export async function handleMockApi(
       return true;
     }
 
+    // --- Flash sale prices (FPC-safe client hydration endpoint, mirrors /api/flash-sale/prices) ---
+    if (method === "GET" && pathname === "/api/flash-sale/prices") {
+      const ids = (query.get("ids") ?? "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 50);
+      const prices: AnyRecord = {};
+      for (const id of ids) {
+        const product = store.getProductBySlug(id) as ProductView | null;
+        if (!product) continue;
+        const entry = extractFlashSaleEntry(product);
+        if (entry) prices[id] = entry;
+      }
+      sendJson(res, 200, { prices });
+      return true;
+    }
+
+    // --- Digital downloads: mock file delivery + license key verification ---
+    const dlMatch = /^\/orders\/([^/]+)\/download\/([^/]+)$/.exec(pathname);
+    if (method === "GET" && dlMatch) {
+      const product = store.getProductBySlug(decodeURIComponent(dlMatch[2])) as ProductView | null;
+      const cfg = product ? extractProductDigitalConfig(product) : null;
+      const fname = cfg?.filename ?? `${dlMatch[2]}.txt`;
+      const content = `OpenC Preview Digital Download\nOrder: ${dlMatch[1]}\nProduct: ${product ? product.title : dlMatch[2]}\nStatus: Demo preview file\n`;
+      res.writeHead(200, {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": `attachment; filename="${fname.replace(/"/g, "")}"`,
+        "Cache-Control": "private, no-store",
+        "Content-Length": Buffer.byteLength(content),
+      });
+      res.end(content);
+      return true;
+    }
+    if (method === "POST" && pathname === "/api/digital-downloads/check") {
+      const body = await readBody(req);
+      const keyData = String(body.keyData ?? body.key_data ?? body.key ?? "").trim();
+      sendJson(res, 200, { valid: Boolean(keyData), status: keyData ? "active" : "invalid", licenseKey: keyData });
+      return true;
+    }
+
     // --- Customer logout (no session exists in the mock) ---
     if (method === "POST" && pathname === "/api/customer/logout") {
       sendJson(res, 200, { ok: true });
@@ -1276,7 +1655,9 @@ export async function handleMockApi(
       }
       // Resolve items to priced lines (unknown ids are rejected, like production).
       let subtotal = 0;
+      let totalDiscounts = 0;
       const lines: AnyRecord[] = [];
+      const resolvedProducts: ProductView[] = [];
       for (const it of items) {
         const resolved = resolveLineId(store, it.variantId ?? it.productId ?? it.id)
           ?? (typeof it.productId === "string" ? resolveLineId(store, it.productId) : null);
@@ -1289,17 +1670,42 @@ export async function handleMockApi(
           sendError(res, 400, "Quantity must be a positive integer");
           return true;
         }
+        const props = (it.properties && typeof it.properties === "object" ? it.properties : {}) as Record<string, unknown>;
+        const isGift = Boolean(it.is_gift) || props._is_gift === "true";
         const { unit } = effectivePrice(resolved.product, resolved.variant);
-        subtotal += unit * qty;
+        const linePrice = isGift ? 0 : unit * qty;
+        if (isGift) totalDiscounts += unit * qty;
+        subtotal += linePrice;
+        resolvedProducts.push(resolved.product);
         lines.push({
           productSlug: resolved.product.slug, title: String(resolved.product.title),
           title_en: resolved.product.name_en ?? null, name_en: resolved.product.name_en ?? null,
-          quantity: qty, price: unit, line_price: unit * qty,
+          quantity: qty, price: isGift ? 0 : unit, line_price: linePrice, final_line_price: linePrice,
+          is_gift: isGift,
           image: Array.isArray(resolved.product.images) ? String(resolved.product.images[0] ?? "") : "",
         });
       }
-      const shippingFee = fulfillmentMethod === "delivery" ? MOCK_DELIVERY_FEE : 0;
       const orderCode = makeMockOrderCode();
+      const downloadableItems: AnyRecord[] = [];
+      for (const p of resolvedProducts) {
+        const cfg = extractProductDigitalConfig(p);
+        if (!cfg) continue;
+        const href = `/orders/${orderCode}/download/${p.slug}`;
+        const licenseKey = cfg.licensePrefix ? `${cfg.licensePrefix}${orderCode}` : undefined;
+        downloadableItems.push({
+          title: String(p.title ?? p.name ?? cfg.filename),
+          name: cfg.filename,
+          type: licenseKey ? "text" : "file",
+          url: href,
+          downloadUrl: href,
+          href,
+          max_downloads: 5,
+          remaining_downloads: 5,
+          ...(licenseKey ? { licenseKey, value: licenseKey } : {}),
+        });
+      }
+      const hasDigital = downloadableItems.length > 0;
+      const shippingFee = fulfillmentMethod === "delivery" ? MOCK_DELIVERY_FEE : 0;
       const paymentMethod = String(body.paymentMethod ?? "cod");
       const totalPrice = subtotal + shippingFee;
       const payInfo = buildMockPaymentInstructions(orderCode, paymentMethod, totalPrice);
@@ -1314,12 +1720,14 @@ export async function handleMockApi(
         payment_instructions: payInfo.structured,
         paymentInstructionHtml: payInfo.html,
         pickupStore: pickedStore,
+        downloadableItems,
         note: typeof body.note === "string" ? body.note : null,
         couponCode: typeof body.couponCode === "string" ? body.couponCode : null,
         line_items: lines, items: lines,
-        subtotal_price: subtotal, total_discounts: 0, total_shipping_price: shippingFee,
+        subtotal_price: subtotal, total_discounts: totalDiscounts, total_shipping_price: shippingFee,
         total_price: totalPrice,
-        financial_status: "pending",
+        financial_status: hasDigital ? "paid" : "pending",
+        fulfillment_status: hasDigital ? "fulfilled" : "unfulfilled",
         shipping_address: fulfillmentMethod === "delivery" ? {
           name: customerName, phone: customerPhone,
           address1: String(body.customerAddress ?? ""), address2: String(body.shippingAddress2 ?? ""),
@@ -1327,7 +1735,7 @@ export async function handleMockApi(
           zip: String(body.shippingZipCode ?? ""), country: String(body.shippingCountry ?? "Vietnam"),
         } : null,
         created_at: new Date().toISOString(),
-        customer_url: `/order-confirmation/${orderCode}`,
+        customer_url: `/account/orders/${orderCode}`,
       };
       mockOrders.set(orderCode, order);
       sendJson(res, 200, { ok: true, orderId: orderCode, orderCode, redirectUrl: `/order-confirmation/${orderCode}` });

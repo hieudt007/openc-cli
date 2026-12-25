@@ -5,13 +5,13 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (19): downloadableItems, order.financial_status, order.line_items, order.name, order.order_number, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, paymentInstructionHtml, pickupStore, routes.account_url, routes.all_products_collection_url, upsellProducts
+  Liquid variables (21): downloadableItems, order.financial_status, order.id, order.line_items, order.name, order.order_number, order.payment_method, order.shipping_address, order.shipping_address.address1, order.shipping_address.name, order.shipping_address.phone, order.shipping_address.province, order.subtotal_price, order.total_discounts, order.total_price, order.total_shipping_price, paymentInstructionHtml, pickupStore, routes.account_url, routes.all_products_collection_url, upsellProducts
   Local assigns in source (1): dl_href
   Content settings (3): heading[text], subheading[text], show_upsells[checkbox]
-  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-copy-text, data-layout-mode, data-order-downloads, data-order-payment-instructions, data-reveal, data-reveal-override
+  data-* hooks (15): data-button-hover-override, data-card-hover-override, data-copy-text, data-layout-mode, data-order-downloads, data-order-id, data-order-paid, data-order-payment-instructions, data-order-payment-poll, data-order-poll-status, data-payment-method, data-reveal, data-reveal-override, data-timeout-msg, data-waiting-msg
   Custom elements (0): -
   IDs to emit (0): -
-  API endpoints (0): -
+  API endpoints (1): GET /api/orders/{id}/payment-status
   Locale keys (0): -
   Snippets rendered by source (1): product-card
 {% endcomment %}
@@ -28,18 +28,46 @@
     {%- endif -%}
   </header>
   {%- if paymentInstructionHtml != blank -%}
-    <section class="a-oc__box" data-order-payment-instructions><h2>{{ 'Payment instructions' | t }}</h2>{{ paymentInstructionHtml }}</section>
+    <section class="a-oc__box" data-order-payment-instructions data-order-payment-poll data-order-id="{{ order.id | escape }}" data-payment-method="{{ order.payment_method | escape }}" data-order-paid="{% if order.financial_status == 'paid' %}true{% else %}false{% endif %}">
+      <h2>{{ 'Payment instructions' | t }}</h2>
+      {{ paymentInstructionHtml }}
+      <p class="a-oc__poll" data-order-poll-status data-waiting-msg="{{ 'Waiting for payment confirmation...' | t }}" data-timeout-msg="{{ 'Payment verification expired after 10 minutes. Refresh this page after transferring to check status.' | t }}" role="status" aria-live="polite" hidden></p>
+    </section>
   {%- endif -%}
   {%- if downloadableItems.size > 0 -%}
     <section class="a-oc__box" data-order-downloads>
       <h2>{{ 'Downloads' | t }}</h2>
       <ul>
         {%- for item in downloadableItems -%}
-          {%- assign dl_href = item.url | default: item.downloadUrl | default: item.href -%}
-          <li><span>{{ item.title | default: item.name | escape }}</span>{% if dl_href != blank %}<a class="a-btn a-btn--sm" href="{{ dl_href | escape }}">{{ 'Download' | t }}</a>{% endif %}</li>
+          {%- assign dl_href = item.downloadUrl | default: item.url | default: item.href -%}
+          {%- assign dl_key = item.licenseKey | default: item.value -%}
+          <li class="a-oc__dl-item">
+            <div class="a-oc__dl-meta">
+              <strong>{{ item.title | default: item.name | escape }}</strong>
+              {%- if dl_key != blank -%}
+                <div class="a-oc__dl-key">
+                  <code>{{ dl_key | escape }}</code>
+                  <button type="button" class="a-icon-btn" data-copy-text="{{ dl_key | escape }}" aria-label="{{ 'Copy license key' | t }}">{% render 'icon', name: 'copy' %}</button>
+                </div>
+              {%- endif -%}
+              {%- if item.max_downloads and item.max_downloads > 0 -%}
+                <small>{{ item.remaining_downloads | default: item.max_downloads }}/{{ item.max_downloads }} {{ 'downloads left' | t }}</small>
+              {%- endif -%}
+            </div>
+            {%- if dl_href != blank -%}<a class="a-btn a-btn--sm" href="{{ dl_href | escape }}" download>{{ 'Download' | t }}</a>{%- endif -%}
+          </li>
         {%- endfor -%}
       </ul>
     </section>
+  {%- elsif order and order.financial_status != 'paid' -%}
+    {%- assign has_digital_line = false -%}
+    {%- for li in order.line_items -%}{%- if li.requires_shipping == false -%}{%- assign has_digital_line = true -%}{%- endif -%}{%- endfor -%}
+    {%- if has_digital_line -%}
+      <section class="a-oc__box" data-order-downloads>
+        <h2>{{ 'Downloads' | t }}</h2>
+        <p>{{ 'Your download links and license keys will unlock once payment is confirmed.' | t }}</p>
+      </section>
+    {%- endif -%}
   {%- endif -%}
   {%- if order -%}
     <section class="a-oc__box">

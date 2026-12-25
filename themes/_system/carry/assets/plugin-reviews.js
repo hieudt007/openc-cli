@@ -20,19 +20,24 @@
 
       if (toggleBtn && formWrap) {
         const isModalToggle = toggleBtn.hasAttribute('data-modal-open') || Boolean(formWrap.closest('[data-overlay]'));
-        if (!isModalToggle) {
-          toggleBtn.addEventListener('click', () => {
-            const isHidden = formWrap.hasAttribute('hidden');
-            if (isHidden) {
-              formWrap.removeAttribute('hidden');
-              toggleBtn.setAttribute('aria-expanded', 'true');
-              nameEl?.focus?.();
-            } else {
-              formWrap.setAttribute('hidden', '');
-              toggleBtn.setAttribute('aria-expanded', 'false');
-            }
-          });
-        }
+        toggleBtn.addEventListener('click', () => {
+          if (isModalToggle) {
+            formWrap.hidden = false;
+            formWrap.removeAttribute('hidden');
+            return;
+          }
+          const isHidden = formWrap.hasAttribute('hidden');
+          if (isHidden) {
+            formWrap.hidden = false;
+            formWrap.removeAttribute('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            nameEl?.focus?.();
+          } else {
+            formWrap.hidden = true;
+            formWrap.setAttribute('hidden', '');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
       }
 
       if (!form || !productId) return;

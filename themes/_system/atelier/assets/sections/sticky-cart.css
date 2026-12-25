@@ -1,4 +1,4 @@
-.a-sticky{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-dropdown);visibility:hidden;transform:translateY(100%);background:var(--token-bg);border-top:var(--border-hairline) solid var(--token-border);transition:transform var(--motion-overlay) var(--ease-drawer),visibility 0s var(--ease-default) var(--motion-overlay)}
+.a-sticky{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-sticky);visibility:hidden;transform:translateY(100%);background:var(--token-bg);border-top:var(--border-hairline) solid var(--token-border);transition:transform var(--motion-overlay) var(--ease-drawer),visibility 0s var(--ease-default) var(--motion-overlay)}
 .a-sticky[data-visible="true"]{visibility:visible;transform:none;transition-delay:0s}
 body[data-sticky-cart-visible="true"]{padding-bottom:calc(var(--space-1) * 22)}
 .a-sticky__inner{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding-top:var(--space-3);padding-bottom:var(--space-3);padding-right:calc(var(--space-1) * 22)}
@@ -10,9 +10,9 @@ body[data-sticky-cart-visible="true"]{padding-bottom:calc(var(--space-1) * 22)}
 .a-sticky__actions{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-2);margin-left:auto}
 .a-sticky__actions .a-btn{white-space:nowrap}
 .a-sticky__actions .a-btn:disabled{border-color:var(--token-rule-strong);background:var(--token-rule-strong);color:var(--token-accent-fg)}
-.a-sticky .ui-select__trigger{height:calc(var(--space-1) * 11);min-width:calc(var(--space-1) * 36);justify-content:space-between;padding:0 var(--space-3);border:var(--border-hairline) solid var(--token-rule-strong)}
-.a-sticky .ui-select__option:first-child:disabled{display:none}
-.a-sticky .ui-select__option:disabled{color:var(--token-text-secondary)}
+.a-sticky [data-ui-select-trigger]{height:calc(var(--space-1) * 11);min-width:calc(var(--space-1) * 36);justify-content:space-between;padding:0 var(--space-3);border:var(--border-hairline) solid var(--token-rule-strong)}
+.a-sticky [data-ui-select-option]:first-child:disabled{display:none}
+.a-sticky [data-ui-select-option]:disabled{color:var(--token-text-secondary)}
 /* Where the page has a size sheet (mobile, single option), the bar is just the add button: tapping it without a size opens the sheet. */
 @media(max-width:56.25rem){
  body:has(.a-pdp__sizetrigger) .a-sticky ui-select,body:has(.a-pdp__sizetrigger) .a-sticky [data-sticky-variant]{display:none}
@@ -27,6 +27,6 @@ body[data-sticky-cart-visible="true"]{padding-bottom:calc(var(--space-1) * 22)}
  .a-sticky__actions{width:100%}
  .a-sticky__actions ui-select{flex:1;min-width:0}
  .a-sticky__actions > .a-btn{flex:1}
- .a-sticky .ui-select__trigger{width:100%;min-width:0}
+ .a-sticky [data-ui-select-trigger]{width:100%;min-width:0}
  body[data-sticky-cart-visible="true"]{padding-bottom:calc(var(--space-1) * 18)}
 }

@@ -5,7 +5,7 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (58): block.id, block.shopify_attributes, block.type, current_variant, main_media, product.available, product.avgRating, product.brand, product.brand.title, product.brand.url, product.collections, product.collections.first, product.collections.first.title, product.collections.first.url, product.collections.size, product.compare_at_price, product.description, product.excerpt, product.featured_image, product.flashSaleEndTime, product.flashSaleItem.quantityLimit, product.flashSaleItem.soldQuantity, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.metafields.custom.cross_sell, product.metafields.custom.faq, product.metafields.custom.faq.value, product.metafields.custom.giftproduct, product.metafields.custom.giftproduct.value, product.metafields.custom.specs, product.metafields.custom.specs.value, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.options_with_values, product.price, product.reviews.size, product.selected_or_first_available_variant, product.sku, product.tags, product.tags.size, product.title, product.type, product.url, product.variants, product.variants.first, product.vendor, product_form_id, recommendations.products, request.path, routes.root_url, routes.search_url, section.blocks, section.blocks.size, section.id, zoom_mode
+  Liquid variables (57): block.id, block.shopify_attributes, block.type, current_variant, main_media, product.available, product.avgRating, product.brand, product.brand.title, product.brand.url, product.collections, product.collections.first, product.collections.first.title, product.collections.first.url, product.collections.size, product.compare_at_price, product.description, product.excerpt, product.featured_image, product.has_only_default_variant, product.id, product.images, product.images.size, product.metafields.custom.cross_sell, product.metafields.custom.faq, product.metafields.custom.faq.value, product.metafields.custom.giftproduct, product.metafields.custom.giftproduct.value, product.metafields.custom.specs, product.metafields.custom.specs.value, product.metafields.digital_downloads.file_config.value.enabled, product.metafields.gift_product, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.options_with_values, product.price, product.reviews.size, product.selected_or_first_available_variant, product.sku, product.tags, product.tags.size, product.title, product.type, product.url, product.variants, product.variants.first, product.vendor, product_form_id, recommendations.products, request.path, routes.root_url, routes.search_url, section.blocks, section.blocks.size, section.id, zoom_mode
   Local assigns in source (9): active_sku, gift_handle, gift_label, modal_id, opt_id, popup_heading, popup_label, spec_label, spec_value
   Content settings (2): enable_sticky_info[checkbox], image_zoom[select]
   Block vendor (1): show_label[checkbox]
@@ -30,7 +30,11 @@
   Block share (1): share_label[text]
   Block custom_liquid (1): custom_liquid[liquid]
   data-* hooks (38): data-add-text, data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-close-overlay, data-flash-countdown, data-gallery-images, data-instock-label, data-low-label, data-low-threshold, data-modal-open, data-option-group, data-overlay, data-overlay-panel, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-sku, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-reveal, data-reveal-override, data-share-trigger, data-soldout-label, data-soldout-text, data-src, data-stock-email, data-stock-notify-form, data-stock-state, data-stock-status, data-stock-submit, data-variant-id, data-wishlist-toggle, data-zoom-mode, data-zoom-src
-  Optional hooks (core skips what is absent): data-gallery-main, data-gallery-thumb, data-gallery-zoom-btn, data-share-title, data-share-url
+  Optional hooks (core skips what is absent): data-digital-badge, data-flash-badge, data-flash-countdown, data-flash-discount, data-flash-progress, data-flash-sale-slot, data-flash-stock, data-gallery-main, data-gallery-thumb, data-gallery-zoom-btn, data-gift-select, data-offer-compare, data-offer-price, data-offer-qty, data-offer-tier, data-offer-tiers, data-share-title, data-share-url
+  FPC-Safe Plugins:
+    - Flash Sale: NEVER render via Liquid (FPC caches HTML); emit empty hidden `[data-flash-sale-slot="{{ product.id }}"]` shell filled by GET /api/flash-sale/prices after load.
+    - Gift Product: render offer tiers from `product.metafields.gift_product` (`[data-offer-tiers]` / `[data-offer-tier]`) + `[data-gift-select]` radio `name="properties[_selected_gift]"` + fallback `custom.giftproduct.value`.
+    - Digital Downloads: static badge only (`product.metafields.digital_downloads.file_config.value.enabled`); never expose internal file paths.
   Custom elements (6): product-form, product-gallery, quantity-input, stock-notify, ui-modal, variant-picker
   IDs to emit (0): -
   API endpoints (1): /search
@@ -51,7 +55,7 @@
   Blocks (code EVERY type, even ones the reference page does not show): vendor, category, title, rating, price, sku, inventory, short_description, variant_picker, quantity_selector, buy_buttons, description, specs, faq, collapsible_tab, popup, text, tags, complementary, share, custom_liquid
   W3C/ARIA: popup dialogs ([data-overlay] > [data-overlay-panel]) use role="dialog" aria-modal="true" aria-labelledby/aria-label and unique scoped IDs; [data-wishlist-toggle] sets aria-pressed; active thumbnails use aria-current; [data-option-group] uses <fieldset>/<legend> or role="radiogroup"; stock/countdown use aria-live="polite".
 {% endcomment %}
-<div data-contract-section="main-product" data-add-text="" data-close-overlay="" data-flash-countdown="" data-instock-label="" data-low-label="" data-low-threshold="" data-modal-open="" data-option-group="" data-overlay="" data-overlay-panel="" data-pdp-compare="" data-pdp-price="" data-pdp-section="" data-pdp-sku="" data-pdp-stock="" data-product-root="" data-qty-step="" data-share-trigger="" data-soldout-label="" data-soldout-text="" data-src="" data-stock-email="" data-stock-notify-form="" data-stock-state="" data-stock-status="" data-stock-submit="" data-variant-id="" data-wishlist-toggle="" data-zoom-src="">
+<div data-contract-section="main-product" data-add-text="" data-close-overlay="" data-digital-badge="" data-flash-countdown="" data-flash-sale-slot="" data-gallery-images="" data-gift-select="" data-instock-label="" data-low-label="" data-low-threshold="" data-modal-open="" data-offer-tier="" data-offer-tiers="" data-option-group="" data-overlay="" data-overlay-panel="" data-pdp-compare="" data-pdp-price="" data-pdp-section="" data-pdp-sku="" data-pdp-stock="" data-product-root="" data-qty-step="" data-share-trigger="" data-soldout-label="" data-soldout-text="" data-src="" data-stock-email="" data-stock-notify-form="" data-stock-state="" data-stock-status="" data-stock-submit="" data-variant-id="" data-wishlist-toggle="" data-zoom-src="">
   <stock-notify data-product-id=""></stock-notify>
   <quantity-input></quantity-input>
   <product-form></product-form>
@@ -118,14 +122,13 @@
   {%- assign _contract_16 = product.description -%}
   {%- assign _contract_17 = product.excerpt -%}
   {%- assign _contract_18 = product.featured_image -%}
-  {%- assign _contract_19 = product.flashSaleEndTime -%}
-  {%- assign _contract_20 = product.flashSaleItem.quantityLimit -%}
-  {%- assign _contract_21 = product.flashSaleItem.soldQuantity -%}
+  {%- assign _contract_19 = product.metafields.gift_product -%}
+  {%- assign _contract_20 = product.metafields.digital_downloads.file_config.value.enabled -%}
   {%- assign _contract_22 = product.has_only_default_variant -%}
   {%- assign _contract_23 = product.id -%}
   {%- assign _contract_24 = product.images -%}
   {%- assign _contract_25 = product.images.size -%}
-  {%- assign _contract_26 = product.isFlashSale -%}
+  {%- assign _contract_26 = product.id -%}
   {%- assign _contract_27 = product.metafields.custom.cross_sell -%}
   {%- assign _contract_28 = product.metafields.custom.faq -%}
   {%- assign _contract_29 = product.metafields.custom.faq.value -%}

@@ -29,26 +29,26 @@
 .chat__form textarea.chat__input { flex: 1; min-width: 0; min-height: var(--control-sm); resize: none; padding: var(--space-2) var(--space-3); font-size: var(--font-size-md); }
 
 /* Nodes built by customer-chat.js */
-.customer-chat__msg { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
-.customer-chat__msg--user { align-items: flex-end; }
-.customer-chat__bubble { max-width: 88%; padding: var(--space-2) var(--space-4); border-radius: var(--radius-media); background: var(--color-surface); overflow-wrap: anywhere; }
-.customer-chat__msg--user .customer-chat__bubble { background: var(--color-accent); color: var(--color-accent-fg); }
-.customer-chat__images img { max-width: var(--size-180); border-radius: var(--radius-field); }
-.customer-chat__actions { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); }
-.customer-chat__action-btn { display: inline-flex; padding: var(--space-1); }
-.customer-chat__msg[data-feedback="like"] [data-chat-action="like"], .customer-chat__msg[data-feedback="dislike"] [data-chat-action="dislike"] { color: var(--color-accent); }
-.customer-chat__action-time { font-size: var(--font-size-xs); }
-.customer-chat__typing { display: inline-flex; gap: var(--space-1); }
-.customer-chat__typing span { width: var(--size-6); height: var(--size-6); border-radius: var(--radius-pill); background: currentColor; animation: chat-typing var(--duration-1s) infinite alternate; }
-.customer-chat__typing span:nth-child(2) { animation-delay: var(--duration-0-2s); }
-.customer-chat__typing span:nth-child(3) { animation-delay: var(--duration-0-4s); }
+[data-chat-msg] { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+[data-chat-msg="user"] { align-items: flex-end; }
+[data-chat-bubble] { max-width: 88%; padding: var(--space-2) var(--space-4); border-radius: var(--radius-media); background: var(--color-surface); overflow-wrap: anywhere; }
+[data-chat-msg="user"] [data-chat-bubble] { background: var(--color-accent); color: var(--color-accent-fg); }
+[data-chat-images] img { max-width: var(--size-180); border-radius: var(--radius-field); }
+[data-chat-actions] { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); }
+[data-chat-action] { display: inline-flex; padding: var(--space-1); }
+[data-chat-msg][data-feedback="like"] [data-chat-action="like"], [data-chat-msg][data-feedback="dislike"] [data-chat-action="dislike"] { color: var(--color-accent); }
+[data-chat-action-time] { font-size: var(--font-size-xs); }
+[data-chat-typing] { display: inline-flex; gap: var(--space-1); }
+[data-chat-typing] span { width: var(--size-6); height: var(--size-6); border-radius: var(--radius-pill); background: currentColor; animation: chat-typing var(--duration-1s) infinite alternate; }
+[data-chat-typing] span:nth-child(2) { animation-delay: var(--duration-0-2s); }
+[data-chat-typing] span:nth-child(3) { animation-delay: var(--duration-0-4s); }
 @keyframes chat-typing { to { opacity: var(--opacity-20); } }
 .chat .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.customer-chat__products-carousel { display: flex; gap: var(--gap-micro); overflow-x: auto; padding-block: var(--space-2); }
-.customer-chat__product-card { flex: 0 0 160px; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border-radius: var(--radius-field); background: var(--color-bg); color: var(--color-text); }
-.customer-chat__card-media img { width: 100%; aspect-ratio: var(--aspect-4-5); object-fit: contain; }
-.customer-chat__card-title { font-weight: var(--font-weight-medium); }
-.customer-chat__card-in-cart, .customer-chat__card-meta { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+[data-chat-products-list] { display: flex; gap: var(--gap-micro); overflow-x: auto; padding-block: var(--space-2); }
+[data-chat-card] { flex: 0 0 160px; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border-radius: var(--radius-field); background: var(--color-bg); color: var(--color-text); }
+[data-chat-card-media] img { width: 100%; aspect-ratio: var(--aspect-4-5); object-fit: contain; }
+[data-chat-card-title] { font-weight: var(--font-weight-medium); }
+[data-chat-in-cart-line], [data-chat-card-meta] { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
 .fab__dock { position: static; align-items: center; padding-block: var(--space-4); background: var(--color-accent); }
 .fab__dock .fab__button { box-shadow: none; background: transparent; color: var(--color-accent-fg); border: var(--stroke-1) solid color-mix(in srgb, currentColor 30%, transparent); }
 .chat__form textarea.chat__input { min-height: var(--control-md); line-height: 1.5; padding-block: calc((var(--control-md) - var(--field-line)) / 2 - 1px); }

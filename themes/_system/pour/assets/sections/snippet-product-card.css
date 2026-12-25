@@ -1,0 +1,23 @@
+.card { position: relative; min-width: 0; display: flex; flex-direction: column; }
+.card__media { display: block; aspect-ratio: var(--aspect-4-5); background: var(--token-tile); border-radius: var(--radius-sm); overflow: hidden; }
+.card__media img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.card__badges { position: absolute; top: var(--space-2); left: var(--space-2); right: var(--space-2); display: flex; flex-wrap: wrap; gap: calc(var(--space-1) * 1.5); pointer-events: none; }
+.card__body { padding-top: calc(var(--space-1) * 3.5); display: flex; flex-direction: column; gap: calc(var(--space-1) * 0.75); }
+.card__rating { min-height: var(--size-20); display: flex; align-items: center; gap: calc(var(--space-1) * 1.5); font-size: var(--font-size-base); }
+.card__title { font-size: var(--font-size-lg); overflow-wrap: anywhere; }
+.card__title:hover { text-decoration: underline; }
+.card__meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-2); font-size: var(--font-size-sm); }
+.card__price { display: flex; flex-wrap: wrap; gap: 0 calc(var(--space-1) * 1.5); }
+.card__quick { align-self: flex-start; margin-top: var(--space-2); }
+.swatches { display: flex; align-items: center; gap: var(--space-1); }
+.swatches__more { font-size: var(--font-size-xs); color: var(--token-text-secondary); }
+.swatch { width: var(--size-11); height: var(--size-11); border-radius: var(--radius-full); border: var(--border-hairline) solid var(--token-border); background: var(--token-tile); }
+.swatch:first-child { outline: var(--border-hairline) solid var(--token-text); outline-offset: 1px; }
+[data-swatch="black"] { background: var(--swatch-black); }
+[data-swatch="white"] { background: var(--swatch-white); }
+[data-swatch="stone"] { background: var(--swatch-stone); }
+[data-swatch="green"] { background: var(--swatch-green); }
+[data-swatch="red"] { background: var(--swatch-red); }
+[data-swatch="blue"] { background: var(--swatch-blue); }
+[data-swatch="yellow"] { background: var(--swatch-yellow); }
+[data-swatch="silver"], [data-swatch="grey"], [data-swatch="gray"] { background: var(--swatch-silver); }

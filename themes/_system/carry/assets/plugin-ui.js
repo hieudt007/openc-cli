@@ -457,12 +457,14 @@
       if (!e.target.closest('ui-select')) {
         document.querySelectorAll('ui-select[data-open="true"]').forEach((el) => el._closeUiSelect?.());
       }
-      if (!e.target.closest('[data-filter-popover]')) {
-        document.querySelectorAll('[data-filter-panel]').forEach((p) => {
-          p.hidden = true;
-          p.closest('[data-filter-popover]')?.querySelector('[data-filter-toggle]')?.setAttribute('aria-expanded', 'false');
-        });
-      }
+      document.querySelectorAll('[data-filter-panel]:not([hidden])').forEach((p) => {
+        const toggle = p.id
+          ? document.querySelector(`[data-filter-toggle][aria-controls="${p.id}"]`)
+          : p.closest('[data-filter-popover]')?.querySelector('[data-filter-toggle]');
+        if (p.contains(e.target) || toggle?.contains(e.target)) return;
+        p.hidden = true;
+        toggle?.setAttribute('aria-expanded', 'false');
+      });
     });
   }
 

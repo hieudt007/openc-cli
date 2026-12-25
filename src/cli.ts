@@ -152,7 +152,7 @@ function buildStubCustomer(): Record<string, unknown> {
     const order = o as Record<string, unknown>;
     return {
       ...order,
-      customer_url: `/order-confirmation/${String(order["orderId"] ?? order["order_code"] ?? "")}`,
+      customer_url: `/account/orders/${String(order["orderId"] ?? order["order_code"] ?? "")}`,
     };
   });
   const defaultAddress = {
@@ -527,7 +527,7 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
     // 'product-review' (the product-reviews section renders only when this
     // is present or the section's always_show is on). Add a key here only
     // together with its stub, so a gated section never renders broken.
-    active_plugins: ["product-review"],
+    active_plugins: ["product-review", "flash-sale", "gift-product", "digital-downloads"],
     // Shop setting "sign in to review": `OPENC_REVIEW_REQUIRE_LOGIN=1 openc serve ...` previews it.
     product_reviews: { require_login: process.env.OPENC_REVIEW_REQUIRE_LOGIN === "1" },
     routes: {
@@ -540,6 +540,7 @@ async function buildBaseContext(env: DevContext, pagePath: string): Promise<Cont
       search_url: "/search",
       account_url: "/account",
       account_login_url: "/account/login",
+      account_wishlist_url: "/account/wishlist",
     },
     collections: collectionsDrop,
     products: productList,
@@ -811,6 +812,25 @@ async function contextForTemplate(
       ctx["downloadableItems"] = [];
     }
     ctx["upsellProducts"] = asArray(base["products"]).slice(0, 4);
+  } else if (templateName === "customers/order") {
+    const code = String(extra["orderCode"] ?? "");
+    const foundOrder = code ? (getMockOrder(code) as Record<string, unknown> | undefined) ?? null : null;
+    if (foundOrder) {
+      ctx["order"] = foundOrder;
+      ctx["downloadableItems"] = Array.isArray(foundOrder["downloadableItems"]) ? foundOrder["downloadableItems"] : [];
+    } else {
+      ctx["order"] = listMockOrders()[0] ?? null;
+      const o = ctx["order"] as Record<string, unknown> | null;
+      ctx["downloadableItems"] = o && Array.isArray(o["downloadableItems"]) ? o["downloadableItems"] : [];
+    }
+  } else if (templateName === "customers/wishlist") {
+    const cartId = parseCookies(env.req)[CART_COOKIE];
+    const getter = env.carts["getCart"] ?? env.carts["get"];
+    const rawCart = cartId && typeof getter === "function" ? await safe(() => (getter as (id: string) => unknown).call(env.carts, cartId), null) : null;
+    const rawIds = asArray(asObject(rawCart)["wishlist"]).map(String);
+    const wishlistProducts = (await Promise.all(rawIds.map((slug) => safe(() => store.getProductBySlug(slug), null)))).filter((p): p is Record<string, unknown> => p != null);
+    ctx["products"] = wishlistProducts;
+    ctx["wishlist_ids"] = rawIds;
   }
   return ctx;
 }
@@ -1192,6 +1212,11 @@ async function handlePageRoute(
     templateName = "customers/account";
   } else if (segments[0] === "account" && segments.length === 2 && segments[1] === "login") {
     templateName = "customers/login";
+  } else if (segments[0] === "account" && segments.length === 2 && segments[1] === "wishlist") {
+    templateName = "customers/wishlist";
+  } else if (segments[0] === "account" && segments.length === 3 && segments[1] === "orders") {
+    templateName = "customers/order";
+    extra = { orderCode: segments[2] };
   } else if (segments[0] === "contact" && segments.length === 1) {
     templateName = "page.contact";
   } else if (segments[0] === "order-confirmation") {

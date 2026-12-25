@@ -32,23 +32,23 @@
   .floating-contact__chat[data-open] .floating-contact__window { opacity: 1; }
 }
 /* Message nodes are built by customer-chat.js. */
-.customer-chat__msg { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
-.customer-chat__msg--user { align-items: flex-end; }
-.customer-chat__bubble { max-width: 85%; padding: var(--space-2) var(--space-4); background: var(--color-surface); overflow-wrap: anywhere; }
-.customer-chat__msg--user .customer-chat__bubble { background: var(--color-inverse); color: var(--color-inverse-fg); }
-.customer-chat__images img { max-width: 11rem; }
-.customer-chat__actions { display: flex; align-items: center; gap: var(--space-2); color: var(--color-muted); }
-.customer-chat__actions svg { width: var(--icon-size-sm); height: var(--icon-size-sm); }
-.customer-chat__msg[data-feedback="like"] [data-chat-action="like"], .customer-chat__msg[data-feedback="dislike"] [data-chat-action="dislike"] { color: var(--color-accent); }
-.customer-chat__action-time { font-size: var(--font-size-2xs); }
-.customer-chat__typing { display: inline-flex; gap: var(--space-1); }
-.customer-chat__typing span { width: var(--space-1); height: var(--space-1); border-radius: var(--radius-circle); background: currentColor; animation: floating-contact-loading var(--duration-1000, 1s) infinite alternate; }
-.customer-chat__typing span:nth-child(2) { animation-delay: var(--duration-200, 0.2s); }
-.customer-chat__typing span:nth-child(3) { animation-delay: var(--duration-500, 0.4s); }
+[data-chat-msg] { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+[data-chat-msg="user"] { align-items: flex-end; }
+[data-chat-bubble] { max-width: 85%; padding: var(--space-2) var(--space-4); background: var(--color-surface); overflow-wrap: anywhere; }
+[data-chat-msg="user"] [data-chat-bubble] { background: var(--color-inverse); color: var(--color-inverse-fg); }
+[data-chat-images] img { max-width: 11rem; }
+[data-chat-actions] { display: flex; align-items: center; gap: var(--space-2); color: var(--color-muted); }
+[data-chat-actions] svg { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+[data-chat-msg][data-feedback="like"] [data-chat-action="like"], [data-chat-msg][data-feedback="dislike"] [data-chat-action="dislike"] { color: var(--color-accent); }
+[data-chat-action-time] { font-size: var(--font-size-2xs); }
+[data-chat-typing] { display: inline-flex; gap: var(--space-1); }
+[data-chat-typing] span { width: var(--space-1); height: var(--space-1); border-radius: var(--radius-circle); background: currentColor; animation: floating-contact-loading var(--duration-1000, 1s) infinite alternate; }
+[data-chat-typing] span:nth-child(2) { animation-delay: var(--duration-200, 0.2s); }
+[data-chat-typing] span:nth-child(3) { animation-delay: var(--duration-500, 0.4s); }
 @keyframes floating-contact-loading { to { opacity: var(--opacity-subtle, 0.2); } }
-.customer-chat__products-carousel { display: flex; gap: var(--gap-micro); overflow-x: auto; }
-.customer-chat__product-card { flex: none; width: 10rem; display: flex; flex-direction: column; gap: var(--space-1); }
-.customer-chat__card-media img { width: 100%; aspect-ratio: var(--ratio-card); object-fit: cover; }
-.customer-chat__card-title { font-weight: var(--font-weight-bold, 700); font-size: var(--font-size-sm); }
-.customer-chat__card-meta, .customer-chat__card-in-cart { font-size: var(--font-size-2xs); color: var(--color-muted); }
+[data-chat-products-list] { display: flex; gap: var(--gap-micro); overflow-x: auto; }
+[data-chat-card] { flex: none; width: 10rem; display: flex; flex-direction: column; gap: var(--space-1); }
+[data-chat-card-media] img { width: 100%; aspect-ratio: var(--ratio-card); object-fit: cover; }
+[data-chat-card-title] { font-weight: var(--font-weight-bold, 700); font-size: var(--font-size-sm); }
+[data-chat-card-meta], [data-chat-in-cart-line] { font-size: var(--font-size-2xs); color: var(--color-muted); }
 .floating-contact__chat .visually-hidden { position: absolute; width: 0.0625rem; height: 0.0625rem; overflow: hidden; clip-path: inset(50%); }

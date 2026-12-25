@@ -11,6 +11,7 @@
  *   GET  /api/cart
  *   POST /cart/checkout
  *   POST /api/cart/clear
+ *   GET  /api/orders/{id}/payment-status
  */
 (function () {
   function esc(str) {
@@ -60,6 +61,8 @@
       const addressSuggestions = wrap.querySelector('[data-address-suggestions]');
       const addressPinTpl = wrap.querySelector('[data-address-pin-tpl]');
       const paymentHost = wrap.querySelector('[data-payment-methods]');
+      const paymentDetailsEl = wrap.querySelector('[data-payment-details]');
+      if (paymentDetailsEl) paymentDetailsEl.hidden = true;
       const couponInput = wrap.querySelector('[data-checkout-coupon-input]');
       const couponApplyBtn = wrap.querySelector('[data-checkout-coupon-apply]');
       const couponStatus = wrap.querySelector('[data-checkout-coupon-status]');
@@ -97,7 +100,6 @@
         errEl.textContent = msg || '';
         errEl.setAttribute('role', 'alert');
         errEl.hidden = !msg;
-        errEl.classList.toggle('hidden', !msg);
         if (msg) {
           errEl.setAttribute('tabindex', '-1');
           errEl.focus({ preventScroll: true });
@@ -109,7 +111,6 @@
         if (discountRow && discountEl) {
           const hideDisc = !(discountAmount > 0);
           discountRow.hidden = hideDisc;
-          discountRow.classList.toggle('hidden', hideDisc);
           discountEl.textContent = `-${fmt(discountAmount)}`;
         }
         if (shippingEl) {
@@ -175,7 +176,6 @@
           discountAmount = 0;
           if (couponStatus) {
             couponStatus.hidden = true;
-            couponStatus.classList.add('hidden');
           }
           renderTotals();
           return;
@@ -195,7 +195,6 @@
               couponStatus.setAttribute('role', 'alert');
               couponStatus.setAttribute('data-state', 'error');
               couponStatus.hidden = false;
-              couponStatus.classList.remove('hidden');
             }
           } else {
             appliedCoupon = code;
@@ -205,7 +204,6 @@
               couponStatus.setAttribute('role', 'status');
               couponStatus.setAttribute('data-state', 'success');
               couponStatus.hidden = false;
-              couponStatus.classList.remove('hidden');
             }
           }
         } catch (err) {
@@ -216,7 +214,6 @@
             couponStatus.setAttribute('role', 'alert');
             couponStatus.setAttribute('data-state', 'error');
             couponStatus.hidden = false;
-            couponStatus.classList.remove('hidden');
           }
         } finally {
           if (couponApplyBtn) couponApplyBtn.removeAttribute('disabled');
@@ -268,12 +265,10 @@
           if (!addressClearBtn) return;
           const empty = addressInput.value.trim().length === 0;
           addressClearBtn.hidden = empty;
-          addressClearBtn.classList.toggle('hidden', empty);
         };
 
         const hideSuggestions = () => {
           addressSuggestions.hidden = true;
-          addressSuggestions.classList.add('hidden');
           addressSuggestions.innerHTML = '';
           addressInput.setAttribute('aria-expanded', 'false');
           addressInput.removeAttribute('aria-activedescendant');
@@ -379,7 +374,6 @@
           });
 
           addressSuggestions.hidden = false;
-          addressSuggestions.classList.remove('hidden');
           addressInput.setAttribute('aria-expanded', 'true');
         };
 
@@ -670,5 +664,107 @@
     });
   }
 
-  window.ThemeAutoMount?.register(initCheckout);
+  const POLL_INTERVAL_MS = 3000;
+  const POLL_TIMEOUT_MS = 10 * 60 * 1000;
+
+  function initOrderConfirmationPolling(root) {
+    root.querySelectorAll('[data-order-payment-poll]').forEach((box) => {
+      if (box._orderPollInit) return;
+      box._orderPollInit = true;
+
+      if (box.getAttribute('data-order-paid') === 'true') return;
+      const orderId = String(box.getAttribute('data-order-id') || '').trim();
+      const payMethod = String(box.getAttribute('data-payment-method') || '').trim().toLowerCase();
+      if (!orderId || payMethod !== 'sepay') return;
+
+      const statusEl = box.querySelector('[data-order-poll-status]');
+      const waitingMsg = statusEl?.getAttribute('data-waiting-msg') || '';
+      const timeoutMsg = statusEl?.getAttribute('data-timeout-msg') || '';
+      const startedAt = Date.now();
+      let timerId = null;
+      let stopped = false;
+
+      const setStatus = (msg, expired) => {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.hidden = !msg;
+        if (expired) {
+          box.setAttribute('data-expired', 'true');
+        }
+      };
+
+      if (waitingMsg) setStatus(waitingMsg, false);
+
+      const stop = () => {
+        stopped = true;
+        if (timerId !== null) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      };
+
+      const expire = () => {
+        stop();
+        if (timeoutMsg) setStatus(timeoutMsg, true);
+      };
+
+      const scheduleNext = () => {
+        if (stopped) return;
+        const elapsed = Date.now() - startedAt;
+        if (elapsed >= POLL_TIMEOUT_MS) {
+          expire();
+          return;
+        }
+        timerId = setTimeout(() => {
+          void pollOnce();
+        }, POLL_INTERVAL_MS);
+      };
+
+      const pollOnce = async () => {
+        if (stopped) return;
+        if (Date.now() - startedAt >= POLL_TIMEOUT_MS) {
+          expire();
+          return;
+        }
+        if (document.hidden) {
+          scheduleNext();
+          return;
+        }
+        try {
+          const data = await window.ThemeRequests.requestJson(
+            `/api/orders/${encodeURIComponent(orderId)}/payment-status`,
+          );
+          if (data?.paid === true) {
+            stop();
+            window.location.reload();
+            return;
+          }
+          if (data?.expired === true || Number(data?.remainingSecs) <= 0) {
+            expire();
+            return;
+          }
+        } catch {
+          // Transient network failures keep polling until the 10-minute expiry.
+        }
+        scheduleNext();
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (!stopped && !document.hidden) {
+          if (timerId !== null) {
+            clearTimeout(timerId);
+            timerId = null;
+          }
+          void pollOnce();
+        }
+      });
+
+      scheduleNext();
+    });
+  }
+
+  window.ThemeAutoMount?.register((root) => {
+    initCheckout(root);
+    initOrderConfirmationPolling(root);
+  });
 })();

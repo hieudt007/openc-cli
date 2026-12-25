@@ -8,7 +8,7 @@ body{margin:0;background:var(--color-canvas);color:var(--color-ink);
   line-height:var(--line-height-normal);-webkit-font-smoothing:antialiased;overflow-x:clip;
   display:flex;flex-direction:column;min-height:100dvh}
 #MainContent{flex:1 0 auto;width:100%}
-html.overflow-hidden{overflow:hidden}
+html[data-scroll-locked]{overflow:hidden}
 a{color:inherit;text-decoration:none}
 img,video{max-width:100%;display:block}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -95,18 +95,18 @@ select.field__input{appearance:none}
 .field__input--sm{min-height:var(--control-height-sm)}
 .field__input--lg{min-height:var(--control-height-lg);font-size:var(--font-size-lg)}
 /* Quantity stepper — one style for PDP, quick view, sticky, cart */
-quantity-input,.cart-qty{display:inline-flex;align-items:center;gap:var(--space-1);
+quantity-input,[data-cart-qty-wrap]{display:inline-flex;align-items:center;gap:var(--space-1);
   border:var(--border-hairline) solid var(--color-border);border-radius:var(--radius-pill);
   padding:var(--space-1);background:var(--color-surface-2)}
-quantity-input button,.cart-qty button{display:inline-flex;align-items:center;justify-content:center;
+quantity-input button,[data-cart-qty-wrap] button{display:inline-flex;align-items:center;justify-content:center;
   width:var(--control-height-sm);height:var(--control-height-sm);border-radius:var(--radius-full)}
-quantity-input button:hover,.cart-qty button:hover{background:var(--color-acid);color:var(--color-forest-deep)}
-quantity-input input,.cart-qty input,.cart-qty__val{width:var(--space-8);text-align:center;border:0;background:transparent;
+quantity-input button:hover,[data-cart-qty-wrap] button:hover{background:var(--color-acid);color:var(--color-forest-deep)}
+quantity-input input,[data-cart-qty-wrap] input,[data-cart-qty-val]{width:var(--space-8);text-align:center;border:0;background:transparent;
   font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
 quantity-input input::-webkit-outer-spin-button,quantity-input input::-webkit-inner-spin-button{-webkit-appearance:none}
-.cart-remove{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-sm);
+.cart-remove, [data-cart-remove], [data-cart-remove]{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-sm);
   text-decoration:underline;text-underline-offset:var(--space-1);color:var(--color-ink-soft)}
-.cart-remove:hover{color:var(--color-danger)}
+.cart-remove, [data-cart-remove], [data-cart-remove]:hover{color:var(--color-danger)}
 .choice-card{display:flex;align-items:center;gap:var(--gap-component);padding:var(--space-4) var(--space-5);
   border:var(--border-hairline) solid var(--color-border);border-radius:var(--radius-lg);cursor:pointer;background:var(--color-surface-2)}
 .choice-card:has(input:checked){border-color:var(--color-forest);background:var(--color-acid);color:var(--color-forest-deep)}
@@ -164,28 +164,28 @@ svg[class*="placeholder"] text{display:none}
 /* Core-generated controls */
 ui-select{position:relative;display:block}
 ui-select.ui-select--auto{display:inline-block}
-.ui-select__trigger{display:flex;align-items:center;justify-content:space-between;gap:var(--gap-micro);
+[data-ui-select-trigger]{display:flex;align-items:center;justify-content:space-between;gap:var(--gap-micro);
   width:100%;min-height:var(--control-height);padding:var(--space-3) var(--space-5);
   border:var(--border-hairline) solid var(--color-border);border-radius:var(--radius-pill);
   background:var(--color-surface-2);color:var(--color-ink);text-align:left}
-.ui-select__trigger--sm{min-height:var(--control-height-sm)}
-.ui-select__trigger:hover{border-color:var(--color-forest)}
-.ui-select__chevron{display:inline-flex;transition:transform var(--duration-fast) var(--ease-out)}
-ui-select[data-open="true"] .ui-select__chevron{transform:rotate(180deg)}
-.ui-select__popup{position:absolute;top:calc(100% + var(--space-2));left:0;right:0;z-index:var(--z-sticky);
+[data-ui-select-trigger]{min-height:var(--control-height-sm)}
+[data-ui-select-trigger]:hover{border-color:var(--color-forest)}
+[data-ui-select-chevron]{display:inline-flex;transition:transform var(--duration-fast) var(--ease-out)}
+ui-select[data-open="true"] [data-ui-select-chevron]{transform:rotate(180deg)}
+[data-ui-select-popup]{position:absolute;top:calc(100% + var(--space-2));left:0;right:0;z-index:var(--z-sticky);
   background:var(--color-surface-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);
   padding:var(--space-2);max-height:var(--space-32);overflow-y:auto}
-ui-select[data-align="end"] .ui-select__popup{left:auto;right:0;min-width:calc(var(--space-32) * 1.5)}
-ui-select[data-placement="top"] .ui-select__popup{top:auto;bottom:calc(100% + var(--space-2))}
-.ui-select__option{display:flex;align-items:center;justify-content:space-between;gap:var(--gap-micro);
+ui-select[data-align="end"] [data-ui-select-popup]{left:auto;right:0;min-width:calc(var(--space-32) * 1.5)}
+ui-select[data-placement="top"] [data-ui-select-popup]{top:auto;bottom:calc(100% + var(--space-2))}
+[data-ui-select-option]{display:flex;align-items:center;justify-content:space-between;gap:var(--gap-micro);
   width:100%;padding:var(--space-2) var(--space-4);border-radius:var(--radius-pill);text-align:left}
-.ui-select__option:hover,.ui-select__option[aria-selected="true"]{background:var(--color-acid);color:var(--color-forest-deep)}
+[data-ui-select-option]:hover,[data-ui-select-option][aria-selected="true"]{background:var(--color-acid);color:var(--color-forest-deep)}
 .filter-popover{position:relative}
 [data-filter-panel]{position:absolute;top:calc(100% + var(--space-2));left:0;z-index:var(--z-sticky);
   background:var(--color-surface-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:var(--space-5)}
-#ThemeToastHost{position:fixed;left:calc(100vw - var(--space-5));top:calc(100dvh - var(--space-5));transform:translate(-100%,-100%);z-index:var(--z-toast);
+[data-toast-host]{position:fixed;left:calc(100vw - var(--space-5));top:calc(100dvh - var(--space-5));transform:translate(-100%,-100%);z-index:var(--z-toast);
   display:flex;flex-direction:column;gap:var(--space-2);max-width:calc(var(--space-32) * 2);pointer-events:none}
-#ThemeToastHost>div{pointer-events:auto;background:var(--color-forest);color:var(--color-acid);
+[data-toast-host]>div{pointer-events:auto;background:var(--color-forest);color:var(--color-acid);
   padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);box-shadow:var(--shadow-md);
   font-size:var(--font-size-sm);font-weight:var(--font-weight-medium)}
 

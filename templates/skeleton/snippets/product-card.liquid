@@ -5,10 +5,11 @@
   Design tokens: global config/settings_schema.json only. No per-section
   color/motion/layout schema; effects live in code per reference.
   JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
-  Liquid variables (18): first_variant, product.available, product.avgRating, product.compare_at_price, product.featured_image, product.images, product.isFlashSale, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviewCount, product.selected_or_first_available_variant, product.title, product.url, product.variants.first, product.vendor, show_quick_add, show_quick_view
+  Liquid variables (17): first_variant, product.available, product.avgRating, product.compare_at_price, product.featured_image, product.id, product.images, product.metafields.digital_downloads.file_config.value.enabled, product.metafields.reviews.rating.value, product.metafields.reviews.rating_count, product.price, product.reviewCount, product.selected_or_first_available_variant, product.title, product.url, product.variants.first, product.vendor, show_quick_add, show_quick_view
   Local assigns in source (2): card_rating, card_rev_count
   Content settings (0): -
-  Optional hooks (core skips what is absent): data-card-quick, data-quick-add, data-quick-view-trigger, data-quick-view-url
+  Optional hooks (core skips what is absent): data-card-compare, data-card-price, data-card-quick, data-digital-badge, data-flash-badge, data-flash-countdown, data-flash-discount, data-flash-progress, data-flash-sale-slot, data-flash-stock, data-quick-add, data-quick-view-trigger, data-quick-view-url
+  FPC note: NEVER render Flash Sale price/timer/badge via Liquid (pages are cached in FPC). Wrap optional flash elements inside an initially hidden `[data-flash-sale-slot="{{ product.id }}"]`; plugin-commerce.js batch-hydrates them via `GET /api/flash-sale/prices?ids=...`.
   Reference-first UX: card shows only what reference card shows (quick view/add, rating, vendor, secondary image, badges).
   W3C/ARIA: never nest <button>/<a> inside an outer <a>; provide alt on primary image (alt="" on decorative secondary image); <button type="button" aria-label="..."> on quick actions.
 {% endcomment %}
@@ -19,7 +20,8 @@
   {%- assign _contract_3 = product.compare_at_price -%}
   {%- assign _contract_4 = product.featured_image -%}
   {%- assign _contract_5 = product.images -%}
-  {%- assign _contract_6 = product.isFlashSale -%}
+  {%- assign _contract_6 = product.id -%}
+  {%- assign _contract_18 = product.metafields.digital_downloads.file_config.value.enabled -%}
   {%- assign _contract_7 = product.metafields.reviews.rating.value -%}
   {%- assign _contract_8 = product.metafields.reviews.rating_count -%}
   {%- assign _contract_9 = product.price -%}
