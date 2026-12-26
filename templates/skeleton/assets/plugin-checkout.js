@@ -632,15 +632,26 @@
           payload.storeId = String(fd.get('storeId') || '').trim();
         }
 
+        const STANDARD_FORM_KEYS = new Set([
+          'items', 'customerName', 'customerPhone', 'customerEmail', 'fulfillmentMethod',
+          'paymentMethod', 'note', 'couponCode', 'turnstileToken', 'turnstile_token',
+          'cf-turnstile-response', 'customerProvince', 'customerAddress',
+          'shippingAddress1', 'shippingAddress2', 'shippingCity', 'shippingState',
+          'shippingZipCode', 'shippingCountry', 'storeId',
+        ]);
         const customFields = {};
         for (const [key, rawVal] of fd.entries()) {
-          const match = /^customFields\[([^\]]+)\]$/.exec(key);
-          if (!match) continue;
           const fieldEl = form.elements.namedItem(key);
           const el = fieldEl && 'closest' in fieldEl ? fieldEl : fieldEl?.[0];
           if (el && typeof el.closest === 'function' && el.closest('[hidden]')) continue;
           const val = String(rawVal || '').trim();
-          if (val) customFields[match[1]] = val;
+          if (!val) continue;
+          const legacyMatch = /^customFields\[([^\]]+)\]$/.exec(key);
+          if (legacyMatch) {
+            customFields[legacyMatch[1]] = val;
+          } else if (!STANDARD_FORM_KEYS.has(key) && !(key in payload)) {
+            payload[key] = val;
+          }
         }
         if (Object.keys(customFields).length > 0) {
           payload.customFields = customFields;
