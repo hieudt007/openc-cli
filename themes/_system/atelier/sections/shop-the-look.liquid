@@ -176,7 +176,7 @@
       {%- if look_sub != blank -%}<p class="a-look__sub">{{ look_sub | escape }}</p>{%- endif -%}
     </div>
 
-    <div class="a-look__grid">
+    <div class="a-look__list">
       {%- assign list_idx = 0 -%}
       {%- if combo != nil and combo.hotspots != blank and combo.hotspots.size > 0 -%}
         {%- for spot in combo.hotspots -%}
@@ -184,35 +184,31 @@
           {%- if prod != blank -%}
             {%- assign list_idx = list_idx | plus: 1 -%}
             {%- assign first_var = prod.selected_or_first_available_variant -%}
-            <article class="a-card a-look__card" data-look-item="{{ list_idx }}">
-              <div class="a-card__media">
-                <a href="{{ prod.url }}" aria-label="{{ prod.title | escape }}">
-                  {%- if prod.featured_image != blank -%}<img src="{{ prod.featured_image | image_url: width: 480 }}" alt="{{ prod.title | escape }}" loading="lazy">{%- endif -%}
-                </a>
+            <article class="a-look__row" data-look-item="{{ list_idx }}">
+              <label class="a-look__pick" aria-label="Select {{ prod.title | escape }}">
+                <input
+                  class="a-sr"
+                  type="checkbox"
+                  data-look-check="{{ list_idx }}"
+                  data-variant-id="{{ first_var.id | default: prod.id }}"
+                  data-price="{{ first_var.price | default: prod.price }}"
+                  {% if prod.available %}checked{% else %}disabled{% endif %}
+                >
+                <span class="a-look__box" aria-hidden="true">{% render 'icon', name: 'check' %}</span>
+              </label>
+              <a class="a-look__thumb" href="{{ prod.url }}" tabindex="-1" aria-label="{{ prod.title | escape }}">
+                {%- if prod.featured_image != blank -%}<img src="{{ prod.featured_image | image_url: width: 200 }}" alt="" loading="lazy">{%- endif -%}
+              </a>
+              <div class="a-look__info">
+                <a class="a-look__name" href="{{ prod.url }}">{{ prod.title | escape }}</a>
+                {%- if spot.label != blank and spot.label != prod.title -%}
+                  <small class="a-look__cap">{{ spot.label | escape }}</small>
+                {%- elsif prod.vendor != blank -%}
+                  <small class="a-look__cap">{{ prod.vendor | escape }}</small>
+                {%- endif -%}
+                <p class="a-look__price"><span data-price>{{ first_var.price | default: prod.price | money }}</span></p>
               </div>
-              <div class="a-card__info">
-                <div class="a-card__name">
-                  {%- if prod.vendor != blank -%}<strong>{{ prod.vendor | escape }}</strong>{%- endif -%}
-                  <a href="{{ prod.url }}">{{ prod.title | escape }}</a>
-                  {%- if spot.label != blank and spot.label != prod.title -%}<small class="a-look__cap">{{ spot.label | escape }}</small>{%- endif -%}
-                </div>
-                <p class="a-card__price"><span data-price>{{ first_var.price | default: prod.price | money }}</span></p>
-                <label class="a-look__pick">
-                  <input
-                    class="a-sr"
-                    type="checkbox"
-                    data-look-check="{{ list_idx }}"
-                    data-variant-id="{{ first_var.id | default: prod.id }}"
-                    data-price="{{ first_var.price | default: prod.price }}"
-                    {% if prod.available %}checked{% else %}disabled{% endif %}
-                  >
-                  <span class="a-look__state">
-                    <span class="a-look__pip" aria-hidden="true"></span>
-                    <span class="a-look__label-on">{{ 'Selected' | t }}</span>
-                    <span class="a-look__label-off">{{ 'Select' | t }}</span>
-                  </span>
-                </label>
-              </div>
+              <a class="a-look__go" href="{{ prod.url }}" aria-label="{{ prod.title | escape }}">{% render 'icon', name: 'chevron-right' %}</a>
             </article>
           {%- endif -%}
         {%- endfor -%}
@@ -223,35 +219,31 @@
             {%- if prod != blank -%}
               {%- assign list_idx = list_idx | plus: 1 -%}
               {%- assign first_var = prod.selected_or_first_available_variant -%}
-              <article class="a-card a-look__card" data-look-item="{{ list_idx }}" {{ block.shopify_attributes }}>
-                <div class="a-card__media">
-                  <a href="{{ prod.url }}" aria-label="{{ prod.title | escape }}">
-                    {%- if prod.featured_image != blank -%}<img src="{{ prod.featured_image | image_url: width: 480 }}" alt="{{ prod.title | escape }}" loading="lazy">{%- endif -%}
-                  </a>
+              <article class="a-look__row" data-look-item="{{ list_idx }}" {{ block.shopify_attributes }}>
+                <label class="a-look__pick" aria-label="Select {{ prod.title | escape }}">
+                  <input
+                    class="a-sr"
+                    type="checkbox"
+                    data-look-check="{{ list_idx }}"
+                    data-variant-id="{{ first_var.id | default: prod.id }}"
+                    data-price="{{ first_var.price | default: prod.price }}"
+                    {% if prod.available %}checked{% else %}disabled{% endif %}
+                  >
+                  <span class="a-look__box" aria-hidden="true">{% render 'icon', name: 'check' %}</span>
+                </label>
+                <a class="a-look__thumb" href="{{ prod.url }}" tabindex="-1" aria-label="{{ prod.title | escape }}">
+                  {%- if prod.featured_image != blank -%}<img src="{{ prod.featured_image | image_url: width: 200 }}" alt="" loading="lazy">{%- endif -%}
+                </a>
+                <div class="a-look__info">
+                  <a class="a-look__name" href="{{ prod.url }}">{{ prod.title | escape }}</a>
+                  {%- if block.settings.label != blank -%}
+                    <small class="a-look__cap">{{ block.settings.label | escape }}</small>
+                  {%- elsif prod.vendor != blank -%}
+                    <small class="a-look__cap">{{ prod.vendor | escape }}</small>
+                  {%- endif -%}
+                  <p class="a-look__price"><span data-price>{{ first_var.price | default: prod.price | money }}</span></p>
                 </div>
-                <div class="a-card__info">
-                  <div class="a-card__name">
-                    {%- if prod.vendor != blank -%}<strong>{{ prod.vendor | escape }}</strong>{%- endif -%}
-                    <a href="{{ prod.url }}">{{ prod.title | escape }}</a>
-                    {%- if block.settings.label != blank -%}<small class="a-look__cap">{{ block.settings.label | escape }}</small>{%- endif -%}
-                  </div>
-                  <p class="a-card__price"><span data-price>{{ first_var.price | default: prod.price | money }}</span></p>
-                  <label class="a-look__pick">
-                    <input
-                      class="a-sr"
-                      type="checkbox"
-                      data-look-check="{{ list_idx }}"
-                      data-variant-id="{{ first_var.id | default: prod.id }}"
-                      data-price="{{ first_var.price | default: prod.price }}"
-                      {% if prod.available %}checked{% else %}disabled{% endif %}
-                    >
-                    <span class="a-look__state">
-                      <span class="a-look__pip" aria-hidden="true"></span>
-                      <span class="a-look__label-on">{{ 'Selected' | t }}</span>
-                      <span class="a-look__label-off">{{ 'Select' | t }}</span>
-                    </span>
-                  </label>
-                </div>
+                <a class="a-look__go" href="{{ prod.url }}" aria-label="{{ prod.title | escape }}">{% render 'icon', name: 'chevron-right' %}</a>
               </article>
             {%- endif -%}
           {%- endif -%}
@@ -260,34 +252,27 @@
         {%- for prod in look_col.products limit: 4 -%}
           {%- assign list_idx = list_idx | plus: 1 -%}
           {%- assign first_var = prod.selected_or_first_available_variant -%}
-          <article class="a-card a-look__card" data-look-item="{{ list_idx }}">
-            <div class="a-card__media">
-              <a href="{{ prod.url }}" aria-label="{{ prod.title | escape }}">
-                {%- if prod.featured_image != blank -%}<img src="{{ prod.featured_image | image_url: width: 480 }}" alt="{{ prod.title | escape }}" loading="lazy">{%- endif -%}
-              </a>
+          <article class="a-look__row" data-look-item="{{ list_idx }}">
+            <label class="a-look__pick" aria-label="Select {{ prod.title | escape }}">
+              <input
+                class="a-sr"
+                type="checkbox"
+                data-look-check="{{ list_idx }}"
+                data-variant-id="{{ first_var.id | default: prod.id }}"
+                data-price="{{ first_var.price | default: prod.price }}"
+                {% if prod.available %}checked{% else %}disabled{% endif %}
+              >
+              <span class="a-look__box" aria-hidden="true">{% render 'icon', name: 'check' %}</span>
+            </label>
+            <a class="a-look__thumb" href="{{ prod.url }}" tabindex="-1" aria-label="{{ prod.title | escape }}">
+              {%- if prod.featured_image != blank -%}<img src="{{ prod.featured_image | image_url: width: 200 }}" alt="" loading="lazy">{%- endif -%}
+            </a>
+            <div class="a-look__info">
+              <a class="a-look__name" href="{{ prod.url }}">{{ prod.title | escape }}</a>
+              {%- if prod.vendor != blank -%}<small class="a-look__cap">{{ prod.vendor | escape }}</small>{%- endif -%}
+              <p class="a-look__price"><span data-price>{{ first_var.price | default: prod.price | money }}</span></p>
             </div>
-            <div class="a-card__info">
-              <div class="a-card__name">
-                {%- if prod.vendor != blank -%}<strong>{{ prod.vendor | escape }}</strong>{%- endif -%}
-                <a href="{{ prod.url }}">{{ prod.title | escape }}</a>
-              </div>
-              <p class="a-card__price"><span data-price>{{ first_var.price | default: prod.price | money }}</span></p>
-              <label class="a-look__pick">
-                <input
-                  class="a-sr"
-                  type="checkbox"
-                  data-look-check="{{ list_idx }}"
-                  data-variant-id="{{ first_var.id | default: prod.id }}"
-                  data-price="{{ first_var.price | default: prod.price }}"
-                  {% if prod.available %}checked{% else %}disabled{% endif %}
-                >
-                <span class="a-look__state">
-                  <span class="a-look__pip" aria-hidden="true"></span>
-                  <span class="a-look__label-on">{{ 'Selected' | t }}</span>
-                  <span class="a-look__label-off">{{ 'Select' | t }}</span>
-                </span>
-              </label>
-            </div>
+            <a class="a-look__go" href="{{ prod.url }}" aria-label="{{ prod.title | escape }}">{% render 'icon', name: 'chevron-right' %}</a>
           </article>
         {%- endfor -%}
       {%- endif -%}
