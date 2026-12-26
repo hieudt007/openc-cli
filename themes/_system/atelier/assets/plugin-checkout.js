@@ -647,6 +647,15 @@
           const val = String(rawVal || '').trim();
           if (val) payload[key] = val;
         }
+        try {
+          const tracked = localStorage.getItem('openc_tracking');
+          if (tracked) {
+            const parsedTrack = JSON.parse(tracked);
+            if (parsedTrack && typeof parsedTrack === 'object') {
+              payload.trackingData = parsedTrack;
+            }
+          }
+        } catch {}
 
         if (submitBtn) {
           submitBtn.setAttribute('disabled', 'disabled');
@@ -660,6 +669,10 @@
             body: JSON.stringify(payload),
           });
           await window.ThemeRequests.requestJson('/api/cart/clear', { method: 'POST' }).catch(() => {});
+          try {
+            localStorage.removeItem('openc_tracking');
+            document.cookie = 'openc_tracking=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax';
+          } catch {}
           if (data.redirectUrl) {
             window.location.href = data.redirectUrl;
           } else if (data.orderId) {
