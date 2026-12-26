@@ -59,11 +59,11 @@
 /* three actions must fit their half, or the logo drifts off centre */
 @media(max-width:56.25rem){.a-header__top{gap:var(--space-2)}.a-header__actions{gap:0}.a-header__actions .a-icon-btn,.a-header__chatslot .a-fab__btn{width:2.5rem}}
 .a-header .a-count{color:var(--token-text)}
-.a-header__account[hidden],.a-header__account [hidden],.a-wish-badge[hidden]{display:none}
+.a-header .a-count--wish{transform:translate(-50%,calc(-50% - var(--border-hairline)))}
+.a-header__account[hidden],.a-header__account [hidden],.a-header .a-count[hidden]{display:none}
 .a-header__account-icon{display:inline-flex;align-items:center;justify-content:center}
 .a-header__account[data-customer-state="signed-in"]{width:auto;padding:0 var(--space-1);gap:var(--space-1);text-decoration:none}
 .a-header__account-name{font-size:var(--font-size-sm);font-weight:var(--font-weight-normal);max-width:calc(var(--space-16) * 2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .a-header__account[data-customer-state="loading"]{background:var(--token-surface)}
 .a-header__spinner{width:var(--space-4);height:var(--space-4);border:var(--border-hairline) solid var(--token-rule-strong);border-top-color:var(--token-text);border-radius:50%;animation:a-header-spin var(--motion-panel) linear infinite}
 @keyframes a-header-spin{to{transform:rotate(360deg)}}
-.a-wish-badge{position:absolute;right:0;bottom:0;min-width:var(--space-4);height:var(--space-4);padding:0 var(--space-1);border-radius:50%;background:var(--token-accent);color:var(--token-accent-fg);font-size:var(--font-size-3xs);font-weight:var(--font-weight-bold);line-height:var(--space-4);text-align:center}
