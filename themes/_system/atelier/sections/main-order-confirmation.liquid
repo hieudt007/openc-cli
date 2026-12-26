@@ -87,7 +87,7 @@
       <p class="a-oc__row a-oc__total"><span>{{ 'Total' | t }}</span><span>{{ order.total_price | money }}</span></p>
     </section>
     {%- if pickupStore -%}
-      <section class="a-oc__box"><h2>{{ 'Pickup store' | t }}</h2><p>{{ pickupStore.name | escape }}<br>{{ pickupStore.address | escape }}</p></section>
+      <section class="a-oc__box"><h2>{{ 'Pickup store' | t }}</h2><p>{{ pickupStore.name | escape }}<br>{{ pickupStore.address | escape }}{%- if order.metafields.custom.pickup_time != blank -%}<br>{{ 'Pickup time' | t }}: {{ order.metafields.custom.pickup_time | replace: 'T', ' ' | escape }}{%- endif -%}</p></section>
     {%- elsif order.shipping_address -%}
       <section class="a-oc__box"><h2>{{ 'Delivery address' | t }}</h2><p>{{ order.shipping_address.name | escape }}<br>{{ order.shipping_address.phone | escape }}<br>{{ order.shipping_address.address1 | escape }}{% if order.shipping_address.province != blank %}, {{ order.shipping_address.province | escape }}{% endif %}</p></section>
     {%- endif -%}

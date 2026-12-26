@@ -632,6 +632,20 @@
           payload.storeId = String(fd.get('storeId') || '').trim();
         }
 
+        const customFields = {};
+        for (const [key, rawVal] of fd.entries()) {
+          const match = /^customFields\[([^\]]+)\]$/.exec(key);
+          if (!match) continue;
+          const fieldEl = form.elements.namedItem(key);
+          const el = fieldEl && 'closest' in fieldEl ? fieldEl : fieldEl?.[0];
+          if (el && typeof el.closest === 'function' && el.closest('[hidden]')) continue;
+          const val = String(rawVal || '').trim();
+          if (val) customFields[match[1]] = val;
+        }
+        if (Object.keys(customFields).length > 0) {
+          payload.customFields = customFields;
+        }
+
         if (submitBtn) {
           submitBtn.setAttribute('disabled', 'disabled');
           submitBtn.setAttribute('data-loading', 'true');
