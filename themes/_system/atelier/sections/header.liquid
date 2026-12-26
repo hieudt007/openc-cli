@@ -69,7 +69,7 @@
       {%- endif -%}
       <a class="a-icon-btn a-header__wish" href="{{ routes.account_wishlist_url | default: '/account/wishlist' }}" aria-label="{{ 'Wishlist' | t }}">
         {% render 'icon', name: 'heart' %}
-        <span class="a-count a-count--wish" data-wishlist-count{% unless wishlist_ids.size > 0 %} hidden{% endunless %}>{{ wishlist_ids.size | default: 0 }}</span>
+        <span class="a-count" data-wishlist-count{% unless wishlist_ids.size > 0 %} hidden{% endunless %}>{{ wishlist_ids.size | default: 0 }}</span>
       </a>
       {%- if section.settings.enable_cart -%}
         <span class="a-header__chatslot" data-chat-slot></span>

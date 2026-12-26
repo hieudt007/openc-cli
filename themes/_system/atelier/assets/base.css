@@ -18,8 +18,9 @@ body { font-size:var(--font-size-base); line-height: 1.5; }
 .a-btn--solid { background: var(--token-accent); color: var(--token-accent-fg); }
 .a-icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width:2rem; height:2rem; padding:0; border: 0; background: none; color: inherit; cursor: pointer; }
 .a-icon-btn svg, .a-search svg { width:1.25rem; height:1.25rem; flex: none; stroke-width: 1.25; }
-/* The count sits in the body of the bag icon, which is drawn a little below the middle. */
-.a-count { position: absolute; top:50%; left:50%; transform:translate(-50%, calc(-50% + var(--border-emphasis))); font-size:var(--font-size-3xs); line-height:1; }
+/* Corner badge tucked over the lower-right of header icons (heart & bag). */
+.a-count { position: absolute; top: 50%; left: 50%; transform: translate(calc(-1 * var(--border-emphasis)), calc(-1 * var(--border-emphasis))); display: inline-flex; align-items: center; justify-content: center; min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-1); border-radius: 9999px; background: var(--token-accent); color: var(--token-accent-fg); font-size: var(--font-size-3xs); font-weight: var(--font-weight-bold); line-height: 1; text-decoration: none; pointer-events: none; }
+.a-count[hidden] { display: none; }
 .a-sr { position: absolute; width:0.0625rem; height:0.0625rem; overflow: hidden; clip-path: inset(50%); }
 :focus-visible { outline:var(--border-emphasis) solid var(--token-link); outline-offset:var(--border-emphasis); }
 /* Content column caps at 1440px + gutters; backgrounds stay full bleed. */
@@ -102,9 +103,9 @@ ui-slider:hover .a-car__arrow,.a-car__arrow:focus-visible{opacity:1;pointer-even
 .a-ov{z-index:var(--z-drawer)}
 input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .a-blog p,.a-article p{text-wrap:pretty}
-.a-count{color:var(--token-text);text-decoration:none}
+.a-count{color:var(--token-accent-fg);text-decoration:none}
 p,li{text-wrap:pretty}
-a .a-count,a.a-count{color:var(--token-text)}
+a .a-count,a.a-count{color:var(--token-accent-fg)}
 /* Bottom sheet: size picker on the product page, long selects at checkout. */
 .a-sheet__body{position:absolute;left:0;right:0;bottom:0;max-height:85%;display:flex;flex-direction:column;padding:var(--space-2) var(--space-4) var(--space-4);background:var(--token-bg);transform:translateY(100%);transition:transform var(--motion-overlay) var(--ease-drawer)}
 .a-sheet[data-open="true"] .a-sheet__body{transform:none}
