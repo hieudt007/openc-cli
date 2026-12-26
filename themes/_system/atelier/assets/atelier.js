@@ -166,9 +166,106 @@
     });
   }
 
+  function initPickupProvinceFilter(root) {
+    (root || document).querySelectorAll('checkout-flow').forEach(function (flow) {
+      if (flow._pickupProvInit) return;
+      flow._pickupProvInit = true;
+
+      var provSelect = flow.querySelector('[data-checkout-pickup-province]');
+      var provField = flow.querySelector('[data-pickup-province-field]') || (provSelect && provSelect.closest('label, div'));
+      var storeSelect = flow.querySelector('[data-checkout-store]');
+      var countryInput = flow.querySelector('[name="shippingCountry"]');
+      if (!provSelect || !storeSelect) return;
+
+      var allStores = [];
+      var isRendering = false;
+
+      function normProv(str) {
+        return String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D')
+          .toLowerCase()
+          .replace(/^(tinh|thanh pho|tp\.?|province|city)\s+/g, '')
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function getStoreProvince(st) {
+        return String((st && (st.province || st.city)) || '').trim();
+      }
+
+      function renderStores() {
+        if (!allStores.length) return;
+        isRendering = true;
+        try {
+          var prevVal = storeSelect.value;
+          var needle = normProv(provSelect.value);
+          var filtered = needle
+            ? allStores.filter(function (st) { return normProv(getStoreProvince(st)) === needle; })
+            : allStores;
+          while (storeSelect.options.length > 1) storeSelect.remove(1);
+          var restored = false;
+          filtered.forEach(function (st) {
+            var label = st.address ? st.name + ' \u2014 ' + st.address : st.name;
+            storeSelect.appendChild(new Option(label, st.id));
+            if (prevVal && st.id === prevVal) restored = true;
+          });
+          storeSelect.value = restored ? prevVal : '';
+          storeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        } finally {
+          isRendering = false;
+        }
+      }
+
+      provSelect.addEventListener('change', renderStores);
+
+      if (typeof MutationObserver === 'function') {
+        var obs = new MutationObserver(function () {
+          if (!isRendering && allStores.length > 0) renderStores();
+        });
+        obs.observe(storeSelect, { childList: true });
+      }
+
+      var c = (countryInput && countryInput.value ? countryInput.value.trim() : '') || 'VN';
+      if (window.ThemeRequests && typeof window.ThemeRequests.requestJson === 'function') {
+        window.ThemeRequests.requestJson('/api/cart/fulfillment-methods?country=' + encodeURIComponent(c))
+          .then(function (fData) {
+            allStores = Array.isArray(fData && fData.stores) ? fData.stores : [];
+            var rawProvs = Array.isArray(fData && fData.storeProvinces) && fData.storeProvinces.length > 0
+              ? fData.storeProvinces
+              : allStores.map(getStoreProvince);
+            var uniqueProvs = [];
+            var seen = {};
+            rawProvs.forEach(function (raw) {
+              var label = String(raw || '').trim();
+              if (!label) return;
+              var key = normProv(label);
+              if (!key || seen[key]) return;
+              seen[key] = true;
+              uniqueProvs.push(label);
+            });
+            while (provSelect.options.length > 1) provSelect.remove(1);
+            uniqueProvs.forEach(function (p) { provSelect.appendChild(new Option(p, p)); });
+            provSelect.selectedIndex = 0;
+            if (provField) provField.hidden = uniqueProvs.length === 0;
+            if (allStores.length > 0) renderStores();
+          })
+          .catch(function () {});
+      }
+    });
+  }
+
+  function mountAll(root) {
+    initShopTheLook(root);
+    initPickupProvinceFilter(root);
+  }
+
   if (window.ThemeAutoMount && typeof window.ThemeAutoMount.register === 'function') {
-    window.ThemeAutoMount.register(initShopTheLook);
+    window.ThemeAutoMount.register(mountAll);
   } else {
-    document.addEventListener('DOMContentLoaded', function () { initShopTheLook(document); });
+    document.addEventListener('DOMContentLoaded', function () { mountAll(document); });
   }
 })();
