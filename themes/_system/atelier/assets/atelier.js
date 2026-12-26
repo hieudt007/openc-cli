@@ -265,9 +265,54 @@
     });
   }
 
+  function initWishlistQuickAdd(root) {
+    var scope = root || document;
+    scope.querySelectorAll('[data-wishlist-quick]').forEach(function (box) {
+      if (box.dataset.wishlistQuickBound) return;
+      box.dataset.wishlistQuickBound = 'true';
+      var select = box.querySelector('[data-wishlist-variant]');
+      var btn = box.querySelector('[data-wishlist-add]');
+      if (!btn) return;
+
+      function syncSelection() {
+        if (!select) return;
+        if (select.value) {
+          btn.setAttribute('data-quick-add', select.value);
+          box.setAttribute('data-selected', 'true');
+        } else {
+          btn.removeAttribute('data-quick-add');
+          box.removeAttribute('data-selected');
+        }
+      }
+
+      if (select) {
+        syncSelection();
+        select.addEventListener('change', syncSelection);
+      }
+
+      btn.addEventListener('click', function (e) {
+        if (btn.disabled || btn.hasAttribute('data-quick-add')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var msg = btn.getAttribute('data-wishlist-select-msg') || 'Select size';
+        if (window.ThemeToast && typeof window.ThemeToast.show === 'function') {
+          window.ThemeToast.show(msg, 'warning');
+        }
+        var trigger = box.querySelector('[data-ui-select-trigger]');
+        if (trigger) {
+          trigger.click();
+          trigger.focus();
+        } else if (select) {
+          select.focus();
+        }
+      });
+    });
+  }
+
   function mountAll(root) {
     initShopTheLook(root);
     initPickupProvinceFilter(root);
+    initWishlistQuickAdd(root);
   }
 
   if (window.ThemeAutoMount && typeof window.ThemeAutoMount.register === 'function') {

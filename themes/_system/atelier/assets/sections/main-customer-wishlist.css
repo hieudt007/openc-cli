@@ -5,6 +5,24 @@
 .a-wish__count{margin:var(--space-1) 0 0;color:var(--token-text-secondary);font-size:var(--font-size-sm)}
 .a-wish__count:has([data-wishlist-count][hidden]){display:none}
 .a-wish__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-8) var(--space-4)}
+.a-wish__item{position:relative;display:flex;flex-direction:column}
+.a-wish__item .a-card{display:flex;flex-direction:column;flex:1}
+.a-wish__item .a-card__media{background:var(--token-surface)}
+.a-wish__item .a-card__media img{mix-blend-mode:multiply}
+.a-wish__item .a-card__wish,.a-wish__item .a-card__sizes,.a-wish__item .a-card__add,.a-wish__item .a-card__quick{display:none}
+.a-wish__item .a-card:hover .a-card__names:has(.a-card__sizes) .a-card__name{visibility:visible}
+.a-wish__remove{position:absolute;top:var(--space-1);right:var(--space-1);z-index:var(--z-10)}
+.a-wish__actions{display:flex;flex-direction:column;gap:var(--space-2);margin-top:auto;padding-top:var(--space-3)}
+.a-wish__select ui-select{display:block;width:100%}
+.a-wish__select [data-ui-select-trigger]{display:flex;width:100%;height:calc(var(--space-1) * 11);align-items:center;justify-content:space-between;padding:0 var(--space-4);border:var(--border-hairline) solid var(--token-rule-strong);background:var(--token-bg);color:var(--token-text);font-size:var(--font-size-base);text-align:left}
+[data-wishlist-quick]:not([data-selected]) [data-ui-select-label]{color:var(--token-text-secondary)}
+.a-wish__select [data-ui-select-popup]{width:100%;max-height:calc(var(--space-1) * 60);overflow-y:auto;border-color:var(--token-rule-strong)}
+.a-wish__select [data-ui-select-option]:disabled{color:var(--token-text-secondary);cursor:not-allowed}
+.a-wish__select [data-ui-select-option]:first-child:disabled{display:none}
+.a-wish__add{width:100%}
+.a-wish__add:hover:not(:disabled){background:var(--token-accent);color:var(--token-accent-fg);opacity:1}
+.a-wish__add:disabled{border-color:var(--token-border);background:var(--token-surface);color:var(--token-text-secondary);cursor:not-allowed;opacity:1}
+.a-wish__add[data-loading="true"]{opacity:var(--opacity-hover);pointer-events:none}
 .a-wish__empty{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-4);margin:var(--space-8) 0;color:var(--token-text-secondary)}
 @media(max-width:56.25rem){
   .a-wish__head{align-items:center}

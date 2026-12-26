@@ -32,8 +32,32 @@
   </p>
   <div class="a-wish__grid" data-account-wishlist-items{% if products.size == 0 %} hidden{% endif %}>
     {%- for product in products -%}
+      {%- assign first_var = product.selected_or_first_available_variant | default: product.variants.first -%}
+      {%- assign is_available = product.available -%}
+      {%- if product.variants.size > 0 -%}
+        {%- assign is_available = false -%}
+        {%- for v in product.variants -%}{%- if v.available != false -%}{%- assign is_available = true -%}{%- endif -%}{%- endfor -%}
+      {%- elsif is_available != false -%}
+        {%- assign is_available = true -%}
+      {%- endif -%}
+      {%- assign needs_choice = false -%}
+      {%- if product.variants.size > 1 and is_available -%}{%- assign needs_choice = true -%}{%- endif -%}
       <div class="a-wish__item" data-wishlist-item="{{ product.id }}">
+        <button type="button" class="a-icon-btn a-wish__remove" data-wishlist-toggle data-product-id="{{ product.id }}" aria-label="{{ 'Remove' | t }}">{% render 'icon', name: 'close' %}</button>
         {% render 'product-card', product: product %}
+        <div class="a-wish__actions" data-wishlist-quick>
+          {%- if needs_choice -%}
+            <div class="a-wish__select">
+              <select aria-label="{{ 'Select size' | t }}" data-wishlist-variant>
+                <option value="" disabled selected>{{ 'Select size' | t }}</option>
+                {%- for v in product.variants -%}
+                  <option value="{{ v.id }}"{% if v.available == false %} disabled{% endif %}>{{ v.title | default: v.options.first | escape }}{% if v.available == false %} — {{ 'Sold out' | t }}{% endif %}</option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- endif -%}
+          <button type="button" class="a-btn a-wish__add" data-wishlist-add data-wishlist-select-msg="{{ 'Select size' | t }}"{% unless needs_choice %}{% if is_available %} data-quick-add="{{ first_var.id | default: product.id }}"{% endif %}{% endunless %}{% unless is_available %} disabled{% endunless %}>{% if is_available %}{{ 'Add to bag' | t }}{% else %}{{ 'Sold out' | t }}{% endif %}</button>
+        </div>
       </div>
     {%- endfor -%}
   </div>
