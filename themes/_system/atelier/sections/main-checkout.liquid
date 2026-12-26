@@ -39,9 +39,9 @@
       <div class="a-co__main">
         <section class="a-co__step">
           <h2>{{ 'Delivery address' | t }}</h2>
-          <div class="a-co__methods" data-fulfillment-options>
-            <label class="a-co__method"><input type="radio" name="fulfillmentMethod" value="delivery" checked><span>{{ 'Home delivery' | t }}</span></label>
-            {%- if section.settings.show_store_pickup -%}<label class="a-co__method"><input type="radio" name="fulfillmentMethod" value="pickup"><span>{{ 'Collect in store' | t }}</span></label>{%- endif -%}
+          <div class="a-co__methods" role="radiogroup" aria-label="{{ 'Delivery address' | t }}" data-fulfillment-options>
+            <label class="a-co__method" data-fulfillment-option="delivery"><input type="radio" class="a-sr" name="fulfillmentMethod" value="delivery" checked><span>{{ 'Home delivery' | t }}</span></label>
+            {%- if section.settings.show_store_pickup -%}<label class="a-co__method" data-fulfillment-option="pickup"><input type="radio" class="a-sr" name="fulfillmentMethod" value="pickup"><span>{{ 'Collect in store' | t }}</span></label>{%- endif -%}
           </div>
           <label class="a-co__field" for="CheckoutName"><span>{{ 'Full name' | t }}</span><input id="CheckoutName" type="text" name="customerName" value="{{ customer.name | escape }}" autocomplete="name" required></label>
           <div class="a-co__pair">

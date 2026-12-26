@@ -474,7 +474,12 @@
 
       // Prefer SSR Liquid drops when present; fetch API only as fallback for unhydrated fields.
       void (async () => {
-        const hasSsrFulfillment = Boolean(wrap.querySelector('[data-fulfillment-options] input[name="fulfillmentMethod"], form input[name="fulfillmentMethod"]'));
+        const fulfillHost = wrap.querySelector('[data-fulfillment-options]');
+        const hasSsrFulfillment = Boolean(fulfillHost?.hasAttribute('data-ssr-fulfillment'));
+        if (fulfillHost) {
+          const initialCount = fulfillHost.querySelectorAll('label:not([hidden]):not(.hidden), [data-fulfillment-option]:not([hidden])').length;
+          fulfillHost.setAttribute('data-fulfillment-count', String(initialCount));
+        }
         const hasSsrProvinces = Boolean(provinceSelect && provinceSelect.options.length > 1);
         const hasSsrPayment = Boolean(paymentHost?.querySelector('input[name="paymentMethod"]'));
         const [fulfillRes, payRes, couponRes, cartRes] = await Promise.allSettled([
@@ -499,19 +504,21 @@
 
         if (fulfillRes.status === 'fulfilled' && fulfillRes.value) {
           const fData = fulfillRes.value;
-          const allowedMethods = Array.isArray(fData.methods) ? fData.methods : ['delivery'];
-          const fulfillHost = wrap.querySelector('[data-fulfillment-options]');
+          const allowedMethods = Array.isArray(fData.methods) && fData.methods.length > 0 ? fData.methods : ['delivery'];
           const deliveryRadio = form.querySelector('input[name="fulfillmentMethod"][value="delivery"]');
           const pickupRadio = form.querySelector('input[name="fulfillmentMethod"][value="pickup"]');
           if (!hasSsrFulfillment) {
-            if (deliveryRadio && !allowedMethods.includes('delivery')) {
+            if (deliveryRadio) {
+              const delOk = allowedMethods.includes('delivery');
               const delOpt = deliveryRadio.closest('label, [data-fulfillment-option]');
-              if (delOpt) delOpt.hidden = true;
-              if (pickupRadio) pickupRadio.checked = true;
+              if (delOpt) delOpt.hidden = !delOk;
+              if (!delOk && pickupRadio && allowedMethods.includes('pickup')) pickupRadio.checked = true;
             }
-            if (pickupRadio && !allowedMethods.includes('pickup')) {
+            if (pickupRadio) {
+              const pickOk = allowedMethods.includes('pickup');
               const pickOpt = pickupRadio.closest('label, [data-fulfillment-option]');
-              if (pickOpt) pickOpt.hidden = true;
+              if (pickOpt) pickOpt.hidden = !pickOk;
+              if (!pickOk && deliveryRadio && allowedMethods.includes('delivery')) deliveryRadio.checked = true;
             }
           }
           if (fulfillHost) {
