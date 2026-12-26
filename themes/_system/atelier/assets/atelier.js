@@ -178,7 +178,7 @@
       if (!provSelect || !storeSelect) return;
 
       var allStores = [];
-      var isRendering = false;
+      var obs = null;
 
       function normProv(str) {
         return String(str || '')
@@ -199,7 +199,11 @@
 
       function renderStores() {
         if (!allStores.length) return;
-        isRendering = true;
+        // Disconnect before mutating options: MutationObserver delivers records asynchronously after `finally`.
+        if (obs) {
+          obs.disconnect();
+          obs.takeRecords();
+        }
         try {
           var prevVal = storeSelect.value;
           var needle = normProv(provSelect.value);
@@ -216,15 +220,18 @@
           storeSelect.value = restored ? prevVal : '';
           storeSelect.dispatchEvent(new Event('change', { bubbles: true }));
         } finally {
-          isRendering = false;
+          if (obs) {
+            obs.takeRecords();
+            obs.observe(storeSelect, { childList: true });
+          }
         }
       }
 
       provSelect.addEventListener('change', renderStores);
 
       if (typeof MutationObserver === 'function') {
-        var obs = new MutationObserver(function () {
-          if (!isRendering && allStores.length > 0) renderStores();
+        obs = new MutationObserver(function () {
+          if (allStores.length > 0) renderStores();
         });
         obs.observe(storeSelect, { childList: true });
       }
