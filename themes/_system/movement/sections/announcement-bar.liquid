@@ -1,0 +1,52 @@
+{{ 'sections/announcement-bar.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: announcement-bar.liquid (Announcement bar)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (0): -
+  Content settings (2): text[text], link[url]
+  data-* hooks (2): data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- if section.settings.text != blank -%}
+<div class="mv-announce" data-reveal data-reveal-override>
+  {%- if section.settings.link != blank -%}<a href="{{ section.settings.link }}">{{ section.settings.text }}</a>
+  {%- else -%}<span>{{ section.settings.text }}</span>{%- endif -%}
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Announcement text",
+      "default": "Complimentary shipping on orders over 500.000₫"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar",
+      "settings": {
+        "text": "Complimentary shipping on orders over 500.000₫"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,49 @@
+.mv-hero{position:relative}
+.mv-hero__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.mv-hero__track::-webkit-scrollbar{display:none}
+.mv-hero__item{flex:0 0 100%;scroll-snap-align:start}
+/* Controls sit on the CTA baseline, clear of the first-visit cookie bar
+   (fixed, bottom 1rem, ~4.2-5.6rem tall on desktop): bottom var(--space-30) puts
+   the pill's lower edge above the bar's top edge at every width. */
+.mv-hero__controls{position:absolute;right:var(--gutter);bottom:var(--space-30);z-index:var(--z-3);display:flex;align-items:center;gap:var(--space-2);background:rgba(var(--color-rgb-24-26-29), .55);border-radius:var(--radius-full);padding:var(--space-px6-0);backdrop-filter:blur(0.5rem)}
+.mv-hero__arrow{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:var(--radius-full);color:var(--color-white)}
+.mv-hero__arrow:hover{background:rgba(var(--color-rgb-255-255-255), .18)}
+.mv-hero__arrow svg{width:1.1875rem;height:1.1875rem}
+.mv-hero__dots{display:flex;gap:var(--space-px6-0);padding-inline:var(--space-px6-0)}
+/* Mobile: controls hang below the header pill, never under it. The
+   header wrap's negative bottom margin is exactly how far the pill's
+   lower edge sits below the hero's top edge (4.375rem at <=640px,
+   var(--space-19) at 641-749px, announcement bar or not), so
+   top:calc(var(--space-19) + var(--space-3)) clears the pill by
+   >=0.75rem at every mobile width — no black pill edge peeking out
+   from under the header's right icon cluster. The old top:var(--space-5)
+   parked the pill almost entirely behind the header. Bottom-anchored
+   CTA copy is far below, so nothing is covered. */
+@media(max-width:749px){.mv-hero__controls{display:none}}
+
+/* Full first viewport: the hero owns the whole first screen so the
+   first-visit cookie bar only ever covers hero image, never the next
+   section's heading, copy or "View all" button.
+   Geometry (scroll position 0): announcement bar is ~2.26rem tall
+   (0.8125rem/1.55 text + 0.5rem padding x2); the sticky header wrap
+   nets -0.75rem of flow height (0.75rem top padding + 3.25rem pill
+   - 4.75rem negative margin), so the hero starts 1.5rem into the
+   document. min-height calc(100svh - 1.5rem) therefore ends the hero
+   exactly at the viewport's bottom edge and the next section starts
+   below the fold. Copy is bottom-anchored with an var(--space-32) bottom reserve:
+   the CTA's lower edge sits var(--space-32) above the viewport bottom, while the
+   cookie bar's top edge is at most ~6.6rem above it (1rem offset +
+   ~5.6rem bar when the copy wraps to three lines near 768px), leaving
+   >=1.4rem of clear hero image between CTA and cookie bar. */
+.mv-hero .mv-hero__slide{min-height:calc(100vh - 1.5rem);min-height:calc(100svh - 1.5rem);align-items:flex-end}
+.mv-hero .mv-hero__content{padding-top:var(--space-24);padding-bottom:var(--space-32)}
+.mv-hero .mv-hero__eyebrow{white-space:nowrap}
+@media(max-width:749px){
+  /* Header wrap nets -0.5rem on mobile (0.625rem padding + 3.25rem pill
+     - 4.375rem margin), so the hero starts 1.75rem into the document.
+     Bottom reserve grows to calc(var(--space-32) + var(--space-14)): the stacked cookie bar tops out
+     ~10.9rem above the viewport bottom at 360px wide (0.75rem offset +
+     ~10.2rem bar), so the CTA still clears it. */
+  .mv-hero .mv-hero__slide{min-height:calc(100vh - 1.75rem);min-height:calc(100svh - 1.75rem)}
+  .mv-hero .mv-hero__content{padding-top:var(--space-20);padding-bottom:calc(var(--space-32) + var(--space-14))}
+}

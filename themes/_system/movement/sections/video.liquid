@@ -1,0 +1,71 @@
+{{ 'sections/video.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: video.liquid (Video)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (0): -
+  Local assigns in source (1): embed_src
+  Content settings (4): heading[text], subtitle[text], cover_image[image_picker], video_url[url]
+  data-* hooks (5): data-banner, data-banner-hover-override, data-banner-media, data-reveal, data-reveal-override
+  Custom elements (0): -
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+{% endcomment %}
+{%- assign embed_src = section.settings.video_url -%}
+<section class="mv-section mv-video" data-reveal data-reveal-override>
+  <div class="page-width">
+    <div class="section-head"><div><h2>{{ section.settings.heading }}</h2>{% if section.settings.subtitle != blank %}<p>{{ section.settings.subtitle }}</p>{% endif %}</div></div>
+    <div class="mv-video__frame" data-banner data-banner-media data-banner-hover-override data-hover>
+      {%- if embed_src contains 'youtube' or embed_src contains 'vimeo' -%}
+      <iframe src="{{ embed_src }}" title="{{ section.settings.heading | escape }}" loading="lazy" allowfullscreen></iframe>
+      {%- elsif embed_src != blank -%}
+      <video controls {% if section.settings.cover_image %}poster="{{ section.settings.cover_image }}"{% endif %}><source src="{{ embed_src }}"></video>
+      {%- elsif section.settings.cover_image -%}
+      <img src="{{ section.settings.cover_image }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Video",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Studio film"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle"
+    },
+    {
+      "type": "image_picker",
+      "id": "cover_image",
+      "label": "Cover poster image"
+    },
+    {
+      "type": "url",
+      "id": "video_url",
+      "label": "Video URL (MP4, YouTube, or Vimeo)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video",
+      "settings": {
+        "heading": "Studio film"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,13 @@
+.mv-editorial{padding-block:var(--section-space);background:var(--token-surface)}
+.mv-editorial__grid{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(var(--space-8),5vw,var(--space-20));align-items:center}
+.mv-editorial__media{border-radius:var(--token-radius-lg);overflow:hidden;aspect-ratio:var(--aspect-4-3);background:var(--token-surface-2)}
+.mv-editorial__media img{width:100%;height:100%;object-fit:cover}
+.mv-editorial__content{display:flex;flex-direction:column;gap:var(--space-5);align-items:flex-start}
+.mv-editorial__content h2{font-size:var(--font-size-clamp-32px-3-6vw-48px)}
+.mv-editorial__text{color:var(--token-text-secondary);font-size:var(--font-size-18px);max-width:32.5rem}
+@media(max-width:850px){.mv-editorial__grid{grid-template-columns:1fr}}
+
+/* Without an image the media half collapses instead of sitting empty grey;
+   the copy takes a single full, readable column. */
+.mv-editorial__media:not(:has(img)){display:none}
+.mv-editorial__grid:not(:has(.mv-editorial__media img)){grid-template-columns:minmax(0,42rem)}

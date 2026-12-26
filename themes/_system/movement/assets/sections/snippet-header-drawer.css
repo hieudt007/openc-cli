@@ -1,0 +1,33 @@
+.mv-overlay{position:fixed;inset:0;z-index:var(--z-90)}
+.mv-overlay[hidden]{display:none}
+.mv-overlay__scrim{position:absolute;inset:0;background:rgba(var(--color-rgb-24-26-29), .45)}
+.mv-drawer{position:absolute;top:0;bottom:0;width:min(27.5rem,92vw);background:var(--color-white);display:flex;flex-direction:column;overflow-y:auto;box-shadow:var(--shadow-sheet)}
+.mv-drawer--left{left:0}
+.mv-drawer__head{display:flex;align-items:center;justify-content:space-between;padding:var(--space-px18-0) var(--space-6)}
+.mv-logo{font-size:var(--font-size-22px);font-weight:var(--font-weight-bold);letter-spacing:var(--tracking-03em)}
+.mv-mobile-nav{padding:var(--space-2) var(--space-6);display:flex;flex-direction:column}
+.mv-mobile-nav__link,.mv-mobile-nav__group summary{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);padding:var(--space-4) 0;font-size:var(--font-size-20px);font-weight:var(--font-weight-semibold);cursor:pointer;list-style:none}
+.mv-mobile-nav__group summary::-webkit-details-marker{display:none}
+/* Chevron matched to the drawer's close × (icon-btn glyph: 1.25rem at
+   the icon set's 1.75 stroke) so the row affordances carry equal
+   weight; the old 1.625rem/2.25 chevron out-shouted the ×. CSS
+   stroke-width overrides the SVG's presentation attribute. */
+.mv-mobile-nav__group summary>span{display:inline-flex;flex:none;align-items:center}
+.mv-mobile-nav__group summary svg{width:1.25rem;height:1.25rem;stroke-width:1.75;flex:none}
+.mv-mobile-nav__group ul{padding:0 0 var(--space-4) var(--space-1);display:flex;flex-direction:column;gap:var(--space-3);color:var(--token-text-secondary)}
+.mv-drawer__foot{margin-top:auto;padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-4);border-top:var(--border-hairline) solid var(--token-border)}
+.mv-drawer__foot a{display:inline-flex;gap:var(--space-px10-0);align-items:center;font-weight:var(--font-weight-semibold)}
+.mv-drawer__foot svg{width:1.25rem;height:1.25rem}
+
+.mv-drawer__foot ui-select{position:relative;display:inline-flex}
+.mv-drawer__foot ui-select select{position:absolute;width:0.0625rem;height:0.0625rem;opacity:var(--opacity-0);pointer-events:none}
+.mv-drawer__foot .ui-select__trigger{display:inline-flex;align-items:center;gap:var(--space-2);min-height:2.75rem;padding:var(--space-2) var(--space-5);border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-full);background:var(--color-white);font-size:var(--font-size-15px);font-weight:var(--font-weight-semibold)}
+.mv-drawer__foot .ui-select__chevron{display:inline-flex;flex:none;color:var(--token-text-secondary)}
+.mv-drawer__foot .ui-select__chevron svg{width:1rem;height:1rem}
+.mv-drawer__foot .ui-select__popup{position:absolute;bottom:calc(100% + var(--space-2));left:0;z-index:var(--z-40);min-width:10rem;padding:var(--space-2);border:var(--border-hairline) solid var(--token-border);border-radius:var(--radius-px14);background:var(--color-white);box-shadow:var(--shadow-sheet);display:flex;flex-direction:column;gap:var(--space-px2-0)}
+.mv-drawer__foot .ui-select__popup[hidden]{display:none}
+.mv-drawer__foot .ui-select__option{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);width:100%;padding:var(--space-3) var(--space-px14-0);border-radius:var(--radius-px10);font-size:var(--font-size-15px);text-align:left}
+.mv-drawer__foot .ui-select__option:hover{background:var(--token-surface)}
+.mv-drawer__foot .ui-select__option svg{width:1rem;height:1rem;flex:none}
+.mv-mobile-nav__group summary svg{transition:transform var(--duration-normal) var(--ease-out)}
+.mv-mobile-nav__group[open] summary svg{transform:rotate(180deg)}

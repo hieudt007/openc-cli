@@ -1,0 +1,148 @@
+{{ 'sections/main-search.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-search.liquid (Search results)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (8): pages.size, routes.all_products_collection_url, routes.search_url, search.performed, search.results, search.results_count, search.terms, section.id
+  Local assigns in source (2): has_search_price_filter, sf
+  Content settings (0): -
+  data-* hooks (8): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{%- assign sf = search.filters.first -%}
+{%- assign has_search_price_filter = true -%}
+{%- assign popular_label = 'Popular' | t -%}
+{%- assign is_vi = false -%}{%- if request.locale.iso_code == 'vi' -%}{%- assign is_vi = true -%}{%- endif -%}
+<section class="mv-search" id="Search-{{ section.id }}" data-reveal data-reveal-override data-button-hover-override data-card-hover-override>
+  <div class="page-width">
+    <header class="mv-search__head">
+      <p class="eyebrow">{{ 'Search' | t }}</p>
+      {%- if search.performed and search.terms != blank -%}
+      <h1>{{ 'Results for' | t }} &ldquo;{{ search.terms | escape }}&rdquo;</h1>
+      {%- else -%}
+      <h1>{{ 'Find your next piece' | t }}</h1>
+      {%- endif -%}
+      <form class="mv-search__form" action="{{ routes.search_url }}" method="get" role="search">
+        <span class="mv-search__form-icon" aria-hidden="true">{% icon 'search' %}</span>
+        <label class="visually-hidden" for="SearchInput-{{ section.id }}">{{ 'Search products' | t }}</label>
+        <input id="SearchInput-{{ section.id }}" class="mv-search__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'Search leggings, bras, running…' | t }}" autocomplete="off">
+        <button type="submit" class="btn btn--primary mv-search__submit">{{ 'Search' | t }}</button>
+      </form>
+      {%- unless search.performed and search.results_count == 0 -%}
+      <div class="mv-search__chips" aria-label="{{ 'Popular searches' | t }}">
+        <span>{{ popular_label }}</span>
+        <a href="{{ routes.search_url }}?q=leggings">{{ 'Leggings' | t }}</a>
+        <a href="{{ routes.search_url }}?q=yoga">Yoga</a>
+        <a href="{{ routes.search_url }}?q=running">{{ 'Running' | t }}</a>
+        <a href="{{ routes.search_url }}?q=bra">{{ 'Sports bra' | t }}</a>
+        <a href="{{ routes.search_url }}?q=shorts">{{ 'Shorts' | t }}</a>
+      </div>
+      {%- endunless -%}
+    </header>
+
+    {%- if search.performed and search.results_count > 0 -%}
+    <collection-facets class="mv-search__toolbar">
+      <p class="mv-search__count">{{ search.results_count }} {% if search.results_count == 1 %}{{ 'result' | t }}{% else %}{{ 'results' | t }}{% endif %}</p>
+      <div class="mv-search__tools">
+        {%- if has_search_price_filter -%}
+        <div class="mv-search__filter" data-filter-popover>
+          <button type="button" class="btn btn--small mv-search__tool-btn" data-filter-toggle aria-expanded="false" aria-haspopup="true">{% icon 'filter' %} {{ 'Price' | t }}</button>
+          <div class="mv-search__panel" data-filter-panel hidden>
+            <form data-price-filter-form>
+              <p class="mv-search__panel-title">{{ 'Price range' | t }}</p>
+              <div class="mv-search__price-row">
+                <div class="field"><label for="PriceMin-{{ section.id }}">Min</label><input id="PriceMin-{{ section.id }}" class="input" type="number" min="0" inputmode="numeric" placeholder="0" data-price-min{% if sf.min_value.value %} value="{{ sf.min_value.value }}"{% endif %}></div>
+                <div class="field"><label for="PriceMax-{{ section.id }}">Max</label><input id="PriceMax-{{ section.id }}" class="input" type="number" min="0" inputmode="numeric" placeholder="{{ 'Any' | t }}" data-price-max{% if sf.max_value.value %} value="{{ sf.max_value.value }}"{% endif %}></div>
+              </div>
+              <button type="submit" class="btn btn--primary mv-search__apply">{{ 'Apply' | t }}</button>
+            </form>
+          </div>
+        </div>
+        {%- endif -%}
+        <div class="mv-search__sort">
+          <label for="SearchSort-{{ section.id }}">{{ 'Sort' | t }}</label>
+          <select id="SearchSort-{{ section.id }}" class="mv-search__select" data-sort-select>
+            <option value="relevance"{% if search.sort_by == 'relevance' or search.sort_by == blank %} selected{% endif %}>{{ 'Most relevant' | t }}</option>
+            <option value="price-ascending"{% if search.sort_by == 'price-ascending' %} selected{% endif %}>{{ 'Price: low to high' | t }}</option>
+            <option value="price-descending"{% if search.sort_by == 'price-descending' %} selected{% endif %}>{{ 'Price: high to low' | t }}</option>
+            <option value="title-ascending"{% if search.sort_by == 'title-ascending' %} selected{% endif %}>{{ 'Name: A to Z' | t }}</option>
+          </select>
+        </div>
+      </div>
+    </collection-facets>
+
+    {%- paginate search.results by 24 -%}
+    {%- assign grid_odd = search.results.size | modulo: 2 -%}
+    <div class="mv-search__grid" data-paginated-grid>
+      {%- for product in search.results -%}
+      <div class="mv-search__item">{% render 'product-card', product: product %}</div>
+      {%- endfor -%}
+      {%- if grid_odd == 1 -%}
+      <div class="mv-search__item mv-search__item--tile">
+        <div class="mv-search__tile">
+          <span class="mv-search__tile-eyebrow">{{ 'Still looking?' | t }}</span>
+          <strong>{{ 'Not sure where to start?' | t }}</strong>
+          <span class="mv-search__tile-copy">{{ 'Browse every layer in one place and use the filters to narrow it down.' | t }}</span>
+          <span class="mv-search__tile-media"><img src="{{ collections.first.products.first.featured_image }}" alt="" loading="lazy"></span>
+          <span class="mv-search__tile-links">{%- for col in collections limit: 3 -%}<a href="{{ col.url }}">{% if is_vi or col.name_en == blank %}{{ col.title | escape }}{% else %}{{ col.name_en | escape }}{% endif %} {% icon 'arrow-right' %}</a>{%- endfor -%}</span>
+          <a class="mv-search__tile-cta" href="{{ routes.all_products_collection_url }}">{{ 'Shop all products' | t }} {% icon 'arrow-right' %}</a>
+        </div>
+      </div>
+      {%- endif -%}
+    </div>
+    {% render 'pagination' %}
+    {%- endpaginate -%}
+
+    {%- elsif search.performed -%}
+    <div class="mv-search__empty">
+      <span class="mv-search__empty-icon" aria-hidden="true">{% icon 'search' %}</span>
+      <h2>{{ 'No matches for' | t }} &ldquo;{{ search.terms | escape }}&rdquo;</h2>
+      <p>{{ 'Check the spelling, try fewer words, or search by activity instead — yoga, running and training are good places to start.' | t }}</p>
+      <div class="mv-search__chips mv-search__chips--center" aria-label="{{ 'Popular searches' | t }}">
+        <span>{{ popular_label }}</span>
+        <a href="{{ routes.search_url }}?q=leggings">{{ 'Leggings' | t }}</a>
+        <a href="{{ routes.search_url }}?q=yoga">Yoga</a>
+        <a href="{{ routes.search_url }}?q=running">{{ 'Running' | t }}</a>
+        <a href="{{ routes.search_url }}?q=training">{{ 'Training' | t }}</a>
+      </div>
+      <div class="mv-search__empty-actions">
+        <a class="btn btn--primary" href="{{ routes.all_products_collection_url }}">{{ 'Shop all products' | t }}</a>
+        <a class="btn btn--outline" href="/blogs/guides">{{ 'Read the journal' | t }}</a>
+      </div>
+      {%- if pages.size > 0 -%}<p class="mv-search__empty-note">{{ 'Looking for sizing or delivery help?' | t }} <a class="link-underline" href="/pages/size-guide">{{ 'Visit the size guide' | t }}</a>.</p>{%- endif -%}
+    </div>
+
+    {%- else -%}
+    <div class="mv-search__empty">
+      <h2>{{ 'Start with an activity' | t }}</h2>
+      <p>{{ 'Search by piece, fabric or the way you move. Popular right now: leggings, yoga sets and tempo-run essentials.' | t }}</p>
+      <div class="mv-search__empty-actions">
+        <a class="btn btn--primary" href="{{ routes.all_products_collection_url }}">{{ 'Shop all products' | t }}</a>
+        <a class="btn btn--outline" href="/blogs/guides">{{ 'Read the journal' | t }}</a>
+      </div>
+    </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Search results",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

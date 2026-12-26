@@ -1,0 +1,31 @@
+.mv-featured{}
+.mv-featured__tools{display:flex;align-items:center;gap:var(--space-2);flex:none}
+.mv-featured__arrow{border:var(--border-hairline) solid var(--token-border)}
+.mv-featured__track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3.75rem)/4);gap:var(--space-5);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:var(--space-2);scrollbar-width:none}
+.mv-featured__track::-webkit-scrollbar{display:none}
+.mv-featured__item{scroll-snap-align:start;min-width:0}
+@media(max-width:900px){.mv-featured__track{grid-auto-columns:calc((100% - 1.25rem)/2)}}
+@media(max-width:560px){.mv-featured__track{grid-auto-columns:72%}}
+
+.mv-featured__head-copy{min-width:0}
+.mv-featured__head .eyebrow{white-space:nowrap}
+@media(max-width:640px){
+  .mv-featured__head{flex-direction:column;align-items:stretch;gap:var(--space-5);margin-bottom:var(--space-6)}
+  .mv-featured__head .eyebrow{font-size:var(--font-size-11px);letter-spacing:var(--tracking-0-12em)}
+  .mv-featured__head h2{font-size:var(--font-size-28px);line-height:var(--line-height-1-15,1.15);max-width:16ch;margin-top:var(--space-2)}
+  .mv-featured__tools{width:100%}
+  .mv-featured__tools .btn{margin-right:auto}
+  .mv-featured__arrow{width:2.75rem;height:2.75rem}
+}
+
+/* Swiper mode: the plugin adds .swiper-wrapper and sets each slide's width
+   inline from slidesPerView/spaceBetween (mobile 1.25 view, 20px gap). The
+   native grid columns above (72% on mobile) are narrower than that inline
+   width, so slides overflowed their column and swallowed the gutter --
+   frames touched. In Swiper mode the track must be the flex row Swiper
+   expects, with the 20px spaceBetween as the only gutter and the next
+   card peeking as the swipe cue. */
+.mv-featured__track.swiper-wrapper{display:flex;gap:0;overflow:visible;scroll-snap-type:none}
+.mv-featured__track.swiper-wrapper>.mv-featured__item{flex:none;min-width:0}
+
+.mv-featured ui-slider{display:block;overflow:hidden}

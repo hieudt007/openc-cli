@@ -1,0 +1,27 @@
+/* Full first viewport (see hero-banner.css for the measured geometry):
+   announcement + header offset is 1.5rem on desktop, 1.75rem on mobile,
+   so the slide ends exactly at the viewport's bottom edge and the
+   first-visit cookie bar only covers hero image. The var(--space-32) / calc(var(--space-32) + var(--space-14))
+   content bottom reserve keeps the CTA above that bar. */
+.mv-hero__slide{position:relative;min-height:calc(100vh - 1.5rem);min-height:calc(100svh - 1.5rem);display:flex;align-items:flex-end;overflow:hidden;background:var(--token-text)}
+.mv-hero__media{position:absolute;inset:0}
+.mv-hero__media img,.mv-hero__media picture{width:100%;height:100%;object-fit:cover}
+.mv-hero__media::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(var(--color-rgb-24-26-29), .42),transparent 55%)}
+.mv-hero__content{position:relative;z-index:var(--z-2);color:var(--color-white);padding:var(--space-30) var(--gutter) var(--space-32);max-width:53.75rem;display:flex;flex-direction:column;gap:var(--space-px18-0);align-items:flex-start}
+.mv-hero__eyebrow{color:rgba(var(--color-rgb-255-255-255), .82)}
+.mv-hero__heading{font-size:var(--font-size-clamp-44px-6vw-76px);line-height:var(--line-height-1-02)}
+.mv-hero__sub{font-size:var(--font-size-clamp-18px-2vw-24px);line-height:var(--line-height-1-4);max-width:40rem}
+.mv-hero__ctas{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-2)}
+/* One primary, one secondary: the primary is the only solid fill
+   (white, dark label); the secondary is a true ghost — transparent
+   fill, hairline white border, white label — so the pair never reads
+   as two competing solid buttons over the photo. It must not carry
+   .btn--light (that class paints the white fill); the scrim gradient
+   above plus a soft text shadow keep the white label legible on
+   bright parts of the image. Same min-height/padding as .btn--light
+   so both CTAs share one baseline and height. */
+.mv-hero__ctas .btn--light{background:var(--color-white);color:var(--token-text)}
+.mv-hero__ctas .mv-hero__secondary{background:transparent;border:var(--border-hairline) solid var(--color-white);color:var(--color-white);min-height:var(--space-12);padding-inline:var(--space-7);text-shadow:0 0.0625rem 0.5rem rgba(var(--color-rgb-24-26-29), .45)}
+.mv-hero__ctas .mv-hero__secondary:hover{background:rgba(var(--color-rgb-255-255-255), .14);color:var(--color-white)}
+.mv-hero__ctas .mv-hero__secondary:focus-visible{outline:var(--border-emphasis) solid var(--color-white);outline-offset:0.1875rem}
+@media(max-width:749px){.mv-hero__slide{min-height:calc(100vh - 1.75rem);min-height:calc(100svh - 1.75rem)}.mv-hero__content{padding:var(--space-px110-0) var(--space-5) calc(var(--space-32) + var(--space-14))}}

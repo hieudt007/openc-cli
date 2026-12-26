@@ -1,0 +1,40 @@
+.mv-card{display:flex;flex-direction:column;gap:var(--space-px14-0);min-width:0}
+.mv-card__media{position:relative;aspect-ratio:var(--aspect-3-4);border-radius:var(--token-radius);overflow:hidden;background:var(--token-surface)}
+.mv-card__media img{width:100%;height:100%;object-fit:cover;transition:opacity var(--duration-400) var(--ease-out),transform var(--duration-600) var(--ease-out)}
+.mv-card__alt{position:absolute;inset:0;opacity:var(--opacity-0)}
+.mv-card:hover .mv-card__alt{opacity:var(--opacity-1)}
+.mv-card:hover .mv-card__media> a>img:first-child{transform:scale(1.03)}
+.mv-card__badge{position:absolute;top:var(--space-px14-0);left:var(--space-px14-0);z-index:var(--z-2)}
+.mv-card__actions{position:absolute;left:var(--space-px14-0);right:var(--space-px14-0);bottom:var(--space-px14-0);display:flex;gap:var(--space-2);opacity:var(--opacity-0);transform:translateY(0.5rem);transition:opacity var(--duration-normal) var(--ease-out),transform var(--duration-normal) var(--ease-out)}
+.mv-card:hover .mv-card__actions,.mv-card:focus-within .mv-card__actions{opacity:var(--opacity-1);transform:none}
+.mv-card__actions .btn{flex:1;min-height:2.75rem;padding-inline:var(--space-3);font-weight:var(--font-weight-semibold);white-space:nowrap;transition:background var(--duration-fast) var(--ease-out),color var(--duration-fast) var(--ease-out),border-color var(--duration-fast) var(--ease-out)}
+/* Clear hierarchy: Quick add is the solid primary, Quick view a ghost. */
+.mv-card__actions .mv-card__quick-add{background:var(--token-text);border-color:var(--token-text);color:var(--color-white)}
+.mv-card__actions .mv-card__quick-add:hover{background:var(--color-2c2f33);border-color:var(--color-2c2f33)}
+.mv-card__actions .mv-card__quick-view{background:rgba(var(--color-rgb-255-255-255), .82);border-color:rgba(var(--color-rgb-24-26-29), .4);color:var(--token-text);backdrop-filter:blur(0.375rem);-webkit-backdrop-filter:blur(0.375rem)}
+.mv-card__actions .mv-card__quick-view:hover{background:var(--color-white);border-color:var(--token-text)}
+/* Sold-out cards show Quick view alone: it becomes the primary. */
+.mv-card__actions .btn:only-child{background:var(--token-text);border-color:var(--token-text);color:var(--color-white)}
+.mv-card__actions .btn:focus-visible{outline:var(--border-emphasis) solid var(--token-text);outline-offset:var(--space-px2-0)}
+
+.mv-card__body{display:flex;flex-direction:column;gap:var(--space-1)}
+/* Fixed-height body rows: every card reserves identical title/rating/price
+   boxes, so price tops align across a row by construction -- no reliance on
+   height:100% chains or margin-top:auto (which turned any height delta into
+   a hollow gap above the price). Title is one tight line where columns are
+   wide, two tight lines where they are narrow; longer titles clamp. */
+.mv-card__title{font-size:var(--font-size-16px);font-weight:var(--font-weight-semibold);letter-spacing:var(--tracking-01em);line-height:var(--line-height-1-3);height:1.3em;text-wrap:normal;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.mv-card__title a:hover{text-decoration:underline;text-underline-offset:0.25rem}
+.mv-card__meta,.mv-card__rating{font-size:var(--font-size-14px);line-height:1.1875rem;height:1.1875rem;color:var(--token-text-secondary);display:flex;align-items:center;gap:var(--space-px5-0);white-space:nowrap;overflow:hidden}
+.mv-card__rating svg{width:0.9375rem;height:0.9375rem}
+.mv-card__price{font-size:var(--font-size-15px);line-height:1.25rem;min-height:1.25rem;display:flex;flex-wrap:wrap;gap:0 var(--space-2);align-items:baseline}
+
+/* Rating row always occupies its fixed height, empty or not (placeholder is
+   rendered by product-card.liquid); filled star matches PDP/reviews. */
+.mv-card__rating--empty{visibility:hidden}
+.mv-card__rating svg{color:var(--token-text);fill:currentColor;flex:none}
+@media(max-width:749px){.mv-card__title{font-size:var(--font-size-15px)}}
+/* Two-column mobile grids: one tight title line. Reserving two lines left a
+   hollow half-line above the price on every one-line title; the fixed
+   title/meta/rating/price rows still keep prices level across the row. */
+@media(max-width:640px){.mv-card__title{height:1.3em;-webkit-line-clamp:1;letter-spacing:var(--tracking-01em)}}

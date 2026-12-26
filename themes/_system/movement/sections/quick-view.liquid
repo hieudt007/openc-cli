@@ -1,0 +1,244 @@
+{{ 'sections/quick-view.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: quick-view.liquid (Quick view product)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (23): current_variant, main_media, product.available, product.compare_at_price, product.excerpt, product.featured_image, product.flashSaleEndTime, product.has_only_default_variant, product.id, product.images, product.images.size, product.isFlashSale, product.options_with_values, product.price, product.selected_or_first_available_variant, product.sku, product.title, product.url, product.variants, product.variants.first, product.vendor, product_form_id, section.id
+  Local assigns in source (1): opt_id
+  Content settings (4): show_vendor[checkbox], show_sku[checkbox], show_short_description[checkbox], show_wishlist[checkbox]
+  data-* hooks (23): data-add-text, data-banner, data-banner-media, data-button-hover-override, data-flash-countdown, data-hover, data-instock-label, data-option-group, data-pdp-compare, data-pdp-price, data-pdp-section, data-pdp-stock, data-product-id, data-product-root, data-qty-step, data-quick-view-form, data-reveal, data-reveal-override, data-soldout-label, data-soldout-text, data-src, data-stock-state, data-wishlist-toggle
+  Optional hooks (core skips what is absent): data-gallery-main, data-gallery-thumb, data-pdp-sku
+  Custom elements (4): product-form, product-gallery, quantity-input, variant-picker
+  IDs to emit (0): -
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Gallery: follow the reference quick view; data-gallery-main / data-gallery-thumb only when it swaps
+  one large image from thumbnails.
+{% endcomment %}
+{%- assign current = current_variant | default: product.selected_or_first_available_variant | default: product.variants.first -%}
+{%- assign form_id = product_form_id -%}
+{%- if form_id == blank -%}{%- assign form_id = 'quick-view-form-' | append: section.id -%}{%- endif -%}
+{%- assign main_image = main_media | default: product.featured_image | default: product.images.first -%}
+{%- assign is_vi = false -%}{%- if request.locale.iso_code == 'vi' -%}{%- assign is_vi = true -%}{%- endif -%}
+{%- assign qv_title = product.title -%}{%- assign qv_excerpt = product.excerpt -%}
+{%- unless is_vi -%}
+  {%- if product.name_en != blank -%}{%- assign qv_title = product.name_en -%}{%- endif -%}
+  {%- if product.excerpt_en != blank -%}{%- assign qv_excerpt = product.excerpt_en -%}{%- endif -%}
+{%- endunless -%}
+{%- assign add_label = 'Add to Bag' | t -%}{%- assign soldout_label = 'Sold out' | t -%}
+{%- assign instock_label = 'In stock, ready to ship' | t -%}{%- assign outstock_label = 'Out of stock' | t -%}
+<div class="mv-quick" data-pdp-section data-product-root data-product-id="{{ product.id }}" data-reveal data-reveal-override data-button-hover-override>
+  <product-gallery class="mv-quick__gallery" data-zoom-mode="none">
+    <div class="mv-quick__main" data-gallery-main data-banner data-banner-media>
+      {%- if main_image -%}
+      <img src="{{ main_image }}" alt="{{ qv_title | escape }}" data-src="{{ main_image }}">
+      {%- else -%}
+      <span class="mv-quick__placeholder">{% icon 'image' %}</span>
+      {%- endif -%}
+      {%- if product.isFlashSale and product.flashSaleEndTime -%}
+      <span class="mv-quick__flash">{{ 'Sale ends in' | t }} <span data-flash-countdown="{{ product.flashSaleEndTime }}">--:--:--</span></span>
+      {%- endif -%}
+    </div>
+    {%- if product.images.size > 1 -%}
+    <div class="mv-quick__thumbs">
+      {%- for image in product.images -%}
+      <button type="button" class="mv-quick__thumb" data-gallery-thumb data-src="{{ image }}" data-zoom-src="{{ image }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ 'View image' | t }} {{ forloop.index }}/{{ product.images.size }}">
+        <img src="{{ image }}" alt="" loading="lazy">
+      </button>
+      {%- endfor -%}
+    </div>
+    {%- endif -%}
+  </product-gallery>
+
+  <div class="mv-quick__panel">
+    {%- if section.settings.show_vendor and product.vendor != blank -%}
+    <p class="mv-quick__vendor">{{ product.vendor }}</p>
+    {%- endif -%}
+    <h2 class="mv-quick__title"><a href="{{ product.url }}">{{ qv_title }}</a></h2>
+    <p class="mv-quick__price">
+      <span class="price{% if current.compare_at_price > current.price %} price--sale{% endif %}" data-pdp-price>{{ current.price | default: product.price | money }}</span>
+      <span class="price price--compare" data-pdp-compare{% unless current.compare_at_price > current.price %} hidden{% endunless %}>{{ current.compare_at_price | default: product.compare_at_price | money }}</span>
+      {%- if current.compare_at_price > current.price -%}<span class="badge badge--sale">{{ 'Sale' | t }}</span>{%- endif -%}
+      {%- unless product.available -%}<span class="badge">{{ 'Sold out' | t }}</span>{%- endunless -%}
+    </p>
+    {%- assign active_sku = current.sku | default: product.sku -%}
+    {%- if section.settings.show_sku and active_sku != blank -%}
+    <p class="mv-quick__vendor">SKU <span data-pdp-sku>{{ active_sku }}</span></p>
+    {%- else -%}
+    <span hidden data-pdp-sku>{{ active_sku }}</span>
+    {%- endif -%}
+    <p class="mv-quick__stock" data-pdp-stock data-stock-state="{% if product.available %}in{% else %}out{% endif %}" data-instock-label="{{ instock_label }}" data-soldout-label="{{ outstock_label }}">
+      <span class="mv-quick__dot" aria-hidden="true"></span>{% if product.available %}{{ instock_label }}{% else %}{{ outstock_label }}{% endif %}
+    </p>
+    {%- if section.settings.show_short_description and qv_excerpt != blank -%}
+    <p class="mv-quick__excerpt">{{ qv_excerpt }}</p>
+    {%- endif -%}
+
+    <variant-picker class="mv-quick__picker">
+      <script type="application/json">{{ product.variants | json }}</script>
+      {%- unless product.has_only_default_variant -%}
+      {%- for option in product.options_with_values -%}
+      {%- assign option_name = option.name | default: 'Option' -%}
+      {%- assign option_key = option_name | downcase -%}
+      {%- assign is_colour_option = false -%}
+      {%- if option_key contains 'colour' or option_key contains 'color' or option_key contains 'màu' -%}{%- assign is_colour_option = true -%}{%- endif -%}
+      {%- assign option_label = option_name | t -%}
+      <div class="mv-picker__group" data-option-name="{{ option_name | escape }}">
+        <div class="mv-picker__head">
+          <span class="mv-picker__label">{{ option_label }} <span data-selected-value></span></span>
+        </div>
+        <div class="mv-picker__values" data-option-group role="radiogroup" aria-label="{{ option_label | escape }}">
+          {%- if option.values.size == 1 -%}
+            {%- assign only_value = option.values.first.value | default: option.values.first -%}
+            {%- assign swatch_hex = '' -%}{%- assign value_label = only_value -%}
+            {%- if is_colour_option -%}
+              {%- assign val_key = only_value | downcase | strip -%}
+              {%- case val_key -%}
+                {%- when 'burgundy' or 'wine' or 'maroon' -%}{%- assign swatch_hex = '#6e1423' -%}{%- if val_key == 'burgundy' -%}{%- assign value_label = 'Burgundy' | t -%}{%- endif -%}
+                {%- when 'black' -%}{%- assign swatch_hex = '#17181a' -%}{%- assign value_label = 'Black' | t -%}
+                {%- when 'navy' -%}{%- assign swatch_hex = '#1d2a4a' -%}{%- assign value_label = 'Navy' | t -%}
+                {%- when 'teal' -%}{%- assign swatch_hex = '#0f766e' -%}{%- assign value_label = 'Teal' | t -%}
+                {%- when 'stone' -%}{%- assign swatch_hex = '#b8ab98' -%}{%- assign value_label = 'Stone' | t -%}
+                {%- when 'charcoal' -%}{%- assign swatch_hex = '#3a3f44' -%}{%- assign value_label = 'Charcoal' | t -%}
+                {%- when 'grey' or 'gray' -%}{%- assign swatch_hex = '#9aa0a6' -%}{%- assign value_label = 'Grey' | t -%}
+                {%- when 'white' -%}{%- assign swatch_hex = '#ffffff' -%}{%- assign value_label = 'White' | t -%}
+                {%- when 'red' -%}{%- assign swatch_hex = '#b42318' -%}
+                {%- when 'blue' -%}{%- assign swatch_hex = '#2563eb' -%}
+                {%- when 'sky' or 'light blue' -%}{%- assign swatch_hex = '#7dd3fc' -%}
+                {%- when 'green' or 'forest' -%}{%- assign swatch_hex = '#166534' -%}
+                {%- when 'olive' or 'khaki' -%}{%- assign swatch_hex = '#6b7250' -%}
+                {%- when 'mint' -%}{%- assign swatch_hex = '#a7e8c9' -%}
+                {%- when 'sand' or 'beige' or 'cream' or 'ivory' -%}{%- assign swatch_hex = '#e8dcc8' -%}
+                {%- when 'brown' or 'tan' -%}{%- assign swatch_hex = '#8b5e3c' -%}
+                {%- when 'pink' or 'blush' -%}{%- assign swatch_hex = '#f4b8c1' -%}
+                {%- when 'coral' -%}{%- assign swatch_hex = '#ff7f6b' -%}
+                {%- when 'purple' or 'lavender' -%}{%- assign swatch_hex = '#7c5cbf' -%}
+                {%- when 'orange' -%}{%- assign swatch_hex = '#ea7a28' -%}
+                {%- when 'yellow' or 'gold' -%}{%- assign swatch_hex = '#e9c46a' -%}
+                {%- when 'silver' -%}{%- assign swatch_hex = '#c0c4cc' -%}
+              {%- endcase -%}
+            {%- endif -%}
+            <span class="mv-picker__single">{%- if is_colour_option and swatch_hex != blank -%}<span class="mv-picker__swatch" data-swatch-color="{{ only_value | downcase | escape }}" style="background:{{ swatch_hex }}" aria-hidden="true"></span>{%- endif -%}{{ value_label }}</span>
+          {%- else -%}
+            {%- for value in option.values -%}
+            {%- assign val = value.value | default: value -%}
+            {%- assign val_sold_out = false -%}
+            {%- if value.available == false -%}{%- assign val_sold_out = true -%}{%- endif -%}
+            {%- if product.variants.first.options -%}
+              {%- assign any_available = false -%}
+              {%- for variant in product.variants -%}
+                {%- if variant.available and variant.options contains val -%}{%- assign any_available = true -%}{%- endif -%}
+              {%- endfor -%}
+              {%- unless any_available -%}{%- assign val_sold_out = true -%}{%- endunless -%}
+            {%- endif -%}
+            {%- assign swatch_hex = '' -%}{%- assign value_label = val -%}
+            {%- if is_colour_option -%}
+              {%- assign val_key = val | downcase | strip -%}
+              {%- case val_key -%}
+                {%- when 'burgundy' or 'wine' or 'maroon' -%}{%- assign swatch_hex = '#6e1423' -%}{%- if val_key == 'burgundy' -%}{%- assign value_label = 'Burgundy' | t -%}{%- endif -%}
+                {%- when 'black' -%}{%- assign swatch_hex = '#17181a' -%}{%- assign value_label = 'Black' | t -%}
+                {%- when 'navy' -%}{%- assign swatch_hex = '#1d2a4a' -%}{%- assign value_label = 'Navy' | t -%}
+                {%- when 'teal' -%}{%- assign swatch_hex = '#0f766e' -%}{%- assign value_label = 'Teal' | t -%}
+                {%- when 'stone' -%}{%- assign swatch_hex = '#b8ab98' -%}{%- assign value_label = 'Stone' | t -%}
+                {%- when 'charcoal' -%}{%- assign swatch_hex = '#3a3f44' -%}{%- assign value_label = 'Charcoal' | t -%}
+                {%- when 'grey' or 'gray' -%}{%- assign swatch_hex = '#9aa0a6' -%}{%- assign value_label = 'Grey' | t -%}
+                {%- when 'white' -%}{%- assign swatch_hex = '#ffffff' -%}{%- assign value_label = 'White' | t -%}
+                {%- when 'red' -%}{%- assign swatch_hex = '#b42318' -%}
+                {%- when 'blue' -%}{%- assign swatch_hex = '#2563eb' -%}
+                {%- when 'sky' or 'light blue' -%}{%- assign swatch_hex = '#7dd3fc' -%}
+                {%- when 'green' or 'forest' -%}{%- assign swatch_hex = '#166534' -%}
+                {%- when 'olive' or 'khaki' -%}{%- assign swatch_hex = '#6b7250' -%}
+                {%- when 'mint' -%}{%- assign swatch_hex = '#a7e8c9' -%}
+                {%- when 'sand' or 'beige' or 'cream' or 'ivory' -%}{%- assign swatch_hex = '#e8dcc8' -%}
+                {%- when 'brown' or 'tan' -%}{%- assign swatch_hex = '#8b5e3c' -%}
+                {%- when 'pink' or 'blush' -%}{%- assign swatch_hex = '#f4b8c1' -%}
+                {%- when 'coral' -%}{%- assign swatch_hex = '#ff7f6b' -%}
+                {%- when 'purple' or 'lavender' -%}{%- assign swatch_hex = '#7c5cbf' -%}
+                {%- when 'orange' -%}{%- assign swatch_hex = '#ea7a28' -%}
+                {%- when 'yellow' or 'gold' -%}{%- assign swatch_hex = '#e9c46a' -%}
+                {%- when 'silver' -%}{%- assign swatch_hex = '#c0c4cc' -%}
+              {%- endcase -%}
+            {%- endif -%}
+            <label class="mv-pill">
+              <input type="radio" name="quick-option-{{ section.id }}-{{ forloop.parentloop.index }}" value="{{ val | escape }}" data-display-label="{{ value_label | escape }}"{% if val_sold_out %} disabled{% endif %}>
+              <span>{%- if is_colour_option and swatch_hex != blank -%}<span class="mv-pill__swatch" data-swatch-color="{{ val | downcase | escape }}" style="background:{{ swatch_hex }}" aria-hidden="true"></span>{%- endif -%}{{ value_label }}{% if val_sold_out %}<span class="visually-hidden"> ({{ 'sold out' | t }})</span>{% endif %}</span>
+            </label>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+      {%- endfor -%}
+      <p class="mv-picker__message" data-variant-message role="alert" hidden></p>
+      {%- endunless -%}
+    </variant-picker>
+
+    <div class="mv-quick__buy" data-hover>
+      <quantity-input class="cart-qty">
+        <button type="button" data-qty-step="-1" aria-label="{{ 'Decrease quantity' | t }}">{% icon 'minus' %}</button>
+        <input type="number" name="quantity" class="cart-qty__val" value="1" min="1" form="{{ form_id }}" aria-label="{{ 'Quantity' | t }}">
+        <button type="button" data-qty-step="1" aria-label="{{ 'Increase quantity' | t }}">{% icon 'plus' %}</button>
+      </quantity-input>
+      <product-form class="mv-quick__form" data-quick-view-form>
+        <form id="{{ form_id }}" method="post" action="/cart/add">
+          <input type="hidden" name="id" value="{% if product.has_only_default_variant or product.variants.size == 1 %}{{ current.id }}{% endif %}">
+          <button type="submit" class="btn btn--primary mv-quick__add" data-add-text="{{ add_label }}" data-soldout-text="{{ soldout_label }}"{% unless product.available %} disabled{% endunless %}>{% if product.available %}{{ add_label }}{% else %}{{ soldout_label }}{% endif %}</button>
+        </form>
+      </product-form>
+      {%- if section.settings.show_wishlist -%}
+      <button type="button" class="mv-wishlist" data-wishlist-toggle data-product-id="{{ product.id }}" aria-pressed="false" aria-label="{{ 'Save to wishlist' | t }}">{% icon 'heart' %}</button>
+      {%- endif -%}
+    </div>
+    <a class="mv-quick__details link-underline" href="{{ product.url }}">{{ 'View full details' | t }}</a>
+    <ul class="mv-quick__reassure">
+      <li>{% icon 'truck' %}<span>{{ 'Free shipping on qualifying orders' | t }}</span></li>
+      <li>{% icon 'shield-check' %}<span>{{ '30-day returns' | t }}</span></li>
+    </ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Quick view product",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show SKU",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_short_description",
+      "label": "Show short description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Quick view product",
+      "settings": {
+        "show_vendor": true,
+        "show_sku": false,
+        "show_short_description": true,
+        "show_wishlist": true
+      }
+    }
+  ]
+}
+{% endschema %}

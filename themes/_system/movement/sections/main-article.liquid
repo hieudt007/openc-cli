@@ -1,0 +1,420 @@
+{{ 'sections/main-article.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-article.liquid (Blog article)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (35): article.author, article.categories, article.categories.size, article.comments, article.comments_count, article.content, article.excerpt, article.image, article.image.alt, article.metafields.custom.faq, article.metafields.custom.faq.value, article.published_at, article.tags, article.tags.size, article.title, article.url, block.shopify_attributes, block.type, blog.comments_enabled, blog.next_article, blog.next_article.url, blog.previous_article, blog.previous_article.url, blog.title, blog.url, form.posted_successfully, request.path, routes.blogs_url, routes.root_url, section.blocks, section.blocks.size, section.id
+  Local assigns in source (2): author_initial, cat_limit
+  Content settings (1): show_date[checkbox]
+  Block title (3): show_categories[checkbox], show_date[checkbox], show_author[checkbox]
+  Block category (1): label[text]
+  Block author (2): label[text], show_date[checkbox]
+  Block featured_image (0): -
+  Block excerpt (0): -
+  Block content (0): -
+  Block faq (0): -
+  Block tags (0): -
+  Block share (1): share_label[text]
+  Block prev_next (0): -
+  Block comments (0): -
+  Block custom_liquid (1): custom_liquid[liquid]
+  data-* hooks (6): data-banner, data-banner-hover-override, data-banner-media, data-button-hover-override, data-reveal, data-reveal-override
+  Optional hooks (core skips what is absent): data-share-title, data-share-trigger, data-share-url
+  Custom elements (0): -
+  IDs to emit (1): comments
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Blocks (code EVERY type, even ones the reference page does not show): title, category, author, featured_image, excerpt, content, faq, tags, share, prev_next, comments, custom_liquid
+{% endcomment %}
+{%- assign author_initial = article.author | default: 'M' | slice: 0 | upcase -%}
+{%- assign cat_limit = 3 -%}
+{%- assign prev_article = blog.previous_article -%}
+{%- assign prev_url = blog.previous_article.url -%}
+{%- assign next_article = blog.next_article -%}
+{%- assign next_url = blog.next_article.url -%}
+{%- if prev_article == blank or next_article == blank -%}
+  {%- assign found_current = false -%}
+  {%- for item in blog.articles -%}
+    {%- if found_current -%}
+      {%- if next_article == blank -%}{%- assign next_article = item -%}{%- assign next_url = item.url -%}{%- endif -%}
+      {%- break -%}
+    {%- endif -%}
+    {%- if item.url == article.url -%}{%- assign found_current = true -%}
+    {%- elsif prev_article == blank -%}
+      {%- assign prev_article = item -%}{%- assign prev_url = item.url -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- comment -%} Demo base fields are the vi overlay; *_en carries the English source, so pick by request locale. Blog title has no title_en: use the matching category name_en. {%- endcomment -%}
+{%- assign art_title = article.title -%}{%- assign art_excerpt = article.excerpt -%}{%- assign art_body = article.content -%}
+{%- assign blog_title = blog.title | default: 'Journal' -%}
+{%- assign prev_title = prev_article.title -%}{%- assign next_title = next_article.title -%}
+{%- assign art_img_alt = article.image.alt | default: art_title -%}
+{%- if request.locale.iso_code != 'vi' -%}
+  {%- if article.title_en -%}{%- assign art_title = article.title_en -%}{%- endif -%}
+  {%- if article.excerpt_en -%}{%- assign art_excerpt = article.excerpt_en -%}{%- endif -%}
+  {%- if article.body_en -%}{%- assign art_body = article.body_en -%}{%- endif -%}
+  {%- assign blog_title = collections[blog.handle].name_en | default: 'Journal' -%}
+  {%- if prev_article.title_en -%}{%- assign prev_title = prev_article.title_en -%}{%- endif -%}
+  {%- if next_article.title_en -%}{%- assign next_title = next_article.title_en -%}{%- endif -%}
+  {%- assign art_img_alt = art_title -%}
+{%- endif -%}
+<article class="mv-article" id="Article-{{ section.id }}" data-reveal data-reveal-override data-button-hover-override>
+  <div class="page-width">
+    <nav class="mv-article__crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span>
+      <a href="{{ blog.url | default: routes.blogs_url }}">{{ blog_title }}</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ art_title | truncatewords: 6 }}</span>
+    </nav>
+
+    {%- if section.blocks.size > 0 -%}
+    {%- for block in section.blocks -%}
+    <div class="mv-article__block mv-article__block--{{ block.type }}" {{ block.shopify_attributes }}>
+      {%- case block.type -%}
+
+      {%- when 'category' -%}
+        {%- if article.categories.size > 0 -%}
+        <div class="mv-article__cats">
+          {%- if block.settings.label != blank -%}<span class="mv-article__cats-label">{{ block.settings.label }}</span>{%- endif -%}
+          {%- for cat in article.categories limit: cat_limit -%}
+          {%- assign cat_title = cat.title | default: cat -%}{%- if request.locale.iso_code != 'vi' -%}{%- if cat.name_en -%}{%- assign cat_title = cat.name_en -%}{%- elsif cat.title_en -%}{%- assign cat_title = cat.title_en -%}{%- elsif cat.handle and collections[cat.handle].name_en -%}{%- assign cat_title = collections[cat.handle].name_en -%}{%- endif -%}{%- endif -%}<a class="mv-article__cat" href="{{ blog.url | default: routes.blogs_url }}">{{ cat_title | capitalize }}</a>
+          {%- endfor -%}
+        </div>
+        {%- endif -%}
+
+      {%- when 'title' -%}
+        <header class="mv-article__head">
+          <h1>{{ art_title }}</h1>
+          <div class="mv-article__meta">
+            {%- if block.settings.show_categories and article.categories.size > 0 -%}
+              {%- for cat in article.categories limit: cat_limit -%}{%- assign cat_title = cat.title | default: cat -%}{%- if request.locale.iso_code != 'vi' -%}{%- if cat.name_en -%}{%- assign cat_title = cat.name_en -%}{%- elsif cat.title_en -%}{%- assign cat_title = cat.title_en -%}{%- elsif cat.handle and collections[cat.handle].name_en -%}{%- assign cat_title = collections[cat.handle].name_en -%}{%- endif -%}{%- endif -%}<a class="mv-article__cat" href="{{ blog.url | default: routes.blogs_url }}">{{ cat_title | capitalize }}</a>{%- endfor -%}
+            {%- endif -%}
+            {%- if block.settings.show_author and article.author != blank -%}<span>By {{ article.author }}</span>{%- endif -%}
+            {%- if block.settings.show_date and section.settings.show_date -%}<span><time datetime="{{ article.published_at }}">{{ article.published_at | date: '%B %d, %Y' }}</time></span>{%- endif -%}
+          </div>
+        </header>
+
+      {%- when 'featured_image' -%}
+        {%- if article.image -%}
+        <figure class="mv-article__figure" data-banner data-banner-media data-banner-hover-override>
+          <img src="{{ article.image }}" alt="{{ art_img_alt | escape }}" loading="eager">
+        </figure>
+        {%- endif -%}
+
+      {%- when 'excerpt' -%}
+        {%- assign excerpt_text = art_excerpt | strip_html -%}
+        {%- if excerpt_text != blank -%}{%- unless art_body contains excerpt_text -%}<p class="mv-article__lead">{{ excerpt_text }}</p>{%- endunless -%}{%- endif -%}
+
+      {%- when 'content' -%}
+        <div class="mv-article__rte">{{ art_body }}</div>
+
+      {%- when 'faq' -%}
+        {%- assign faq_list = article.metafields.custom.faq.value | default: article.metafields.custom.faq -%}
+        {%- if faq_list.size > 0 -%}
+        <div class="mv-article__faq">
+          <h2>Questions, answered</h2>
+          {%- for item in faq_list -%}
+          <details class="mv-article__faq-item">
+            <summary>{{ item.question | default: item.title }}<span class="mv-article__faq-icon" aria-hidden="true">{% icon 'chevron-down' %}</span></summary>
+            <div class="mv-article__faq-answer">{{ item.answer | default: item.content }}</div>
+          </details>
+          {%- endfor -%}
+        </div>
+        {%- endif -%}
+
+      {%- when 'author' -%}
+        {%- if article.author != blank -%}
+        <div class="mv-article__author">
+          <span class="mv-article__avatar" aria-hidden="true">{{ author_initial }}</span>
+          <div class="mv-article__author-body">
+            <p class="mv-article__author-label">{{ block.settings.label | default: 'Written by' }}</p>
+            <p class="mv-article__author-name">{{ article.author }}</p>
+            {%- if block.settings.show_date -%}<p class="mv-article__author-date"><time datetime="{{ article.published_at }}">{{ article.published_at | date: '%B %d, %Y' }}</time></p>{%- endif -%}
+          </div>
+          <a class="btn btn--small mv-article__author-link" href="{{ blog.url | default: routes.blogs_url }}">More stories</a>
+        </div>
+        {%- endif -%}
+
+      {%- when 'tags' -%}
+        {%- if article.tags.size > 0 -%}
+        <div class="mv-article__tags">
+          <span class="mv-article__tags-label">Tagged</span>
+          {%- for tag in article.tags -%}
+          <a class="mv-article__tag" href="{{ blog.url | default: routes.blogs_url }}?tag={{ tag.title | default: tag | url_encode }}">{{ tag.title | default: tag | capitalize }}</a>
+          {%- endfor -%}
+        </div>
+        {%- endif -%}
+
+      {%- when 'share' -%}
+        <div class="mv-article__share">
+          <button type="button" class="btn btn--outline" data-share-trigger data-share-url="{{ article.url }}" data-share-title="{{ art_title | escape }}">{% icon 'share' %} {{ block.settings.share_label | default: 'Share article' }}</button>
+          <button type="button" class="btn btn--small mv-article__copy" data-copy-text="{{ article.url }}">{% icon 'copy' %} Copy link</button>
+        </div>
+
+      {%- when 'prev_next' -%}
+        {%- if prev_article or next_article -%}
+        <nav class="mv-article__nav" aria-label="More articles">
+          {%- if prev_article -%}
+          <a class="mv-article__nav-card" href="{{ prev_url }}">
+            <span class="mv-article__nav-label">{% icon 'arrow-left' %} Previous article</span>
+            <span class="mv-article__nav-title">{{ prev_title }}</span>
+          </a>
+          {%- endif -%}
+          {%- if next_article -%}
+          <a class="mv-article__nav-card mv-article__nav-card--next" href="{{ next_url }}">
+            <span class="mv-article__nav-label">Next article {% icon 'arrow-right' %}</span>
+            <span class="mv-article__nav-title">{{ next_title }}</span>
+          </a>
+          {%- endif -%}
+        </nav>
+        {%- endif -%}
+
+      {%- when 'comments' -%}
+        <section class="mv-article__comments" id="comments" aria-label="Comments">
+          {%- if blog.comments_enabled -%}
+          <h2>Comments{% if article.comments_count > 0 %} <span class="mv-article__comments-count">({{ article.comments_count }})</span>{% endif %}</h2>
+          {%- if article.comments.size > 0 -%}
+          <ul class="mv-article__comment-list">
+            {%- for comment in article.comments -%}
+            <li class="mv-article__comment">
+              <p class="mv-article__comment-meta"><strong>{{ comment.author }}</strong>{% if comment.created_at %} · <time datetime="{{ comment.created_at }}">{{ comment.created_at | date: '%B %d, %Y' }}</time>{% endif %}</p>
+              <div class="mv-article__comment-body">{{ comment.content | default: comment.body }}</div>
+            </li>
+            {%- endfor -%}
+          </ul>
+          {%- else -%}
+          <p class="mv-article__comments-empty">No comments yet. Share what worked for you.</p>
+          {%- endif -%}
+          {% form 'new_comment', article, class: 'mv-article__comment-form' %}
+            {%- if form.posted_successfully -%}
+            <p class="mv-article__form-success" role="status">Thanks — your comment has been received.</p>
+            {%- endif -%}
+            <div class="mv-article__form-row">
+              <div class="field"><label for="CommentAuthor-{{ section.id }}">Name</label><input id="CommentAuthor-{{ section.id }}" class="input" type="text" name="comment[author]" autocomplete="name" required></div>
+              <div class="field"><label for="CommentEmail-{{ section.id }}">Email</label><input id="CommentEmail-{{ section.id }}" class="input" type="email" name="comment[email]" autocomplete="email" required></div>
+            </div>
+            <div class="field"><label for="CommentBody-{{ section.id }}">Comment</label><textarea id="CommentBody-{{ section.id }}" class="input" name="comment[body]" rows="4" required placeholder="What did you take from this story?"></textarea></div>
+            <button type="submit" class="btn btn--primary mv-article__comment-submit">Post comment</button>
+          {% endform %}
+          {%- endif -%}
+        </section>
+
+      {%- when 'custom_liquid' -%}
+        {{ block.settings.custom_liquid }}
+
+      {%- endcase -%}
+    </div>
+    {%- endfor -%}
+    {%- else -%}
+    {%- comment -%} No blocks resolved (e.g. template without block_order): render the full article. {%- endcomment -%}
+    {%- if article.categories.size > 0 -%}
+    <div class="mv-article__cats mv-article__narrow">
+      {%- for cat in article.categories limit: cat_limit -%}{%- assign cat_title = cat.title | default: cat -%}{%- if request.locale.iso_code != 'vi' -%}{%- if cat.name_en -%}{%- assign cat_title = cat.name_en -%}{%- elsif cat.title_en -%}{%- assign cat_title = cat.title_en -%}{%- elsif cat.handle and collections[cat.handle].name_en -%}{%- assign cat_title = collections[cat.handle].name_en -%}{%- endif -%}{%- endif -%}<a class="mv-article__cat" href="{{ blog.url | default: routes.blogs_url }}">{{ cat_title | capitalize }}</a>{%- endfor -%}
+    </div>
+    {%- endif -%}
+    <header class="mv-article__head mv-article__narrow"><h1>{{ art_title }}</h1>
+      <div class="mv-article__meta">
+        {%- if article.author != blank -%}<span>By {{ article.author }}</span>{%- endif -%}
+        {%- if section.settings.show_date -%}<span><time datetime="{{ article.published_at }}">{{ article.published_at | date: '%B %d, %Y' }}</time></span>{%- endif -%}
+      </div>
+    </header>
+    {%- if article.image -%}<figure class="mv-article__figure" data-banner data-banner-media data-banner-hover-override><img src="{{ article.image }}" alt="{{ art_img_alt | escape }}"></figure>{%- endif -%}
+    {%- assign excerpt_text = art_excerpt | strip_html -%}
+    {%- if excerpt_text != blank -%}{%- unless art_body contains excerpt_text -%}<p class="mv-article__lead mv-article__narrow">{{ excerpt_text }}</p>{%- endunless -%}{%- endif -%}
+    <div class="mv-article__rte mv-article__narrow">{{ art_body }}</div>
+    {%- if article.author != blank -%}
+    <div class="mv-article__author mv-article__narrow">
+      <span class="mv-article__avatar" aria-hidden="true">{{ author_initial }}</span>
+      <div class="mv-article__author-body">
+        <p class="mv-article__author-label">Written by</p>
+        <p class="mv-article__author-name">{{ article.author }}</p>
+      </div>
+      <a class="btn btn--small mv-article__author-link" href="{{ blog.url | default: routes.blogs_url }}">More stories</a>
+    </div>
+    {%- endif -%}
+    {%- if article.tags.size > 0 -%}
+    <div class="mv-article__tags mv-article__narrow">
+      <span class="mv-article__tags-label">Tagged</span>
+      {%- for tag in article.tags -%}<a class="mv-article__tag" href="{{ blog.url | default: routes.blogs_url }}?tag={{ tag.title | default: tag | url_encode }}">{{ tag.title | default: tag | capitalize }}</a>{%- endfor -%}
+    </div>
+    {%- endif -%}
+    <div class="mv-article__share mv-article__narrow">
+      <button type="button" class="btn btn--outline" data-share-trigger data-share-url="{{ article.url }}" data-share-title="{{ art_title | escape }}">{% icon 'share' %} Share article</button>
+      <button type="button" class="btn btn--small mv-article__copy" data-copy-text="{{ article.url }}">{% icon 'copy' %} Copy link</button>
+    </div>
+    {%- if prev_article or next_article -%}
+    <nav class="mv-article__nav" aria-label="More articles">
+      {%- if prev_article -%}<a class="mv-article__nav-card" href="{{ prev_url }}"><span class="mv-article__nav-label">{% icon 'arrow-left' %} Previous article</span><span class="mv-article__nav-title">{{ prev_title }}</span></a>{%- endif -%}
+      {%- if next_article -%}<a class="mv-article__nav-card mv-article__nav-card--next" href="{{ next_url }}"><span class="mv-article__nav-label">Next article {% icon 'arrow-right' %}</span><span class="mv-article__nav-title">{{ next_title }}</span></a>{%- endif -%}
+    </nav>
+    {%- endif -%}
+    <section class="mv-article__comments mv-article__narrow" id="comments" aria-label="Comments">
+      {%- if blog.comments_enabled -%}
+      <h2>Comments{% if article.comments_count > 0 %} <span class="mv-article__comments-count">({{ article.comments_count }})</span>{% endif %}</h2>
+      {%- if article.comments.size > 0 -%}
+      <ul class="mv-article__comment-list">
+        {%- for comment in article.comments -%}
+        <li class="mv-article__comment">
+          <p class="mv-article__comment-meta"><strong>{{ comment.author }}</strong>{% if comment.created_at %} · <time datetime="{{ comment.created_at }}">{{ comment.created_at | date: '%B %d, %Y' }}</time>{% endif %}</p>
+          <div class="mv-article__comment-body">{{ comment.content | default: comment.body }}</div>
+        </li>
+        {%- endfor -%}
+      </ul>
+      {%- else -%}
+      <p class="mv-article__comments-empty">No comments yet. Share what worked for you.</p>
+      {%- endif -%}
+      {% form 'new_comment', article, class: 'mv-article__comment-form' %}
+        {%- if form.posted_successfully -%}<p class="mv-article__form-success" role="status">Thanks — your comment has been received.</p>{%- endif -%}
+        <div class="mv-article__form-row">
+          <div class="field"><label for="CommentAuthor-{{ section.id }}">Name</label><input id="CommentAuthor-{{ section.id }}" class="input" type="text" name="comment[author]" autocomplete="name" required></div>
+          <div class="field"><label for="CommentEmail-{{ section.id }}">Email</label><input id="CommentEmail-{{ section.id }}" class="input" type="email" name="comment[email]" autocomplete="email" required></div>
+        </div>
+        <div class="field"><label for="CommentBody-{{ section.id }}">Comment</label><textarea id="CommentBody-{{ section.id }}" class="input" name="comment[body]" rows="4" required placeholder="What did you take from this story?"></textarea></div>
+        <button type="submit" class="btn btn--primary mv-article__comment-submit">Post comment</button>
+      {% endform %}
+      {%- endif -%}
+    </section>
+    {%- endif -%}
+    <span class="visually-hidden">{{ request.path }}</span>
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Blog article",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date (fallback)",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "Title & metadata",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_categories",
+          "label": "Show category badges",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show publish date",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_author",
+          "label": "Show author",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Categories",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        }
+      ]
+    },
+    {
+      "type": "author",
+      "name": "Author",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Written by"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show publish date",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "featured_image",
+      "name": "Featured image",
+      "settings": []
+    },
+    {
+      "type": "excerpt",
+      "name": "Article excerpt",
+      "settings": []
+    },
+    {
+      "type": "content",
+      "name": "Content body",
+      "settings": []
+    },
+    {
+      "type": "faq",
+      "name": "Article FAQ metafields",
+      "settings": []
+    },
+    {
+      "type": "tags",
+      "name": "Article tags",
+      "settings": []
+    },
+    {
+      "type": "share",
+      "name": "Share button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "Label",
+          "default": "Share article"
+        }
+      ]
+    },
+    {
+      "type": "prev_next",
+      "name": "Navigation links",
+      "settings": []
+    },
+    {
+      "type": "comments",
+      "name": "Comments",
+      "settings": []
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog article",
+      "settings": {
+        "show_date": true
+      }
+    }
+  ]
+}
+{% endschema %}

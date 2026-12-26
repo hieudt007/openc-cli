@@ -1,0 +1,28 @@
+.mv-related{padding-block:clamp(var(--space-14),6vw,var(--space-22))}
+.mv-related .section-head{align-items:end}
+.mv-related .eyebrow{margin-bottom:var(--space-px10-0)}
+.mv-related__tools{display:flex;gap:var(--space-2);flex:none}
+.mv-related__arrow{border:var(--border-hairline) solid var(--token-border);background:var(--color-white);width:2.75rem;height:2.75rem}
+.mv-related__arrow:hover{border-color:var(--token-text);background:var(--color-white)}
+.mv-related__rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3rem)/4);gap:var(--space-4);overflow-x:auto;scroll-snap-type:x mandatory;align-items:start;padding-bottom:var(--space-px10-0);scrollbar-width:none}
+/* Vendor-row compensation, same mechanism as the collection grid. */
+.mv-related__rail:has(.mv-card__meta) .mv-card__body:not(:has(> .mv-card__meta)) .mv-card__rating{margin-top:calc(var(--space-px19-0) + var(--space-1))}
+.mv-related__rail::-webkit-scrollbar{display:none}
+.mv-related__item{scroll-snap-align:start;min-width:0}
+.mv-related__loader{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin-top:var(--space-px18-0)}
+.mv-related__loader:empty{display:none}
+.mv-related__progress{font-size:var(--font-size-14px);color:var(--token-text-secondary);font-variant-numeric:tabular-nums}
+#QuickViewModal[data-open="true"]{display:block}
+@media(max-width:1020px){.mv-related__rail{grid-auto-columns:calc((100% - 2rem)/3)}}
+@media(max-width:720px){
+  /* Bleed to the viewport edge but keep the first card on the heading gutter:
+     scroll-padding makes mandatory snap stop at the gutter instead of
+     scrolling the left padding away (which put name/price on the edge).
+     68% columns keep the next card peeking as a swipe cue. */
+  .mv-related__rail{grid-auto-columns:68%;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);scroll-padding-inline:var(--gutter)}
+  .mv-related .mv-card__title{height:1.3em;-webkit-line-clamp:1}
+  .mv-related__tools{display:none}
+}
+[data-quick-view-skeleton][hidden]{display:none}
+#QuickViewModal{color:var(--token-text)}
+#QuickViewModal .mv-modal__close{color:var(--token-text)}

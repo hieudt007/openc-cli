@@ -1,0 +1,262 @@
+{{ 'sections/main-collection.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: main-collection.liquid (Collection product grid)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (11): collection.description, collection.filters.first, collection.products, collection.products.size, collection.products_count, collection.sort_by, collection.title, collection.url, routes.all_products_collection_url, routes.root_url, section.id
+  Local assigns in source (2): has_price_filter, pf
+  Content settings (2): enable_sorting[checkbox], enable_price_filter[checkbox]
+  data-* hooks (10): data-button-hover-override, data-card-hover-override, data-filter-panel, data-filter-popover, data-filter-toggle, data-paginated-grid, data-reveal, data-reveal-group, data-reveal-override, data-stagger
+  Optional hooks (core skips what is absent): data-price-filter-form, data-price-max, data-price-min, data-sort-select
+  Custom elements (1): collection-facets
+  IDs to emit (1): CollectionSort
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (2): pagination, product-card
+{% endcomment %}
+{%- liquid
+  assign has_price_filter = false
+  for f in collection.filters
+    if f.type == 'price_range'
+      assign pf = f
+      assign has_price_filter = true
+    endif
+  endfor
+  assign first_filter = collection.filters.first
+  assign current_sort = collection.sort_by | default: 'manual'
+  assign sort_values = 'manual,best-selling,price-ascending,price-descending,created-descending' | split: ','
+  assign price_active = false
+  if pf.min_value.value != blank or pf.max_value.value != blank
+    assign price_active = true
+  endif
+  assign is_vi = false
+  if request.locale.iso_code == 'vi'
+    assign is_vi = true
+  endif
+  assign col_title = collection.title
+  assign col_desc = collection.body | default: collection.excerpt | default: collection.description
+  unless is_vi
+    if collection.name_en != blank
+      assign col_title = collection.name_en
+    endif
+    assign col_desc_en = collection.body_en | default: collection.excerpt_en
+    if col_desc_en != blank
+      assign col_desc = col_desc_en
+    endif
+  endunless
+  assign filters_label = 'Filters' | t
+  assign category_label = 'Category' | t
+  assign price_label = 'Price' | t
+  assign clear_label = 'Clear' | t
+  assign all_products_label = 'All products' | t
+-%}
+<section class="mv-col" data-button-hover-override data-card-hover-override data-reveal data-reveal-override>
+  <div class="page-width">
+    <nav class="mv-col__crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">{{ 'Home' | t }}</a>
+      {% icon 'chevron-right' %}
+      <a href="{{ routes.all_products_collection_url }}">{{ 'Collections' | t }}</a>
+      {% icon 'chevron-right' %}
+      <span aria-current="page">{{ col_title | escape }}</span>
+    </nav>
+    <header class="mv-col__head">
+      <div>
+        <p class="mv-col__eyebrow">{{ 'Collection' | t }}</p>
+        <h1 class="mv-col__title">{{ col_title | escape }}</h1>
+        {%- if col_desc != blank -%}<div class="mv-col__desc">{{ col_desc }}</div>{%- else -%}<div class="mv-col__desc"><p>{{ 'Technical layers cut for practice, pace and everyday movement.' | t }}</p></div>{%- endif -%}
+      </div>
+      <div class="mv-col__headcount">
+        <strong>{{ collection.products_count }}</strong>
+        <span>{% if collection.products_count == 1 %}{{ 'product to explore' | t }}{% else %}{{ 'products to explore' | t }}{% endif %}</span>
+      </div>
+    </header>
+    <collection-facets>
+      <div class="mv-col__toolbar">
+        <div class="mv-col__tools-left">
+          {%- if section.settings.enable_price_filter -%}<div class="mv-col__filterwrap filter-popover" data-filter-popover>
+            <button type="button" class="mv-col__tool mv-col__tool--desktop" data-filter-toggle aria-expanded="false" aria-haspopup="true">{% icon 'filter' %} {{ filters_label }} {% icon 'chevron-down' %}{%- if price_active -%}<span class="mv-col__tool-dot" aria-label="{{ 'Price filter active' | t }}"></span>{%- endif -%}</button>
+            <div class="mv-col__popover" data-filter-panel hidden>
+              {%- if section.settings.enable_price_filter -%}
+              <div class="mv-col__group">
+                <p class="mv-col__group-title">{{ price_label }}</p>
+                <div class="mv-col__group-body">
+              <form class="mv-col__price" data-price-filter-form>
+                
+                <div class="mv-col__price-row">
+                  <label class="mv-col__field">{{ 'Minimum' | t }}<input type="number" min="0" step="1" inputmode="numeric" placeholder="{{ 'No min' | t }}" data-price-min value="{{ pf.min_value.value }}"></label>
+                  <span class="mv-col__price-sep" aria-hidden="true">–</span>
+                  <label class="mv-col__field">{{ 'Maximum' | t }}<input type="number" min="0" step="1" inputmode="numeric" placeholder="{{ 'No max' | t }}" data-price-max value="{{ pf.max_value.value }}"></label>
+                </div>
+                <div class="mv-col__price-actions">
+                  <button type="submit" class="mv-col__apply">{{ 'Apply price' | t }}</button>
+                  <a class="mv-col__clear" href="{{ collection.url }}">{{ clear_label }}</a>
+                </div>
+              </form>
+                </div>
+              </div>
+              {%- endif -%}
+            </div>
+          </div>{%- endif -%}
+          <button type="button" class="mv-col__tool mv-col__tool--mobile" data-drawer-open="ListingFilters-{{ section.id }}" aria-haspopup="dialog">{% icon 'filter' %} {{ filters_label }}{% if price_active %}<span class="mv-col__tool-dot" aria-label="{{ 'Price filter active' | t }}"></span>{% endif %}</button>
+          <nav class="mv-col__chips" aria-label="{{ 'Shop by category' | t }}">
+            <a class="mv-col__chip{% if collection.url == routes.all_products_collection_url %} is-active{% endif %}" href="{{ routes.all_products_collection_url }}">{{ all_products_label }}</a>
+            {%- for col in collections -%}
+              {%- if col.title != blank and col.url != blank and col.products_count != 0 -%}
+              <a class="mv-col__chip{% if col.url == collection.url %} is-active{% endif %}" href="{{ col.url }}"{% if col.url == collection.url %} aria-current="page"{% endif %}>{% if is_vi or col.name_en == blank %}{{ col.title | escape }}{% else %}{{ col.name_en | escape }}{% endif %}</a>
+              {%- endif -%}
+            {%- endfor -%}
+          </nav>
+        </div>
+        <div class="mv-col__tools-right">
+          {%- if section.settings.enable_sorting -%}
+          <div class="mv-col__sortwrap">
+            <label class="mv-col__sortlabel" for="CollectionSort">{{ 'Sort by' | t }}</label>
+            <select class="mv-col__sort" id="CollectionSort" data-sort-select aria-label="{{ 'Sort products' | t }}">
+                {%- for value in sort_values -%}
+                  {%- case value -%}{%- when 'manual' -%}{%- assign sort_label = 'Featured' | t -%}{%- when 'best-selling' -%}{%- assign sort_label = 'Best selling' | t -%}{%- when 'price-ascending' -%}{%- assign sort_label = 'Price: Low to High' | t -%}{%- when 'price-descending' -%}{%- assign sort_label = 'Price: High to Low' | t -%}{%- else -%}{%- assign sort_label = 'Newest' | t -%}{%- endcase -%}
+                  <option value="{{ value }}"{% if value == current_sort %} selected{% endif %}>{{ sort_label }}</option>
+                {%- endfor -%}
+            </select>
+          </div>
+          {%- endif -%}
+        </div>
+      </div>
+      {%- if price_active -%}
+      <div class="mv-col__active">
+        <span class="mv-col__active-label">{{ 'Active filter' | t }}</span>
+        <a class="mv-col__active-chip" href="{{ collection.url }}" aria-label="{{ 'Clear price filter' | t }}">
+          <span>{{ price_label }}{% if pf.min_value.value != blank %} {{ 'from' | t }} {{ pf.min_value.value }}{% endif %}{% if pf.max_value.value != blank %} {{ 'to' | t }} {{ pf.max_value.value }}{% endif %}</span>
+          {% icon 'close' %}
+        </a>
+      </div>
+      {%- endif -%}
+      {%- if collection.products.size > 0 -%}
+        {%- paginate collection.products by 8 -%}
+        {%- assign grid_odd = collection.products.size | modulo: 2 -%}
+        <div class="mv-col__grid" data-paginated-grid data-reveal-group data-stagger="60">
+          {%- for product in collection.products -%}
+          <div class="mv-col__item" data-reveal>{% render 'product-card', product: product %}</div>
+          {%- endfor -%}
+          {%- if grid_odd == 1 -%}
+          <div class="mv-col__item mv-col__item--tile" data-reveal>
+            <div class="mv-col__tile">
+              <span class="mv-col__tile-eyebrow">{{ 'Need a hand?' | t }}</span>
+              <strong>{{ 'Not sure where to start?' | t }}</strong>
+              <span class="mv-col__tile-copy">{{ 'Browse every layer in one place and use the filters to narrow it down.' | t }}</span>
+              <span class="mv-col__tile-media"><img src="{{ collections.first.products.first.featured_image }}" alt="" loading="lazy"></span>
+              <span class="mv-col__tile-links">{%- for col in collections limit: 3 -%}<a href="{{ col.url }}">{% if is_vi or col.name_en == blank %}{{ col.title | escape }}{% else %}{{ col.name_en | escape }}{% endif %} {% icon 'arrow-right' %}</a>{%- endfor -%}</span>
+              <a class="mv-col__tile-cta" href="{{ routes.all_products_collection_url }}">{{ 'Shop all products' | t }} {% icon 'arrow-right' %}</a>
+            </div>
+          </div>
+          {%- endif -%}
+        </div>
+        {% render 'pagination', paginate: paginate %}
+        {%- endpaginate -%}
+      {%- else -%}
+        <div class="mv-col__empty">
+          <span class="mv-col__empty-icon">{% icon 'search' %}</span>
+          <h2>{{ 'Nothing matches this view' | t }}</h2>
+          <p>{{ 'Try another category, or start again from the full collection to find your next layer.' | t }}</p>
+          <div class="mv-col__empty-actions">
+            <a class="btn btn--primary" href="{{ collection.url }}">{{ 'Clear filters' | t }}</a>
+            <a class="btn btn--outline" href="{{ routes.all_products_collection_url }}">{{ 'View all products' | t }}</a>
+          </div>
+        </div>
+      {%- endif -%}
+      <div id="ListingFilters-{{ section.id }}" class="mv-overlay mv-col__overlay" data-overlay aria-hidden="true">
+        <div class="mv-overlay__scrim" data-close-overlay></div>
+        <aside class="mv-col__sheet" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ filters_label }}">
+          <div class="mv-col__sheet-head">
+            <div>
+              <h2>{{ filters_label }}</h2>
+              <p>{{ collection.products_count }} {% if collection.products_count == 1 %}{{ 'product in' | t }}{% else %}{{ 'products in' | t }}{% endif %} {{ col_title | escape }}</p>
+            </div>
+            <button type="button" class="icon-btn" data-close-overlay aria-label="{{ 'Close filters' | t }}">{% icon 'close' %}</button>
+          </div>
+          <div class="mv-col__sheet-body">
+            <details class="mv-col__group" open>
+              <summary>{{ category_label }} {% icon 'chevron-down' %}</summary>
+              <div class="mv-col__group-body"><div class="mv-col__links">
+              <a class="mv-col__link{% if collection.url == routes.all_products_collection_url %} is-active{% endif %}" href="{{ routes.all_products_collection_url }}"><span>{{ all_products_label }}</span>{% if collection.url == routes.all_products_collection_url %}{% icon 'check' %}{% endif %}</a>
+              {%- for col in collections -%}
+                {%- if col.title != blank and col.url != blank and col.products_count != 0 -%}
+                <a class="mv-col__link{% if col.url == collection.url %} is-active{% endif %}" href="{{ col.url }}"{% if col.url == collection.url %} aria-current="page"{% endif %}><span>{% if is_vi or col.name_en == blank %}{{ col.title | escape }}{% else %}{{ col.name_en | escape }}{% endif %}</span>{% if col.url == collection.url %}{% icon 'check' %}{% endif %}</a>
+                {%- endif -%}
+              {%- endfor -%}
+              </div></div>
+            </details>
+            {%- if section.settings.enable_sorting -%}
+            <details class="mv-col__group" open>
+              <summary>{{ 'Sort by' | t }} {% icon 'chevron-down' %}</summary>
+              <div class="mv-col__group-body"><div class="mv-col__links">
+              {%- for value in sort_values -%}
+                {%- case value -%}{%- when 'manual' -%}{%- assign sort_label = 'Featured' | t -%}{%- when 'best-selling' -%}{%- assign sort_label = 'Best selling' | t -%}{%- when 'price-ascending' -%}{%- assign sort_label = 'Price: Low to High' | t -%}{%- when 'price-descending' -%}{%- assign sort_label = 'Price: High to Low' | t -%}{%- else -%}{%- assign sort_label = 'Newest' | t -%}{%- endcase -%}
+                <a class="mv-col__link{% if value == current_sort %} is-active{% endif %}" href="{{ collection.url }}?sort_by={{ value }}"{% if value == current_sort %} aria-current="true"{% endif %}><span>{{ sort_label }}</span>{% if value == current_sort %}{% icon 'check' %}{% endif %}</a>
+              {%- endfor -%}
+              </div></div>
+            </details>
+            {%- endif -%}
+            {%- if section.settings.enable_price_filter -%}
+            <details class="mv-col__group" open>
+              <summary>{{ price_label }} {% icon 'chevron-down' %}</summary>
+              <div class="mv-col__group-body">
+              <form class="mv-col__price" method="get" action="{{ collection.url }}">
+                {%- if current_sort != 'manual' -%}<input type="hidden" name="sort_by" value="{{ current_sort }}">{%- endif -%}
+                <div class="mv-col__price-row">
+                  <label class="mv-col__field">{{ 'Minimum' | t }}<input type="number" min="0" step="1" inputmode="numeric" placeholder="{{ 'No min' | t }}" name="filter.v.price.gte" data-price-min value="{{ pf.min_value.value }}"></label>
+                  <span class="mv-col__price-sep" aria-hidden="true">–</span>
+                  <label class="mv-col__field">{{ 'Maximum' | t }}<input type="number" min="0" step="1" inputmode="numeric" placeholder="{{ 'No max' | t }}" name="filter.v.price.lte" data-price-max value="{{ pf.max_value.value }}"></label>
+                </div>
+                <div class="mv-col__price-actions">
+                  <button type="submit" class="mv-col__apply">{{ 'Apply price' | t }}</button>
+                  <a class="mv-col__clear" href="{{ collection.url }}">{{ clear_label }}</a>
+                </div>
+              </form>
+              </div>
+            </details>
+            {%- endif -%}
+            <div class="mv-col__sheet-spacer" aria-hidden="true"></div>
+          </div>
+          <div class="mv-col__sheet-foot">
+            <a class="mv-col__clear" href="{{ collection.url }}">{{ 'Clear all' | t }}</a>
+            <button type="button" class="btn btn--primary" data-close-overlay>{{ 'Show' | t }} {{ collection.products_count }} {% if collection.products_count == 1 %}{{ 'result' | t }}{% else %}{{ 'results' | t }}{% endif %}</button>
+          </div>
+        </aside>
+      </div>
+    </collection-facets>
+  </div>
+  <span hidden>{{ first_filter.type }}{{ has_price_filter }}</span>
+</section>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_price_filter",
+      "label": "Enable price range filter",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "settings": {
+        "enable_sorting": true,
+        "enable_price_filter": true
+      }
+    }
+  ]
+}
+{% endschema %}

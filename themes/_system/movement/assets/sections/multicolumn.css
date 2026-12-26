@@ -1,0 +1,20 @@
+/* Editorial ledger: ruled rows all flush to one left edge (no staggered
+   indent), index and icon sized to balance each other. */
+.mv-multi{padding-top:var(--space-16)}
+.mv-multi__grid{display:flex;flex-direction:column}
+.mv-multi__col{display:grid;grid-template-columns:3.5rem 2.75rem minmax(10rem,1fr) minmax(16rem,1.6fr);grid-template-areas:"index icon heading text" ". . . link";column-gap:var(--space-6);row-gap:var(--space-3);align-items:start;padding-block:var(--space-8);border-top:var(--border-hairline) solid var(--token-border)}
+.mv-multi__col:last-child{border-bottom:var(--border-hairline) solid var(--token-border)}
+.mv-multi__index{grid-area:index;font-family:var(--token-font-heading);font-size:var(--font-size-26px);font-weight:var(--font-weight-semibold);line-height:var(--line-height-1-2);letter-spacing:var(--tracking-0-02em);color:var(--token-text-secondary)}
+.mv-multi__icon{grid-area:icon;display:inline-flex;align-items:flex-start;justify-content:flex-start;width:auto;height:auto;background:transparent;color:var(--token-text)}
+.mv-multi__icon svg{width:2rem;height:2rem}
+.mv-multi__media{grid-area:icon;border-radius:var(--token-radius);overflow:hidden;aspect-ratio:var(--aspect-4-3);width:100%}
+.mv-multi__media img{width:100%;height:100%;object-fit:cover}
+.mv-multi__col h3{grid-area:heading;font-size:var(--font-size-22px);line-height:var(--line-height-1-2);padding-top:var(--space-px2-0)}
+.mv-multi__text{grid-area:text;color:var(--token-text-secondary);font-size:var(--font-size-17px);line-height:var(--line-height-1-65);max-width:34rem;padding-top:var(--space-px2-0)}
+.mv-multi__col .link-underline{grid-area:link;justify-self:start;font-weight:var(--font-weight-semibold)}
+@media(max-width:850px){
+  .mv-multi__col{grid-template-columns:2.75rem 2.25rem minmax(0,1fr);grid-template-areas:"index icon heading" ". . text" ". . link";column-gap:var(--space-4);row-gap:var(--space-2);padding-block:var(--space-7)}
+  .mv-multi__index{font-size:var(--font-size-22px)}
+  .mv-multi__icon svg{width:1.75rem;height:1.75rem}
+  .mv-multi__media{max-width:10rem}
+}

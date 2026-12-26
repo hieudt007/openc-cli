@@ -1,0 +1,333 @@
+{{ 'sections/product-reviews.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  CONTRACT-HEADER SECTION: product-reviews.liquid (Product reviews)
+  DOM/CSS intentionally absent. Code them from the reference site.
+  Keep: variables, content settings, hooks, custom elements, ids, API, locale keys.
+  Design tokens: global config/settings_schema.json only. No per-section
+  color/motion/layout schema; effects live in code per reference.
+  JS: plugin-core hooks shipped with skeleton (base-core + plugin-*.js), do not rewrite core JS.
+  Liquid variables (5): product.avgRating, product.id, product.reviews, product_reviews.require_login, section.id
+  Local assigns in source (3): is_video, media_lower, star_id
+  Content settings (3): heading[text], enable_upload[checkbox], always_show[checkbox]
+  data-* hooks (29): data-button-hover-override, data-card-hover-override, data-close-overlay, data-modal-open, data-overlay, data-overlay-panel, data-product-card, data-product-id, data-require-login, data-reveal, data-reveal-group, data-reveal-override, data-review-back, data-review-card, data-review-comment, data-review-files, data-review-form, data-review-form-wrap, data-review-media-trigger, data-review-name, data-review-next, data-review-status, data-review-step, data-review-submit, data-review-toggle, data-stagger, data-upload-cta, data-upload-hint, data-zoom-src
+  Custom elements (1): product-reviews
+  IDs to emit (1): ProductReviews
+  API endpoints (0): -
+  Locale keys (0): -
+  Snippets rendered by source (0): -
+  Sign-in: `product_reviews.require_login` (shop setting) puts data-require-login on <product-reviews>;
+  plugin-reviews.js then sends guests to /account/login?return_to=... Do not test `customer` in Liquid (page cache).
+  Required UX (not optional, whatever the reference shows):
+    - The page shows summary + list only. The form is NEVER inline: "Write a review" (data-review-toggle
+      + data-modal-open) opens a popup ([data-overlay] > [data-overlay-panel] role="dialog"; bottom sheet
+      on phones) with [data-review-form-wrap] inside it, never `hidden`.
+    - Three steps, one at a time ([data-review-step="1|2|3|done"], progress bar, Back / Next):
+      1 rating (large stars, none preselected), 2 comment + photos, 3 name + submit, then a thank-you step.
+    - Required fields are visibly marked as such (the design chooses how); Next is blocked with an inline message until they are filled.
+    - The theme script owns the steps only (run in capture phase, preventDefault before the last step);
+      plugin-reviews.js keeps upload and submit. All copy through `| t`.
+{% endcomment %}
+{%- assign is_vi = false -%}{%- if request.locale.iso_code == 'vi' -%}{%- assign is_vi = true -%}{%- endif -%}
+{%- assign review_count = product.reviews.size -%}
+{%- assign avg = product.avgRating | default: 0 -%}
+{%- assign c5 = 0 -%}{%- assign c4 = 0 -%}{%- assign c3 = 0 -%}{%- assign c2 = 0 -%}{%- assign c1 = 0 -%}
+{%- for review in product.reviews -%}
+  {%- case review.rating -%}
+    {%- when 5 -%}{%- assign c5 = c5 | plus: 1 -%}
+    {%- when 4 -%}{%- assign c4 = c4 | plus: 1 -%}
+    {%- when 3 -%}{%- assign c3 = c3 | plus: 1 -%}
+    {%- when 2 -%}{%- assign c2 = c2 | plus: 1 -%}
+    {%- when 1 -%}{%- assign c1 = c1 | plus: 1 -%}
+  {%- endcase -%}
+{%- endfor -%}
+<section class="mv-reviews" id="ProductReviews" data-reveal data-reveal-override data-button-hover-override data-card-hover-override>
+  <div class="page-width">
+    <product-reviews class="mv-reviews__inner" data-product-id="{{ product.id }}"{% if product_reviews.require_login %} data-require-login{% endif %} data-error-rating-message="{{ 'Please choose a star rating.' | t }}" data-error-comment-message="{{ 'Please write a few words about the fit and feel.' | t }}" data-error-name-message="{{ 'Please enter your name.' | t }}" data-rating-hint-suffix="{{ 'out of 5 stars' | t }}">
+      <div class="mv-reviews__summary">
+        <p class="eyebrow">{{ 'Reviews' | t }}</p>
+        <h2>{{ section.settings.heading | default: 'Customer reviews' | t }}</h2>
+        {%- if review_count > 0 -%}
+        <p class="mv-reviews__score"><strong>{{ avg }}</strong><span class="mv-reviews__stars" aria-hidden="true">{%- assign rounded = avg | round -%}{%- for i in (1..5) -%}<span class="{% if i <= rounded %}is-filled{% endif %}">{% icon 'star' %}</span>{%- endfor -%}</span></p>
+        <p class="mv-reviews__count">{{ 'Based on' | t }} {{ review_count }} {% if review_count == 1 %}{{ 'review' | t }}{% else %}{{ 'reviews' | t }}{% endif %}</p>
+        <ul class="mv-reviews__bars">
+          {%- assign counts = c5 | append: ',' | append: c4 | append: ',' | append: c3 | append: ',' | append: c2 | append: ',' | append: c1 | split: ',' -%}
+          {%- for count in counts -%}
+          {%- assign star_level = 5 | minus: forloop.index0 -%}
+          {%- assign pct = count | times: 100.0 | divided_by: review_count -%}
+          <li>
+            <span class="mv-reviews__bar-label">{{ star_level }} {% icon 'star' %}</span>
+            <span class="mv-reviews__bar"><span style="width:{{ pct }}%"></span></span>
+            <span class="mv-reviews__bar-count">{{ count }}</span>
+          </li>
+          {%- endfor -%}
+        </ul>
+        {%- else -%}
+        <p class="mv-reviews__count">{{ 'No reviews yet. Be the first to share how it fits and feels.' | t }}</p>
+        {%- endif -%}
+        <button type="button" class="btn btn--primary mv-reviews__write" data-review-toggle data-modal-open="ReviewModal-{{ section.id }}" aria-expanded="false">{{ 'Write a review' | t }}</button>
+        {%- unless section.settings.always_show -%}<span hidden data-always-show="false"></span>{%- endunless -%}
+      </div>
+
+      <div class="mv-reviews__list" data-reveal-group data-stagger>
+        {%- if review_count > 0 -%}
+        {%- for review in product.reviews -%}
+        {%- assign reviewer = review.customerName | default: review.name | default: review.author | default: review.customer_name -%}
+        {%- if reviewer == blank -%}{%- assign reviewer = 'Verified customer' | t -%}{%- endif -%}
+        {%- assign comment = review.comment | default: review.body | default: review.content | default: review.text -%}
+        {%- assign review_title = review.title -%}
+        {%- unless is_vi -%}
+          {%- if review.comment_en != blank -%}{%- assign comment = review.comment_en -%}{%- endif -%}
+          {%- if review.title_en != blank -%}{%- assign review_title = review.title_en -%}{%- endif -%}
+        {%- endunless -%}
+        {%- assign review_date = review.created_at | default: review.createdAt | default: review.date -%}
+        <article class="mv-review" data-review-card data-product-card>
+          <div class="mv-review__head">
+            <span class="mv-review__avatar" aria-hidden="true">{{ reviewer | slice: 0 | upcase }}</span>
+            <div>
+              <p class="mv-review__name">{{ reviewer }}</p>
+              <p class="mv-review__meta">
+                <span class="mv-reviews__stars mv-reviews__stars--sm" aria-label="{{ 'Rated' | t }} {{ review.rating }} {{ 'out of 5' | t }}">{%- for i in (1..5) -%}<span class="{% if i <= review.rating %}is-filled{% endif %}">{% icon 'star' %}</span>{%- endfor -%}</span>
+                {%- if review_date != blank -%}<time>{{ review_date | date: '%d %b %Y' }}</time>{%- endif -%}
+              </p>
+            </div>
+          </div>
+          {%- if review_title != blank -%}<h3 class="mv-review__title">{{ review_title }}</h3>{%- endif -%}
+          {%- if comment != blank -%}<p class="mv-review__comment">{{ comment }}</p>{%- endif -%}
+          {%- assign media_list = review.attachments | default: review.media | default: review.images | default: review.attachmentUrls -%}
+          {%- if media_list and media_list.size > 0 -%}
+          <div class="mv-review__media">
+            {%- for media in media_list -%}
+            {%- assign media_url = media.url | default: media.src | default: media -%}
+            {%- assign media_lower = media_url | downcase -%}
+            {%- assign is_video = false -%}
+            {%- if media_lower contains '.mp4' or media_lower contains '.webm' or media_lower contains '.mov' -%}{%- assign is_video = true -%}{%- endif -%}
+            {%- if is_video -%}
+            <video src="{{ media_url }}" controls preload="metadata" aria-label="{{ 'Customer video' | t }}"></video>
+            {%- else -%}
+            <button type="button" class="mv-review__thumb" data-review-media-trigger data-zoom-src="{{ media_url }}" aria-label="{{ 'View customer photo' | t }}">
+              <img src="{{ media_url }}" alt="" loading="lazy">
+            </button>
+            {%- endif -%}
+            {%- endfor -%}
+          </div>
+          {%- endif -%}
+        </article>
+        {%- endfor -%}
+        {%- else -%}
+        <div class="mv-reviews__empty">
+          <span class="mv-reviews__stars" aria-hidden="true">{%- for i in (1..5) -%}<span>{% icon 'star' %}</span>{%- endfor -%}</span>
+          <h3>{{ 'No reviews yet' | t }}</h3>
+          <p>{{ 'Tried it on a run, in class or on the mat? Your fit notes help the next person choose their size.' | t }}</p>
+        </div>
+        {%- endif -%}
+      </div>
+
+      <div id="ReviewModal-{{ section.id }}" class="mv-overlay mv-review-modal" data-overlay>
+        <div class="mv-overlay__scrim" data-close-overlay></div>
+        <div class="mv-review-modal__wrap">
+          <div class="mv-review-modal__panel" data-overlay-panel role="dialog" aria-modal="true" aria-label="{{ 'Write a review' | t }}">
+            <button type="button" class="icon-btn mv-review-modal__close" data-close-overlay aria-label="{{ 'Close review form' | t }}">{% icon 'close' %}</button>
+            <div data-review-form-wrap>
+              <h2>{{ 'Write a review' | t }}</h2>
+              <div class="mv-review-steps__progress" aria-hidden="true"><span data-review-progress style="width:33%"></span></div>
+              <form data-review-form novalidate>
+                <div class="mv-review-step" data-review-step="1">
+                  <h3>{{ 'How would you rate it?' | t }} <span class="mv-required" aria-hidden="true">*</span></h3>
+                  <div class="mv-review-stars-input" role="radiogroup" aria-label="{{ 'Your rating' | t }}">
+                    {%- for i in (1..5) -%}
+                    {%- assign star_id = 'review-star-' | append: section.id | append: '-' | append: i -%}
+                    <label class="mv-review-star" for="{{ star_id }}">
+                      <input id="{{ star_id }}" type="radio" name="rating" value="{{ i }}">
+                      <span aria-hidden="true">{% icon 'star' %}</span>
+                      <span class="visually-hidden">{{ i }} {% if i == 1 %}{{ 'star' | t }}{% else %}{{ 'stars' | t }}{% endif %}</span>
+                    </label>
+                    {%- endfor -%}
+                  </div>
+                  <p class="mv-review-step__hint" data-review-rating-hint>{{ 'Tap a star to rate' | t }}</p>
+                  <p class="mv-review-step__error" data-review-error role="alert" hidden></p>
+                  <div class="mv-review-step__actions">
+                    <span></span>
+                    <button type="button" class="btn btn--primary" data-review-next>{{ 'Next' | t }}</button>
+                  </div>
+                </div>
+
+                <div class="mv-review-step" data-review-step="2" hidden>
+                  <h3>{{ 'How did it fit and feel?' | t }} <span class="mv-required" aria-hidden="true">*</span></h3>
+                  <label class="visually-hidden" for="review-comment-{{ section.id }}">{{ 'Your review' | t }}</label>
+                  <textarea class="input mv-review-comment" id="review-comment-{{ section.id }}" rows="5" placeholder="{{ 'True to size? How did the fabric feel in motion?' | t }}" data-review-comment></textarea>
+                  {%- if section.settings.enable_upload -%}
+                  <div class="mv-review-upload">
+                    <span data-upload-cta>{{ 'Add photos' | t }}</span>
+                    <span data-upload-hint>{{ 'Optional — up to 5 photos or videos' | t }}</span>
+                    <input type="file" accept="image/*,video/*" multiple data-review-files aria-label="{{ 'Add photos' | t }}">
+                  </div>
+                  {%- endif -%}
+                  <p class="mv-review-step__error" data-review-error role="alert" hidden></p>
+                  <div class="mv-review-step__actions">
+                    <button type="button" class="btn btn--outline" data-review-back>{{ 'Back' | t }}</button>
+                    <button type="button" class="btn btn--primary" data-review-next>{{ 'Next' | t }}</button>
+                  </div>
+                </div>
+
+                <div class="mv-review-step" data-review-step="3" hidden>
+                  <h3>{{ 'Almost done' | t }}</h3>
+                  <div class="field">
+                    <label for="review-name-{{ section.id }}">{{ 'Your name' | t }} <span class="mv-required" aria-hidden="true">*</span></label>
+                    <input class="input input--pill" id="review-name-{{ section.id }}" type="text" autocomplete="name" placeholder="{{ 'e.g. Alex' | t }}" data-review-name>
+                  </div>
+                  <p class="mv-review-step__error" data-review-error role="alert" hidden></p>
+                  <p class="mv-review-step__status" data-review-status role="status" hidden></p>
+                  <div class="mv-review-step__actions">
+                    <button type="button" class="btn btn--outline" data-review-back>{{ 'Back' | t }}</button>
+                    <button type="submit" class="btn btn--primary" data-review-submit>{{ 'Submit review' | t }}</button>
+                  </div>
+                </div>
+
+                <div class="mv-review-step mv-review-step--done" data-review-step="done" hidden>
+                  <span class="mv-review-done__icon" aria-hidden="true">{% icon 'check-circle' %}</span>
+                  <h3>{{ 'Thank you!' | t }}</h3>
+                  <p>{{ 'Your review has been submitted for approval.' | t }}</p>
+                  <button type="button" class="btn btn--primary" data-close-overlay>{{ 'Done' | t }}</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </product-reviews>
+  </div>
+</section>
+<script>
+(function () {
+  if (window.__mvReviewsBound) return;
+  window.__mvReviewsBound = true;
+  function steps(root) { return Array.prototype.slice.call(root.querySelectorAll('[data-review-step]')); }
+  function show(root, key) {
+    steps(root).forEach(function (s) { s.hidden = s.getAttribute('data-review-step') !== String(key); });
+    var bar = root.querySelector('[data-review-progress]');
+    if (bar) bar.style.width = (key === 'done' ? 100 : Number(key) * 33.333) + '%';
+    root.setAttribute('data-review-current', String(key));
+  }
+  function current(root) { return root.getAttribute('data-review-current') || '1'; }
+  function error(root, key, message) {
+    var step = root.querySelector('[data-review-step="' + key + '"]');
+    var el = step && step.querySelector('[data-review-error]');
+    if (!el) return;
+    el.textContent = message || '';
+    el.hidden = !message;
+  }
+  function valid(root, key) {
+    if (key === '1') {
+      if (!root.querySelector('input[name="rating"]:checked')) { error(root, key, root.getAttribute('data-error-rating-message') || 'Please choose a star rating.'); return false; }
+    } else if (key === '2') {
+      var comment = root.querySelector('[data-review-comment]');
+      if (!comment || !comment.value.trim()) { error(root, key, root.getAttribute('data-error-comment-message') || 'Please write a few words about the fit and feel.'); if (comment) comment.focus(); return false; }
+    } else if (key === '3') {
+      var name = root.querySelector('[data-review-name]');
+      if (!name || !name.value.trim()) { error(root, key, root.getAttribute('data-error-name-message') || 'Please enter your name.'); if (name) name.focus(); return false; }
+    }
+    error(root, key, '');
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var toggle = e.target.closest ? e.target.closest('[data-review-toggle]') : null;
+    if (toggle) {
+      var host = toggle.closest('product-reviews');
+      if (host) {
+        var wrap = host.querySelector('[data-review-form-wrap]');
+        if (wrap) wrap.removeAttribute('hidden');
+        toggle.setAttribute('aria-expanded', 'true');
+        if (!host.getAttribute('data-review-current')) show(host, '1');
+      }
+      return;
+    }
+    var next = e.target.closest ? e.target.closest('[data-review-next]') : null;
+    var back = e.target.closest ? e.target.closest('[data-review-back]') : null;
+    var btn = next || back;
+    if (!btn) return;
+    var root = btn.closest('product-reviews');
+    if (!root) return;
+    var key = current(root);
+    if (next) {
+      if (!valid(root, key)) return;
+      show(root, String(Math.min(3, Number(key) + 1)));
+    } else {
+      show(root, String(Math.max(1, Number(key) - 1)));
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var radio = e.target.closest ? e.target.closest('.mv-review-stars-input input[name="rating"]') : null;
+    if (!radio) return;
+    var root = radio.closest('product-reviews');
+    var value = Number(radio.value);
+    root.querySelectorAll('.mv-review-star').forEach(function (label, idx) {
+      label.classList.toggle('is-filled', idx < value);
+    });
+    var hint = root.querySelector('[data-review-rating-hint]');
+    if (hint) hint.textContent = value + ' ' + (root.getAttribute('data-rating-hint-suffix') || 'out of 5 stars');
+    error(root, '1', '');
+  });
+  document.addEventListener('submit', function (e) {
+    var form = e.target.closest ? e.target.closest('[data-review-form]') : null;
+    if (!form) return;
+    var root = form.closest('product-reviews');
+    if (!root) return;
+    if (current(root) !== '3') {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (!valid(root, '1')) { e.preventDefault(); e.stopPropagation(); show(root, '1'); return; }
+    if (!valid(root, '2')) { e.preventDefault(); e.stopPropagation(); show(root, '2'); return; }
+    if (!valid(root, '3')) { e.preventDefault(); e.stopPropagation(); return; }
+    var status = root.querySelector('[data-review-status]');
+    if (status && window.MutationObserver) {
+      var observer = new MutationObserver(function () {
+        if (/thank/i.test(status.textContent || '')) {
+          show(root, 'done');
+          observer.disconnect();
+        }
+      });
+      observer.observe(status, { childList: true, characterData: true, subtree: true });
+      setTimeout(function () { observer.disconnect(); }, 15000);
+    }
+  }, true);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Product reviews",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Customer reviews"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_upload",
+      "label": "Allow media attachments",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "always_show",
+      "label": "Show even when review addon is inactive",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product reviews",
+      "settings": {
+        "heading": "Customer reviews",
+        "enable_upload": true,
+        "always_show": false
+      }
+    }
+  ]
+}
+{% endschema %}
