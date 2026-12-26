@@ -14,7 +14,10 @@ Chỉ chứa quy chuẩn kiến trúc và bẫy đặc thù của repo. Bố c�
   - `section.settings`: **chỉ** cấu hình nội dung/tiếp thị cấp section (`heading`, `subheading`, `collection`, `menu`, `link`, `limit`, ảnh, video). Mọi setting khai báo phải được dùng thật trong Liquid.
   - **Cấm đưa vào `{% schema %}`:** Không đưa setting trình bày/bố cục/màu/animation (`layout`, `columns`, `padding`, `motion`...) vào schema (`check-free-theme.mjs` chặn); **cấm** biến nhãn UI tĩnh (`Add to cart`, `Sign in`, `Subtotal`, `Back to...`) thành setting.
   - `section.blocks` + `presets`: dùng cho danh sách lặp UI không thuộc DB (`slide`, `faq`, cột footer, buy-box blocks...), gắn `{{ block.shopify_attributes }}`.
-  - **Liquid Drops:** Dữ liệu cửa hàng (`collection.products`, `product.variants`, `blog.articles`, `search.results`, `cart.items`...) đọc trực tiếp từ drops, không cứng hóa thành block.
+  - **Liquid Drops, Metafields & Checkout Extra Fields:**
+    - Dữ liệu cửa hàng (`collection.products`, `product.variants`, `blog.articles`, `search.results`, `cart.items`...) đọc trực tiếp từ drops, không cứng hóa thành block.
+    - Metafield ở mọi object chuẩn (`product`, `collection`, `article`, `page`, `order`) đọc theo chuẩn OS 2.0 `.value`: `object.metafields.<namespace>.<key>.value` (kiểm tra `!= blank`, escape nếu scalar). Riêng cột vật lý như `order.pickup_at` đọc thẳng.
+    - Mở rộng field ở `main-checkout.liquid`: dùng `<input name="<key>">` bình thường khớp `CustomField` đã khai báo công khai (`isPublic = true`, `namespace = custom`) trên object `orders` — **cấm** dùng `customFields[...]` trên HTML/JS. Đặt các nhóm field theo phương thức (pickup/delivery) trong container bật/tắt attribute `[hidden]` vì `plugin-checkout.js` bỏ qua `el.closest('[hidden]')` (trong khi `<input type="hidden">` vẫn gửi bình thường). Xem [docs/metafields-and-custom-objects.md](../../../docs/metafields-and-custom-objects.md).
 
 ## 2. CSS Pure Design-Token & Phân Tầng
 - **Token toàn cục:** Khai màu, font, radius, spacing trong `config/settings_schema.json` (`token_*`) -> xuất `:root` ở `snippets/theme-variables.liquid`. `layout/theme.liquid` nạp `assets/tokens.css` **trước** `{% render 'theme-variables' %}` rồi mới đến `assets/base.css`.

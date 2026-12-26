@@ -234,7 +234,10 @@ không phải vì CLI xử lý giống production, mà vì CLI có **đủ bề 
   sao đánh giá hiện được ngay cả khi demo không khai metafield. Filter
   `metafield_tag` render giá trị text, các kiểu khác trả rỗng.
   Metaobject đọc từ file demo tùy chọn `content/metaobjects.json`
-  (mặc định `{}`) và hiện qua `shop.metaobjects`.
+  (mặc định `{}`) và hiện qua `shop.metaobjects`. Xem thêm quy chuẩn
+  `.value`, `CustomObject` / `CustomField` và cách mở rộng field trang
+  checkout ở production tại
+  [docs/metafields-and-custom-objects.md](./metafields-and-custom-objects.md).
 - **Đủ API, đúng format thì 200, sai format thì 400.** Xem bảng ở mục
   dưới. Ví dụ: `POST /cart/checkout` validate giỏ + tên + số điện thoại
   + địa chỉ rồi trả `200 { orderId, redirectUrl }` với mã đơn giả

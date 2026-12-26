@@ -79,7 +79,7 @@ object Liquid (`all_products`, `pages`, `customer` stub,
 `localization`, metafield, `active_plugins`). Đây là **contract simulator**: đủ bề mặt
 để theme code chạy được thì lên production chạy được, nhưng không viết
 logic nghiệp vụ (không thanh toán thật, không trừ kho, không OTP).
-Chi tiết đầy đủ xem [docs/theme-dev-server.md](docs/theme-dev-server.md).
+Chi tiết đầy đủ xem [docs/theme-dev-server.md](docs/theme-dev-server.md). Quy chuẩn Metafield (`.value`), `CustomObject` / `CustomField` và mở rộng field trang Checkout xem [docs/metafields-and-custom-objects.md](docs/metafields-and-custom-objects.md).
 
 ## Phát triển
 
