@@ -639,22 +639,13 @@
           'shippingAddress1', 'shippingAddress2', 'shippingCity', 'shippingState',
           'shippingZipCode', 'shippingCountry', 'storeId',
         ]);
-        const customFields = {};
         for (const [key, rawVal] of fd.entries()) {
+          if (STANDARD_FORM_KEYS.has(key) || (key in payload)) continue;
           const fieldEl = form.elements.namedItem(key);
           const el = fieldEl && 'closest' in fieldEl ? fieldEl : fieldEl?.[0];
           if (el && typeof el.closest === 'function' && el.closest('[hidden]')) continue;
           const val = String(rawVal || '').trim();
-          if (!val) continue;
-          const legacyMatch = /^customFields\[([^\]]+)\]$/.exec(key);
-          if (legacyMatch) {
-            customFields[legacyMatch[1]] = val;
-          } else if (!STANDARD_FORM_KEYS.has(key) && !(key in payload)) {
-            payload[key] = val;
-          }
-        }
-        if (Object.keys(customFields).length > 0) {
-          payload.customFields = customFields;
+          if (val) payload[key] = val;
         }
 
         if (submitBtn) {
